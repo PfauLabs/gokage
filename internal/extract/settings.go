@@ -515,7 +515,12 @@ func (r *nameReader) fills(n *facts.NameUse, arg ast.Expr) {
 	}
 	if t := r.b.Info.TypeOf(arg); t != nil {
 		switch t.Underlying().(type) {
-		case *types.Basic, *types.Slice, *types.Map, *types.Array:
+		case *types.Map, *types.Slice:
+			if named := namedOf(t); named != nil && named.NumMethods() > 0 {
+				r.held(n, arg) // a flag.Value that is a map, which nobody needs a pointer to
+			}
+			return
+		case *types.Basic, *types.Array:
 			return
 		}
 	}

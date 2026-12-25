@@ -25,7 +25,10 @@ func silentError(c *context) []*diag.Finding {
 			d := &pkg.Drops[i]
 			own := pkg.ID(d.Func) != program.None && (d.Kind == facts.Blank || d.Kind == facts.Unchecked)
 			// A function that returns no error has nowhere to send this one.
-			if pkg.Files[d.Pos.File].Copied || !d.CanReturn && d.Kind != facts.Skipped && !own ||
+			// A value that comes too late is wrong in any function, and so is a nil that a text from
+			// outside can lead to.
+			anywhere := d.Kind == facts.Skipped || d.Kind == facts.Early || d.Kind == facts.Partial && d.Outer && !own && d.Func == facts.None
+			if pkg.Files[d.Pos.File].Copied || !d.CanReturn && !anywhere && !own ||
 				habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] >= habitual {
 				continue
 			}
@@ -52,7 +55,7 @@ func (c *context) customDrops() map[string]int {
 	count := map[string]int{}
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.Drops {
-			if d := &pkg.Drops[i]; d.Kind == facts.Partial && d.NilUsed != "" && !d.Checked {
+			if d := &pkg.Drops[i]; d.Kind == facts.Partial && d.NilUsed != "" && !d.Checked && !c.cannotFail(pkg, d) {
 				count[d.Callee]++
 			}
 		}
@@ -110,7 +113,7 @@ func (c *context) serious() *seriousCalls {
 // is leaving with another error only cleans up.
 func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []string, ok bool) {
 	direct := models.Match(s.models.Errors.Serious, d.Callee)
-	if !direct && s.harmless(d) {
+	if !direct && d.Kind != facts.Early && s.harmless(d) {
 		return nil, false
 	}
 	switch d.Kind {
@@ -127,6 +130,8 @@ func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []strin
 		return nil, models.Match(s.models.Errors.Rows, d.Callee)
 	case facts.Spawned:
 		return nil, false
+	case facts.Unasked:
+		return nil, !d.Inside || models.Match(s.models.Errors.Ends, d.Callee)
 	default:
 		return nil, true
 	}
@@ -244,12 +249,15 @@ func (c *context) harmless(d *facts.Drop) bool {
 	})
 }
 
-// cannotFail tells whether the error comes from a function of the project that always
-// returns nil, or what other such functions return.
+// cannotFail tells whether the error comes from a function of the project that returns nil with
+// this argument, or always, or what other such functions return.
 func (c *context) cannotFail(pkg *program.Package, d *facts.Drop) bool {
 	id := pkg.ID(d.Func)
 	if id == program.None {
 		return false
+	}
+	if body := c.Symbols[id].Body; body != nil && slices.ContainsFunc(d.Consts, func(a facts.SafeArg) bool { return slices.Contains(body.Safe, a) }) {
+		return true
 	}
 	proc, ok := c.graph().ByFunc[id]
 	return ok && c.errors().neverFails(proc)
@@ -295,6 +303,23 @@ func (c *context) dropped(pkg *program.Package, d *facts.Drop) *diag.Finding {
 		f.Evidence = []string{fmt.Sprintf("`%s` also stops when reading fails, and nothing calls `%s.Err()`", code, d.NilUsed)}
 		f.Fix = fmt.Sprintf("in %s, return the error of `%s.Err()` after the loop", where, d.NilUsed)
 		f.LegitIf = "a part of the input is good enough"
+		if d.Inside {
+			f.Evidence = []string{fmt.Sprintf("`%s` also stops when reading fails, and nothing calls `%s.Err()` after the loop; inside of it there is no error yet", code, d.NilUsed)}
+		}
+	case facts.Deferred:
+		f.Message = fmt.Sprintf("%s stores an error in `%s` when it is over, and nobody reads it", where, d.NilUsed)
+		f.Evidence = []string{fmt.Sprintf("`%s` runs in a deferred function, after the results are given away", code)}
+		f.Fix = fmt.Sprintf("in %s, give the error a named result, and assign to that", where)
+		if d.Shadowed {
+			f.Evidence = append(f.Evidence, fmt.Sprintf("this `%s` is a variable of its own, and hides the result with the name", d.NilUsed))
+			f.Fix = fmt.Sprintf("in %s, assign to the result `%s`, which a declaration with `:=` hides here", where, d.NilUsed)
+		}
+		f.LegitIf = "the error does not matter here"
+	case facts.Early:
+		f.Message = fmt.Sprintf("%s passes `%s` to the deferred %s before it has its value", where, d.NilUsed, callee)
+		f.Evidence = []string{fmt.Sprintf("`%s` reads `%s` where it stands, and the code assigns to it later", code, d.NilUsed)}
+		f.Fix = fmt.Sprintf("in %s, defer a function literal that makes the call", where)
+		f.LegitIf = "the value from before is meant"
 	case facts.Unflushed:
 		f.Message = fmt.Sprintf("%s never asks whether `%s` could write everything", where, d.NilUsed)
 		f.Evidence = []string{fmt.Sprintf("`%s` returns nothing, and nothing calls `%s.Error()`", code, d.NilUsed)}

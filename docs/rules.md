@@ -60,5 +60,6 @@ Tests are read, but no rule judges them unless its page says so.
 | [`inert-config-field`](rules/inert-config-field.md) | | Settings and flags that the program accepts and nothing reads. |
 | [`unproduced-variant`](rules/unproduced-variant.md) | | Constants that the code checks for and that nothing ever produces. |
 | [`swapped-arguments`](rules/swapped-arguments.md) | | Calls in which two arguments carry the names of each other's parameters. |
+| [`printed-pointer`](rules/printed-pointer.md) | | Pointers to a number, a text or a bool that are printed as an address. |
 | [`untyped-json`](rules/untyped-json.md) | | Decoded data in a map[string]any that the code reads by three or more fixed keys. |
 | [`assertless-test`](rules/assertless-test.md) | | Tests that can only fail by panicking. |

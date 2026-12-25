@@ -1,0 +1,92 @@
+A deferred function that assigns to a variable of the function loses the error. With a named
+result, a log line, or another deferred function that looks at the variable it does not.
+--- internal/store/table.go
++++
+package store
+
+import (
+	"log"
+	"os"
+)
+
+func copyTable(name string) error {
+	f, err := os.Create(name)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
+	}()
+	return f.Sync()
+}
+
+func hiddenTable(name string) (err error) {
+	if name != "" {
+		f, err := os.Create(name)
+		if err != nil {
+			return err
+		}
+		defer func() { err = f.Close() }()
+	}
+	return nil
+}
+
+func namedTable(name string) (err error) {
+	f, err := os.Create(name)
+	if err != nil {
+		return err
+	}
+	defer func() { err = f.Close() }()
+	return f.Sync()
+}
+
+func loggedTable(name string) error {
+	f, err := os.Create(name)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err = f.Close(); err != nil {
+			log.Println(err)
+		}
+	}()
+	return f.Sync()
+}
+
+func countedTable(name string) error {
+	f, err := os.Create(name)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err != nil {
+			failed++
+		}
+	}()
+	defer func() { err = f.Close() }()
+	return f.Sync()
+}
+
+func explainedTable(name string) error {
+	f, err := os.Create(name)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		// Everything is on the disk by now.
+		err = f.Close()
+	}()
+	return f.Sync()
+}
+
+var failed int
+
+func init() {
+	for _, f := range []func(string) error{copyTable, hiddenTable, namedTable, loggedTable, countedTable, explainedTable} {
+		if err := f("table"); err != nil || failed > 0 {
+			log.Fatal(err)
+		}
+	}
+}

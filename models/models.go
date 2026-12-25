@@ -29,6 +29,8 @@ type Models struct {
 		Decoders []string `toml:"decoders"`
 		// Rows functions read one row of the answer of a database.
 		Rows []string `toml:"rows"`
+		// Ends lists the Err methods of values whose loop method gives false after a failure.
+		Ends []string `toml:"ends"`
 		// Single functions read the only row of an answer, and fail when there is none.
 		Single []string `toml:"single"`
 		// Prepares lists those of Serious whose failure makes a later call with the same path or
@@ -44,6 +46,8 @@ type Models struct {
 	Logging struct {
 		// Loggers tell somebody about the errors they get.
 		Loggers []string `toml:"loggers"`
+		// Quiet functions begin a chain whose lines are notes for debugging.
+		Quiet []string `toml:"quiet"`
 		// Exits do so and end the process.
 		Exits []string `toml:"exits"`
 		// Writers count as loggers when they write to os.Stderr.
@@ -103,6 +107,10 @@ type Models struct {
 		// Maps lists functions that fill a map[string]any from data in a format such as JSON.
 		Maps []string `toml:"maps"`
 	} `toml:"decoding"`
+	Printing struct {
+		// Printers write their arguments as text, in the way of fmt.
+		Printers []string `toml:"printers"`
+	} `toml:"printing"`
 	Stdlib struct {
 		// Exact lists types of which two equal values are the same value.
 		Exact []string `toml:"exact"`

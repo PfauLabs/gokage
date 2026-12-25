@@ -18,6 +18,7 @@ type API struct {
 // it, and code that looks unused may be what they need. So every package that they can import
 // counts, unless the configuration knows better.
 func (p *Program) MarkPublic(api API) {
+	p.Guessed = api.Mode == "auto"
 	for _, pkg := range p.ByPath {
 		if pkg.Name == "main" || pkg.TestSupport || Internal(pkg.Path) {
 			continue
@@ -33,6 +34,18 @@ func (p *Program) MarkPublic(api API) {
 		}
 	}
 	p.expose()
+}
+
+// importable tells whether another module can import the package.
+func importable(pkg *Package) bool {
+	return pkg.Name != "main" && !Internal(pkg.Path) && fetchable(pkg.Module)
+}
+
+// Private gives the same program without a public API.
+func (p *Program) Private() *Program {
+	private := *p
+	private.private = true
+	return &private
 }
 
 // fetchable tells whether the go command could download a module by its path: the first part has
@@ -81,7 +94,7 @@ func (p *Program) Exported(s *Symbol) bool {
 
 // IsPublic tells whether code outside the project may use the symbol.
 func (p *Program) IsPublic(s *Symbol) bool {
-	if s.Decl == nil {
+	if s.Decl == nil || p.private {
 		return false
 	}
 	if s.Parent != None && p.exposed[s.Parent] && token.IsExported(s.Decl.Name) {

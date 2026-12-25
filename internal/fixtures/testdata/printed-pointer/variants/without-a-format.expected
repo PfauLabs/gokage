@@ -1,0 +1,2 @@
++ warning[printed-pointer]: `fmt.Printf` prints the address in `z.Name` and not the value
++ warning[printed-pointer]: `fmt.Println` prints the address in `z.Port` and not the value

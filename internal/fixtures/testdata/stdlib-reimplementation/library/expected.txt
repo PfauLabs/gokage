@@ -16,6 +16,6 @@ warning[stdlib-reimplementation]: `text.find` does what `slices.Index(words, wor
    = fix: delete `text.find` and use `slices.Index(words, word)` instead
    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
 
-note: no code of this project uses 2 exported symbols of `example.com/text`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+note: other modules can import `example.com/text`, so gokage leaves out 2 findings of unwired-code on exported names, such as `text.Has`, `text.Find`; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
 
 2 findings in 1 file

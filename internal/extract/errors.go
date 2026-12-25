@@ -248,10 +248,33 @@ func (e *errorFacts) arguments(call ssa.CallInstruction) {
 				from = append(from, e.origins(err)...)
 			}
 			if known(from) {
-				e.out.Errors.Args = append(e.out.Errors.Args, facts.ErrorArg{Site: site, Index: index, From: from, Stderr: stderr,
+				e.out.Errors.Args = append(e.out.Errors.Args, facts.ErrorArg{Site: site, Index: index, From: from, Stderr: stderr, Begun: begun(c),
 					Known: e.expected(call.Block(), from)})
 			}
 		}
+	}
+}
+
+// begun follows the receiver of a call through a chain of methods that return their receiver's
+// type, to the call that has made it. It is "" for a receiver that does not come from a chain.
+func begun(c *ssa.CallCommon) string {
+	for {
+		fn := c.StaticCallee()
+		if fn == nil || fn.Signature.Recv() == nil {
+			return ""
+		}
+		made, ok := c.Args[0].(*ssa.Call)
+		if !ok {
+			return ""
+		}
+		by := made.Call.StaticCallee()
+		if by == nil {
+			return ""
+		}
+		if recv := by.Signature.Recv(); recv == nil || !types.Identical(recv.Type(), fn.Signature.Recv().Type()) {
+			return calledName(&made.Call)
+		}
+		c = &made.Call
 	}
 }
 
@@ -367,7 +390,7 @@ type question struct {
 	unequal bool
 }
 
-// question reads errors.Is and errors.As. The result is empty for other calls.
+// question reads errors.Is, errors.As and os.IsNotExist with its kind. The result is empty for other calls.
 func (e *errorFacts) question(call *ssa.Call) question {
 	args := call.Call.Args
 	switch calledName(call.Common()) {
@@ -385,6 +408,9 @@ func (e *errorFacts) question(call *ssa.Call) question {
 		if t := call.Call.StaticCallee().TypeArgs(); len(t) == 1 {
 			return question{by: "errors.AsType", err: args[0], targets: e.errorType(t[0])}
 		}
+	case "os.IsNotExist", "os.IsExist", "os.IsPermission":
+		name := calledName(call.Common())
+		return question{by: name, err: args[0], targets: []facts.Origin{{Kind: facts.Variable, Name: "io/fs.Err" + strings.TrimPrefix(name, "os.Is")}}}
 	}
 	return question{}
 }

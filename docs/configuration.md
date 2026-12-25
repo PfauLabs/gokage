@@ -54,7 +54,7 @@ Go does not say whether anybody imports a module, and code that looks unused may
 
 If nobody imports your module, say so. gokage then finds more, and its own guess was wrong too often to make it for you: of 60 labelled findings about such names, 15 were wrong, and on projects it had never seen 10 of 12.
 
-A note counts the functions and types that have no use in the project and are left alone.
+A note says how many findings of `unwired-code` that leaves out, and names the first few.
 
 ```toml
 [api]
@@ -94,12 +94,14 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `errors.serious` | Functions that change something that lasts, so that even `_ = f()` needs a reason |
 | `errors.decoders` | Functions that read data in a format and fail when it is damaged |
 | `errors.rows` | Functions that read one row of the answer of a database |
+| `errors.ends` | `Err` methods of values whose loop method gives false after a failure, so that a question inside of the loop comes too soon |
 | `errors.single` | Functions that read the only row of an answer, and fail when there is none |
 | `errors.prepares` | Those of `errors.serious` whose failure makes a later call with the same path or file fail too |
 | `errors.wrappers` | Functions that return an error which holds the one they get |
 | `errors.returns` | Errors that library functions are known to return: entries with `functions` and `errors` |
 | `errors.same` | Two names of one error: the second name as the key, the first as the value |
 | `logging.loggers` | Functions that tell somebody about the errors they get |
+| `logging.quiet` | Functions that begin a chained log line at a level too low to count, such as `log.Debug` of zerolog |
 | `logging.exits` | Functions that do so and end the process |
 | `logging.writers` | Functions that count as loggers when they write to `os.Stderr` |
 | `config.decoders` | Functions that fill a value from configuration |
@@ -121,6 +123,7 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `values.carriers` | Functions and generic types that take any value and neither read nor compare what is in it |
 | `values.messages` | Interfaces without methods whose values a library only hands from one part of the project to another |
 | `decoding.maps` | Functions that fill a `map[string]any` from data in a format such as JSON |
+| `printing.printers` | Functions that make text of their arguments in the way of `fmt` |
 | `stdlib.helpers` | Bodies of helpers that a library has already: entries with `call`, `go`, `takes`, `gives` and `code`, and `slight` if the code is as clear as the call, as in [`models/stdlib.toml`](../models/stdlib.toml) |
 | `stdlib.exact` | Types of which two equal values are the same value, unlike floats |
 | `tests.neutral` | Functions that get a test and cannot make it fail |

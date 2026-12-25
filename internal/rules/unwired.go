@@ -7,6 +7,7 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/PfauLabs/gokage/internal/diag"
 	"github.com/PfauLabs/gokage/internal/facts"
@@ -15,6 +16,15 @@ import (
 
 // unwiredCode reports production code that no production code reaches.
 func unwiredCode(c *context) []*diag.Finding {
+	var out []*diag.Finding
+	for _, k := range c.deadCode() {
+		out = append(out, c.unwired(k.head, k.rest))
+	}
+	return out
+}
+
+// deadCode finds the symbols to delete, with what only they use.
+func (c *context) deadCode() []cluster {
 	// Helpers for the tests of other packages cannot live in _test.go files. What they use is
 	// no junk either.
 	live, tested := c.live(), c.reachableByTests()
@@ -46,11 +56,7 @@ func unwiredCode(c *context) []*diag.Finding {
 			dead[s.ID] = true
 		}
 	}
-	var out []*diag.Finding
-	for _, k := range c.clusters(dead) {
-		out = append(out, c.unwired(k.head, k.rest))
-	}
-	return out
+	return c.clusters(dead)
 }
 
 // showsField: tests look at the state of a living value through a method that only returns a
@@ -459,21 +465,25 @@ func (c *context) deletion(ids []program.ID, blanks []blank) []diag.Edit {
 	return edits
 }
 
-// UnusedPublic counts the exported functions and types of a module that nothing in the project
-// uses and that are not reported because other modules may import them.
-func UnusedPublic(p *program.Program, module string) int {
-	n := 0
-	for _, s := range p.Symbols {
-		if !s.Handwritten() || s.Pkg.Module != module || !p.IsPublic(s) || s.Decl.Kind != facts.Func && s.Decl.Kind != facts.TypeName {
-			continue
-		}
-		used := slices.ContainsFunc(s.In, func(i int32) bool {
-			r := &p.Refs[i]
-			return r.Access != facts.Assertion && r.From != s.ID && (r.From == program.None || p.Symbols[r.From].Parent != s.ID)
-		})
-		if !used {
-			n++
+// withoutPublic is the same program as if nobody else imported it.
+func (c *context) withoutPublic() *context {
+	private := *c
+	private.Program = c.Program.Private()
+	private.live = sync.OnceValue(private.reachable)
+	return &private
+}
+
+// spared gives the names of the dead code that is public and so not in the findings, by module.
+func (c *context) spared(findings []*diag.Finding, dead []cluster) map[string][]string {
+	known := map[string]bool{}
+	for _, f := range findings {
+		known[f.Key] = true
+	}
+	out := map[string][]string{}
+	for _, k := range dead {
+		if s := k.head; !known[s.Name] {
+			out[s.Pkg.Module] = append(out[s.Pkg.Module], c.Display(s.ID))
 		}
 	}
-	return n
+	return out
 }

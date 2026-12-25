@@ -81,6 +81,9 @@ type ErrorArg struct {
 	From  []Origin
 	// Stderr: another argument is os.Stderr.
 	Stderr bool
+	// Begun is the call that has made the receiver of a chain, such as
+	// "github.com/rs/zerolog/log.Warn" for `log.Warn().Str("id", id).Err(err)`.
+	Begun string
 	// Known: the call runs only after a question about the error had the answer yes, as in
 	// `if errors.Is(err, ErrX)`.
 	Known bool

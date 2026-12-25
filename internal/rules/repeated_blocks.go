@@ -15,9 +15,11 @@ const (
 	// A smaller block has to save some lines, and to be a function that gives one thing back.
 	minSmallSize, minSmallSaved = 50, 12
 	maxSmallBack                = 1
-	// maxFlow bounds what a shared block gets from the code around it and gives back.
-	maxFlow = 6
-	maxBack = 3
+	// maxFlow bounds what a shared block gets from the code around it and gives back. A block of
+	// minLongLines is worth a struct for them.
+	maxFlow      = 6
+	maxBack      = 3
+	minLongLines = 30
 )
 
 // span is a run of statements in one list, from start up to end.
@@ -145,6 +147,10 @@ func (r *repeats) samePlaces(a, b block) bool {
 	from := b.leaves[b.start]
 	for i, l := range a.Body.Leaves[a.leaves[a.start]:a.leaves[a.end]] {
 		m := b.Body.Leaves[from+i]
+		// The variable of a type switch has no type of its own, and another one in each case.
+		if l < 0 && l == m && a.code == b.code && a.Pkg.Atoms[a.Body.Locals[-1-l].Type] == "" {
+			return false
+		}
 		if (l < 0) != (m < 0) || l >= 0 && !r.sameAtom(a.leaf(l), b.leaf(m)) || l < 0 && !pairs.add(-1-l, -1-m) {
 			return false
 		}
@@ -305,7 +311,8 @@ func (r *repeats) shared(g *blockGroup, least int) *diag.Finding {
 	if least < minBlockSize && (lines*(len(g.blocks)-1) < minSmallSaved || len(out) > maxSmallBack) {
 		return nil
 	}
-	if least == minBlockSize && lines < minBlockLines || !first.branches() || len(in)+len(out) > maxFlow || len(out) > maxBack ||
+	needsStruct := len(in)+len(out) > maxFlow || len(out) > maxBack
+	if least == minBlockSize && lines < minBlockLines || !first.branches() || needsStruct && lines < minLongLines ||
 		first.exits(facts.Jumps) || first.exits(facts.Defers) {
 		return nil
 	}
@@ -342,6 +349,9 @@ func (r *repeats) shared(g *blockGroup, least int) *diag.Finding {
 	if len(flow) > 0 {
 		f.Fix += " that" + strings.Join(flow, " and")
 	}
+	if needsStruct {
+		f.Fix += ", with a struct for so many values"
+	}
 	f.Fix += ", and call it from each place"
 	if helpers = sortedSet(helpers); len(helpers) > 0 {
 		f.Fix += "; do the same with the copies of " + listed(helpers)
@@ -358,7 +368,7 @@ func (b block) names(locals []int32) string {
 	for i, v := range locals {
 		names[i] = "`" + b.leaf(-1-v) + "`"
 	}
-	return strings.Join(names, ", ")
+	return listed(names)
 }
 
 func (b block) at() diag.Location {

@@ -21,12 +21,18 @@ func (b *builder) unasked(s *source, from facts.Key, fn *ast.FuncDecl, loop *ast
 	id := sel.X.(*ast.Ident)
 	o, _ := b.Info.Uses[id].(*types.Var)
 	made := b.madeBy(fn, o)
-	if made == nil || b.mayAsk(fn, o, "Err") || b.onMemory(fn, made) {
+	if made == nil || b.onMemory(fn, made) {
 		return
+	}
+	inside := false
+	if b.mayAsk(fn, o, "Err", nil) {
+		if inside = !b.mayAsk(fn, o, "Err", loop.Body); !inside {
+			return
+		}
 	}
 	b.neverAsked(o, "Err", facts.Drop{Kind: facts.Unasked, From: from, Pos: b.span(loop.Cond.Pos(), loop.Cond.End()),
 		Code:      "for " + s.code(loop.Cond.Pos(), loop.Cond.End()),
-		Explained: s.explained(loop.Cond, loop.Cond) || s.namesErr(loop, id.Name), NilUsed: id.Name})
+		Explained: s.explained(loop.Cond, loop.Cond) || s.namesErr(loop, id.Name), NilUsed: id.Name, Inside: inside})
 }
 
 // neverAsked writes a drop down if the variable has a method that would have given the error.
@@ -61,7 +67,7 @@ func (b *builder) unflushed(s *source, from facts.Key, fn *ast.FuncDecl, at ast.
 	}
 	o, _ := b.Info.Uses[id].(*types.Var)
 	made := b.madeBy(fn, o)
-	if made == nil || b.mayAsk(fn, o, "Error") || b.cannotLose(fn, made) {
+	if made == nil || b.mayAsk(fn, o, "Error", nil) || b.cannotLose(fn, made) {
 		return
 	}
 	b.neverAsked(o, "Error", facts.Drop{Kind: facts.Unflushed, From: from, Pos: b.span(at.Pos(), at.End()),
@@ -151,10 +157,14 @@ func (b *builder) madeBy(fn *ast.FuncDecl, o *types.Var) *ast.CallExpr {
 }
 
 // mayAsk tells whether the function asks a value for its error, or gives it to somebody who may.
-func (b *builder) mayAsk(fn *ast.FuncDecl, o types.Object, method string) bool {
+// What stands in the part except does not count.
+func (b *builder) mayAsk(fn *ast.FuncDecl, o types.Object, method string, except *ast.BlockStmt) bool {
 	known := map[*ast.Ident]bool{} // the uses that do neither
 	found := false
 	ast.Inspect(fn.Body, func(n ast.Node) bool {
+		if n == except && except != nil {
+			return false
+		}
 		switch n := n.(type) {
 		case *ast.SelectorExpr:
 			if id, ok := n.X.(*ast.Ident); ok && b.Info.Uses[id] == o {

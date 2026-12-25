@@ -1,0 +1,20 @@
+warning[printed-pointer]: `fmt.Errorf` prints the address in `z.Name` and not the value
+  --> internal/report/report.go:28:44
+   |
+28 |         return fmt.Errorf("zone %v has no port", z.Name)
+   |                                                  ^^^^^^
+   = evidence: `z.Name` is a pointer to `string`, which comes out as 0xc000012345, or as <nil>
+   = fix: check `z.Name` for nil, and pass `*z.Name`
+   = legit if: the address is meant; then add `//gokage:ignore printed-pointer <reason>`
+
+warning[printed-pointer]: `internal/report.logf` prints the address in `z.Port` and not the value
+  --> internal/report/report.go:36:18
+   |
+36 |     logf("port %d", z.Port)
+   |                     ^^^^^^
+   = evidence: `z.Port` is a pointer to `int`, which comes out as 0xc000012345, or as <nil>
+   = evidence: `internal/report.logf` hands its arguments on to `fmt.Fprintf`
+   = fix: check `z.Port` for nil, and pass `*z.Port`
+   = legit if: the address is meant; then add `//gokage:ignore printed-pointer <reason>`
+
+2 findings in 1 file

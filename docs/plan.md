@@ -64,6 +64,7 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 | `repeated-logic` | Bodies equal but for a few places, code that repeats a function, shared blocks | Tables, command boilerplate, copies that must stay apart | `dupl` ignores names, so tables win | body (tree) |
 | `stdlib-reimplementation` | A whole helper equals a function of `slices`, `maps` or `cmp` | Older Go version | modernizers, in part | body |
 | `swapped-arguments` | Argument names match the parameters in another order | Symmetric functions | None | args |
+| `printed-pointer` | A `*string`, `*int` or `*bool` among the arguments of `fmt` or of a function that hands them on | Addresses that are meant | `go vet` for `%s` only | args ref |
 | `untyped-json` | `map[string]any` walked by three or more literal keys | Truly open data | None | cfg |
 
 ## Wave 5: tests
@@ -118,5 +119,10 @@ Five rules were planned: `tangle`, `init-side-effect`, `field-leak`, `wide-direc
 | `lock-held-across-blocking` | Built and removed: 4 findings on 20 repositories, 3 of them right by a strict reading, and 1 of 5 on held-out ones. Most locks were there to keep slow calls apart, or whoever waited for them needed the very result. That others only read a field looks the same in both cases |
 | `any-with-one-type` | Built and removed: 7 findings on 20 repositories and 7 on ten held-out ones, where none was right, as in the round before. An `any` that has one type so far mostly goes to an encoder, comes from a generator or matches its siblings |
 | `test-only-seam` | Package variables of a function type that production code calls and only tests assign: 480 on 19 repositories, 433 of them in five that agents wrote. A clear mark of such code, and still a known idiom: of 36 looked at, 7 were worth a change, and of 15 hooks that are nil in production none. They stand in for processes, terminals and failures that a test cannot have otherwise |
+| `undeclared-flag` | A flag that code asks for by name and no command declares. On 48 repositories every such lookup went to a flag that a helper of the project declares |
+| `spent-reader` | An `io.Reader` from outside of a function that is retried, so that the second try sends the rest of it. 3 real findings in clickhouse-backup, where an upload can end up empty, and none in 48 repositories |
+| `lock-on-return` | A return between `Lock` and `Unlock`. 1 real finding in clickhouse-backup and 1 in 48 repositories, in a copy of code from Go. The other 13 unlocked elsewhere, kept the lock on purpose or had a lock that nobody else sees |
+| `canceled-context` | The context of an `errgroup` used after `Wait`, which cancels it. 1 real finding in clickhouse-backup; the others in 48 repositories only recorded a trace with it or used it before |
+| `partial-copy` | `T{A: x.A, B: x.B}` with an x of the same type that leaves fields out. 107 in 48 repositories, and those looked at left them out on purpose |
 
-That leaves 19 rules: 5, 3, 5, 4 and 2 in waves 1 to 5.
+That leaves 20 rules: 5, 3, 5, 5 and 2 in waves 1 to 5.

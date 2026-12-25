@@ -53,13 +53,15 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.RepeatedLogic:          repeatedLogic,
 	rule.SwappedArguments:       swappedArguments,
 	rule.StdlibReimplementation: stdlibReimplementation,
+	rule.PrintedPointer:         printedPointer,
 	rule.UntypedJSON:            untypedJSON,
 	rule.AssertlessTest:         assertlessTest,
 	rule.MockOnlyTest:           mockOnlyTest,
 }
 
-// Run applies the rules to the program.
-func Run(p *program.Program, m *models.Models, selected []*rule.Rule) []*diag.Finding {
+// Run applies the rules to the program. If gokage has guessed what is public, spared gives the
+// names that unwired-code would report as well if nothing were, by module.
+func Run(p *program.Program, m *models.Models, selected []*rule.Rule) (all []*diag.Finding, spared map[string][]string) {
 	ctx := &context{Program: p, models: m, graph: sync.OnceValue(p.Graph)}
 	ctx.errors = sync.OnceValue(func() *errorFlow { return newErrorFlow(ctx) })
 	ctx.inProduction = sync.OnceValue(func() *liveness { return ctx.newLiveness(false) })
@@ -84,8 +86,16 @@ func Run(p *program.Program, m *models.Models, selected []*rule.Rule) []*diag.Fi
 			}
 		})
 	}
+	var dead []cluster
+	unwired := slices.Index(selected, rule.UnwiredCode)
+	if unwired >= 0 && p.Guessed {
+		wg.Go(func() { dead = ctx.withoutPublic().deadCode() })
+	}
 	wg.Wait()
-	return slices.Concat(found...)
+	if dead != nil {
+		spared = ctx.spared(found[unwired], dead)
+	}
+	return slices.Concat(found...), spared
 }
 
 // listed joins names for a sentence.

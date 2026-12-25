@@ -5,7 +5,7 @@ loggers = [
     "log.Print*", "(*log.Logger).Print*",
     "log/slog.Warn*", "log/slog.Error*", "(*log/slog.Logger).Warn*", "(*log/slog.Logger).Error*",
     "(*go.uber.org/zap.Logger).Warn", "(*go.uber.org/zap.Logger).Error", "(*go.uber.org/zap.SugaredLogger).Warn*", "(*go.uber.org/zap.SugaredLogger).Error*",
-    "(*github.com/rs/zerolog.Event).Err", "(*github.com/rs/zerolog.Event).AnErr",
+    "(*github.com/rs/zerolog.Event).Err", "(*github.com/rs/zerolog.Event).AnErr", "(*github.com/rs/zerolog.Event).Msgf",
     "github.com/sirupsen/logrus.Warn*", "github.com/sirupsen/logrus.Error*", "github.com/sirupsen/logrus.Print*",
     "(*github.com/sirupsen/logrus.*).Warn*", "(*github.com/sirupsen/logrus.*).Error*", "(*github.com/sirupsen/logrus.*).Print*",
     "(github.com/sirupsen/logrus.*).Warn*", "(github.com/sirupsen/logrus.*).Error*", "(github.com/sirupsen/logrus.*).Print*",
@@ -14,6 +14,11 @@ loggers = [
     "(*github.com/charmbracelet/log.Logger).Warn*", "(*github.com/charmbracelet/log.Logger).Error*",
     "github.com/charmbracelet/log.Warn*", "github.com/charmbracelet/log.Error*",
     "(github.com/hashicorp/go-hclog.Logger).Warn", "(github.com/hashicorp/go-hclog.Logger).Error",
+]
+# Calls that begin a chain, whose level is too low for the loggers above.
+quiet = [
+    "github.com/rs/zerolog/log.Trace", "github.com/rs/zerolog/log.Debug", "github.com/rs/zerolog/log.Info",
+    "(*github.com/rs/zerolog.Logger).Trace", "(*github.com/rs/zerolog.Logger).Debug", "(*github.com/rs/zerolog.Logger).Info",
 ]
 # These end the process.
 exits = [

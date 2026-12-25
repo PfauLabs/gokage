@@ -1,0 +1,47 @@
+A failure ends the loop, so a question inside of it comes too soon. The value may be handed to a
+function there, which cannot know either.
+--- internal/store/lines.go
++++
+package store
+
+import (
+	"bufio"
+	"io"
+	"os"
+)
+
+func scanLines(r io.Reader) (n int, err error) {
+	scanner := bufio.NewScanner(r)
+	for scanner.Scan() {
+		if err := scanner.Err(); err != nil {
+			return 0, err
+		}
+		n++
+	}
+	return n, nil
+}
+
+func scanWords(r io.Reader) (n int, err error) {
+	scanner := bufio.NewScanner(r)
+	for scanner.Scan() {
+		n += size(scanner)
+	}
+	return n, nil
+}
+
+func scanPages(r io.Reader) (n int, err error) {
+	scanner := bufio.NewScanner(r)
+	for scanner.Scan() {
+		n += size(scanner)
+	}
+	return n, scanner.Err()
+}
+
+func size(s *bufio.Scanner) int { return len(s.Text()) }
+
+func init() {
+	for _, f := range []func(io.Reader) (int, error){scanLines, scanWords, scanPages} {
+		n, err := f(os.Stdin)
+		println(n, err == nil)
+	}
+}

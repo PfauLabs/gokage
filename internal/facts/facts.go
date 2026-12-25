@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 74
+const Version = 76
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -45,6 +45,8 @@ type Package struct {
 	// Swaps and OpenMaps are about production files, as Bodies and Drops are, so Merge has
 	// nothing to move.
 	Swaps    []Swap
+	Shown    []Shown
+	Relays   []Relay
 	KeyLists []KeyList
 	OpenMaps []OpenMap
 	// Foreign names the functions outside the workspace that Calls refer to, such as
@@ -319,6 +321,8 @@ type Body struct {
 	// NilResults are the places of results that some return statement gives as nil together
 	// with an error.
 	NilResults []int32
+	// Safe lists arguments with which the function gives a nil error, whatever else happens.
+	Safe []SafeArg
 	// Twin: a comment says that the function repeats another one on purpose.
 	Twin bool
 	// Text is the code of a short function in one line, and Doc its doc comment.
@@ -383,6 +387,28 @@ type ForeignCall struct {
 	Line, Column int32
 }
 
+// Shown is a pointer to a number, a text or a bool among the variadic arguments of a call whose
+// format, if there is one, does not ask for the address.
+type Shown struct {
+	From Key
+	// Pos and Code are those of the argument, and Type is what it points to.
+	Pos  Pos
+	Code string
+	Type string
+	// Callee is the full name of the called function, and Func its key if the project declares it.
+	Callee string
+	Func   Key
+	// Explained: a comment stands at the call.
+	Explained bool
+}
+
+// Relay is a function that hands its variadic parameter on, as in `log.Printf(format, args...)`.
+type Relay struct {
+	From   Key
+	Callee string
+	Func   Key
+}
+
 // DropKind says how an error is lost.
 type DropKind uint8
 
@@ -407,7 +433,19 @@ const (
 	Unflushed
 	// Spawned: `go f()`.
 	Spawned
+	// Deferred: `err = f()` in a deferred literal, where err is no result of the function around
+	// it, so that nobody reads it any more. NilUsed is the variable.
+	Deferred
+	// Early: `defer f(err)` before err gets its value. NilUsed is the variable.
+	Early
 )
+
+// SafeArg is a constant for a parameter, the receiver not counted: the function begins with
+// `if p == Value { ... return nil }`, and nothing can fail before that.
+type SafeArg struct {
+	Param int32
+	Value string
+}
 
 // Drop is an error that production code throws away.
 type Drop struct {
@@ -445,9 +483,17 @@ type Drop struct {
 	Hands bool
 	// Fixed: the call has arguments of type string, and all of them are constants.
 	Fixed bool
+	// Outer: a text that the call gets is a variable or a field, and so may come from outside.
+	Outer bool
+	// Inside: the value of a loop is asked for its error or handed on, but only inside of the loop.
+	Inside bool
+	// Shadowed: a result of the function has the name of the variable, and is another one.
+	Shadowed bool
 	// Shown: a later call of the same function gets the same path or file and is checked, or all
 	// callers decode the same data again and check that.
 	Shown bool
 	// Zero: a value is returned beside the nil error, whatever it is.
 	Zero bool
+	// Consts holds the constants among the arguments of a function of the workspace.
+	Consts []SafeArg
 }

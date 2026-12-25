@@ -73,7 +73,8 @@ func reversible(params [2]string) bool {
 		return slices.DeleteFunc(slices.Clone(own), func(w string) bool { return slices.Contains(other, w) })
 	}
 	x, y := only(first, second), only(second, first)
-	short := func(w string) bool { return len(w) == 1 }
+	// Two of a kind: `y.sameAs(y, x)` turns the question of `x.sameAs(x, y)` around.
+	short := func(w string) bool { return len(w) == 1 || w == "other" }
 	if len(x)+len(y) == 0 || slices.ContainsFunc(x, short) || slices.ContainsFunc(y, short) {
 		return true
 	}

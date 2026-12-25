@@ -49,6 +49,8 @@ func (b *builder) drops(s *source) {
 					b.unchecked(s, from, fn, n, n.Call)
 				}
 				b.unflushed(s, from, fn, n, n.Call)
+				b.deferred(s, from, n, bodies[len(bodies)-1], results[len(results)-1])
+				b.early(s, from, n, bodies[len(bodies)-1], results[len(results)-1])
 			case *ast.GoStmt:
 				b.unchecked(s, from, fn, n, n.Call)
 			case *ast.ForStmt:
@@ -65,7 +67,7 @@ func (b *builder) drops(s *source) {
 			for i := range b.out.Drops[known:] {
 				d := &b.out.Drops[known+i]
 				d.CanReturn = slices.ContainsFunc(results, returnsError)
-				if d.Kind == facts.Unasked || d.Kind == facts.PassedOver { // the literal around it has the result
+				if d.Kind == facts.Unasked || d.Kind == facts.PassedOver || d.Kind == facts.Deferred { // the literal around it has the result
 					d.CanReturn = returnsError(results[len(results)-1])
 				}
 				d.Explained = d.Explained || fn.Doc != nil && tolerant.MatchString(fn.Doc.Text()) || s.branchExplained(stack) ||
@@ -161,6 +163,10 @@ func (b *builder) blank(s *source, from facts.Key, fn *ast.FuncDecl, a *ast.Assi
 	d := &b.out.Drops[len(b.out.Drops)-1]
 	d.Checked, d.NilUsed, d.NilAt = checked, nilUsed, int32(nilAt)
 	d.Shown = b.shownLater(fn, a, call)
+	d.Outer = slices.ContainsFunc(call.Args, func(arg ast.Expr) bool {
+		tv := b.Info.Types[arg]
+		return argName(arg) != "" && tv.Value == nil && tv.Type != nil && isString(tv.Type)
+	})
 }
 
 // unchecked: `f()`, `defer f()` and `go f()`. Printing is left out.
@@ -723,6 +729,11 @@ func (b *builder) drop(s *source, kind facts.DropKind, from facts.Key, at, first
 		d.Callee = fn.FullName()
 		if symbol := b.symbol(fn); symbol != "" {
 			d.Callee, d.Func = symbol, b.key(symbol)
+			for i, arg := range call.Args {
+				if value := b.Info.Types[arg].Value; value != nil {
+					d.Consts = append(d.Consts, facts.SafeArg{Param: int32(i), Value: value.ExactString()})
+				}
+			}
 		}
 	}
 	b.out.Drops = append(b.out.Drops, d)

@@ -1,0 +1,80 @@
+A line of zerolog is a chain. Its last call has the error, and the first one the level: a note for
+debugging is no log line for this rule.
+--- go.mod
+go 1.26
++++
+go 1.26
+
+require github.com/rs/zerolog v0.0.0
+
+replace github.com/rs/zerolog => ./deps/zerolog
+--- deps/zerolog/go.mod
++++
+module github.com/rs/zerolog
+
+go 1.24
+--- deps/zerolog/event.go
++++
+// Package zerolog stands for the library.
+package zerolog
+
+// Event is a log line.
+type Event struct{}
+
+// Str adds a text.
+func (e *Event) Str(key, value string) *Event { return e }
+
+// Err adds an error.
+func (e *Event) Err(err error) *Event { return e }
+
+// Msgf writes the line.
+func (e *Event) Msgf(format string, args ...any) {}
+--- deps/zerolog/log/log.go
++++
+// Package log has the global logger.
+package log
+
+import "github.com/rs/zerolog"
+
+// Warn begins a line.
+func Warn() *zerolog.Event { return &zerolog.Event{} }
+
+// Debug begins one for debugging.
+func Debug() *zerolog.Event { return &zerolog.Event{} }
+--- internal/notes/moved.go
++++
+package notes
+
+import (
+	"os"
+
+	"github.com/rs/zerolog/log"
+)
+
+// Move logs a warning and returns the error.
+func Move(from, to string) error {
+	if err := os.Rename(from, to); err != nil {
+		log.Warn().Str("from", from).Msgf("can't move: %v", err)
+		return err
+	}
+	return nil
+}
+
+// Drop leaves a note for debugging.
+func Drop(name string) error {
+	if err := os.Remove(name); err != nil {
+		log.Debug().Str("name", name).Err(err).Msgf("can't drop: %v", err)
+		return err
+	}
+	return nil
+}
+--- main.go
+	if err := run(); err != nil {
++++
+	if err := notes.Move("a", "b"); err != nil {
+		log.Println(err)
+	}
+	if err := notes.Drop("a"); err != nil {
+		log.Println(err)
+	}
+	if err := run(); err != nil {

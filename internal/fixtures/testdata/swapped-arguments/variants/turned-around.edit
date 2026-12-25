@@ -1,0 +1,15 @@
+A question about two pictures can be asked from both sides. `other` only says that there are two;
+with another name the call is reported.
+--- internal/frame/pair.go
++++
+package frame
+
+func fits(picture, other string) bool { return within(other, picture) }
+
+func within(picture, other string) bool { return len(picture) < len(other) }
+
+func covers(picture, board string) bool { return over(board, picture) }
+
+func over(picture, board string) bool { return len(picture) > len(board) }
+
+func init() { println(fits("a", "b"), covers("a", "b")) }

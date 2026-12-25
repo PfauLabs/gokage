@@ -9,6 +9,6 @@ warning[untyped-json]: `settings.Load` decodes into `own`, and the code only rea
    = fix: decode into a struct with these fields, and drop the type assertions
    = legit if: the data comes in several shapes, so that no struct fits all of them; then add `//gokage:ignore untyped-json <reason>`
 
-note: no code of this project uses 4 exported symbols of `example.com/settings`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+note: other modules can import `example.com/settings`, so gokage leaves out 4 findings of unwired-code on exported names, such as `settings.Load`, `settings.Set`, `settings.Own`; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
 
 1 finding in 1 file

@@ -6,7 +6,7 @@ Reports errors that production code loses without a word, where the loss gives a
 
 ## What it catches
 
-- **A loop that nobody asks.** `for rows.Next()` and `for scanner.Scan()` also stop when reading fails. Without a call of `rows.Err()` a part of the data looks like all of it. Any type counts whose loop method stands beside an `Err() error`. The error of `rows.Close()` does not tell: it is nil after a failed loop.
+- **A loop that nobody asks.** `for rows.Next()` and `for scanner.Scan()` also stop when reading fails. Without a call of `rows.Err()` a part of the data looks like all of it. Any type counts whose loop method stands beside an `Err() error`. For `sql.Rows`, `bufio.Scanner` and a few more, a call of `Err()` inside of the loop does not count: a failure ends the loop, so the body never sees it. The error of `rows.Close()` does not tell: it is nil after a failed loop.
 - **A row that is left out.** `if err := rows.Scan(&id); err != nil { continue }` makes the result shorter, and nobody learns about it.
 - **A table that is cut off.** `w.Flush()` of a `csv.Writer` returns nothing. Only `w.Error()` says that the disk was full.
 - **Data that does not decode.** `if err != nil { return nil }` or `return nil, nil` after `json.Unmarshal` and the like, or after a function of the project whose name starts with `decode`, `unmarshal` or `deserialize`. The function has to return other errors: one that never does has made up its mind.
@@ -15,9 +15,11 @@ Reports errors that production code loses without a word, where the loss gives a
 - **A lost write.** `_ = f()`, `f()` or `defer f()`, when a library function changes something that lasts or that others see, such as `os.WriteFile`, `sql.Tx.Commit`, an HTTP request or the `Close` of a zip archive.
 - **A write that everybody else checks.** The same for a function of the project that ends in such a call, a few calls further on. The project has to show that the error matters: at least two other functions look at it and nobody else drops it, or nine of ten calls look at it and there are five of them, or the same function looks at the error of another such call. The finding says how many do.
 - **A nil that is used.** `v, _ := f()`, when `v` is a pointer, an interface or a function that is nil after a failure, and the code goes on to use it: `v.Name`, `v.Close()`, `*v` or `v()`. Unless `v` has a method that accepts nil, the program panics there.
+- **An error that comes too late.** `defer func() { err = f.Close() }()`, when `err` is a variable of the function. The results are given away before the deferred function runs, so only a named result can still take the error. A declaration with `:=` in a block often hides the result of the same name.
+- **An error that is passed too early.** `defer done(err)` reads `err` where it stands. If the code assigns to it later, `done` always gets the old value.
 - `if err != nil {}`.
 
-All but the last count only inside of a function that returns an error, and so could pass this one on. A write that everybody else checks counts elsewhere too, if the code has not even written `_ =`, or if the name of the function starts with a word such as `save`, `store`, `set` or `update`: a handler can still tell the user.
+All but the last two count only inside of a function that returns an error, and so could pass this one on. A nil that is used counts elsewhere too, if a library function has parsed a text from a variable or a field, such as an address from the configuration: the program panics there. A write that everybody else checks counts elsewhere too, if the code has not even written `_ =`, or if the name of the function starts with a word such as `save`, `store`, `set` or `update`: a handler can still tell the user.
 
 For a nil that is used gokage reads the functions of the project: one of their `return` statements has to give a literal `nil` together with an error. The standard library is taken to keep that custom.
 
@@ -73,7 +75,8 @@ if err := json.Unmarshal(data, &tags); err != nil {
 - **Constant arguments** of a library function, as in `url.Parse("https://example.com")`.
 - **A new value on one path only.** Any assignment to the variable ends the search, also one inside of an `if`.
 - **Harmless errors.** Closing, removing and printing, writes to a `strings.Builder` or a hash, and more. `os.Chmod` is not in the list of writes. The lists are in [`models/`](../../models). A project adds its own functions in [gokage.toml](../configuration.md#models). What a `Close` method of the project does is read, not assumed.
-- **Functions that never fail.** A function of the project whose every `return` gives a nil error, or the error of another such function, is not worth a check.
+- **Functions that never fail.** A function of the project whose every `return` gives a nil error, or the error of another such function, is not worth a check. The same goes for a call with a constant for which the function returns nil before anything can fail, as in `if id == NoID { return background, nil }`.
+- **Deferred assignments that somebody reads**: the rest of the deferred function, such as a line that logs the error, or another function literal.
 - **Tests, packages for tests, generated files and [code of others](../rules.md#files-without-findings).**
 - **Callbacks that walk through files.** In them, `return nil` means to go on with the next file.
 - **Comments a little further away.** The doc comment of the function counts when it promises to go on, with words like "ignores", "best effort" or "falls back", for a row that is left out "skipped", or for a decoder "malformed" or "corrupt". So does a comment about failure above an `if` around the statement.

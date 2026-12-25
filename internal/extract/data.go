@@ -13,7 +13,7 @@ import (
 )
 
 // data writes down how the functions of a production file move data: which arguments seem to be
-// in the wrong place, and which maps stand for a type.
+// in the wrong place, which pointers may be printed, and which maps stand for a type.
 func (b *builder) data(s *source) {
 	for _, d := range s.ast.Decls {
 		if d, ok := d.(*ast.GenDecl); ok {
@@ -25,6 +25,7 @@ func (b *builder) data(s *source) {
 		}
 		from := b.key(b.symbol(b.Info.Defs[fn.Name]))
 		b.swaps(s, fn, from)
+		b.shown(s, fn, from)
 		b.openMaps(fn, from)
 	}
 }

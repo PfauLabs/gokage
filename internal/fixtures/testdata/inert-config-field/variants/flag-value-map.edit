@@ -1,0 +1,24 @@
+A map with a Set method is a flag.Value without a pointer, and the code reads it by its name. The
+flag beside it has no reader.
+--- cmd/relayctl/names.go
++++
+package main
+
+import "flag"
+
+type nameSet map[string]bool
+
+func (s nameSet) String() string { return "" }
+
+func (s nameSet) Set(name string) error { s[name] = true; return nil }
+
+var allowed = nameSet{}
+
+func init() {
+	flag.Var(allowed, "allowed", "names that may pass")
+	flag.Bool("strict", false, "refuse all others")
+}
+
+func mayPass(name string) bool { return allowed[name] }
+
+func init() { println(mayPass("a")) }
