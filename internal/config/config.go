@@ -11,6 +11,7 @@ import (
 	"github.com/BurntSushi/toml"
 
 	"github.com/PfauLabs/gokage/internal/rule"
+	"github.com/PfauLabs/gokage/models"
 )
 
 // FileName is the name of the configuration file at the root of the module or workspace.
@@ -33,8 +34,8 @@ type Config struct {
 	Public    Public
 	// Tags are build tags.
 	Tags []string
-	// Models is the `[models]` table as it stands in the file.
-	Models map[string]any
+	// Models is the `[models]` table.
+	Models models.Models
 
 	enabled      map[*rule.Rule]bool
 	ruleExcludes map[*rule.Rule]Globs
@@ -103,13 +104,14 @@ func (c *Config) parse(text string) error {
 			return err
 		}
 	}
-	if models, ok := top["models"]; ok {
-		set := setter(func(value any) (err error) {
-			c.Models, err = table(value)
+	if own, ok := top["models"]; ok {
+		if err := md.PrimitiveDecode(own, &c.Models); err != nil {
 			return err
-		})
-		if err := md.PrimitiveDecode(models, set); err != nil {
-			return err
+		}
+		for _, key := range md.Undecoded() {
+			if key[0] == "models" {
+				return fmt.Errorf("unknown key `%s`", key)
+			}
 		}
 	}
 	if c.Profiles != nil && c.Only != nil {
@@ -139,7 +141,7 @@ func (c *Config) set(key toml.Key, value any) (err error) {
 	case "tags":
 		c.Tags, err = list(value)
 	case "api", "rules":
-		_, err = table(value)
+		err = table(value)
 	case "api.public":
 		c.Public, err = public(value)
 	default:
@@ -155,7 +157,7 @@ func (c *Config) setRule(key toml.Key, value any) error {
 	}
 	switch {
 	case len(key) == 2:
-		_, err = table(value)
+		err = table(value)
 	case len(key) == 3 && key[2] == "enabled":
 		on, ok := value.(bool)
 		if !ok {
@@ -170,12 +172,11 @@ func (c *Config) setRule(key toml.Key, value any) error {
 	return err
 }
 
-func table(value any) (map[string]any, error) {
-	t, ok := value.(map[string]any)
-	if !ok {
-		return nil, errors.New("expected a table")
+func table(value any) error {
+	if _, ok := value.(map[string]any); !ok {
+		return errors.New("expected a table")
 	}
-	return t, nil
+	return nil
 }
 
 func list(value any) ([]string, error) {

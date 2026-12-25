@@ -116,8 +116,8 @@ type Comment struct {
 	Text         string
 	// Alone: no code stands before the comment on its line.
 	Alone bool
-	// From and To are the lines the comment speaks for: a whole declaration when it belongs to
-	// a doc comment, else one line of code.
+	// From and To are the lines that a comment alone on its line speaks for: a whole declaration
+	// when it belongs to a doc comment, else the next line of code. Both are 0 if there is none.
 	From, To int
 }
 

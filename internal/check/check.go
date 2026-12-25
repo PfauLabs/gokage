@@ -3,11 +3,8 @@
 package check
 
 import (
-	"bytes"
 	"fmt"
 	"slices"
-
-	"github.com/BurntSushi/toml"
 
 	"github.com/PfauLabs/gokage/internal/config"
 	"github.com/PfauLabs/gokage/internal/diag"
@@ -23,17 +20,17 @@ import (
 // Run checks the module or workspace around dir. Tags given here replace those of the
 // configuration file.
 func Run(dir string, selection config.Selection, tags []string) (*diag.Report, error) {
-	r, _, err := RunOverlay(dir, selection, tags, nil)
+	project, err := load.Open(dir)
+	if err != nil {
+		return nil, err
+	}
+	r, _, err := RunOverlay(project, selection, tags, nil)
 	return r, err
 }
 
 // RunOverlay checks the project as it would be with other contents of some files.
-func RunOverlay(dir string, selection config.Selection, tags []string, overlay load.Overlay) (*diag.Report, *load.Result, error) {
-	root, err := load.Root(dir)
-	if err != nil {
-		return nil, nil, err
-	}
-	conf, err := config.Load(root)
+func RunOverlay(project *load.Project, selection config.Selection, tags []string, overlay load.Overlay) (*diag.Report, *load.Result, error) {
+	conf, err := config.Load(project.Root)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -41,14 +38,14 @@ func RunOverlay(dir string, selection config.Selection, tags []string, overlay l
 	if err != nil {
 		return nil, nil, err
 	}
-	known, err := decodeModels(conf.Models)
+	known, err := models.Load(conf.Models)
 	if err != nil {
 		return nil, nil, err
 	}
 	if len(tags) == 0 {
 		tags = conf.Tags
 	}
-	res, err := load.Load(dir, tags, overlay)
+	res, err := project.Load(tags, overlay)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -76,25 +73,6 @@ func RunOverlay(dir string, selection config.Selection, tags []string, overlay l
 	return r, res, nil
 }
 
-// decodeModels turns the `[models]` table of the configuration into models.
-func decodeModels(raw map[string]any) (*models.Models, error) {
-	var own models.Models
-	if len(raw) > 0 {
-		var buf bytes.Buffer
-		if err := toml.NewEncoder(&buf).Encode(raw); err != nil {
-			return nil, fmt.Errorf("%s: [models]: %w", config.FileName, err)
-		}
-		meta, err := toml.Decode(buf.String(), &own)
-		if err != nil {
-			return nil, fmt.Errorf("%s: [models]: %w", config.FileName, err)
-		}
-		if unknown := meta.Undecoded(); len(unknown) > 0 {
-			return nil, fmt.Errorf("%s: unknown key `models.%s`", config.FileName, unknown[0])
-		}
-	}
-	return models.Load(own)
-}
-
 func comments(p *facts.Program, conf *config.Config) []suppress.Comment {
 	var out []suppress.Comment
 	for _, pkg := range p.Packages {
@@ -103,7 +81,7 @@ func comments(p *facts.Program, conf *config.Config) []suppress.Comment {
 				continue
 			}
 			for _, c := range f.Comments {
-				out = append(out, suppress.Comment{File: f.Path, Line: c.Line, Column: c.Column, Text: c.Text, Alone: c.Alone, From: c.From, To: c.To})
+				out = append(out, suppress.Comment{File: f.Path, Comment: c})
 			}
 		}
 	}

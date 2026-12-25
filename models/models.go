@@ -7,7 +7,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
-	"maps"
+	"reflect"
 	"strings"
 
 	"github.com/BurntSushi/toml"
@@ -148,52 +148,31 @@ func Load(project Models) (*Models, error) {
 		if _, err := toml.DecodeFS(builtin, name, &m); err != nil {
 			return nil, fmt.Errorf("built-in model %s: %w", name, err)
 		}
-		all.add(&m)
+		merge(reflect.ValueOf(all).Elem(), reflect.ValueOf(m))
 	}
-	all.add(&project)
+	merge(reflect.ValueOf(all).Elem(), reflect.ValueOf(project))
 	return all, nil
 }
 
-func (m *Models) add(o *Models) {
-	m.Errors.Harmless = append(m.Errors.Harmless, o.Errors.Harmless...)
-	m.Errors.Serious = append(m.Errors.Serious, o.Errors.Serious...)
-	m.Errors.Decoders = append(m.Errors.Decoders, o.Errors.Decoders...)
-	m.Errors.Rows = append(m.Errors.Rows, o.Errors.Rows...)
-	m.Errors.Single = append(m.Errors.Single, o.Errors.Single...)
-	m.Errors.Prepares = append(m.Errors.Prepares, o.Errors.Prepares...)
-	m.Errors.Wrappers = append(m.Errors.Wrappers, o.Errors.Wrappers...)
-	m.Errors.Returns = append(m.Errors.Returns, o.Errors.Returns...)
-	if m.Errors.Same == nil {
-		m.Errors.Same = map[string]string{}
+// merge adds the lists and maps of one Models to those of another.
+func merge(to, from reflect.Value) {
+	switch to.Kind() {
+	case reflect.Struct:
+		for i := range to.NumField() {
+			merge(to.Field(i), from.Field(i))
+		}
+	case reflect.Slice:
+		to.Set(reflect.AppendSlice(to, from))
+	case reflect.Map:
+		if to.IsNil() {
+			to.Set(reflect.MakeMap(to.Type()))
+		}
+		for entry := from.MapRange(); entry.Next(); {
+			to.SetMapIndex(entry.Key(), entry.Value())
+		}
+	default:
+		panic("models: cannot merge a " + to.Kind().String())
 	}
-	maps.Copy(m.Errors.Same, o.Errors.Same)
-	m.Logging.Loggers = append(m.Logging.Loggers, o.Logging.Loggers...)
-	m.Logging.Exits = append(m.Logging.Exits, o.Logging.Exits...)
-	m.Logging.Writers = append(m.Logging.Writers, o.Logging.Writers...)
-	m.Config.Decoders = append(m.Config.Decoders, o.Config.Decoders...)
-	m.Config.Formats = append(m.Config.Formats, o.Config.Formats...)
-	m.Config.Documents = append(m.Config.Documents, o.Config.Documents...)
-	m.Config.Strict = append(m.Config.Strict, o.Config.Strict...)
-	m.Config.Encoders = append(m.Config.Encoders, o.Config.Encoders...)
-	m.Config.Flags = append(m.Config.Flags, o.Config.Flags...)
-	m.Config.Lookups = append(m.Config.Lookups, o.Config.Lookups...)
-	m.Config.Named = append(m.Config.Named, o.Config.Named...)
-	m.Config.Sweeps = append(m.Config.Sweeps, o.Config.Sweeps...)
-	m.Config.Settings = append(m.Config.Settings, o.Config.Settings...)
-	m.Config.SettingLookups = append(m.Config.SettingLookups, o.Config.SettingLookups...)
-	m.Config.SettingSweeps = append(m.Config.SettingSweeps, o.Config.SettingSweeps...)
-	m.Config.Values = append(m.Config.Values, o.Config.Values...)
-	m.Config.Builtin = append(m.Config.Builtin, o.Config.Builtin...)
-	m.Config.Commands = append(m.Config.Commands, o.Config.Commands...)
-	m.Config.Deprecations = append(m.Config.Deprecations, o.Config.Deprecations...)
-	m.Tests.Neutral = append(m.Tests.Neutral, o.Tests.Neutral...)
-	m.Tests.Outside = append(m.Tests.Outside, o.Tests.Outside...)
-	m.Tests.Registers = append(m.Tests.Registers, o.Tests.Registers...)
-	m.Values.Carriers = append(m.Values.Carriers, o.Values.Carriers...)
-	m.Values.Messages = append(m.Values.Messages, o.Values.Messages...)
-	m.Decoding.Maps = append(m.Decoding.Maps, o.Decoding.Maps...)
-	m.Stdlib.Exact = append(m.Stdlib.Exact, o.Stdlib.Exact...)
-	m.Stdlib.Helpers = append(m.Stdlib.Helpers, o.Stdlib.Helpers...)
 }
 
 // Match tells whether one of the patterns names the function.

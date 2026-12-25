@@ -211,21 +211,22 @@ func interfaceMethods(file *ast.File, report func([]facts.MethodShape)) {
 	})
 }
 
-// extract fills the gaps in out with the facts of the units, and stores them.
-func (c *checker) extract(units []*listed, out []*facts.Package) error {
-	var missing []int
-	for i := range units {
-		if out[i] == nil {
-			missing = append(missing, i)
-		}
-	}
+// extract gives the facts of the units, from the cache or else from the source.
+func (c *checker) extract(units []*listed) ([]*facts.Package, error) {
+	out := make([]*facts.Package, len(units))
 	var mu sync.Mutex
 	var broken []string
 	var failed error
-	forEach(missing, func(i int) {
+	forEach(indexes(units), func(i int) {
+		key := c.p.keys[units[i].ImportPath]
+		var known facts.Package
+		if c.p.store.get(key, &known) {
+			out[i] = &known
+			return
+		}
 		f, msgs, err := c.unit(units[i])
 		if err == nil && len(msgs) == 0 && !c.moved.Load() {
-			err = c.p.store.put(c.p.keys[units[i].ImportPath], f)
+			err = c.p.store.put(key, f)
 		}
 		out[i] = f
 		mu.Lock()
@@ -235,9 +236,9 @@ func (c *checker) extract(units []*listed, out []*facts.Package) error {
 	})
 	if len(broken) > 0 {
 		slices.Sort(broken)
-		return &BuildError{Messages: slices.Compact(broken)}
+		return nil, &BuildError{Messages: slices.Compact(broken)}
 	}
-	return failed
+	return out, failed
 }
 
 // unit checks one package with its function bodies and tests, and extracts its facts.

@@ -47,21 +47,21 @@ type Outcome struct {
 
 // Run fixes what can be fixed in the project around o.Dir.
 func Run(o Options) (*Outcome, error) {
-	root, err := load.Root(o.Dir)
+	project, err := load.Open(o.Dir)
 	if err != nil {
 		return nil, err
 	}
 	if !o.DryRun && !o.AllowDirty {
-		if err := requireClean(root); err != nil {
+		if err := requireClean(project.Root); err != nil {
 			return nil, err
 		}
 	}
-	f := &fixer{Options: o, root: root, before: map[string][]byte{}, now: load.Overlay{}}
+	f := &fixer{Options: o, project: project, before: map[string][]byte{}, now: load.Overlay{}}
 	out := &Outcome{}
 	// Code that dies with the code just deleted is found in the next round. Every round but the
 	// last deletes something, so there is an end.
 	for {
-		r, res, err := check.RunOverlay(o.Dir, o.Rules, o.Tags, f.now)
+		r, res, err := check.RunOverlay(project, o.Rules, o.Tags, f.now)
 		if err != nil {
 			return nil, err
 		}
@@ -92,7 +92,7 @@ func Run(o Options) (*Outcome, error) {
 		return nil, fmt.Errorf("nothing was changed, because the project does not build with the fixes: %w", err)
 	}
 	for name := range f.now {
-		rel, err := filepath.Rel(root, name)
+		rel, err := filepath.Rel(project.Root, name)
 		if err != nil {
 			return nil, fmt.Errorf("fix %s: %w", name, err)
 		}
@@ -107,7 +107,7 @@ func Run(o Options) (*Outcome, error) {
 
 type fixer struct {
 	Options
-	root string
+	project *load.Project
 	// before holds the files as they were read, now as they shall be.
 	before map[string][]byte
 	now    load.Overlay
@@ -122,7 +122,7 @@ func (f *fixer) attempt(kept, todo []*diag.Finding) ([]*diag.Finding, load.Overl
 	if err != nil || len(todo) == 0 {
 		return kept, next, err
 	}
-	_, err = load.Load(f.Dir, f.Tags, next)
+	_, err = f.project.Load(f.Tags, next)
 	var broken *load.BuildError
 	switch {
 	case err == nil:
@@ -145,7 +145,7 @@ func (f *fixer) apply(todo []*diag.Finding) (load.Overlay, error) {
 	edits := map[string][]diag.Edit{}
 	for _, x := range todo {
 		for _, e := range x.Edits {
-			name := filepath.Join(f.root, filepath.FromSlash(e.File))
+			name := filepath.Join(f.project.Root, filepath.FromSlash(e.File))
 			edits[name] = append(edits[name], e)
 		}
 	}
@@ -209,9 +209,7 @@ func (f *fixer) dropImports(before, after []byte) []byte {
 			spec := spec.(*ast.ImportSpec)
 			name := f.importName(spec)
 			embeds := name == "_" && spec.Path.Value == `"embed"` && bytes.Contains(before, embedDirective) && !bytes.Contains(after, embedDirective)
-			if embeds {
-				is[name], was[name] = false, true
-			} else if name == "_" || name == "." || is[name] || !was[name] {
+			if !embeds && (name == "_" || name == "." || is[name] || !was[name]) {
 				continue
 			}
 			gone++
@@ -300,7 +298,7 @@ func (f *fixer) build() error {
 	if err := os.WriteFile(file, overlay, 0o600); err != nil {
 		return fmt.Errorf("fix: %w", err)
 	}
-	return load.Compile(f.Dir, f.Tags, file)
+	return f.project.Compile(f.Tags, file)
 }
 
 // write replaces the files, if nobody changed them in the meantime.

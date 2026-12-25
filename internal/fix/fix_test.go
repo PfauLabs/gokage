@@ -197,34 +197,9 @@ func TestDirtyTreeIsRefused(t *testing.T) {
 	})
 }
 
-// TestBrokenFixIsDropped has a function that shares its line with another one. Deleting it
-// leaves a semicolon that Go does not accept.
-func TestBrokenFixIsDropped(t *testing.T) {
-	dir := repository(t, files{
-		"0.go":    "package main\n\nfunc one() {}; func two() {}\n",
-		"main.go": "package main\n\nfunc main() { two() }\n",
-		"a.go":    "package main\n\nfunc first() {}\n\nvar kept = 1\n\nfunc init() { println(kept) }\n",
-		"b.go":    "package main\n\nfunc second() {}\n\nfunc third() {}\n\nfunc init() {}\n",
-	})
-	out := mustRun(t, options(dir))
-	want := []string{"`main.first` is never used", "`main.second` is never used", "`main.third` is never used"}
-	if got := messages(out); !slices.Equal(got, want) {
-		t.Errorf("fixed %q, want %q", got, want)
-	}
-	// The finding comes first, so there is a round after it has failed.
-	if out.Failed != 1 || out.Left != 0 {
-		t.Errorf("%d fixes failed and %d are left, want 1 and 0", out.Failed, out.Left)
-	}
-	if !slices.Equal(out.Files, []string{"a.go", "b.go"}) {
-		t.Errorf("changed %q", out.Files)
-	}
-	if got := read(t, dir, "0.go"); !strings.Contains(got, "func one() {}; func two() {}") {
-		t.Errorf("0.go is now\n%s", got)
-	}
-}
-
 // TestTwoBrokenFixesAmongMany has more to fix than one try can do: two fixes do not compile, all
-// others do, and some are found only after the first round.
+// others do, and some are found only after the first round. The two are functions that share
+// their line with another one: deleting them leaves a semicolon that Go does not accept.
 func TestTwoBrokenFixesAmongMany(t *testing.T) {
 	const shared = "package main\n\nfunc one() {}; func two() {}\n"
 	f := files{
