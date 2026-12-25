@@ -43,6 +43,7 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 
 | Rule | Proof | False positives come from | Existing | Facts |
 |---|---|---|---|---|
+| `inconsistent-error` | `f()` or `_ = f()` for a function that writes, when other calls look at its error | State that is written again, functions that log the error themselves | None | cfg args ref |
 | `error-source-erasure` | `%v` or `err.Error()`, and a caller up the stack uses `errors.Is`/`As` | Text for a user, boundary that hides the cause | `errorlint` flags every `%v` | err args ref |
 | `stringly-matched-error` | Text of an error from our own code is searched | Errors of other programs | None | err ref |
 | `log-and-return` | The same error is logged at two levels of one call chain | Different audiences (metrics, audit) | `deslop`, mostly wrong | err ref |
@@ -125,4 +126,4 @@ Five rules were planned: `tangle`, `init-side-effect`, `field-leak`, `wide-direc
 | `canceled-context` | The context of an `errgroup` used after `Wait`, which cancels it. 1 real finding in clickhouse-backup; the others in 48 repositories only recorded a trace with it or used it before |
 | `partial-copy` | `T{A: x.A, B: x.B}` with an x of the same type that leaves fields out. 107 in 48 repositories, and those looked at left them out on purpose |
 
-That leaves 20 rules: 5, 3, 5, 5 and 2 in waves 1 to 5.
+That leaves 21 rules: 5, 4, 5, 5 and 2 in waves 1 to 5.

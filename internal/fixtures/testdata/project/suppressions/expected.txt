@@ -1,10 +1,10 @@
-warning[silent-error]: `main.migrate` drops the error of `os.Mkdir`
+warning[silent-error]: `main.migrate` drops the error of `os.Truncate`
   --> legacy.go:12:2
    |
-12 |     _ = os.Mkdir(oldPath(), 0o700)
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = evidence: `_ = os.Mkdir(oldPath(), 0o700)` assigns the error to `_`
-   = fix: in `main.migrate`, return or handle the error of `os.Mkdir`, or say in a comment why it does not matter
+12 |     _ = os.Truncate(oldPath(), 0)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Truncate(oldPath(), 0)` assigns the error to `_`
+   = fix: in `main.migrate`, return or handle the error of `os.Truncate`, or say in a comment why it does not matter
    = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
 warning[silent-error]: `main.backup` drops the error of `os.Truncate`
@@ -25,13 +25,13 @@ warning[silent-error]: `main.backup` drops the error of `os.Symlink`
    = fix: in `main.backup`, return or handle the error of `os.Symlink`, or say in a comment why it does not matter
    = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
-warning[silent-error]: `main.backup` drops the error of `os.Mkdir`
+warning[silent-error]: `main.backup` drops the error of `os.Link`
   --> main.go:25:2
    |
-25 |     _ = os.Mkdir("tmp", 0o700)
+25 |     _ = os.Link("tmp", "temp")
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = evidence: `_ = os.Mkdir("tmp", 0o700)` assigns the error to `_`
-   = fix: in `main.backup`, return or handle the error of `os.Mkdir`, or say in a comment why it does not matter
+   = evidence: `_ = os.Link("tmp", "temp")` assigns the error to `_`
+   = fix: in `main.backup`, return or handle the error of `os.Link`, or say in a comment why it does not matter
    = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
 warning[silent-error]: `main.purge` drops the error of `os.Rename`

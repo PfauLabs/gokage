@@ -88,7 +88,7 @@ warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keep
 
 </details>
 
-### 20 rules
+### 21 rules
 
 Nine rules run by default across `slop` and `architecture`, and eleven stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
@@ -105,7 +105,7 @@ Nine rules run by default across `slop` and `architecture`, and eleven stay in `
 | [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
 
 <details>
-<summary><b>11 experimental rules</b></summary>
+<summary><b>12 experimental rules</b></summary>
 
 <br>
 
@@ -119,6 +119,7 @@ Nine rules run by default across `slop` and `architecture`, and eleven stay in `
 | [`untyped-json`](docs/rules/untyped-json.md) | Decoded data in a `map[string]any` that the code reads by fixed keys |
 | [`assertless-test`](docs/rules/assertless-test.md) | Tests that can only fail by panicking |
 | [`silent-error`](docs/rules/silent-error.md) | Errors dropped without being returned, handled or explained |
+| [`inconsistent-error`](docs/rules/inconsistent-error.md) | Errors that one place drops and other places look at |
 | [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |
 | [`stringly-matched-error`](docs/rules/stringly-matched-error.md) | Code that searches the text of the project's own errors, as in `strings.Contains(err.Error(), ...)` |
 | [`log-and-return`](docs/rules/log-and-return.md) | Errors logged and returned, then logged again by a caller |

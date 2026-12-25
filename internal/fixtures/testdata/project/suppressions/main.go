@@ -22,7 +22,7 @@ func backup() error {
 	_ = os.Symlink("log", "last")
 
 	// gokage:ignore silent-error a space after the slashes makes it an ordinary comment
-	_ = os.Mkdir("tmp", 0o700)
+	_ = os.Link("tmp", "temp")
 
 	//gokage:ignore silent-error nothing is wrong here any more
 	println("done")

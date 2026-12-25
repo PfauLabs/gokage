@@ -7,13 +7,13 @@ error[unwired-code]: `audit.Unused` is never used
    = fix: delete `audit.Unused`; or call it from production code
    = legit if: `audit.Unused` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
 
-warning[silent-error]: `cmd/probe.probe` drops the error of `os.Mkdir`
+warning[silent-error]: `cmd/probe.probe` drops the error of `os.Truncate`
   --> cmd/probe/main.go:9:2
    |
- 9 |     _ = os.Mkdir("probe", 0o700)
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = evidence: `_ = os.Mkdir("probe", 0o700)` assigns the error to `_`
-   = fix: in `cmd/probe.probe`, return or handle the error of `os.Mkdir`, or say in a comment why it does not matter
+ 9 |     _ = os.Truncate("probe", 0)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Truncate("probe", 0)` assigns the error to `_`
+   = fix: in `cmd/probe.probe`, return or handle the error of `os.Truncate`, or say in a comment why it does not matter
    = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
 warning[inert-config-field]: configuration field `main.limits.Burst` is filled in but never read

@@ -9,6 +9,6 @@ func oldFormat() string { return "v1" }
 func oldPath() string { return "/var/backup" }
 
 func migrate() error {
-	_ = os.Mkdir(oldPath(), 0o700)
+	_ = os.Truncate(oldPath(), 0)
 	return os.Remove(oldPath() + "/v0")
 }

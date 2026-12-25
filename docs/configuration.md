@@ -92,9 +92,14 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 |---|---|
 | `errors.harmless` | Functions whose error may be dropped |
 | `errors.serious` | Functions that change something that lasts, so that even `_ = f()` needs a reason |
-| `errors.decoders` | Functions that read data in a format and fail when it is damaged |
-| `errors.rows` | Functions that read one row of the answer of a database |
+| `errors.decoders` | Functions that read data, and fail when it is damaged or cannot be got |
 | `errors.ends` | `Err` methods of values whose loop method gives false after a failure, so that a question inside of the loop comes too soon |
+| `errors.seldom` | Those of `errors.ends` that read files and pipes, which fail seldom |
+| `errors.visible` | Functions that change something as well, but whose failure mostly shows up soon, such as `os.MkdirAll` |
+| `errors.finishes` | Those of `errors.serious` that write the end of something when it is closed |
+| `errors.holders` | Functions that return a value with the error in its field `Error`, as those of gorm that write |
+| `errors.lists` | The same for functions that read rows; they count where the code works on the rows |
+| `errors.counts` | The same for functions that read a number or a few values; they count where the code decides by them |
 | `errors.single` | Functions that read the only row of an answer, and fail when there is none |
 | `errors.prepares` | Those of `errors.serious` whose failure makes a later call with the same path or file fail too |
 | `errors.wrappers` | Functions that return an error which holds the one they get |
