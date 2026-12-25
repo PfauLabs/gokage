@@ -1,0 +1,14 @@
+A file can say that it holds stand-ins, too.
+--- internal/cart/stubs.go
++++
+package cart
+
+// Three is a cart with three teas.
+func Three() int { return Size(&Cart{items: map[string]int{"tea": 3}}) }
+--- internal/cart/stubs_test.go
++++
+package cart
+
+import "testing"
+
+func TestThree(t *testing.T) { t.Log(Three()) }

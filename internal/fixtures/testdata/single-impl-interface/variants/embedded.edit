@@ -1,0 +1,16 @@
+Another interface embeds it.
+--- internal/store/store.go
+// Disk is the only one.
++++
+// Archive is a storage that can shrink.
+type Archive interface {
+	Storage
+	Pack()
+}
+
+func init() {
+	var a Archive
+	println(a == nil)
+}
+
+// Disk is the only one.

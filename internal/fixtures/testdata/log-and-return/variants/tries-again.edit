@@ -1,0 +1,68 @@
+A loop that tries again after a failure logs each try, and the caller logs only that all have failed.
+A caller that logs in the loop repeats every line, and a loop that gives up at once tries nothing
+again.
+--- main.go
+	if err := notes.Quiet(); err != nil {
+		panic(err)
+	}
++++
+	if err := retry(); err != nil {
+		log.Fatalf("gave up: %v", err)
+	}
+	for _, name := range []string{"a", "b"} {
+		if err := notes.Pull(name); err != nil {
+			log.Printf("pull %s: %v", name, err)
+		}
+	}
+	if err := all(); err != nil {
+		log.Fatalf("all: %v", err)
+	}
+--- main.go
+func run() error {
++++
+func retry() error {
+	var last error
+	for range 3 {
+		if last = notes.Quiet(); last == nil {
+			return nil
+		}
+	}
+	return last
+}
+
+func all() error {
+	for _, name := range []string{"a", "b"} {
+		if err := notes.Push(name); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func run() error {
+--- internal/notes/remote.go
++++
+package notes
+
+import (
+	"log/slog"
+	"os"
+)
+
+// Pull logs its error.
+func Pull(name string) error {
+	if err := os.Chdir(name); err != nil {
+		slog.Error("pull", "err", err)
+		return err
+	}
+	return nil
+}
+
+// Push logs its error.
+func Push(name string) error {
+	if err := os.Mkdir(name, 0o755); err != nil {
+		slog.Error("push", "err", err)
+		return err
+	}
+	return nil
+}

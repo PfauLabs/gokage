@@ -1,0 +1,36 @@
+Server and Metrics are two parts of one file. That both have a port and a switch does not make
+them the same data.
+--- internal/stats/parts.go
++++
+package stats
+
+import "encoding/json"
+
+// SplitConfig has two parts.
+type SplitConfig struct {
+	Server  Server  `json:"server"`
+	Metrics Metrics `json:"metrics"`
+}
+
+// Server is read.
+type Server struct {
+	Listen int  `json:"listen"`
+	On     bool `json:"on"`
+}
+
+// Metrics is read in part.
+type Metrics struct {
+	Target string `json:"target"`
+	Listen int    `json:"listen"`
+	On     bool   `json:"on"`
+}
+
+func parts(data []byte) (string, int, bool) {
+	var c SplitConfig
+	if err := json.Unmarshal(data, &c); err != nil {
+		return "", 0, false
+	}
+	return c.Metrics.Target, c.Server.Listen, c.Server.On
+}
+
+func init() { println(parts([]byte("{}"))) }

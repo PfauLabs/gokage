@@ -1,0 +1,9 @@
+The helper decides whether to skip.
+--- internal/lines/lines_test.go
+	t.Skip("not yet")
+
++++
+	if testing.Short() {
+		t.Skip("takes long")
+	}
+

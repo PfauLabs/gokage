@@ -1,0 +1,38 @@
+Both gives two errors and keeps the text of the first. main asks for one behind the second, which
+arrives, and for one behind the first of Pair, which does not.
+--- internal/notes/both.go
++++
+package notes
+
+import (
+	"fmt"
+
+	"example.com/notes/internal/store"
+)
+
+// Both looks for two notes.
+func Both(a, b string) (first, second error) {
+	if _, err := store.Get(a); err != nil {
+		first = fmt.Errorf("first: %v", err)
+	}
+	_, second = store.Get(b)
+	return first, second
+}
+
+// Pair does the same.
+func Pair(a, b string) (first, second error) {
+	if _, err := store.Get(a); err != nil {
+		first = fmt.Errorf("first: %v", err)
+	}
+	_, second = store.Get(b)
+	return first, second
+}
+--- main.go
+	if _, err := notes.Find("milk"); errors.Is(err, store.ErrMissing) {
++++
+	_, b := notes.Both("a", "b")
+	c, _ := notes.Pair("c", "d")
+	if errors.Is(b, store.ErrMissing) || errors.Is(c, store.ErrMissing) {
+		os.Exit(3)
+	}
+	if _, err := notes.Find("milk"); errors.Is(err, store.ErrMissing) {

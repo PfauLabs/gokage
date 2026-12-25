@@ -1,0 +1,1 @@
++ warning[stdlib-reimplementation]: `internal/shop.Share` does what `slices.Contains(shares, strconv.Itoa(all-rooms))` does

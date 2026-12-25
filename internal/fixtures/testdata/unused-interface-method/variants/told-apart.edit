@@ -1,0 +1,8 @@
+Code asks whether a value is a Queue, so all its methods tell types apart.
+--- internal/jobs/jobs.go
+	for _, name := range names {
++++
+	if _, ok := any(names).(queue.Queue); ok {
+		return nil
+	}
+	for _, name := range names {

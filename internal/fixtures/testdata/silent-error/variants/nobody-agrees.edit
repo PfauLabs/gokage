@@ -1,0 +1,11 @@
+When a second place drops the error too, nothing says that it matters here.
+--- main.go
+	if err := store.Seed("notes"); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+	}
++++
+	if err := store.Seed("notes"); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+	}
+	var s store.Store
+	_ = s.Add("tea")

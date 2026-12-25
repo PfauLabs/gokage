@@ -1,0 +1,122 @@
+# Rule plan
+
+Status: stage 1, 2026-12-25. This page decides which rules get built, in which order, and what each needs from the extraction. It started from a draft of 54 rules.
+
+A rule is taken only if it needs the whole program or is clearly more precise than what exists. "Existing" sums up runs of golangci-lint, staticcheck, deadcode, unparam, dupl, nilaway, deslop and go-lint on crush, cli and beads.
+
+## How a rule ships
+
+1. It starts in `experimental`, which runs only on request.
+2. It moves to `slop` (errors) or `architecture` (warnings) at a precision of 0.80 on 30 or more labelled findings, with some from repositories it was not tuned on.
+3. The labels live in `scripts/corpus`. A test fails when a rule outside `experimental` has no passing row.
+
+## Facts
+
+| Short name | Fact |
+|---|---|
+| decl | Declarations with position, extent, signature, export status |
+| ref | Resolved references: from, to, access (read, write, call, address, type) |
+| conv | Concrete type converted to an interface, and which types are reachable from it |
+| mset | Method sets and interface methods by name and signature |
+| ifaces | Interface methods found anywhere in the source of dependencies |
+| tag | Struct tags; which types reach a decoder or an encoder |
+| body | Normalized body: hash, size, and the statements with their names and literals |
+| err | Fate of every error result: returned, wrapped, logged, compared, dropped |
+| args | Origin of every argument: constant, parameter, name, static type |
+| flow | Functions and concrete types that flow into parameters, fields, variables, results |
+| cfg | Order inside a function: loops, guards, what a branch returns (SSA) |
+| model | Library models: harmless error, logs, decodes |
+
+## Wave 1: skeleton
+
+| Rule | Proof | False positives come from | Existing | Facts |
+|---|---|---|---|---|
+| `unwired-code` | No path from `main`, `init`, or public API; only tests reach it, or nothing does | Reflection, templates, build tags, linkname, public API of libraries, test support packages | `deadcode` keeps methods of anything that meets an interface; `staticcheck` gives up on exported names | decl ref conv mset ifaces |
+| `duplicate-body` | Same signature and same resolved body | Twins behind build tags, versioned packages, methods an interface asks for | `dupl` found 44 of 229 groups | decl body |
+| `silent-error` | `_ = f()`, `v, _ := f()`, or `if err != nil` that returns success without using `err` | Errors that mean nothing (`Close` after reading, `strings.Builder`), documented fallbacks | `errcheck` with blanks: 731 findings on crush; `nilerr`: 2 of 18 real | err model |
+| `single-impl-interface` | One type implements it, no test double, and the implementation could be used directly | Interface that breaks an import cycle, plugin points, mocks generated elsewhere | `iface` per function | decl conv mset |
+| `inert-config-field` | The type is decoded, the field is never read | Encoded again, compared, printed, read by reflection or a template | None | decl ref tag conv |
+
+## Wave 2: errors
+
+SSA per package and the flow facts come first. `context-dropped` and `lock-held-across-blocking` belonged here as well and are in the table at the end.
+
+| Rule | Proof | False positives come from | Existing | Facts |
+|---|---|---|---|---|
+| `error-source-erasure` | `%v` or `err.Error()`, and a caller up the stack uses `errors.Is`/`As` | Text for a user, boundary that hides the cause | `errorlint` flags every `%v` | err args ref |
+| `stringly-matched-error` | Text of an error from our own code is searched | Errors of other programs | None | err ref |
+| `log-and-return` | The same error is logged at two levels of one call chain | Different audiences (metrics, audit) | `deslop`, mostly wrong | err ref |
+
+## Wave 3: needless abstractions and dead contracts
+
+| Rule | Proof | False positives come from | Existing | Facts |
+|---|---|---|---|---|
+| `unused-interface-method` | Nobody calls the method through the interface | Sealed interfaces, method sets a library asks for | `iface`: 12% right | ref mset conv |
+| `invariant-argument` | Every call passes nothing, an empty value or the same `bool`; other literals were right in one of three cases | Functions used as values, build tag twins | `unparam` inside a package | args flow |
+| `forwarding-wrapper` | The body only passes its parameters on, and the name says nothing new | Interface duties, export of an internal function | None | body ref |
+| `write-only-field` | A field that is set and never read, exported ones included | Reflection, `==`, map keys, printing | `unused`, unexported only | ref conv tag |
+| `unproduced-variant` | A constant that is checked for but never produced | Zero value, conversion from integers, decoding | None | ref args |
+
+## Wave 4: copies and data
+
+| Rule | Proof | False positives come from | Existing | Facts |
+|---|---|---|---|---|
+| `repeated-logic` | Bodies equal but for a few places, code that repeats a function, shared blocks | Tables, command boilerplate, copies that must stay apart | `dupl` ignores names, so tables win | body (tree) |
+| `stdlib-reimplementation` | A whole helper equals a function of `slices`, `maps` or `cmp` | Older Go version | modernizers, in part | body |
+| `swapped-arguments` | Argument names match the parameters in another order | Symmetric functions | None | args |
+| `untyped-json` | `map[string]any` walked by three or more literal keys | Truly open data | None | cfg |
+
+## Wave 5: tests
+
+| Rule | Proof | False positives come from | Existing | Facts |
+|---|---|---|---|---|
+| `assertless-test` | A test that can only fail by panic, helpers included | Compile-time and race tests, tests that say they only look for a panic | `deslop`: 1 of 2 | ref args |
+| `mock-only-test` | A test that reaches no production code | Tests of the test kit | None | ref |
+
+## Wave 6: structure (`architecture`)
+
+Five rules were planned: `tangle`, `init-side-effect`, `field-leak`, `wide-directory` and `dependency-for-one-item`. A prototype of each ran on the corpus, and none was both precise and common enough to keep. The table below has the numbers.
+
+## Dropped or merged
+
+| Draft rule | Why |
+|---|---|
+| `detached-fallible-goroutine` | `errcheck` reports `go f()` |
+| `global-mutable-state` | `reassign` |
+| `long-file` | `revive` |
+| `time-in-test` | A lint ban on `time.Sleep` does it; precision was 0.63 in `kotachi` |
+| `panic-reachable-from-exported` | Bounds cannot be proved here; assertions and nil belong to `nilaway` and `forcetypeassert`. `must-on-input` was tried for the rest, see below |
+| `test-only-api` | Same finding as `unwired-code` |
+| `unsupplied-option` | A `WithX` nobody calls is `unwired-code` |
+| `bool-literal-argument` | Part of `invariant-argument` |
+| `unused-result` | `unparam` |
+| `shim-reexport` | Rare in Go: aliases are mostly migration on purpose |
+| `lock-order-cycle` | Two instances of one type look the same |
+| `needless-copy` | Needs to know who keeps or changes both values |
+| `goroutine-without-stop` | Built and removed: all it found in 20 repositories were goroutines that should live as long as the process |
+| `typed-nil-error` | Built and removed: no real finding in 20 repositories, and false ones under conditions that ask for nil through a function |
+| `type-clone` | Two structs with the same fields and a conversion by hand. Tried on 20 repositories: of 37 pairs outside of kubernetes, 5 were worth a change. The others were the wire, database or domain side of a layer, half of them without a tag or a name that says so |
+| `fake-implementation` | Judges intent; needs its own study of agent-written stubs first |
+| `overwide-interface` | Nearly every function that takes a wide interface needs one or two of its methods: 339 findings on nine projects, and none of 28 looked at asked for a change |
+| `pub-without-workspace-user` | 1,326 findings on nine projects. Constructors, commands and methods of unexported types are exported by habit; 6 of 17 were worth a change |
+| `single-instantiation-generic` | 25 findings, 5 right. Most were containers and iterators in general packages, or helpers that need another type on another system |
+| `pass-through-layer` | 10 findings, none right: decorators, adapters for an interface, retrying clients |
+| `synonym-function` | With equal names it is `duplicate-body` or `forwarding-wrapper`; with others, the names say what each is for (`State` and `Nonce` both call `randomToken`) |
+| `accessor-beside-exported-field` | 4 findings, 1 right. Go does not allow a field and a method of one name, so getters come with unexported fields |
+| `query-in-loop` | Built and removed: 34 findings on 20 projects, 33 of them in one, and 5 of 18 right on held-out ones. The code does not say how many elements there are: most loops ran over a handful. With a function for many elements in the project it looked stronger, but that gave 8 findings in one project, 4 of them right |
+| `resource-recreated-per-call` | Built and removed: 23 findings on 20 projects, 8 of 23 right on held-out ones. That a loop calls a function does not mean it runs often, and most patterns stood beside a request, a process or a file that costs far more. Of all transports that a function makes and drops on those 20, one is made for each request |
+| `unclosed-owner` | Built and removed: 9 findings on 20 projects, 5 right by a strict reading, and 1 of 6 on held-out ones. The process often ends with the function. About 750 lines of analysis for that |
+| `must-on-input` | Built and removed: 8 findings on 20 projects, 4 right by a strict reading, and the only one on held-out projects was wrong. Rare, and half of it in tools that end with `log.Fatal` anyway |
+| `tangle` | Directories that import each other through different packages: 32 groups in 17 of 19 repositories, so it is how Go projects look. Of 16 pairs that one or two imports tie together, 5 were worth a change. The others were packages of types or names made to be imported from everywhere, commands that share a helper, and a server below `http/` that wires the handlers |
+| `init-side-effect` | About 20 places in 20 repositories, apart from reading the environment, and 5 worth a change: a goroutine, a directory that is created, two searches of `PATH` and a panic without a working directory. The others look up the home directory, connect two packages of one project, serve a debug log on request, or do what the package says it is for |
+| `field-leak` | Maps and slices that a method returns while others change their elements under a lock: 10 methods in 19 repositories, 1 worth a change. Pointers and collections whose fields or elements a caller then reads without the lock: 13 in 20 repositories, 1 a real race and 2 unclear. The others had one goroutine, a value that is complete before others see it, a lock taken in another way, or a new slice each time |
+| `wide-directory` | Packages of at least 8 files with two parts of 150 lines or more that do not refer to each other: 38 in 16 of 19 repositories. Of 18 looked at, 4 were worth a split. The others were one subject with independent pieces, such as the frames of a protocol, the forms of a user interface or the encoders of a logger |
+| `dependency-for-one-item` | 193 direct dependencies serve one or two names in one file, leaving out tools and tests. Of a sample of 22, 1 could go: one name often stands for a lot of code, such as a driver, a parser or a protocol. With only those left that the standard library replaces, there are 7 in 19 repositories and 6 are right, but 4 of them are `automaxprocs`, and `exptostd` knows `golang.org/x/exp`. A list of modules in `depguard` does the same |
+| `log-and-swallow` | Built and removed: 8 findings on 20 repositories, 1 right. With its guards off there were 22 more, and 2 of them real. Whoever logs an error and goes on has mostly decided to |
+| `undistinguished-error` | Built and removed: 121 findings on 20 repositories, and of 34 looked at 3 at most were worth a change. A name for an error that nobody asks for yet is ordinary Go style |
+| `context-dropped` | Built and removed: 3 of 17 and 10 of 36 findings right on two sets of held-out projects, and about 0.63 with every condition that the judge of the second could think of. Whoever writes `context.Background()` has mostly work that must be finished, outlives the call or serves others too, and no type says so. `contextcheck` and `noctx` cover the simple cases |
+| `lock-held-across-blocking` | Built and removed: 4 findings on 20 repositories, 3 of them right by a strict reading, and 1 of 5 on held-out ones. Most locks were there to keep slow calls apart, or whoever waited for them needed the very result. That others only read a field looks the same in both cases |
+| `any-with-one-type` | Built and removed: 7 findings on 20 repositories and 7 on ten held-out ones, where none was right, as in the round before. An `any` that has one type so far mostly goes to an encoder, comes from a generator or matches its siblings |
+| `test-only-seam` | Package variables of a function type that production code calls and only tests assign: 480 on 19 repositories, 433 of them in five that agents wrote. A clear mark of such code, and still a known idiom: of 36 looked at, 7 were worth a change, and of 15 hooks that are nil in production none. They stand in for processes, terminals and failures that a test cannot have otherwise |
+
+That leaves 19 rules: 5, 3, 5, 4 and 2 in waves 1 to 5.

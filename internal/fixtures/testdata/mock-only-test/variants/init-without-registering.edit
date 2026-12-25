@@ -1,0 +1,7 @@
+That init uses the library, too, says nothing about the test.
+--- internal/shop/kind.go
+	if err := mime.AddExtensionType(".tea", "text/tea"); err != nil {
+		panic(err)
+	}
++++
+	println(mime.TypeByExtension(".tea"))

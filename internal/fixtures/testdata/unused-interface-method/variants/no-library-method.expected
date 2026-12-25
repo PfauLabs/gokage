@@ -1,0 +1,2 @@
+- warning[unused-interface-method]: nobody calls `Clear`, `Peek` through the interface `internal/queue.Queue`
++ warning[unused-interface-method]: nobody calls `Clear`, `Peek`, `Finish` through the interface `internal/queue.Queue`

@@ -1,0 +1,63 @@
+Without the second interface, nobody needs Drop.
+--- internal/jobs/keep.go
++++
+package jobs
+
+// Keeper has the same methods as store.Store.
+type Keeper interface {
+	Keep(job string)
+	Drop(job string)
+}
+
+// Forget drops a job.
+func Forget(k Keeper, job string) { k.Drop(job) }
+--- internal/store/store.go
++++
+// Package store keeps jobs.
+package store
+
+import "log"
+
+// Store keeps jobs.
+type Store interface {
+	Keep(job string)
+	Drop(job string)
+}
+
+// Disk is one.
+type Disk struct{}
+
+// Keep keeps.
+func (Disk) Keep(job string) { log.Print("keep ", job) }
+
+// Drop drops.
+func (Disk) Drop(job string) { log.Print("drop ", job) }
+
+// Tape is one.
+type Tape struct{}
+
+// Keep keeps.
+func (Tape) Keep(job string) { log.Print("wind to ", job) }
+
+// Drop drops.
+func (Tape) Drop(job string) { log.Print("cut ", job) }
+
+// Pick picks one.
+func Pick(n int) Store {
+	if n > 1 {
+		return Disk{}
+	}
+	return Tape{}
+}
+--- main.go
+	"example.com/jobs/internal/queue"
++++
+	"example.com/jobs/internal/queue"
+	"example.com/jobs/internal/store"
+--- main.go
+	m := queue.NewMemory()
++++
+	s := store.Pick(len(os.Args))
+	s.Keep("a")
+	jobs.Forget(store.Disk{}, "a")
+	m := queue.NewMemory()

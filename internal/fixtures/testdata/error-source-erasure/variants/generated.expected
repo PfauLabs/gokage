@@ -1,0 +1,3 @@
+- warning[error-source-erasure]: `internal/notes.Lock` keeps only the text of an error, and `main.main` asks for `internal/store.BusyError` later
+- warning[error-source-erasure]: `internal/notes.Settings` keeps only the text of an error, and `main.main` asks for `io/fs.ErrNotExist` later
+- warning[error-source-erasure]: `internal/notes.Show` keeps only the text of an error, and `main.main` asks for `internal/store.ErrMissing` later

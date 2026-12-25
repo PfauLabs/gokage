@@ -1,0 +1,48 @@
+The code can ask about another result of the call: with a condition, !ok, len, && or a switch.
+Only the last one is used without a question.
+--- internal/index/words.go
++++
+package index
+
+import "errors"
+
+func look(ok bool) (*entry, []string, bool, error) {
+	if ok {
+		return &entry{"a"}, []string{"a"}, true, nil
+	}
+	return nil, nil, false, errors.New("none")
+}
+
+func ask() (int, error) {
+	n := 0
+	a, list, _, _ := look(true)
+	if len(list) == 0 {
+		return 0, errors.New("no words")
+	}
+	n += len(a.Word)
+	b, _, ok, _ := look(true)
+	if ok {
+		n += len(b.Word)
+	}
+	c, _, found, _ := look(true)
+	if !found {
+		return 0, errors.New("nothing")
+	}
+	n += len(c.Word)
+	d, _, there, _ := look(true)
+	if n > 1 && there {
+		n += len(d.Word)
+	}
+	e, _, here, _ := look(true)
+	switch here {
+	case true:
+		n += len(e.Word)
+	}
+	f, _, _, _ := look(true)
+	return n + len(f.Word), nil
+}
+
+func init() {
+	n, err := ask()
+	println(n, err == nil)
+}

@@ -1,0 +1,6 @@
+All flags become settings, which code can find by other names.
+--- internal/config/keys.go
+	keys.SetDefault("ui.theme", "dark")
++++
+	_ = keys.BindPFlags(nil)
+	keys.SetDefault("ui.theme", "dark")

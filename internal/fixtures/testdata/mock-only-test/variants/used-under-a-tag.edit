@@ -1,0 +1,10 @@
+A file that this configuration leaves out uses the helper of the test.
+--- internal/shop/slow_test.go
++++
+//go:build slow
+
+package shop
+
+import "testing"
+
+func TestSlow(t *testing.T) { t.Log(mask("bob")) }

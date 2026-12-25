@@ -1,0 +1,36 @@
+Lists are left alone across packages too, even with an exported one.
+--- internal/text/text.go
+// Width uses them all.
++++
+// Count is for other packages.
+func Count(s string) int {
+	n := len(strings.Fields(s))
+	return n + 1
+}
+
+// Colors is a list.
+func Colors() []string {
+	list := []string{"red", "green", "blue", "white", "black", "gray", "pink", "teal", "gold", "navy", "lime", "plum"}
+	return list
+}
+
+func init() { println(Count("a"), len(Colors())) }
+
+// Width uses them all.
+--- internal/csvout/colors.go
++++
+package csvout
+
+import "strings"
+
+func colors() []string {
+	list := []string{"red", "green", "blue", "white", "black", "gray", "pink", "teal", "gold", "navy", "lime", "plum"}
+	return list
+}
+
+func terms(s string) int {
+	n := len(strings.Fields(s))
+	return n + 1
+}
+
+func init() { println(len(colors()), terms("a")) }

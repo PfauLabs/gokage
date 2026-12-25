@@ -1,0 +1,11 @@
+With one more step, a function for both saves enough.
+--- internal/shop/small.go
+	path := filepath.Join(dir, strings.ToLower(name)+".open")
++++
+	path := filepath.Join(dir, strings.ToLower(name)+".open")
+	fmt.Println(strings.ToUpper(dir), strings.Count(path, "/"), len(name)+len(dir))
+--- internal/shop/small.go
+	path := filepath.Join(dir, strings.ToLower(name)+".shut")
++++
+	path := filepath.Join(dir, strings.ToLower(name)+".shut")
+	fmt.Println(strings.ToUpper(dir), strings.Count(path, "/"), len(name)+len(dir))

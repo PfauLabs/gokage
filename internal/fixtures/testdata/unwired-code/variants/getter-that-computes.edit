@@ -1,0 +1,5 @@
+A method that does more than return a field is code to test, and nobody needs it.
+--- internal/cart/state.go
+func (d *Desk) Customer() string { return d.customer }
++++
+func (d *Desk) Customer() string { return "customer " + d.customer }

@@ -1,0 +1,37 @@
+warning[mock-only-test]: `TestStoreGet` runs no production code of the project
+  --> internal/shop/shop_test.go:18:6
+   |
+18 | func TestStoreGet(t *testing.T) {
+   |      ^^^^^^^^^^^^
+   = evidence: all that it uses is code for tests: `internal/shop.mockStore`
+   = fix: in `TestStoreGet`, call the production code that the test is about; or delete the test
+   = legit if: the test is about code for tests, or about a library that the project relies on; then add `//gokage:ignore mock-only-test <reason>`
+
+warning[mock-only-test]: `TestOrderFields` runs no production code of the project
+  --> internal/shop/shop_test.go:26:6
+   |
+26 | func TestOrderFields(t *testing.T) {
+   |      ^^^^^^^^^^^^^^^
+   = evidence: it calls nothing that the project declares
+   = fix: in `TestOrderFields`, call the production code that the test is about; or delete the test
+   = legit if: the test is about code for tests, or about a library that the project relies on; then add `//gokage:ignore mock-only-test <reason>`
+
+warning[mock-only-test]: `TestMask` runs no production code of the project
+  --> internal/shop/shop_test.go:34:6
+   |
+34 | func TestMask(t *testing.T) {
+   |      ^^^^^^^^
+   = evidence: all that it uses is code for tests: `internal/shop.mask`
+   = fix: in `TestMask`, call the production code that the test is about; or delete the test
+   = legit if: the test is about code for tests, or about a library that the project relies on; then add `//gokage:ignore mock-only-test <reason>`
+
+warning[mock-only-test]: `TestCover` runs no production code of the project
+  --> internal/shop/shop_test.go:43:6
+   |
+43 | func TestCover(t *testing.T) { t.Log(cover("ann")) }
+   |      ^^^^^^^^^
+   = evidence: all that it uses is code for tests: `internal/shop.cover`
+   = fix: in `TestCover`, call the production code that the test is about; or delete the test
+   = legit if: the test is about code for tests, or about a library that the project relies on; then add `//gokage:ignore mock-only-test <reason>`
+
+4 findings in 1 file

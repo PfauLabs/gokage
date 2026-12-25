@@ -1,0 +1,9 @@
+A call in a go statement counts like the others.
+--- main.go
+		if err := mail.Send(c, to, "again", false); err != nil {
+			log.Print(err)
+		}
++++
+		go mail.Send(c, to, "again", false)
+		go mail.Preview(c, to, os.ExpandEnv)
+		defer mail.Limit(c, mail.Bounds{Max: 1})

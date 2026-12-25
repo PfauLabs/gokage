@@ -1,0 +1,6 @@
+Assembly code can call a Go function.
+--- internal/cart/total.s
++++
+TEXT ·total(SB), $0-0
+	CALL ·Size(SB)
+	RET

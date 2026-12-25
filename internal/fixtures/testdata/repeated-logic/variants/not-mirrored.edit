@@ -1,0 +1,29 @@
+Push and Pull are mirror images. If both go to the right, one of them can take the number as a parameter.
+--- internal/shop/orders.go
+	if a.Right != nil && a.Right.Count > b.Count {
+		a.Right.Left = b.Right
+		b.Right = a.Right
+	}
+	if b.Left != nil && b.Left.Count > a.Count {
+		b.Left.Right = a.Left
+		a.Left = b.Left
+	}
+	if a.Right != nil && b.Right != nil && a.Right.Count == b.Right.Count {
+		a.Right.Count += b.Right.Count
+		b.Right.Count = 0
+	}
+	println(a.Right != nil, b.Right != nil, a.Left != nil, b.Left != nil)
++++
+	if a.Left != nil && a.Left.Count > b.Count {
+		a.Left.Right = b.Left
+		b.Left = a.Left
+	}
+	if b.Right != nil && b.Right.Count > a.Count {
+		b.Right.Left = a.Right
+		a.Right = b.Right
+	}
+	if a.Left != nil && b.Left != nil && a.Left.Count == b.Left.Count {
+		a.Left.Count += b.Left.Count
+		b.Left.Count = 1
+	}
+	println(a.Left != nil, b.Left != nil, a.Right != nil, b.Right != nil)

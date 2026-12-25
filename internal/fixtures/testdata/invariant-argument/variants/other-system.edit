@@ -1,0 +1,6 @@
+A file for another system calls Send, and nobody knows with what.
+--- internal/mail/mail_plan9.go
++++
+package mail
+
+func init() { _ = Send(nil, "", "", true) }

@@ -1,0 +1,9 @@
+The name of the owner is always there to read.
+--- internal/shop/shop.go
+	Owner       *Owner
++++
+	Owner       Owner
+--- main.go
+Owner: &shop.Owner
++++
+Owner: shop.Owner

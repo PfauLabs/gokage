@@ -1,0 +1,39 @@
+Other modules use Codec, which is listed as public, although no function takes one.
+--- gokage.toml
++++
+[api]
+public = ["api"]
+--- api/api.go
++++
+// Package api is public.
+package api
+
+// Codec is for others, too.
+type Codec interface{ Encode() string }
+
+type codec interface{ Decode(s string) }
+
+type text struct{ s string }
+
+func (t *text) Encode() string  { return t.s }
+func (t *text) Decode(s string) { t.s = s }
+
+// Round goes both ways.
+func Round(s string) string {
+	t := &text{}
+	var c codec = t
+	c.Decode(s)
+	return Text(s).Encode()
+}
+
+// Text gives one.
+func Text(s string) Codec { return &text{s} }
+--- main.go
+	"example.com/thumbs/internal/resize"
++++
+	"example.com/thumbs/api"
+	"example.com/thumbs/internal/resize"
+--- main.go
+	log.Print(name)
++++
+	log.Print(api.Round(name))

@@ -1,0 +1,1 @@
+- warning[inert-config-field]: configuration field `internal/profile.badge.Color` is filled in but never read

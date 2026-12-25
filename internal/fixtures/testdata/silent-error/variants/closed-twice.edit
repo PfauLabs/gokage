@@ -1,0 +1,17 @@
+The deferred call helps only after another failure when the end is checked as well.
+--- internal/store/rows.go
+			return err
+		}
+	}
+	return nil
+}
+
+func init() {
++++
+			return err
+		}
+	}
+	return archive.Close()
+}
+
+func init() {

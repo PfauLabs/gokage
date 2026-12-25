@@ -1,0 +1,11 @@
+A function that returns most of its variables saves nothing.
+--- internal/shop/orders.go
+	if have < count {
++++
+	fmt.Println(data, fields)
+	if have < count {
+--- internal/shop/orders.go
+	err = os.WriteFile(path, []byte(order+" "+strconv.Itoa(left+count)), 0o600)
++++
+	fmt.Print(text, parts)
+	err = os.WriteFile(path, []byte(order+" "+strconv.Itoa(left+count)), 0o600)

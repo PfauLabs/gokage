@@ -1,0 +1,5 @@
+The name goes to a function that asks for it.
+--- internal/config/keys.go
+	return read("ui.theme") +
++++
+	return read("ui.theme") + read("ui.sound") +

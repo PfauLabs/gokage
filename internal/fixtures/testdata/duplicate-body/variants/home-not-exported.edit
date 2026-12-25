@@ -1,0 +1,35 @@
+To serve package csvout, dash would have to be exported for two lines. Quote is exported already.
+--- internal/text/text.go
+// Width uses them all.
++++
+func dash(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "_", "-")
+	return strings.Trim(s, "-")
+}
+
+// Quote is for other packages.
+func Quote(s string) string {
+	s = strings.ReplaceAll(s, "\"", "\\\"")
+	return "\"" + strings.TrimSpace(s) + "\""
+}
+
+func init() { println(dash("a"), Quote("b")) }
+
+// Width uses them all.
+--- internal/csvout/dash.go
++++
+package csvout
+
+import "strings"
+
+func hyphen(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "_", "-")
+	return strings.Trim(s, "-")
+}
+
+func quoted(s string) string {
+	s = strings.ReplaceAll(s, "\"", "\\\"")
+	return "\"" + strings.TrimSpace(s) + "\""
+}
+
+func init() { println(hyphen("a"), quoted("b")) }

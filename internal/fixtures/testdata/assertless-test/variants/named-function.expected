@@ -1,0 +1,1 @@
++ warning[assertless-test]: `TestByName` checks nothing: only a panic can make it fail

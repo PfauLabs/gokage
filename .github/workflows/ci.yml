@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  linux:
+    name: Checks (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+
+      - run: just check
+
+  # The linters say the same on every system, so Windows runs only the tests and gokage.
+  windows:
+    name: Tests (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+
+      - run: just test self
+        shell: bash
+
+  archives:
+    name: Archives
+    uses: ./.github/workflows/archives.yml
+    with:
+      version: 0.0.0
+
+  scripts:
+    name: Scripts and workflows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - run: shellcheck install.sh scripts/*.sh .github/scripts/*.sh
+
+      - run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+  action:
+    name: Action (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Write a module with a finding
+        shell: bash
+        run: |
+          mkdir demo
+          printf 'module example.com/demo\n\ngo 1.26.0\n' > demo/go.mod
+          printf 'package main\n\nimport "os"\n\nfunc main() {\n\tos.Exit(0)\n}\n\nfunc unused() {}\n' > demo/main.go
+
+      - name: Findings that do not fail
+        uses: ./
+        with:
+          path: demo
+          only: unwired-code
+          sarif: out/gokage.sarif
+          fail-on-findings: false
+
+      - name: The SARIF file names files of the repository
+        shell: bash
+        run: |
+          grep '"uri": "demo/main.go"' out/gokage.sarif
+
+      - name: Findings that fail
+        id: findings
+        continue-on-error: true
+        uses: ./
+        with:
+          path: ./demo/
+          only: unwired-code
+
+      - name: No findings
+        uses: ./
+        with:
+          path: demo
+          only: duplicate-body
+
+      - name: An unknown rule
+        id: unknown
+        continue-on-error: true
+        uses: ./
+        with:
+          path: demo
+          only: no-such-rule
+          fail-on-findings: false
+
+      - name: Check the outcomes
+        shell: bash
+        run: |
+          test "${{ steps.findings.outcome }}" = failure
+          test "${{ steps.unknown.outcome }}" = failure

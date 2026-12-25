@@ -1,0 +1,6 @@
+One name in the wrong place may be chance. It takes both.
+--- internal/frame/frame.go
+	p.hang(p.Title, corner)
++++
+	wall = corner
+	p.hang(p.Title, wall)

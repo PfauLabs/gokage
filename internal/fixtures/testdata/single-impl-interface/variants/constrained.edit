@@ -1,0 +1,28 @@
+Only some systems build the implementation, so the others have one of their own somewhere.
+--- internal/store/lock.go
++++
+package store
+
+type locker interface{ Hold() }
+
+type opener interface{ Unseal() }
+
+type seal struct{}
+
+func (seal) Unseal() {}
+
+func guard(l locker, o opener) {
+	l.Hold()
+	o.Unseal()
+}
+
+func init() { guard(flock{}, seal{}) }
+--- internal/store/flock.go
++++
+//go:build !plan9
+
+package store
+
+type flock struct{}
+
+func (flock) Hold() {}

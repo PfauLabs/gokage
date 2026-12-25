@@ -1,0 +1,5 @@
+Without the conversion, nobody makes a high level.
+--- main.go
+job.Name(job.Level(len(os.Args)))
++++
+job.Name(job.Low)

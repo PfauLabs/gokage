@@ -1,0 +1,1 @@
++ warning[repeated-logic]: `internal/shop.Scan`, `internal/shop.Skim` repeat the same 9 lines

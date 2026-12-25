@@ -1,0 +1,9 @@
+Nobody can say what a function that gokage does not know puts into the map.
+--- internal/weather/weather.go
+	if err := json.Unmarshal(data, &answer); err != nil {
+		return err.Error()
+	}
++++
+	if _, err := fmt.Sscan(string(data), &answer); err != nil {
+		return err.Error()
+	}

@@ -1,0 +1,36 @@
+A variable in a group is reported. Two in one line cannot go one by one. Three of one type are a
+list, which may be complete on purpose, unless they are errors. In a list, green has at least a
+test, and blue has nobody.
+--- internal/cart/limits.go
++++
+package cart
+
+import "errors"
+
+var (
+	small = 1
+	large = 10
+)
+
+var low, high = 1, 10
+
+var (
+	red   = "red"
+	green = "green"
+	blue  = "blue"
+)
+
+var (
+	errRed   = errors.New("red")
+	errGreen = errors.New("green")
+	errBlue  = errors.New("blue")
+)
+
+func init() { println(small, low, red, errRed, errGreen) }
+--- internal/cart/limits_test.go
++++
+package cart
+
+import "testing"
+
+func TestGreen(t *testing.T) { t.Log(green) }

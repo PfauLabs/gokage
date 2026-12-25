@@ -1,0 +1,5 @@
+No helper can end the test any more.
+--- internal/lines/lines_test.go
+		t.Fatalf("got %d, want %d", got, want)
++++
+		t.Logf("got %d, want %d", got, want)

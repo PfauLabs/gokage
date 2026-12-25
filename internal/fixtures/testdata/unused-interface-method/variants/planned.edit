@@ -1,0 +1,8 @@
+The author is about to call it.
+--- shelf/shelf.go
+	Dust(times int)
++++
+	// Dust dusts.
+	//
+	// TODO(ann): Use this in Fill.
+	Dust(times int)

@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/index.empty` reports success when `encoding/json.Unmarshal` fails

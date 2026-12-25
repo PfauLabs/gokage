@@ -1,0 +1,11 @@
+Another library gets the address of the variable and may look at it.
+--- cmd/relayctl/main.go
+	cmd.Flags().BoolVar(&strict, "strict"
++++
+	_ = yaml.Unmarshal(nil, &quiet)
+	cmd.Flags().BoolVar(&strict, "strict"
+--- cmd/relayctl/main.go
+	"github.com/spf13/pflag"
++++
+	"github.com/spf13/pflag"
+	"gopkg.in/yaml.v3"

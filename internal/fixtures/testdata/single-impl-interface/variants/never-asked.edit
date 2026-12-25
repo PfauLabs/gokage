@@ -1,0 +1,8 @@
+A switch on the type needs the interface.
+--- main.go
+	log.Print(name)
++++
+	log.Print(name)
+	switch any(p).(type) {
+	case store.Storage:
+	}

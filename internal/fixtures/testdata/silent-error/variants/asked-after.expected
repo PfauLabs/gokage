@@ -1,0 +1,2 @@
+- warning[silent-error]: `internal/store.titles` goes on without the row that `(*database/sql.Rows).Scan` cannot read
+- warning[silent-error]: `internal/store.titles` never asks whether a failure has ended its loop

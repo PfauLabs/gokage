@@ -1,0 +1,5 @@
+With one color that the code makes, the others stand out.
+--- internal/job/job.go
+color: ""}
++++
+color: Red}

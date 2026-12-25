@@ -1,0 +1,8 @@
+Whoever compares the copies as a whole reads all of their fields.
+--- internal/profile/profile.go
+	p.Name = s.name + open(data)
++++
+	if s == (session{}) {
+		return nil, nil
+	}
+	p.Name = s.name + open(data)

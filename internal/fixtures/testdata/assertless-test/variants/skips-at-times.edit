@@ -1,0 +1,9 @@
+A test that is skipped only under a condition.
+--- internal/lines/lines_test.go
+	t.Skip("Strip has to learn about time zones first")
+
++++
+	if testing.Short() {
+		t.Skip("takes long")
+	}
+

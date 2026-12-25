@@ -1,0 +1,8 @@
+The loop over the keys of an alarm finds all of them.
+--- internal/weather/weather.go
+		out = append(out, text(alarm["kind"].(string), alarm["since"].(string)))
++++
+		out = append(out, text(alarm["kind"].(string), alarm["since"].(string)))
+		for key := range alarm {
+			out = append(out, key)
+		}

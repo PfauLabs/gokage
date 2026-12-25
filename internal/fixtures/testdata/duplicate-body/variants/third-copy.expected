@@ -1,0 +1,2 @@
+- warning[duplicate-body]: `internal/csvout.slug`, `internal/text.Slug` have the same signature and body
++ warning[duplicate-body]: `internal/csvout.slug`, `internal/text.Slug`, `internal/text.Slug2` have the same signature and body

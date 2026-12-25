@@ -1,0 +1,36 @@
+Two calls are too few within a package, as in two and pair. The others make four.
+--- internal/text/text.go
+import "strings"
++++
+import (
+	"os"
+	"strings"
+)
+--- internal/text/text.go
+func colors() []string {
+	list := []string{"red", "green", "blue", "white", "black", "gray", "pink", "teal", "gold", "navy", "lime", "plum"}
+	return list
+}
+
+func shades() []string {
+	list := []string{"red", "green", "blue", "white", "black", "gray", "pink", "teal", "gold", "navy", "lime", "plum"}
+	return list
+}
++++
+func colors() []string {
+	return append([]string{"red", "green", "blue", "white", "black", "gray"}, strings.Fields(strings.ToLower(os.Getenv("COLORS")))...)
+}
+
+func shades() []string {
+	return append([]string{"red", "green", "blue", "white", "black", "gray"}, strings.Fields(strings.ToLower(os.Getenv("COLORS")))...)
+}
+
+func two(s string) []string {
+	return []string{"red", "green", "blue", "white", "black", "gray", s, strings.ToLower(s), strings.ToUpper(s)}[:3]
+}
+
+func pair(s string) []string {
+	return []string{"red", "green", "blue", "white", "black", "gray", s, strings.ToLower(s), strings.ToUpper(s)}[:3]
+}
+
+func init() { println(two(""), pair("")) }

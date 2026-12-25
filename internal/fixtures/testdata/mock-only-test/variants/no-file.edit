@@ -1,0 +1,9 @@
+The text is written in the test.
+--- internal/shop/shop_test.go
+	text, err := os.ReadFile("shop.go")
+	if err != nil || !strings.HasPrefix(string(text), "// Package shop") {
+		t.Fatal(err)
++++
+	text := "// Package shop"
+	if !strings.HasPrefix(text, "// Package shop") {
+		t.Fatal(text)

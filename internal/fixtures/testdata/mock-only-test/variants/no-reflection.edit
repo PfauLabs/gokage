@@ -1,0 +1,10 @@
+The number is written in the test.
+--- internal/shop/shop_test.go
+	"reflect"
+
++++
+
+--- internal/shop/shop_test.go
+	if n := reflect.TypeFor[Order]().NumField(); n != 2 {
++++
+	if n := len([]string{"customer", "total"}); n != 2 {

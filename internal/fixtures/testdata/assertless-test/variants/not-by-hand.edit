@@ -1,0 +1,8 @@
+The test always runs.
+--- internal/lines/lines_test.go
+	if os.Getenv("LOG_FILE") == "" {
+		t.Skip("set LOG_FILE to see its lines")
+	}
+	t.Log(Count(os.Getenv("LOG_FILE")))
++++
+	t.Log(Count(os.DevNull))

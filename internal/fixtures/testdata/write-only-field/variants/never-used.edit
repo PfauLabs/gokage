@@ -1,0 +1,18 @@
+A field that nothing touches is dead as well. The comment keeps spare, and noCopy is there for go
+vet.
+--- internal/server/server.go
+	name    string
++++
+	noCopy  noCopy
+	backlog int
+	spare   int // currently unused
+	name    string
+--- internal/server/nocopy.go
++++
+package server
+
+type noCopy struct{}
+
+func (noCopy) Lock() {}
+
+func (noCopy) Unlock() {}

@@ -1,0 +1,33 @@
+"Returns a copy" is about the value. It does not say that the function is a copy on purpose.
+--- internal/text/clone.go
++++
+package text
+
+// Clone returns a deep copy of the headers.
+func Clone(in map[string][]string) map[string][]string {
+	out := make(map[string][]string, len(in))
+	for name, values := range in {
+		out[name] = append([]string(nil), values...)
+	}
+	return out
+}
+--- internal/clip/clone.go
++++
+package clip
+
+// clone returns a deep copy of the headers.
+func clone(in map[string][]string) map[string][]string {
+	out := make(map[string][]string, len(in))
+	for name, values := range in {
+		out[name] = append([]string(nil), values...)
+	}
+	return out
+}
+
+func init() { println(len(clone(nil))) }
+--- internal/csvout/csvout.go
+// slug does what
++++
+func init() { println(len(text.Clone(nil))) }
+
+// slug does what

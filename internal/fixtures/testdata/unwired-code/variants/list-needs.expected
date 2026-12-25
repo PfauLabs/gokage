@@ -1,0 +1,2 @@
++ error[unwired-code]: `internal/cart.alone` is never used
++ warning[assertless-test]: `TestColors` checks nothing: only a panic can make it fail

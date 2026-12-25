@@ -1,0 +1,9 @@
+The callers get another type than from the library.
+--- internal/stock/stock.go
+func more(a, b int) int {
++++
+func more(a, b int) any {
+--- internal/stock/stock.go
+more(len(others(names)), items[0].Count)
++++
+more(len(others(names)), items[0].Count).(int)

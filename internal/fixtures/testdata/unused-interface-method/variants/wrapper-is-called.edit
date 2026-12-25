@@ -1,0 +1,11 @@
+Somebody calls the wrapper itself, and with it what the wrapper calls.
+--- internal/queue/queue.go
+func Logged(q Queue) Queue { return &logged{q} }
++++
+func Logged(q Queue) Queue {
+	l := &logged{q}
+	if job, ok := l.Peek(); ok {
+		log.Print("first: ", job)
+	}
+	return l
+}

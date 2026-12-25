@@ -1,0 +1,9 @@
+Changing the case of both sides hides nothing, and the text may come out of Sprintf.
+--- main.go
+	if err != nil && strings.Contains(err.Error(), "no such note") {
++++
+	if err != nil && strings.Contains(strings.ToLower(fmt.Sprintf("%v", err)), "no such note") {
+--- main.go
+return err.Error() == "note is busy"
++++
+return strings.EqualFold(err.Error(), "note") || strings.HasPrefix(err.Error(), "is busy")

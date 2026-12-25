@@ -1,0 +1,30 @@
+latest and stubborn hold "test" and "stub", but neither says anything about tests. A test uses
+all four, or the names would not matter.
+--- internal/cart/latest.go
++++
+package cart
+
+func latest(c *Cart) string {
+	name := ""
+	for item := range c.items {
+		name = max(name, item)
+	}
+	return name
+}
+
+func stubborn(c *Cart) bool { return len(c.items) > 9 }
+
+func test_cart() *Cart { return New() }
+
+func cartForTests() *Cart { return New() }
+--- internal/cart/latest_test.go
++++
+package cart
+
+import "testing"
+
+func TestLatest(t *testing.T) {
+	if latest(test_cart()) != "" || stubborn(cartForTests()) {
+		t.Fatal("a new cart has items")
+	}
+}

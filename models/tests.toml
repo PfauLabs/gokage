@@ -1,0 +1,21 @@
+# What tests call.
+[tests]
+# Functions that get the test and cannot make it fail. Every other function that gets it may.
+neutral = [
+    "(*testing.common).Attr", "(*testing.common).ArtifactDir", "(*testing.common).Chdir", "(*testing.common).Cleanup", "(*testing.common).Context", "(*testing.common).Helper",
+    "(*testing.common).Log*", "(*testing.common).Name", "(*testing.common).Output", "(*testing.common).Setenv", "(*testing.common).Skip*", "(*testing.common).TempDir",
+    "(*testing.T).Chdir", "(*testing.T).Context", "(*testing.T).Deadline", "(*testing.T).Parallel", "(*testing.T).Run", "(*testing.T).Setenv",
+    "(testing.TB).Attr", "(testing.TB).ArtifactDir", "(testing.TB).Chdir", "(testing.TB).Cleanup", "(testing.TB).Context", "(testing.TB).Helper",
+    "(testing.TB).Log*", "(testing.TB).Name", "(testing.TB).Output", "(testing.TB).Setenv", "(testing.TB).Skip*", "(testing.TB).TempDir",
+    "testing/synctest.Test", "testing/cryptotest.SetGlobalRandom",
+]
+# Functions that reach other programs or files, look into types, or show what the packages of the
+# program have registered. With these a test can check what no call shows.
+outside = [
+    "*arshal*", "encoding/*code*", "(*encoding/*code*", "reflect.Type*", "os.Exit", "(*os/exec.Cmd).*", "os/exec.*", "os.Open*", "os.ReadFile", "os.ReadDir", "os.Stat", "os.StartProcess", "path/filepath.Walk*", "path/filepath.Glob", "io/fs.*", "(embed.FS).*", "(io/fs.FS).*",
+    "(*net/http.Client).*", "net/http.Get", "net/http.Post*", "net.Dial*", "(*net.Dialer).*", "go/parser.*", "go/build.*", "golang.org/x/tools/go/packages.Load", "plugin.Open", "expvar.*", "(*net/http.ServeMux).Handler",
+    "*ginkgo*.RunSpecs*", "gopkg.in/check.v1.TestingT",
+]
+# Functions with which a package tells a library about itself in init. A test that uses the same
+# library may reach the package through it, as sql.Open does.
+registers = ["*.Register*", "*.MustRegister*", "mime.AddExtensionType"]

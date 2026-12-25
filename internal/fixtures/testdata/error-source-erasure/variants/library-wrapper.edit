@@ -1,0 +1,62 @@
+A model says that dress.With keeps the error it gets. Nothing is known about dress.Up, so its
+result may be any error.
+--- go.mod
+go 1.26
++++
+go 1.26
+
+require example.org/dress v0.0.0
+
+replace example.org/dress => ./deps/dress
+--- deps/dress/go.mod
++++
+module example.org/dress
+
+go 1.24
+--- deps/dress/dress.go
++++
+// Package dress stands for a library.
+package dress
+
+// With adds words.
+func With(err error, words string) error { return err }
+
+// Up does something else.
+func Up(err error, words string) error { return err }
+--- gokage.toml
++++
+[models.errors]
+wrappers = ["example.org/dress.With"]
+--- internal/notes/dressed.go
++++
+package notes
+
+import (
+	"fmt"
+
+	"example.com/notes/internal/store"
+	"example.org/dress"
+)
+
+// Dressed uses the known function.
+func Dressed(name string) error {
+	if _, err := store.Get(name); err != nil {
+		return fmt.Errorf("dressed: %v", dress.With(err, "a"))
+	}
+	return nil
+}
+
+// Upped uses the other one.
+func Upped(name string) error {
+	if _, err := store.Get(name); err != nil {
+		return fmt.Errorf("upped: %v", dress.Up(err, "a"))
+	}
+	return nil
+}
+--- main.go
+	if _, err := notes.Find("milk"); errors.Is(err, store.ErrMissing) {
++++
+	if errors.Is(notes.Dressed("a"), store.ErrMissing) || errors.Is(notes.Upped("a"), store.ErrMissing) {
+		os.Exit(8)
+	}
+	if _, err := notes.Find("milk"); errors.Is(err, store.ErrMissing) {

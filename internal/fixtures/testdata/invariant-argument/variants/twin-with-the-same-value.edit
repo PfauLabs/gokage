@@ -1,0 +1,5 @@
+A twin that gets the same value from everybody is no reason, but the second finding.
+--- main.go
+		mail.PrintFullPage(c, to, to == "me")
++++
+		mail.PrintFullPage(c, to, false)

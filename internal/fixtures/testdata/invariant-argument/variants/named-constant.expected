@@ -1,0 +1,2 @@
++ error[unwired-code]: `internal/mail.Narrow` is never used
++ warning[invariant-argument]: every call of `internal/mail.Pad` passes `0` for `width`

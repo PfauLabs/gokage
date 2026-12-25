@@ -1,0 +1,8 @@
+A function that gets the map looks at all of its keys.
+--- internal/weather/weather.go
+	owner, _ := answer["owner"].(string)
++++
+	for key := range answer {
+		println(key)
+	}
+	owner, _ := answer["owner"].(string)

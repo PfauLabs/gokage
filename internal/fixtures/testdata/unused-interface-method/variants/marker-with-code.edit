@@ -1,0 +1,5 @@
+A method that does something is no mark.
+--- internal/queue/queue.go
+func (f *File) isQueue() {}
++++
+func (f *File) isQueue() { log.Print(f.name) }

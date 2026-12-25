@@ -1,0 +1,14 @@
+warning[untyped-json]: `settings.Load` decodes into `own`, and the code only reads 3 fixed keys of it
+  --> settings.go:20:34
+   |
+20 |     if err := json.Unmarshal(data, &own); err != nil {
+   |                                     ^^^
+   = evidence: `encoding/json.Unmarshal` fills it
+   = evidence: the keys are `name`, `place`, `zone`
+   = evidence: it is read in `settings.Own`
+   = fix: decode into a struct with these fields, and drop the type assertions
+   = legit if: the data comes in several shapes, so that no struct fits all of them; then add `//gokage:ignore untyped-json <reason>`
+
+note: no code of this project uses 4 exported symbols of `example.com/settings`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+
+1 finding in 1 file

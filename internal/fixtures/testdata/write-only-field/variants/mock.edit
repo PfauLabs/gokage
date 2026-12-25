@@ -1,0 +1,30 @@
+A type that stands in for another in tests has fields for the tests.
+--- internal/server/server.go
+// key is compared as a whole.
++++
+type mockClock struct{ calls int }
+
+func (m *mockClock) now() time.Time {
+	m.calls++
+	return time.Now()
+}
+
+type clock struct{ calls int }
+
+func (c *clock) now() time.Time {
+	c.calls++
+	return time.Now()
+}
+
+// key is compared as a whole.
+--- internal/server/server.go
+	return s
+}
+
+var all
++++
+	log.Print((&mockClock{}).now(), (&clock{}).now())
+	return s
+}
+
+var all

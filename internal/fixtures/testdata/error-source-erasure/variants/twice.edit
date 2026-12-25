@@ -1,0 +1,28 @@
+Somebody who is two texts away rarely needs the error.
+--- internal/notes/notes.go
+	text, err := store.Get(name)
+	if err != nil {
+		return "", fmt.Errorf("show %s: %v", name, err)
+	}
++++
+	text, err := get(name)
+	if err != nil {
+		return "", fmt.Errorf("show %s: %v", name, err)
+	}
+--- internal/notes/get.go
++++
+package notes
+
+import (
+	"fmt"
+
+	"example.com/notes/internal/store"
+)
+
+func get(name string) (string, error) {
+	text, err := store.Get(name)
+	if err != nil {
+		return "", fmt.Errorf("get: %v", err)
+	}
+	return text, nil
+}

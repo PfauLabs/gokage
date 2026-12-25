@@ -1,0 +1,7 @@
+Many tools say it in words of their own.
+--- internal/text/text.go
+// Package text has helpers for strings.
++++
+// Generated code, do not edit. See textgen.json.
+
+// Package text has helpers for strings.

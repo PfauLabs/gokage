@@ -1,0 +1,21 @@
+# Functions and generic types that take values of any type and neither read nor compare what is
+# in them: they hand a value back as it is, or pass it to code of the project.
+[values]
+carriers = [
+    "(*sync.Pool).Put", "sync.OnceValue*", "sync/atomic.*", "(*sync/atomic.*",
+    "container/heap.*", "(*container/list.List).*",
+    "slices.*Func", "slices.*Func2", "slices.Append*", "slices.Clone", "slices.Collect", "slices.Concat", "slices.Delete", "slices.Grow",
+    "slices.Insert", "slices.Repeat", "slices.Reverse", "slices.Values", "slices.All", "slices.Backward", "slices.Clip", "slices.Chunk",
+    "maps.Clone", "maps.Collect", "maps.Copy", "maps.DeleteFunc", "maps.Keys", "maps.Values", "iter.*",
+    "errors.As", "errors.AsType", "runtime.KeepAlive", "runtime.SetFinalizer", "runtime.AddCleanup",
+    "(*golang.org/x/sync/singleflight.Group).*",
+    "sort.Slice", "sort.SliceStable", "sort.SliceIsSorted",
+    # What a test prints when it fails is no use of the value.
+    "(*testing.common).*", "github.com/stretchr/testify/*.Len", "(*github.com/stretchr/testify/*).Len",
+    "github.com/stretchr/testify/*.IsType", "(*github.com/stretchr/testify/*).IsType",
+]
+
+# Interfaces that say nothing about their values and only bring them to a type switch of the project.
+messages = [
+    "github.com/charmbracelet/bubbletea.Msg", "charm.land/bubbletea/v2.Msg", "github.com/charmbracelet/ultraviolet.Event",
+]

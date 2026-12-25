@@ -1,0 +1,7 @@
+A map that is not changed and written back can be a struct.
+--- internal/weather/weather.go
+	station["name"] = name
+	out, _ := json.Marshal(station)
+	return out
++++
+	return []byte(name)

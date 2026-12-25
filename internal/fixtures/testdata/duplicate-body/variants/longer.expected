@@ -1,0 +1,1 @@
++ warning[duplicate-body]: `internal/text.terms`, `internal/text.words` have the same signature and body

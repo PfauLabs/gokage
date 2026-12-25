@@ -1,0 +1,5 @@
+Now both set the same field, and only a text differs.
+--- internal/shop/silent.go
+			return &Page{Footer: strings.TrimSuffix(short, ".txt")}
++++
+			return &Page{Header: strings.TrimSuffix(short, ".md")}

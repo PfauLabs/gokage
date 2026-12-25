@@ -1,0 +1,6 @@
+What the program finds out and writes down is a record. A fixed value is none, and shell is one
+now.
+--- internal/profile/profile.go
+Shell: "sh", Created: os.Getenv("NOW")}
++++
+Shell: os.Getenv("SHELL"), Created: "today"}

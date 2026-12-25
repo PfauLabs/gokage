@@ -1,0 +1,23 @@
+warning[duplicate-body]: `header.canonical`, `mail.normal` have the same signature and body
+  --> header.go:17:6
+   |
+17 | func canonical(name string) string {
+   |      ^^^^^^^^^
+   = evidence: here: `header.canonical`
+   = evidence: mail/mail.go:16:6: `mail.normal`
+   = fix: use the standard library if it has such a function; else move one copy into a package that all of them can import, such as one below `example.com/header/internal`, and call it from each place
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+warning[duplicate-body]: `header.Quote`, `mail.quoted` have the same signature and body
+  --> mail/mail.go:24:6
+   |
+24 | func quoted(s string) string {
+   |      ^^^^^^
+   = evidence: here: `mail.quoted`
+   = evidence: header.go:26:6: `header.Quote`
+   = fix: delete `mail.quoted` and call `header.Quote` instead (import `example.com/header`)
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+note: no code of this project uses 2 exported symbols of `example.com/header`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+
+2 findings in 2 files

@@ -1,0 +1,5 @@
+Code for tests is not judged.
+--- internal/frame/frame.go
+// Package frame knows pictures and what is around them.
++++
+// Package frame knows pictures for tests only.

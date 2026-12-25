@@ -1,0 +1,52 @@
+The text arrives in a message of another process as well, where no variable survives. That holds for
+each search for it. A field that no message has says nothing.
+--- main.go
+func isBusy(err error) bool { return err.Error() == "note is busy" }
++++
+func isBusy(err error) bool { return err.Error() == "note is busy" }
+
+func init() {
+	_, err := notes.Show("bread")
+	if err == nil {
+		err = notes.Ask(notes.Answer{})
+	}
+	if err != nil && strings.Contains(err.Error(), "no such note") {
+		fmt.Println("nothing there")
+	}
+	err = notes.Lock("bread")
+	if err == nil {
+		err = notes.Local(notes.State{})
+	}
+	if err != nil && strings.Contains(err.Error(), "note is busy") {
+		fmt.Println("busy")
+	}
+}
+--- internal/notes/ask.go
++++
+package notes
+
+import "errors"
+
+// Answer comes from the server.
+type Answer struct {
+	Error string `json:"error"`
+}
+
+// State stays here.
+type State struct{ Why string }
+
+// Ask gives the error of the server.
+func Ask(a Answer) error {
+	if a.Error != "" {
+		return errors.New(a.Error)
+	}
+	return nil
+}
+
+// Local gives an error of ours.
+func Local(s State) error {
+	if s.Why != "" {
+		return errors.New(s.Why)
+	}
+	return nil
+}

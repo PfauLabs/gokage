@@ -1,0 +1,8 @@
+A configuration that holds more of its kind is still read from the file itself.
+--- internal/config/config.go
+	// Tags is filled and extended. Nobody asks what is in it.
++++
+	// Profiles can replace the settings above.
+	Profiles map[string]Config `json:"profiles"`
+
+	// Tags is filled and extended. Nobody asks what is in it.

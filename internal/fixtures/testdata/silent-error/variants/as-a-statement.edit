@@ -1,0 +1,10 @@
+A write on a line of its own loses the error like `_ =` does. Printing, closing and calls of the
+project are left to others.
+--- main.go
+	count, _ := s.Load()
++++
+	os.WriteFile("last", nil, 0o644)
+	os.Remove("last")
+	s.Refresh()
+	fmt.Println()
+	count, _ := s.Load()

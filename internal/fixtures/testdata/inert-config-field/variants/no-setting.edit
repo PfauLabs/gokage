@@ -1,0 +1,5 @@
+Without a tag gokage does not take the field for a setting.
+--- internal/config/config.go
+	Retries int `json:"retries"`
++++
+	Retries int

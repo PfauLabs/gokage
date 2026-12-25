@@ -1,0 +1,5 @@
+The author knows about the other function and wants both.
+--- internal/csvout/csvout.go
+// slug does what text.Slug does. This package imports that one already.
++++
+// slug is duplicated from text.Slug on purpose. Keep the two in sync.

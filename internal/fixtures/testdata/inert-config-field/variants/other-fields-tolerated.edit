@@ -1,0 +1,5 @@
+The comment no longer says that the code leaves some fields alone.
+--- internal/profile/profile.go
+// hostConfig is a file of the host. Its other fields are tolerated, but not checked.
++++
+// hostConfig is a file of the host.

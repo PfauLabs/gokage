@@ -1,0 +1,29 @@
+With two types behind it, the method is.
+--- internal/jobs/store.go
++++
+package jobs
+
+import "log"
+
+type store interface {
+	put(string)
+	drop(string)
+}
+
+type list struct{ names []string }
+
+func (l *list) put(s string)  { l.names = append(l.names, s) }
+func (l *list) drop(s string) { log.Print(s, l.names) }
+
+type nothing struct{}
+
+func (nothing) put(s string)  { log.Print("no place for ", s) }
+func (nothing) drop(s string) { log.Print("never had ", s) }
+
+func keep(s store, name string) { s.put(name) }
+--- internal/jobs/jobs.go
+	for _, name := range names {
++++
+	keep(&list{}, "a")
+	keep(nothing{}, "a")
+	for _, name := range names {

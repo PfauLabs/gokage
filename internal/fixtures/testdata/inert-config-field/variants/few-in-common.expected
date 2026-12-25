@@ -1,0 +1,2 @@
++ warning[inert-config-field]: configuration field `internal/stats.RetryConfig.Jitter` is filled in but never read
++ warning[inert-config-field]: configuration field `internal/stats.SpikeConfig.Shape` is filled in but never read

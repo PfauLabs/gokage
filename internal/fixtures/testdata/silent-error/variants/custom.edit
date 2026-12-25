@@ -1,0 +1,15 @@
+Three places that use the value without a look are the custom of the project.
+--- internal/index/custom.go
++++
+package index
+
+func three() (int, error) {
+	a, _ := decode("a")
+	b, _ := decode("b")
+	return len(a.Word) + len(b.Word), nil
+}
+
+func init() {
+	n, err := three()
+	println(n, err == nil)
+}

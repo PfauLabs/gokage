@@ -1,0 +1,23 @@
+A package variable is made once, from an error that is there from the start. That is no error on
+its way to somebody.
+--- internal/notes/gone.go
++++
+package notes
+
+import (
+	"fmt"
+
+	"example.com/notes/internal/store"
+)
+
+var ErrGone = fmt.Errorf("gone: %v", store.ErrMissing)
+
+// Gone gives it.
+func Gone() error { return ErrGone }
+--- main.go
+	if errors.Is(err, fs.ErrNotExist) {
++++
+	if gone := notes.Gone(); errors.Is(gone, store.ErrMissing) || errors.Is(gone, notes.ErrGone) {
+		os.Exit(2)
+	}
+	if errors.Is(err, fs.ErrClosed) {

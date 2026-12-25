@@ -1,0 +1,7 @@
+A number can become any state.
+--- internal/job/job.go
+	j.state = Running
+	log.Print(j.name)
++++
+	j.state = State(len(j.name))
+	log.Print(j.name)

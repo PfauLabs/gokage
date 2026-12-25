@@ -1,0 +1,9 @@
+A deprecated setting is accepted so that old files keep working. The comment of the
+other field is about the old one.
+--- internal/config/config.go
+	// Retries gets a default and is never looked at.
++++
+	// Attempts replaces the deprecated setting retries.
+	Attempts int `json:"attempts"`
+
+	// Deprecated: use attempts.

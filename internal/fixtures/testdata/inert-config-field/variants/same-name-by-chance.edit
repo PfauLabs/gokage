@@ -1,0 +1,24 @@
+MetricsConfig is about something else. That Config has a port, too, and reads it, says nothing
+about this one.
+--- internal/stats/metrics.go
++++
+package stats
+
+import "encoding/json"
+
+// MetricsConfig says where to send numbers.
+type MetricsConfig struct {
+	Path     string `json:"metrics_path"`
+	Interval int    `json:"interval"`
+	Port     int    `json:"port"`
+}
+
+func target(data []byte) (string, int) {
+	var m MetricsConfig
+	if err := json.Unmarshal(data, &m); err != nil {
+		return "", 0
+	}
+	return m.Path, m.Interval
+}
+
+func init() { println(target([]byte("{}"))) }

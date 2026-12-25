@@ -1,0 +1,14 @@
+A conversion to another type carries all fields over.
+--- internal/config/config.go
+// Load reads and checks the file.
++++
+type quota struct {
+	Rate  int `json:"rate"`
+	Burst int `json:"burst"`
+}
+
+func (c *Config) quota() quota { return quota(c.Limits) }
+
+func init() { println((&Config{}).quota().Rate) }
+
+// Load reads and checks the file.

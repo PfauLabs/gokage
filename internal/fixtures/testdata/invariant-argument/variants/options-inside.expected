@@ -1,0 +1,1 @@
++ warning[invariant-argument]: no call of `internal/mail.Start` passes anything for `opts`

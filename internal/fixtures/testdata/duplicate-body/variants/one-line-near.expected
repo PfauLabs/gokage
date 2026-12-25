@@ -1,0 +1,1 @@
++ warning[duplicate-body]: `internal/text.calm`, `internal/text.quiet` have the same signature and body

@@ -1,0 +1,65 @@
+warning[stringly-matched-error]: `internal/jobs.Add` tells an error that `internal/jobs.errOdd` makes by its text
+  --> internal/jobs/jobs.go:21:19
+   |
+21 |     if err != nil && strings.Contains(err.Error(), "an odd length") {
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `strings.Contains` at internal/jobs/jobs.go:21:19 looks for "an odd length", which is written at internal/jobs/jobs.go:13:14
+   = evidence: `strings.Contains` at internal/jobs/jobs.go:24:19 looks for "is too long", which is written at internal/jobs/jobs.go:41:10 and at 1 other place
+   = fix: ask `errors.Is(err, errOdd)` instead
+   = legit if: the same text also comes from another program, and nothing else tells that error; then add `//gokage:ignore stringly-matched-error <reason>`
+
+warning[stringly-matched-error]: `internal/jobs.Long` tells an error that `internal/jobs.check` makes by its text
+  --> internal/jobs/jobs.go:59:23
+   |
+59 |     return err != nil && strings.Contains(err.Error(), "is too long")
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `strings.Contains` at internal/jobs/jobs.go:59:23 looks for "is too long", which is written at internal/jobs/jobs.go:41:10 and at 1 other place
+   = fix: declare a variable for this error in `internal/jobs`, such as `var errX = errors.New(...)`, wrap it with `%w` in `internal/jobs.check`, and ask for it with `errors.Is`
+   = legit if: the same text also comes from another program, and nothing else tells that error; then add `//gokage:ignore stringly-matched-error <reason>`
+
+warning[stringly-matched-error]: `internal/jobs.Again` tells an error that `internal/worker.start` makes by its text
+  --> internal/jobs/jobs.go:63:37
+   |
+63 | func Again(err error) bool { return strings.Contains(err.Error(), "worker number") }
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `strings.Contains` at internal/jobs/jobs.go:63:37 looks for "worker number", which is written at internal/worker/worker.go:30:10
+   = fix: declare a variable for this error in a package that both `internal/jobs` and `internal/worker` can import, such as `var ErrX = errors.New(...)`, wrap it with `%w` in `internal/worker.start`, and ask for it with `errors.Is`
+   = legit if: the same text also comes from another program, and nothing else tells that error; then add `//gokage:ignore stringly-matched-error <reason>`
+
+warning[stringly-matched-error]: `internal/jobs.Later` tells an error that `internal/worker.ErrAsleep` makes by its text
+  --> internal/jobs/jobs.go:66:37
+   |
+66 | func Later(err error) bool { return strings.Contains(err.Error(), "worker is asleep") }
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `strings.Contains` at internal/jobs/jobs.go:66:37 looks for "worker is asleep", which is written at internal/worker/worker.go:14:17
+   = fix: move `internal/worker.ErrAsleep` to a package that both `internal/jobs` and `internal/worker` can import, and ask for it with `errors.Is`
+   = legit if: the same text also comes from another program, and nothing else tells that error; then add `//gokage:ignore stringly-matched-error <reason>`
+
+warning[stringly-matched-error]: `main.describe` tells an error that `internal/jobs.ErrFull` makes by its text
+  --> main.go:24:5
+   |
+24 |     if strings.Contains(err.Error(), "queue is full") {
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `strings.Contains` at main.go:24:5 looks for "queue is full", which is written at internal/jobs/jobs.go:11:15
+   = fix: ask `errors.Is(err, jobs.ErrFull)` instead
+   = legit if: the same text also comes from another program, and nothing else tells that error; then add `//gokage:ignore stringly-matched-error <reason>`
+
+warning[stringly-matched-error]: `main.tired` tells an error that `internal/worker.errTired` makes by its text
+  --> main.go:31:37
+   |
+31 | func tired(err error) bool { return strings.Contains(err.Error(), "worker is tired") }
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `strings.Contains` at main.go:31:37 looks for "worker is tired", which is written at internal/worker/worker.go:11:16
+   = fix: export `internal/worker.errTired`, and ask for it with `errors.Is`
+   = legit if: the same text also comes from another program, and nothing else tells that error; then add `//gokage:ignore stringly-matched-error <reason>`
+
+warning[stringly-matched-error]: `main.lost` tells an error that `internal/jobs.Find` makes by its text
+  --> main.go:34:36
+   |
+34 | func lost(err error) bool { return strings.Contains(err.Error(), "no such job") }
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `strings.Contains` at main.go:34:36 looks for "no such job", which is written at internal/jobs/jobs.go:53:9
+   = fix: declare a variable for this error in `internal/jobs`, such as `var ErrX = errors.New(...)`, wrap it with `%w` in `internal/jobs.Find`, and ask for it with `errors.Is`; `fmt.Errorf` with `%v` at internal/worker/worker.go:19:10 has to become `%w` for that
+   = legit if: the same text also comes from another program, and nothing else tells that error; then add `//gokage:ignore stringly-matched-error <reason>`
+
+7 findings in 2 files

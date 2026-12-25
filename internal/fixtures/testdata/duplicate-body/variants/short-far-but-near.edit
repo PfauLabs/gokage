@@ -1,0 +1,34 @@
+The three lines in package clip are not worth a shared package. The two functions here are in one
+package, and nothing keeps one from calling the other.
+--- internal/csvout/key.go
++++
+package csvout
+
+import "strings"
+
+func key(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	s = strings.ReplaceAll(s, "_", "-")
+	return strings.Trim(s, "-")
+}
+
+func column(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	s = strings.ReplaceAll(s, "_", "-")
+	return strings.Trim(s, "-")
+}
+
+func init() { println(key("a"), column("b")) }
+--- internal/clip/key.go
++++
+package clip
+
+import "strings"
+
+func key(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	s = strings.ReplaceAll(s, "_", "-")
+	return strings.Trim(s, "-")
+}
+
+func init() { println(key("a")) }

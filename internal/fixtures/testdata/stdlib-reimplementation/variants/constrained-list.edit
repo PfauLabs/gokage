@@ -1,0 +1,11 @@
+The file may be there for the sake of an older Go, and so may the loop in it.
+--- go.mod
+go 1.22
++++
+go 1.23
+--- internal/shop/shop.go
+// Package shop knows
++++
+//go:build !plan9
+
+// Package shop knows

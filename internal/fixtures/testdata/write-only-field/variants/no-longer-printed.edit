@@ -1,0 +1,5 @@
+Without the printing, the color is only written.
+--- internal/server/server.go
+func (s *Server) Label() string { return fmt.Sprint(s.view) }
++++
+func (s *Server) Label() string { return fmt.Sprint(s.name) }

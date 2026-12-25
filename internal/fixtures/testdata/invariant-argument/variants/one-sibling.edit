@@ -1,0 +1,14 @@
+One sibling makes no convention.
+--- internal/mail/mail.go
+// Preview has a hook that nobody sets.
++++
+// Queue queues.
+func Queue(c *Client, to string, draft bool) { fmt.Fprintln(c.Out, to, draft) }
+
+// Preview has a hook that nobody sets.
+--- main.go
+	c := &mail.Client{Out: os.Stdout}
++++
+	c := &mail.Client{Out: os.Stdout}
+	mail.Queue(c, "me", false)
+	mail.Queue(c, "you", false)

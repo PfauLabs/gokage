@@ -1,0 +1,11 @@
+Some interfaces exist only for the assertion below them. The second one has none.
+--- internal/cart/adder.go
++++
+package cart
+
+// adder documents what a cart can do.
+type adder interface{ Add(name string, n int) }
+
+var _ adder = (*Cart)(nil)
+
+type sizer interface{ Size() int }

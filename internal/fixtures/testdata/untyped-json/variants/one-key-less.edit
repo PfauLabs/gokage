@@ -1,0 +1,6 @@
+Keys inside of nested maps count, too. Without the speed there are two left.
+--- internal/weather/weather.go
+	speed, _ := wind["speed"].(float64)
+	return fmt.Sprintf("%s: %.1f", place, speed)
++++
+	return fmt.Sprintf("%s: %d", place, len(wind))

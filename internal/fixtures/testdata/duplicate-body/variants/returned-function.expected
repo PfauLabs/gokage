@@ -1,0 +1,1 @@
++ warning[duplicate-body]: `internal/csvout.repeater`, `internal/text.Repeater` have the same signature and body

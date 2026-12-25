@@ -1,0 +1,9 @@
+JSON that is called a reply may have fields that nobody reads. Called settings, it may not.
+--- internal/stats/stats.go
+type reply struct {
++++
+type serverSettings struct {
+--- internal/stats/stats.go
+	var r reply
++++
+	var r serverSettings

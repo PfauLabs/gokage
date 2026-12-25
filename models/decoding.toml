@@ -1,0 +1,10 @@
+# Libraries that decode data into the value they get a pointer to.
+[decoding]
+maps = [
+    "encoding/json.Unmarshal", "(*encoding/json.Decoder).Decode", "encoding/json/v2.Unmarshal*",
+    "github.com/json-iterator/go.Unmarshal", "github.com/goccy/go-json.Unmarshal",
+    "gopkg.in/yaml.v*.Unmarshal*", "(*gopkg.in/yaml.v*.Decoder).Decode",
+    "go.yaml.in/yaml/v*.Unmarshal*", "(*go.yaml.in/yaml/v*.Decoder).Decode",
+    "github.com/goccy/go-yaml.Unmarshal*", "sigs.k8s.io/yaml.Unmarshal*",
+    "github.com/BurntSushi/toml.Decode*", "github.com/BurntSushi/toml.Unmarshal", "github.com/pelletier/go-toml*.Unmarshal",
+]

@@ -1,0 +1,55 @@
+warning[silent-error]: `main.migrate` drops the error of `os.Mkdir`
+  --> legacy.go:12:2
+   |
+12 |     _ = os.Mkdir(oldPath(), 0o700)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Mkdir(oldPath(), 0o700)` assigns the error to `_`
+   = fix: in `main.migrate`, return or handle the error of `os.Mkdir`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+warning[silent-error]: `main.backup` drops the error of `os.Truncate`
+  --> main.go:19:2
+   |
+19 |     _ = os.Truncate("log", 0)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Truncate("log", 0)` assigns the error to `_`
+   = fix: in `main.backup`, return or handle the error of `os.Truncate`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+warning[silent-error]: `main.backup` drops the error of `os.Symlink`
+  --> main.go:22:2
+   |
+22 |     _ = os.Symlink("log", "last")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Symlink("log", "last")` assigns the error to `_`
+   = fix: in `main.backup`, return or handle the error of `os.Symlink`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+warning[silent-error]: `main.backup` drops the error of `os.Mkdir`
+  --> main.go:25:2
+   |
+25 |     _ = os.Mkdir("tmp", 0o700)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Mkdir("tmp", 0o700)` assigns the error to `_`
+   = fix: in `main.backup`, return or handle the error of `os.Mkdir`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+warning[silent-error]: `main.purge` drops the error of `os.Rename`
+  --> main.go:43:2
+   |
+43 |     _ = os.Rename("trash", "gone")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Rename("trash", "gone")` assigns the error to `_`
+   = fix: in `main.purge`, return or handle the error of `os.Rename`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+note: `//gokage:ignore silent-error` has no reason and is ignored; write `//gokage:ignore silent-error <reason>`
+  --> main.go:18:2
+note: `//gokage:ignore silent-eror` names unknown rule `silent-eror` and is ignored; write `//gokage:ignore <rule>[,<rule>] <reason>` with names from `gokage --help`
+  --> main.go:21:2
+note: `// gokage:ignore` is not the form gokage reads and is ignored; write `//gokage:ignore silent-error <reason>`
+  --> main.go:24:2
+note: unused `//gokage:ignore silent-error`: nothing here is reported any more; remove it
+  --> main.go:27:2
+
+5 findings in 2 files (7 suppressed)

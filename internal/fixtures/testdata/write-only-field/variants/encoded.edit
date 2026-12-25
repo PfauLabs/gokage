@@ -1,0 +1,8 @@
+Encoders see the exported fields of a pointer in an any, and no others.
+--- internal/server/server.go
+	if err := json.NewEncoder(w).Encode(reply{
++++
+	if err := json.NewEncoder(w).Encode(s); err != nil {
+		log.Print(err)
+	}
+	if err := json.NewEncoder(w).Encode(reply{

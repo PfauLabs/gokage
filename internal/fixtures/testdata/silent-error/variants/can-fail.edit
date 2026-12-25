@@ -1,0 +1,12 @@
+A function that may give an error is worth a look, one that always gives nil is not.
+--- internal/index/index.go
+func limits() (*entry, error) {
+	return &entry{Word: "limit"}, nil
+}
++++
+func limits() (*entry, error) {
+	if len(os.Args) > 9 {
+		return nil, os.ErrInvalid
+	}
+	return &entry{Word: "limit"}, nil
+}

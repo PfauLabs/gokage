@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/store.move` drops the error of `os.Mkdir`

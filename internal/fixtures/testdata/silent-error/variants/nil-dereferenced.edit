@@ -1,0 +1,31 @@
+A star and the call of a function value need more than nil, too.
+--- internal/index/values.go
++++
+package index
+
+import "errors"
+
+func number(ok bool) (*int, error) {
+	if !ok {
+		return nil, errors.New("no")
+	}
+	return new(int), nil
+}
+
+func action(ok bool) (func() int, error) {
+	if !ok {
+		return nil, errors.New("no")
+	}
+	return func() int { return 1 }, nil
+}
+
+func values() (int, error) {
+	n, _ := number(true)
+	f, _ := action(true)
+	return *n + f(), nil
+}
+
+func init() {
+	n, err := values()
+	println(n, err == nil)
+}

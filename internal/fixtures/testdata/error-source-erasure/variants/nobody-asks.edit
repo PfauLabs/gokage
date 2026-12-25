@@ -1,0 +1,8 @@
+Without a question the text is enough.
+--- main.go
+	if errors.Is(err, fs.ErrNotExist) {
++++
+	if err != nil {
+--- main.go
+	"io/fs"
++++

@@ -1,0 +1,1 @@
++ warning[log-and-return]: `internal/notes.Tidy` logs the error of `os.Remove` and returns it, and `main.run` logs it again

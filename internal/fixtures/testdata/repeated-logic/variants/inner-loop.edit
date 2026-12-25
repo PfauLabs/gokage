@@ -1,0 +1,31 @@
+A jump to the next word stays inside of the lines.
+--- internal/shop/silent.go
+		fmt.Println("words")
+		for i, word := range strings.Fields(line) {
+			if strings.HasPrefix(word, "#") || strings.Contains(word, "//") || i > 100 {
+				fmt.Println("skip", strings.ToUpper(word), i)
+				continue next
++++
+		fmt.Println("words")
+		if len(line) == 77 {
+			continue next
+		}
+		for i, word := range strings.Fields(line) {
+			if strings.HasPrefix(word, "#") || strings.Contains(word, "//") || i > 100 {
+				fmt.Println("skip", strings.ToUpper(word), i)
+				continue
+--- internal/shop/silent.go
+		fmt.Println("terms", len(line))
+		for i, word := range strings.Fields(line) {
+			if strings.HasPrefix(word, "#") || strings.Contains(word, "//") || i > 100 {
+				fmt.Println("skip", strings.ToUpper(word), i)
+				continue next
++++
+		fmt.Println("terms", len(line))
+		if len(line) == 78 {
+			continue next
+		}
+		for i, word := range strings.Fields(line) {
+			if strings.HasPrefix(word, "#") || strings.Contains(word, "//") || i > 100 {
+				fmt.Println("skip", strings.ToUpper(word), i)
+				continue

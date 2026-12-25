@@ -1,0 +1,39 @@
+The name of a file is a build constraint too. Whatever the system, one of the three is built.
+--- internal/csvout/csvout.go
+// slug does what text.Slug does. This package imports that one already.
+func slug(title string) string {
+	title = strings.ToLower(strings.TrimSpace(title))
+	return strings.ReplaceAll(title, " ", "-")
+}
++++
+
+--- internal/csvout/slug_darwin.go
++++
+package csvout
+
+import "strings"
+
+func slug(title string) string {
+	title = strings.ToLower(strings.TrimSpace(title))
+	return strings.ReplaceAll(title, " ", "-")
+}
+--- internal/csvout/slug_linux.go
++++
+package csvout
+
+import "strings"
+
+func slug(title string) string {
+	title = strings.ToLower(strings.TrimSpace(title))
+	return strings.ReplaceAll(title, " ", "-")
+}
+--- internal/csvout/slug_windows.go
++++
+package csvout
+
+import "strings"
+
+func slug(title string) string {
+	title = strings.ToLower(strings.TrimSpace(title))
+	return strings.ReplaceAll(title, " ", "-")
+}

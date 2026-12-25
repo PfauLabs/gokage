@@ -1,0 +1,5 @@
+Reading an element can fail, and turning a text into another cannot.
+--- internal/shop/shop.go
+	if have == s.Shelves[0] {
++++
+	if have == s.Name {

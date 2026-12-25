@@ -1,0 +1,9 @@
+Without the file, nobody makes a gentle mode.
+--- internal/job/job.go
+	if err := json.Unmarshal(data, &c); err != nil {
+		return false
+	}
++++
+	if !json.Valid(data) {
+		return false
+	}

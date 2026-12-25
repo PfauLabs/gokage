@@ -1,0 +1,12 @@
+Two functions want different types under one key.
+--- internal/weather/weather.go
+	owner, _ := answer["owner"].(string)
+	return owner
++++
+	owner, _ := answer["owner"].([]any)
+	return fmt.Sprint(owner...)
+--- internal/weather/weather.go
+	return append(names(answer), owner(answer))
++++
+	println(answer["owner"].(string))
+	return append(names(answer), owner(answer))

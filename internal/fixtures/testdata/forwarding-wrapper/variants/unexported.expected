@@ -1,0 +1,1 @@
++ warning[forwarding-wrapper]: `internal/store.Store.size_` does nothing but call `internal/store.Store.size`

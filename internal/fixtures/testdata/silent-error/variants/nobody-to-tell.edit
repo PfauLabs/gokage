@@ -1,0 +1,53 @@
+A function without an error among its results can still tell somebody. It counts when the callee
+says that it keeps something, or when the code does not even write `_ =`. A getter that saves on the
+side, a command and a name that says nothing are left alone.
+--- internal/store/quiet.go
++++
+package store
+
+import (
+	"os"
+	"os/exec"
+)
+
+func (s *Store) SaveDraft(text string) error { return os.WriteFile(s.dir, []byte(text), 0o644) }
+func (s *Store) Dismiss(id string) error     { return os.WriteFile(s.dir, []byte(id), 0o644) }
+func (s *Store) Drop(id string) error        { return os.WriteFile(s.dir, []byte(id), 0o644) }
+func (s *Store) SaveTheme(name string) error { return os.WriteFile(s.dir, []byte(name), 0o644) }
+func (s *Store) CreatePager() error          { return exec.Command("less").Start() }
+
+func one(s *Store) error {
+	for _, err := range []error{s.SaveDraft("1"), s.Dismiss("1"), s.Drop("1"), s.SaveTheme("1"), s.CreatePager()} {
+		if err != nil {
+			return err
+		}
+	}
+	return two(s)
+}
+
+func two(s *Store) error {
+	for _, err := range []error{s.SaveDraft("2"), s.Dismiss("2"), s.Drop("2"), s.SaveTheme("2"), s.CreatePager()} {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func edited(s *Store, text string) {
+	_ = s.SaveDraft(text)
+	_ = s.Dismiss(text)
+	s.Drop(text)
+	_ = s.CreatePager()
+}
+
+func getTheme(s *Store) string {
+	_ = s.SaveTheme("dark")
+	return "dark"
+}
+
+func init() {
+	s := &Store{}
+	edited(s, "a")
+	println(one(s) == nil, getTheme(s))
+}

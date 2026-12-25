@@ -1,0 +1,7 @@
+Changes belong into the project that the code comes from.
+--- internal/shop/files.go
+// Package shop reads
++++
+// This file is copied from https://example.org/shop.
+
+// Package shop reads

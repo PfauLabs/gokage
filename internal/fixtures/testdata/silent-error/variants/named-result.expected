@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/index.Words` uses the nil that `internal/index.limits` gives when it fails

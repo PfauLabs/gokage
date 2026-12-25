@@ -1,0 +1,7 @@
+A default does not read the field that a flag fills.
+--- main.go
+	if opts.verbose {
+		fmt.Println(c.Limits.Rate, c.TLS != nil)
+	}
++++
+	opts.verbose = c.Limits.Rate > 0 && c.TLS != nil

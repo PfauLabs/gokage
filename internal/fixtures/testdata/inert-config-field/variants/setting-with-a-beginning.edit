@@ -1,0 +1,11 @@
+The code puts the name of the setting together.
+--- internal/config/keys.go
+	return read("ui.theme") +
++++
+	return read("ui."+known2()) +
+--- internal/config/keys.go
+func read(key string)
++++
+func known2() string { return strings.ToLower("THEME") }
+
+func read(key string)

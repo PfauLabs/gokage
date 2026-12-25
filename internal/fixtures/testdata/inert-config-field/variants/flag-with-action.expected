@@ -1,0 +1,2 @@
++ error[unwired-code]: `cmd/relaylog.paint` is never used
++ warning[inert-config-field]: flag `color` is accepted and has no effect

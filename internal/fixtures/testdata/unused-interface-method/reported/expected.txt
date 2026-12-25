@@ -1,0 +1,22 @@
+warning[unused-interface-method]: nobody calls `Clear`, `Peek` through the interface `internal/queue.Queue`
+  --> internal/queue/queue.go:16:2
+   |
+16 |     Clear() error
+   |     ^^^^^
+   = evidence: the interface has 7 methods, and no code calls these on a value of it, tests included; methods of the same name that pass a call on do not count
+   = evidence: types that have to implement them: `internal/queue.File`, `internal/queue.Memory`, `internal/queue.logged`
+   = evidence: code calls `internal/queue.Memory.Clear` without the interface, so that stays
+   = fix: delete `Clear`, `Peek` from `internal/queue.Queue`, and from the types where nothing else uses them
+   = legit if: a caller of `Clear`, `Peek` is about to come; then add `//gokage:ignore unused-interface-method <reason>`
+
+warning[unused-interface-method]: nobody calls `Dust` through the interface `shelf.Shelf`
+  --> shelf/shelf.go:9:2
+   |
+ 9 |     Dust(times int)
+   |     ^^^^
+   = evidence: the interface has 2 methods, and no code calls this one on a value of it, tests included
+   = evidence: types that have to implement it: `shelf.Floor`, `shelf.Wall`
+   = fix: delete `Dust` from `shelf.Shelf`, and from the types where nothing else uses it
+   = legit if: a caller of `Dust` is about to come; then add `//gokage:ignore unused-interface-method <reason>`
+
+2 findings in 2 files

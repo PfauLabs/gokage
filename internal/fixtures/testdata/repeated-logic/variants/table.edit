@@ -1,0 +1,44 @@
+Lines without a branch are a list, and a list may be long.
+--- internal/shop/orders.go
+	if count == 0 {
+		return nil
+	}
+	path :=
++++
+	if count == 0 {
+		return nil
+	}
+	fmt.Println("one", s.Dir, strings.ToUpper(order), strconv.Itoa(count))
+	fmt.Println("two", s.Dir, strings.ToLower(order), strconv.Itoa(count))
+	fmt.Println("three", s.Dir, strings.TrimSpace(order), strconv.Itoa(count))
+	fmt.Println("four", s.Dir, strings.Trim(order, "."), strconv.Itoa(count))
+	fmt.Println("five", s.Dir, strings.Trim(order, ","), strconv.Itoa(count))
+	fmt.Println("six", s.Dir, strings.Trim(order, ":"), strconv.Itoa(count))
+	fmt.Println("seven", s.Dir, strings.Trim(order, ";"), strconv.Itoa(count))
+	fmt.Println("eight", s.Dir, strings.Trim(order, "!"), strconv.Itoa(count))
+	path :=
+--- internal/shop/orders.go
+	if have < count {
+		return errors.New("not enough of " + order)
+	}
++++
+	if have < count-1 {
+		return errors.New("not enough of " + order)
+	}
+	fmt.Println("one", s.Dir, strings.ToUpper(order), strconv.Itoa(count))
+	fmt.Println("two", s.Dir, strings.ToLower(order), strconv.Itoa(count))
+	fmt.Println("three", s.Dir, strings.TrimSpace(order), strconv.Itoa(count))
+	fmt.Println("four", s.Dir, strings.Trim(order, "."), strconv.Itoa(count))
+	fmt.Println("five", s.Dir, strings.Trim(order, ","), strconv.Itoa(count))
+	fmt.Println("six", s.Dir, strings.Trim(order, ":"), strconv.Itoa(count))
+	fmt.Println("seven", s.Dir, strings.Trim(order, ";"), strconv.Itoa(count))
+	fmt.Println("eight", s.Dir, strings.Trim(order, "!"), strconv.Itoa(count))
+--- internal/shop/orders.go
+	data, err := os.ReadFile(name)
++++
+	println(name)
+	data, err := os.ReadFile(name)
+--- internal/shop/orders.go
+	fields := strings.Fields(string(data))
++++
+	fields := strings.Fields(strings.ToUpper(string(data)))

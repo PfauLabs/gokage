@@ -1,0 +1,2 @@
+- warning[single-impl-interface]: interface `internal/store.Storage` has one implementation and no test double
++ warning[single-impl-interface]: interface `internal/store.paper` has one implementation and no test double

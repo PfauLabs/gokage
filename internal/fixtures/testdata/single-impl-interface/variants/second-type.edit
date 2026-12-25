@@ -1,0 +1,15 @@
+A second storage gives the interface a purpose.
+--- internal/store/memory.go
++++
+package store
+
+// Memory forgets.
+type Memory struct{}
+
+// Put does nothing.
+func (Memory) Put(string, int) error { return nil }
+
+// Has says no.
+func (Memory) Has(string) bool { return false }
+
+func init() { println(Memory{}.Has(""), Memory{}.Put("", 0) == nil) }

@@ -1,0 +1,2 @@
+- warning[log-and-return]: `internal/notes.Read` logs the error of `os.ReadFile` and returns it, and `main.main` logs it again
++ warning[log-and-return]: `internal/notes.Read` logs the error of `os.ReadFile` and returns it, and a function literal in `internal/notes.Shared` logs it again

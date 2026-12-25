@@ -1,0 +1,44 @@
+A literal that sets the shared variable before it logs has an error of its own there.
+--- internal/notes/shared.go
++++
+package notes
+
+import (
+	"log/slog"
+	"os"
+)
+
+// Shared logs the error of List, not that of Quiet.
+func Shared() error {
+	err := Quiet()
+	if err != nil {
+		return err
+	}
+	func() {
+		if err = List("a"); err != nil {
+			slog.Error("shared", "err", err)
+		}
+	}()
+	func() {
+		if _, err = Read("a"); err != nil {
+			slog.Error("shared", "err", err)
+		}
+	}()
+	return os.Chdir("..")
+}
+--- main.go
+	if err := notes.Quiet(); err != nil {
+		panic(err)
+	}
++++
+	if err := notes.Shared(); err != nil {
+		panic(err)
+	}
+--- main.go
+	text, err := notes.Read("milk")
+	if err != nil {
+		return err
+	}
+	if err := notes.List(text); err != nil {
++++
+	if err := notes.List("milk"); err != nil {

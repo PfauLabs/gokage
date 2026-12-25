@@ -1,0 +1,10 @@
+Send is also a value, and whoever gets it decides what to pass.
+--- main.go
+	c := &mail.Client{Out: os.Stdout}
++++
+	c := &mail.Client{Out: os.Stdout}
+	send := mail.Send
+	if len(os.Args) > 5 {
+		send = nil
+	}
+	log.Print(send != nil)

@@ -1,0 +1,5 @@
+A program that gives a setting a value has a say in the format.
+--- internal/profile/profile.go
+	var m manifest
++++
+	m := manifest{Command: "sh"}

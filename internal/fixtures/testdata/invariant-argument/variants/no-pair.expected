@@ -1,0 +1,1 @@
++ warning[invariant-argument]: every call of `internal/mail.Clamp` passes `0` for `lo`

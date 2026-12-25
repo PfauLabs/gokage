@@ -1,0 +1,30 @@
+Two packages below v1 change together, so a copy between them is a copy.
+--- api/v1/admin/path.go
++++
+// Package admin belongs to the first version.
+package admin
+
+import (
+	"net/url"
+	"strconv"
+)
+
+// Path is for administrators.
+func Path(name string, page int) string {
+	path := "/items/" + url.PathEscape(name)
+	if page > 1 {
+		path += "?page=" + strconv.Itoa(page)
+	}
+	return path
+}
+--- cmd/serve/admin.go
++++
+package main
+
+import (
+	"fmt"
+
+	"example.com/export/api/v1/admin"
+)
+
+func init() { fmt.Println(admin.Path("a", 1)) }

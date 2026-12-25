@@ -1,0 +1,46 @@
+bubbletea hands the message to Update, which asks for its type and does not look at at.
+--- go.mod
+module example.com/serve
++++
+module example.com/serve
+
+require github.com/charmbracelet/bubbletea v1.0.0
+
+replace github.com/charmbracelet/bubbletea => ./tea
+--- tea/go.mod
++++
+module github.com/charmbracelet/bubbletea
+
+go 1.24
+--- tea/tea.go
++++
+// Package tea stands in for the library.
+package tea
+
+// Msg is any message.
+type Msg interface{}
+--- internal/server/tick.go
++++
+package server
+
+import (
+	"time"
+
+	tea "github.com/charmbracelet/bubbletea"
+)
+
+type tickMsg struct {
+	at    time.Time
+	count int
+}
+
+func tick() tea.Msg { return tickMsg{at: time.Now(), count: 1} }
+
+func update(msg tea.Msg) int {
+	if msg, ok := msg.(tickMsg); ok {
+		return msg.count
+	}
+	return 0
+}
+
+func init() { println(update(tick())) }

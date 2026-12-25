@@ -1,0 +1,1 @@
++ warning[invariant-argument]: every call of `internal/mail.Queue` passes `false` for `draft`

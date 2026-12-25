@@ -1,0 +1,9 @@
+The harness keeps something else than the test.
+--- internal/lines/lines_test.go
+type harness struct{ t *testing.T }
++++
+type harness struct{ t interface{ Log(...any) } }
+--- internal/lines/lines_test.go
+		h.t.Error("wrong count")
++++
+		h.t.Log("wrong count")

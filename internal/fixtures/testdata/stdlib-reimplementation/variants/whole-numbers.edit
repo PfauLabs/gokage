@@ -1,0 +1,9 @@
+Of two whole numbers min gives what the helper gives. With floats it looks for NaN, too.
+--- internal/stock/stock.go
+func cheaper(a, b float64) float64 {
++++
+func cheaper(a, b int) int {
+--- internal/stock/stock.go
+Price: cheaper(1.5, float64(i)),
++++
+Price: float64(cheaper(1, i)),

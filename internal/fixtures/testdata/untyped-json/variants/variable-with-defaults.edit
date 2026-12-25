@@ -1,0 +1,10 @@
+The settings have entries that no file has to name.
+--- internal/weather/weather.go
+var settings map[string]any
++++
+var settings = map[string]any{"wind": "km/h"}
+--- internal/weather/weather.go
+	settings = map[string]any{}
+	return
++++
+	return

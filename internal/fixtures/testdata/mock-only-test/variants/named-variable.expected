@@ -1,0 +1,1 @@
++ warning[mock-only-test]: `TestInterface` runs no production code of the project

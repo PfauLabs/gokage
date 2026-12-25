@@ -1,0 +1,13 @@
+A single word or a prefix that any error may have does not tell errors apart.
+--- main.go
+	if err != nil && strings.Contains(err.Error(), "no such note") {
++++
+	if err != nil && strings.HasPrefix(err.Error(), "error: ") {
+--- internal/notes/notes.go
+no such note: %q
++++
+error: no such note: %q
+--- main.go
+return err.Error() == "note is busy"
++++
+return strings.HasSuffix(err.Error(), "busy")

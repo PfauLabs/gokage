@@ -1,0 +1,9 @@
+synctest gets the test and only runs the function.
+--- internal/lines/lines_test.go
+	"testing/slogtest"
++++
+	"testing/synctest"
+--- internal/lines/lines_test.go
+	slogtest.Run(t, func(*testing.T) slog.Handler { return slog.DiscardHandler }, func(*testing.T) map[string]any { return nil })
++++
+	synctest.Test(t, func(*testing.T) { slog.Info("a") })

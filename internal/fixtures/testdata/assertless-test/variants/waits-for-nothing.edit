@@ -1,0 +1,20 @@
+No goroutine is started, so no race can show.
+--- internal/lines/lines_test.go
+	"sync"
+	"testing"
++++
+	"testing"
+--- internal/lines/lines_test.go
+	var wg sync.WaitGroup
+	for range 10 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			Count("a")
+		}()
+	}
+	wg.Wait()
++++
+	for range 10 {
+		Count("a")
+	}

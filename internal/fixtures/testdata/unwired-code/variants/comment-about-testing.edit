@@ -1,0 +1,14 @@
+Prose about testing something does not say that the function is kept for tests.
+--- internal/cart/find.go
++++
+package cart
+
+// find looks for a name by testing every item. The slow path is covered in tests.
+func find(c *Cart, name string) bool {
+	for item := range c.items {
+		if item == name {
+			return true
+		}
+	}
+	return false
+}

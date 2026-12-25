@@ -1,0 +1,10 @@
+The code puts the names of all flags into a map and asks the map.
+--- cmd/relayctl/main.go
+	cmd.Flags().Visit(func(f *pflag.Flag) {
++++
+	set := map[string]bool{}
+	cmd.Flags().Visit(func(f *pflag.Flag) { set[f.Name] = true })
+	if set["urgent"] {
+		return nil
+	}
+	cmd.Flags().Visit(func(f *pflag.Flag) {

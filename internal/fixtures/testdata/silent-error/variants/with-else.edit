@@ -1,0 +1,11 @@
+Both ways are written out here.
+--- internal/index/index.go
+	if err := json.Unmarshal([]byte(text), &out); err != nil {
+		return nil, nil
+	}
++++
+	if err := json.Unmarshal([]byte(text), &out); err != nil {
+		return nil, nil
+	} else {
+		println(text)
+	}

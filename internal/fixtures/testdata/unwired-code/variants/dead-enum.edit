@@ -1,0 +1,19 @@
+The constants of a type do not keep it: the type is the finding, and its constants go with it.
+A list of plain constants is left alone.
+--- internal/cart/color.go
++++
+package cart
+
+type color int
+
+const (
+	red color = iota
+	blue
+)
+
+func (c color) hex() string { return "#000" }
+
+const (
+	small = 1
+	large = 2
+)

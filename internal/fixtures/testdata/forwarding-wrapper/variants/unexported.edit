@@ -1,0 +1,13 @@
+Within a package, an unexported wrapper is one name too many.
+--- internal/store/store.go
+func (s *Store) Size() int { return s.size() }
++++
+func (s *Store) Size() int { return s.size() * 2 }
+
+func (s *Store) size_() int { return s.size() }
+--- internal/store/store.go
+// Get asks the cache, which its callers cannot reach.
+func (s *Store) Get(name string) string { return s.cache.Get(name) }
++++
+// Get asks the cache, which its callers cannot reach.
+func (s *Store) Get(name string) string { return s.cache.Get(name)[s.size_():] }

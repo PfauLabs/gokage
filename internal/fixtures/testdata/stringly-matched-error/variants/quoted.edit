@@ -1,0 +1,20 @@
+A comment that quotes the text knows about it: at the line that makes the string, or in the comment of
+the function.
+--- main.go
+	if err != nil && strings.Contains(err.Error(), "no such note") {
+		fmt.Println("nothing yet")
+	}
++++
+	if err != nil {
+		// The store has always said "no such note" here.
+		text := err.Error()
+
+		if strings.Contains(text, "no such note") {
+			fmt.Println("nothing yet")
+		}
+	}
+--- main.go
+func isBusy(err error) bool {
++++
+// isBusy looks for "note is busy", which old servers send too.
+func isBusy(err error) bool {

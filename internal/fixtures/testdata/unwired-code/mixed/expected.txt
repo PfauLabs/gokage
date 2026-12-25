@@ -1,0 +1,13 @@
+error[unwired-code]: `ring.Ring.drop` is never used
+  --> ring/ring.go:10:16
+   |
+10 | func (r *Ring) drop() { r.items = r.items[1:] }
+   |                ^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `ring.Ring.drop`; or call it from production code
+   = legit if: `ring.Ring.drop` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+note: no code of this project uses 3 exported symbols of `example.com/toolbox`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+
+1 finding in 1 file
+gokage: `gokage fix` can fix all of them by itself

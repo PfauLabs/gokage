@@ -1,0 +1,40 @@
+What a package for tests does with a value says nothing about production.
+--- internal/configtest/configtest.go
++++
+// Package configtest prints configurations for tests.
+package configtest
+
+import (
+	"fmt"
+	"testing"
+
+	"example.com/relay/internal/config"
+)
+
+// Dump shows everything.
+func Dump(t *testing.T, c config.Config) { t.Log(fmt.Sprint(c)) }
+--- main_test.go
++++
+package main
+
+import (
+	"testing"
+
+	"example.com/relay/internal/config"
+	"example.com/relay/internal/configtest"
+)
+
+// It is enough that nothing panics.
+func TestDump(t *testing.T) {
+	c := config.Config{Retries: 1}
+	configtest.Dump(t, c)
+	t.Log(c, config.Config{}.Limits.Burst)
+}
+--- main.go
+	if opts.verbose {
+		fmt.Println(c.Limits.Rate, c.TLS != nil)
+	}
++++
+	if opts.verbose {
+		fmt.Println(c.TLS != nil)
+	}

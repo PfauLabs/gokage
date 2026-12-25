@@ -1,0 +1,1 @@
++ warning[untyped-json]: `internal/weather.Labels` decodes into `labels`, and the code only reads 3 fixed keys of it

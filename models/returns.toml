@@ -1,0 +1,69 @@
+[errors]
+# The result still holds the error that the function gets.
+wrappers = [
+    "github.com/pkg/errors.Wrap*", "github.com/pkg/errors.With*",
+    "github.com/cockroachdb/errors.Wrap*", "github.com/cockroachdb/errors.With*",
+    "github.com/hashicorp/go-multierror.Append", "go.uber.org/multierr.Append", "go.uber.org/multierr.Combine",
+    "github.com/samber/oops.Wrap*",
+]
+
+# Errors that callers of a library ask for.
+[[errors.returns]]
+functions = [
+    "os.Open*", "os.ReadFile", "os.ReadDir", "os.Stat", "os.Lstat", "os.Remove", "os.Rename", "os.Readlink", "os.Chdir", "os.Chmod", "os.Chtimes",
+    "os.WriteFile", "io/fs.ReadFile", "io/fs.ReadDir", "io/fs.Stat", "(io/fs.FS).Open", "io/ioutil.ReadFile", "io/ioutil.ReadDir",
+    "path/filepath.EvalSymlinks",
+]
+errors = ["io/fs.ErrNotExist", "io/fs.ErrPermission"]
+
+[[errors.returns]]
+functions = ["os.Mkdir", "os.OpenFile", "os.Link", "os.Symlink"]
+errors = ["io/fs.ErrExist"]
+
+[[errors.returns]]
+functions = ["(*database/sql.Row).Scan"]
+errors = ["database/sql.ErrNoRows"]
+
+[[errors.returns]]
+functions = ["(context.Context).Err", "context.Cause"]
+errors = ["context.Canceled", "context.DeadlineExceeded"]
+
+[[errors.returns]]
+functions = ["os/exec.LookPath"]
+errors = ["os/exec.ErrNotFound"]
+
+[[errors.returns]]
+functions = ["(*os/exec.Cmd).Run", "(*os/exec.Cmd).Wait", "(*os/exec.Cmd).Output", "(*os/exec.Cmd).CombinedOutput"]
+errors = ["os/exec.ExitError"]
+
+[[errors.returns]]
+functions = ["(*net/http.Server).Serve*", "(*net/http.Server).ListenAndServe*", "net/http.ListenAndServe*", "net/http.Serve*"]
+errors = ["net/http.ErrServerClosed"]
+
+[[errors.returns]]
+functions = ["(*net/http.Client).Do", "(*net/http.Client).Get", "(*net/http.Client).Head", "(*net/http.Client).Post*", "net/http.Get", "net/http.Head", "net/http.Post*"]
+errors = ["net/url.Error", "context.Canceled", "context.DeadlineExceeded"]
+
+[[errors.returns]]
+functions = ["(*bufio.Reader).Read*", "(io.Reader).Read", "io.ReadFull", "io.ReadAtLeast", "io.CopyN", "(*encoding/json.Decoder).Decode", "(*encoding/csv.Reader).Read", "(*archive/tar.Reader).Next"]
+errors = ["io.EOF"]
+
+[[errors.returns]]
+functions = ["io.ReadFull", "io.ReadAtLeast"]
+errors = ["io.ErrUnexpectedEOF"]
+
+[[errors.returns]]
+functions = ["encoding/json.Unmarshal", "(*encoding/json.Decoder).Decode"]
+errors = ["encoding/json.SyntaxError", "encoding/json.UnmarshalTypeError"]
+
+[[errors.returns]]
+functions = ["strconv.Atoi", "strconv.Parse*"]
+errors = ["strconv.ErrSyntax", "strconv.ErrRange", "strconv.NumError"]
+
+# Two names for one error.
+[errors.same]
+"os.ErrNotExist" = "io/fs.ErrNotExist"
+"os.ErrExist" = "io/fs.ErrExist"
+"os.ErrPermission" = "io/fs.ErrPermission"
+"os.ErrClosed" = "io/fs.ErrClosed"
+"os.ErrInvalid" = "io/fs.ErrInvalid"

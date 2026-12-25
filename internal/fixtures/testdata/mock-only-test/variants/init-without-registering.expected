@@ -1,0 +1,2 @@
++ warning[mock-only-test]: `TestKindFromOutside` runs no production code of the project
++ warning[mock-only-test]: `TestKind` runs no production code of the project

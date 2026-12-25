@@ -1,0 +1,28 @@
+What a test prints when it fails is no use of the fields. A comparison is.
+--- internal/server/pair.go
++++
+package server
+
+type pair struct{ left, right int }
+
+type span struct{ from, to int }
+
+func pairOf(n int) pair { return pair{left: n, right: n + 1} }
+
+func spanOf(n int) span { return span{from: n, to: n + 1} }
+
+func init() { println(pairOf(1).left, spanOf(1).from) }
+--- internal/server/pair_test.go
++++
+package server
+
+import "testing"
+
+func TestPair(t *testing.T) {
+	if p := pairOf(1); p.left != 1 {
+		t.Fatalf("got %+v", p)
+	}
+	if spanOf(1) != (span{from: 1, to: 2}) {
+		t.Fatal("wrong span")
+	}
+}

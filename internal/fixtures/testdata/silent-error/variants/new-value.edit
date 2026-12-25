@@ -1,0 +1,39 @@
+first gets another value before it is used. next is read for its new value, which is a use.
+--- internal/index/chain.go
++++
+package index
+
+import "errors"
+
+type link struct {
+	next *link
+	name string
+}
+
+func find(ok bool) (*link, error) {
+	if !ok {
+		return nil, errors.New("no")
+	}
+	return &link{name: "a"}, nil
+}
+
+func replaced() (string, error) {
+	first, _ := find(true)
+	first = &link{name: "b"}
+	return first.name, nil
+}
+
+func followed() (string, error) {
+	next, _ := find(true)
+	next = next.next
+	if next == next.next {
+		return "", errors.New("circle")
+	}
+	return next.name, nil
+}
+
+func init() {
+	a, err := replaced()
+	b, other := followed()
+	println(a, err == nil, b, other == nil)
+}

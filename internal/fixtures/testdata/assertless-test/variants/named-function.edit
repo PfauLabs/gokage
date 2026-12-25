@@ -1,0 +1,5 @@
+The function that t.Run gets only logs.
+--- internal/lines/lines_test.go
+func countOne(t *testing.T) { check(t, Count(""), 1) }
++++
+func countOne(t *testing.T) { t.Log(Count("")) }

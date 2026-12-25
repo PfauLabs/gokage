@@ -1,0 +1,4 @@
+A comment that says why makes the difference. Without it readName is like readLimit.
+--- internal/store/store.go
+		// Old stores have a file without quotes here.
++++

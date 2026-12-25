@@ -1,0 +1,12 @@
+A branch that does more than return, or has an else, is not silent. Reading err is enough.
+--- internal/store/store.go
+	err = json.Unmarshal(data, &s.size)
+	if err != nil {
+		return nil
+	}
++++
+	err = json.Unmarshal(data, &s.size)
+	if err != nil {
+		s.size = 100
+		return nil
+	}

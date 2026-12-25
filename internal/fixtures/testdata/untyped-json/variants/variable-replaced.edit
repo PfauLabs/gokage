@@ -1,0 +1,13 @@
+Nobody knows what else the settings are.
+--- internal/weather/weather.go
+	settings = map[string]any{}
+	return
++++
+	settings = defaults()
+	return
+--- internal/weather/weather.go
+// Configure reads
++++
+func defaults() map[string]any { return map[string]any{"wind": "km/h"} }
+
+// Configure reads

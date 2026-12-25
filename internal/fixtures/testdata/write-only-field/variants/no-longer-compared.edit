@@ -1,0 +1,5 @@
+Without the comparison, the day is only written.
+--- internal/server/server.go
+	same := k == s.last
++++
+	same := k.path == s.last.path

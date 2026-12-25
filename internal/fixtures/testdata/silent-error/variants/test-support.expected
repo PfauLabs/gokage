@@ -1,0 +1,2 @@
+- warning[silent-error]: `internal/index.Words` uses the nil that `internal/index.decode` gives when it fails
+- warning[silent-error]: `internal/index.lengths` reports success when `encoding/json.Unmarshal` fails

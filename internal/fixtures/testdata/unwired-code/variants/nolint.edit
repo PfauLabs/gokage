@@ -1,0 +1,7 @@
+The author has already told another linter to keep it.
+--- internal/cart/cart.go
+// Clear has neither.
++++
+// Clear has neither.
+//
+//nolint:unused // comes with the next release

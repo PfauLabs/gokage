@@ -1,0 +1,10 @@
+errors.New does nothing but build the value, so what goes into it is as unused as the variable.
+--- internal/cart/seed.go
++++
+package cart
+
+import "errors"
+
+var errSeed = errors.New(seedText())
+
+func seedText() string { return "no seed" }

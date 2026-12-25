@@ -1,0 +1,5 @@
+A comparison with the whole text fails when the text has something in it that changes.
+--- main.go
+	if err != nil && strings.Contains(err.Error(), "no such note") {
++++
+	if err != nil && err.Error() == "no such note: " {

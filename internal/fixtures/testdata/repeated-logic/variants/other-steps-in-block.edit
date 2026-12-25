@@ -1,0 +1,5 @@
+One other literal ends the block, and what is left is too short.
+--- internal/shop/orders.go
+	if len(parts) < 2 || parts[0] != order {
++++
+	if len(parts) < 3 || parts[0] != order {

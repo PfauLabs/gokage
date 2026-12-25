@@ -1,0 +1,23 @@
+Without the recorder nothing but stderr is a logger.
+--- main_test.go
+	r := &recorder{}
+	var l logger = r
+	l.Print("a")
+	if size(words(r.lines)) != 1 {
+		t.Fatal(r.lines)
+	}
+}
++++
+	var l logger = stderr{}
+	l.Print("a")
+	if size(words{"a"}) != 1 {
+		t.Fatal("a")
+	}
+}
+--- main_test.go
+type recorder struct{ lines []string }
+
+func (r *recorder) Print(text string) { r.lines = append(r.lines, text) }
+
++++
+

@@ -1,0 +1,9 @@
+The same name outside of an action says nothing, so only the caller that goes makes a difference.
+--- main.go
+	register()
+}
++++
+}
+--- web/cart.html
++++
+<p>To register, call us. {{/* no action here */}}</p>

@@ -1,0 +1,13 @@
+Now both convert to the same type, and nothing differs.
+--- internal/shop/silent.go
+int64(i), strings.ToUpper(dir), len(names))
+			continue
+		}
+		if path := filepath.Join(dir, name); len(path) < 80 && !strings.Contains(path, "..") {
+			return strings.TrimSuffix(path, ".txt")
++++
+int32(i), strings.ToUpper(dir), len(names))
+			continue
+		}
+		if path := filepath.Join(dir, name); len(path) < 80 && !strings.Contains(path, "..") {
+			return strings.TrimSuffix(path, ".md")

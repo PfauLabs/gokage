@@ -1,0 +1,6 @@
+The text of an error is the same error to somebody who reads the log.
+--- internal/notes/notes.go
+		return fmt.Errorf("list: %w", err)
++++
+		slog.Error("list", "err", err)
+		return fmt.Errorf("list: %v", err)

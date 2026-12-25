@@ -1,0 +1,7 @@
+A function that nobody calls gets all settings, which does not help ui.sound.
+--- internal/config/keys.go
+func read(key string)
++++
+func dump() map[string]any { return keys.AllSettings() }
+
+func read(key string)

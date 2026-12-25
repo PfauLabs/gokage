@@ -1,0 +1,5 @@
+Nobody needs the method any more, shared or not.
+--- internal/meter/meter.go
+	if b.Hidden() {
++++
+	if b.hidden {

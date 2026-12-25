@@ -1,0 +1,1 @@
+- warning[unproduced-variant]: code checks for `wire.Goodbye`, but nothing ever has that value

@@ -1,0 +1,10 @@
+A test that prints the cart does not turn String into production code.
+--- main.go
+	fmt.Println(c)
++++
+	fmt.Println("done")
+--- internal/cart/cart_test.go
+	c.Remove("tea")
++++
+	c.Remove("tea")
+	t.Log(c)

@@ -1,0 +1,5 @@
+The empty test calls something.
+--- internal/lines/lines_test.go
+func TestNothing(t *testing.T) {}
++++
+func TestNothing(t *testing.T) { Count("a") }

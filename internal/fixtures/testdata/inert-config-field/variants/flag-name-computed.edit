@@ -1,0 +1,8 @@
+Nobody can tell which flags this asks for. It says nothing about those of the other library.
+--- cmd/relayctl/main.go
+	if cmd.Flags().Changed("all") {
++++
+	if on, _ := cmd.Flags().GetBool(args[0] + "s"); on {
+		fmt.Println(args[0])
+	}
+	if cmd.Flags().Changed("all") {

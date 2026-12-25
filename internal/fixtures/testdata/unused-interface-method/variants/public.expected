@@ -1,0 +1,1 @@
+- warning[unused-interface-method]: nobody calls `Dust` through the interface `shelf.Shelf`

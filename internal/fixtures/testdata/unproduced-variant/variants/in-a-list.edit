@@ -1,0 +1,13 @@
+A list of all states is a use, and code may take a state from it.
+--- internal/job/job.go
+// Run runs it.
++++
+// All lists the states.
+var All = []State{Waiting, Running, Paused, Done, Lost}
+
+// Run runs it.
+--- main.go
+	j.Run()
++++
+	j.Run()
+	log.Print(len(job.All))

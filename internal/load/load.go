@@ -1,0 +1,442 @@
+// Package load turns a Go project into facts. It asks the go command what the packages are,
+// type-checks the ones that changed and keeps the facts of the others in a cache.
+package load
+
+import (
+	"cmp"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"maps"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"sync"
+
+	"github.com/PfauLabs/gokage/internal/facts"
+)
+
+// Result is a loaded project.
+type Result struct {
+	// Root is the absolute directory of the module or workspace.
+	Root string
+	// Config names the build configuration that was loaded.
+	Config  string
+	Program *facts.Program
+	// PackageNames gives the name of each package by its import path.
+	PackageNames map[string]string
+}
+
+// Overlay holds contents to use in place of files on disk, by absolute path.
+type Overlay map[string][]byte
+
+func (o Overlay) read(name string) ([]byte, error) {
+	if text, ok := o[name]; ok {
+		return text, nil
+	}
+	return os.ReadFile(name)
+}
+
+// BuildError says that the project does not compile, so there are no facts to trust.
+type BuildError struct{ Messages []string }
+
+func (e *BuildError) Error() string {
+	const shown = 30
+	list := e.Messages
+	more := ""
+	if len(list) > shown {
+		more = fmt.Sprintf("\n  and %d more", len(list)-shown)
+		list = list[:shown]
+	}
+	return "the project does not compile, so its facts would be incomplete:\n  " + strings.Join(list, "\n  ") + more
+}
+
+// Root finds the directory that a run over dir covers: its workspace or else its module.
+func Root(dir string) (string, error) {
+	env, err := readEnv(&tool{dir: dir})
+	if err != nil {
+		return "", err
+	}
+	return env.root(dir)
+}
+
+func (env goEnv) root(dir string) (string, error) {
+	if env.inWorkspace() {
+		return filepath.Dir(env.GOWORK), nil
+	}
+	if !strings.HasSuffix(env.GOMOD, "go.mod") {
+		return "", fmt.Errorf("%s is not inside a Go module or workspace", dir)
+	}
+	return filepath.Dir(env.GOMOD), nil
+}
+
+func (env goEnv) inWorkspace() bool { return env.GOWORK != "" && env.GOWORK != "off" }
+
+// Load loads the module or workspace that dir belongs to, with the given build tags.
+func Load(dir string, tags []string, overlay Overlay) (*Result, error) {
+	env, err := readEnv(&tool{dir: dir})
+	if err != nil {
+		return nil, err
+	}
+	if err := checkVersion(env.GOVERSION); err != nil {
+		return nil, err
+	}
+	root, err := env.root(dir)
+	if err != nil {
+		return nil, err
+	}
+	store, err := openCache()
+	if err != nil {
+		return nil, err
+	}
+	p := &project{env: env, root: root, tags: tags, store: store, overlay: overlay}
+	res, err := p.load()
+	if err != nil {
+		return nil, err
+	}
+	return res, store.trim()
+}
+
+type project struct {
+	env   goEnv
+	root  string
+	tags  []string
+	store *cache
+	// overlay never adds files, so directory listings do not need it.
+	overlay Overlay
+
+	pkgs []*listed
+	// keys names the content of each package, by ImportPath.
+	keys map[string]string
+}
+
+func (p *project) load() (*Result, error) {
+	tree, err := walk(p.root)
+	if err != nil {
+		return nil, err
+	}
+	readShapes(tree, p.overlay)
+	if err := p.list(tree); err != nil {
+		return nil, err
+	}
+	if msgs := listErrors(p.pkgs); len(msgs) > 0 {
+		return nil, &BuildError{Messages: msgs}
+	}
+	c := newChecker(p)
+	if err := c.readSources(); err != nil {
+		return nil, err
+	}
+	p.keys = c.packageKeys()
+
+	todo := units(p.pkgs)
+	if len(todo) == 0 {
+		return nil, fmt.Errorf("no Go packages in %s", p.root)
+	}
+	packages := make([]*facts.Package, len(todo))
+	forEach(indexes(todo), func(i int) {
+		var f facts.Package
+		if p.store.get(p.keys[todo[i].ImportPath], &f) {
+			packages[i] = &f
+		}
+	})
+	foreign, err := p.foreign(c)
+	if err != nil {
+		return nil, err
+	}
+	if err := c.extract(todo, packages); err != nil {
+		return nil, err
+	}
+	slices.SortFunc(packages, func(a, b *facts.Package) int { return cmp.Compare(a.Path, b.Path) })
+
+	packageNames := make(map[string]string, len(p.pkgs))
+	for _, pkg := range p.pkgs {
+		packageNames[pkg.path()] = pkg.Name
+	}
+	p.markCopied(tree, packages)
+	analyzed := map[string]bool{}
+	for _, u := range todo {
+		for _, name := range u.files() {
+			analyzed[name] = true
+		}
+	}
+	prog := &facts.Program{Packages: packages, Modules: p.modules(), Foreign: foreign}
+	p.unchecked(tree, analyzed, prog)
+	return &Result{
+		Root:         p.root,
+		Config:       p.config(),
+		Program:      prog,
+		PackageNames: packageNames,
+	}, nil
+}
+
+var licenseFile = regexp.MustCompile(`(?i)^(licen[sc]e|copying)(-[\w.-]+?)?(\.(md|txt|rst))?$`)
+
+// markCopied marks the files in and below directories with a license of their own, other than
+// the roots of modules: that code comes from somewhere else.
+func (p *project) markCopied(tree []*treeFile, packages []*facts.Package) {
+	roots := map[string]bool{p.root: true}
+	for _, pkg := range p.pkgs {
+		if pkg.own() {
+			roots[pkg.Module.Dir] = true
+		}
+	}
+	licensed := map[string]bool{}
+	for _, f := range tree {
+		if dir := filepath.Dir(f.path); licenseFile.MatchString(filepath.Base(f.path)) && !roots[dir] {
+			licensed[dir] = true
+		}
+	}
+	if len(licensed) == 0 {
+		return
+	}
+	for _, pkg := range packages {
+		for i := range pkg.Files {
+			f := &pkg.Files[i]
+			for dir := filepath.Dir(filepath.Join(p.root, filepath.FromSlash(f.Path))); within(p.root, dir); dir = filepath.Dir(dir) {
+				if licensed[dir] {
+					f.Copied = true
+				}
+				if roots[dir] {
+					break
+				}
+			}
+		}
+	}
+}
+
+func indexes[T any](s []T) []int {
+	out := make([]int, len(s))
+	for i := range s {
+		out[i] = i
+	}
+	return out
+}
+
+// config is the build configuration in words.
+func (p *project) config() string {
+	s := p.env.GOOS + "/" + p.env.GOARCH
+	if p.env.Cgo == "0" {
+		s += ", no cgo"
+	}
+	if len(p.tags) > 0 {
+		s += ", tags: " + strings.Join(p.tags, ",")
+	}
+	return s
+}
+
+// settings lists everything outside the sources that the type checker or `go list` depends on.
+func (p *project) settings() string {
+	e := p.env
+	return strings.Join([]string{e.GOVERSION, e.GOOS, e.GOARCH, e.Cgo, e.GOEXPERIMENT, e.GOFLAGS, strings.Join(p.tags, ",")}, "\x00")
+}
+
+// listing is a cached answer of `go list`.
+type listing struct {
+	Pkgs []*listed
+	// Outside names directories of the answer that are neither in the project nor in the
+	// module cache, such as the target of a replace; Shape is what their files looked like.
+	Outside []string
+	Shape   string
+}
+
+func (p *project) list(tree []*treeFile) error {
+	h := sha256.New()
+	fmt.Fprintf(h, "list %d\n%s\n%s\n%s\n", facts.Version, p.settings(), p.env.GOWORK, p.env.GOROOT)
+	key := shapeOf(h, tree)
+	var known listing
+	if p.store.get(key, &known) {
+		shape, err := outsideShape(known.Outside)
+		if err == nil && shape == known.Shape {
+			p.pkgs = known.Pkgs
+			return nil
+		}
+	}
+
+	t := &tool{dir: p.root, flags: []string{"-mod=readonly"}}
+	if len(p.tags) > 0 {
+		t.flags = append(t.flags, "-tags="+strings.Join(p.tags, ","))
+	}
+	vendored := slices.ContainsFunc(tree, func(f *treeFile) bool {
+		return f.path == filepath.Join(p.root, "vendor", "modules.txt")
+	})
+	if vendored {
+		t.flags[0] = "-mod=vendor"
+	}
+	pattern := "./..."
+	if p.env.inWorkspace() {
+		pattern = "work"
+		if !vendored { // with a vendor directory the go command has no sums to add
+			dir := filepath.Join(p.store.dir, "work-"+key)
+			shadow, err := shadowWork(t, p.env.GOWORK, dir)
+			if err != nil {
+				return err
+			}
+			t.env = append(t.env, "GOWORK="+shadow)
+		}
+	}
+	pkgs, err := t.list(pattern)
+	if err != nil {
+		return err
+	}
+	p.pkgs = pkgs
+	fresh := listing{Pkgs: pkgs, Outside: p.outside()}
+	if fresh.Shape, err = outsideShape(fresh.Outside); err != nil {
+		return err
+	}
+	return p.store.put(key, &fresh)
+}
+
+// immutable tells whether the files of a package cannot change under its version.
+func (p *project) immutable(pkg *listed) bool {
+	return pkg.Standard || within(p.env.GOMODCACHE, pkg.Dir)
+}
+
+func within(dir, path string) bool {
+	return dir != "" && strings.HasPrefix(path, dir+string(filepath.Separator))
+}
+
+func (p *project) outside() []string {
+	dirs := map[string]bool{}
+	for _, pkg := range p.pkgs {
+		if pkg.Dir != "" && !p.immutable(pkg) && pkg.Dir != p.root && !within(p.root, pkg.Dir) {
+			dirs[pkg.Dir] = true
+			if pkg.Module != nil && pkg.Module.Dir != "" {
+				dirs[pkg.Module.Dir] = true
+			}
+		}
+	}
+	return slices.Sorted(maps.Keys(dirs))
+}
+
+func outsideShape(dirs []string) (string, error) {
+	seen := map[string]bool{}
+	var files []*treeFile
+	for _, dir := range dirs {
+		found, err := walk(dir)
+		if err != nil {
+			return "", err
+		}
+		for _, f := range found {
+			if !seen[f.path] {
+				seen[f.path] = true
+				files = append(files, f)
+			}
+		}
+	}
+	readShapes(files, nil)
+	return shapeOf(sha256.New(), files), nil
+}
+
+// listErrors collects what `go list` found wrong with the packages, once each.
+func listErrors(pkgs []*listed) []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(e *listedError) {
+		if e == nil {
+			return
+		}
+		msg := strings.TrimSpace(e.Err)
+		if e.Pos != "" {
+			msg = e.Pos + ": " + msg
+		}
+		if !seen[msg] {
+			seen[msg] = true
+			out = append(out, msg)
+		}
+	}
+	for _, p := range pkgs {
+		add(p.Error)
+		for _, e := range p.DepsErrors {
+			add(e)
+		}
+	}
+	return out
+}
+
+func (p *project) modules() []facts.Module {
+	dirs := map[string]string{}
+	for _, pkg := range p.pkgs {
+		if pkg.own() {
+			rel, err := filepath.Rel(p.root, pkg.Module.Dir)
+			if err != nil {
+				rel = pkg.Module.Dir // another drive on Windows
+			}
+			dirs[pkg.Module.Path] = filepath.ToSlash(rel)
+		}
+	}
+	var out []facts.Module
+	for _, path := range slices.Sorted(maps.Keys(dirs)) {
+		out = append(out, facts.Module{Path: path, Dir: dirs[path]})
+	}
+	return out
+}
+
+// foreign finds the interfaces in the sources of dependencies. The answer depends only on
+// which dependencies there are.
+func (p *project) foreign(c *checker) (map[facts.MethodShape][][]facts.MethodShape, error) {
+	h := sha256.New()
+	var deps []*listed
+	for _, pkg := range p.pkgs {
+		if !pkg.own() && pkg.ImportPath != "unsafe" {
+			deps = append(deps, pkg)
+			fmt.Fprintln(h, "foreign", p.keys[pkg.ImportPath])
+		}
+	}
+	key := hex.EncodeToString(h.Sum(nil)[:16])
+	var interfaces [][]facts.MethodShape
+	if !p.store.get(key, &interfaces) {
+		var mu sync.Mutex
+		c.onForeign = func(methods []facts.MethodShape) {
+			mu.Lock()
+			interfaces = append(interfaces, methods)
+			mu.Unlock()
+		}
+		forEach(deps, func(pkg *listed) { c.declarations(pkg) })
+		c.onForeign = nil
+		slices.SortFunc(interfaces, compareShapes)
+		interfaces = slices.CompactFunc(interfaces, slices.Equal)
+		if err := p.store.put(key, interfaces); err != nil {
+			return nil, err
+		}
+	}
+	byMethod := map[facts.MethodShape][][]facts.MethodShape{}
+	for _, methods := range interfaces {
+		for _, m := range methods {
+			byMethod[m] = append(byMethod[m], methods)
+		}
+	}
+	return byMethod, nil
+}
+
+func compareShapes(a, b []facts.MethodShape) int {
+	return slices.CompareFunc(a, b, func(x, y facts.MethodShape) int {
+		return cmp.Or(cmp.Compare(x.Name, y.Name), cmp.Compare(x.Params, y.Params), cmp.Compare(x.Results, y.Results))
+	})
+}
+
+// Compile runs `go build` and `go vet` on the project around dir, with a file for the
+// -overlay flag of the go command. Of vet, only errors of the compiler matter.
+func Compile(dir string, tags []string, overlay string) error {
+	env, err := readEnv(&tool{dir: dir})
+	if err != nil {
+		return err
+	}
+	root, err := env.root(dir)
+	if err != nil {
+		return err
+	}
+	pattern := "./..."
+	if env.inWorkspace() {
+		pattern = "work"
+	}
+	flags := []string{"-overlay=" + overlay, "-tags=" + strings.Join(tags, ",")}
+	t := &tool{dir: root}
+	if _, err := t.output(slices.Concat([]string{"build", "-o", os.DevNull}, flags, []string{pattern})...); err != nil {
+		return err
+	}
+	// Vet compiles the tests too. With only one cheap check on, it fails for nothing else.
+	_, err = t.output(slices.Concat([]string{"vet", "-buildtag"}, flags, []string{pattern})...)
+	return err
+}

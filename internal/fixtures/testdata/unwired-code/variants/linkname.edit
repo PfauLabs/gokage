@@ -1,0 +1,14 @@
+//go:linkname lets another package bind to the function by its name.
+--- internal/cart/cart.go
+	"strings"
+)
++++
+	"strings"
+	_ "unsafe"
+)
+--- internal/cart/cart.go
+// Size counts the items; nobody asks but TestRemove.
++++
+// Size counts the items for a plugin.
+//
+//go:linkname Size

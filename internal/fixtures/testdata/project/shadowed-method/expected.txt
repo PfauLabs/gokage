@@ -1,0 +1,10 @@
+error[unwired-code]: `main.ledger.Count` is only used by tests (1 test reference)
+  --> main.go:19:17
+   |
+19 | func (l ledger) Count() int { return len(l.entries) }
+   |                 ^^^^^
+   = evidence: 1 test reference and no production use; the first is at main_test.go:10:26
+   = fix: delete `main.ledger.Count`, or move it into a _test.go file if the tests need it; or call it from production code
+   = legit if: `main.ledger.Count` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+1 finding in 1 file

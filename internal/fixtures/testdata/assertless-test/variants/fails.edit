@@ -1,0 +1,5 @@
+The same comparison with t.Errorf.
+--- internal/lines/lines_test.go
+				t.Logf("Strip(%q)
++++
+				t.Errorf("Strip(%q)

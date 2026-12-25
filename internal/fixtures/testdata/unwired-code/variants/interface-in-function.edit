@@ -1,0 +1,15 @@
+So does an interface that is declared inside a function.
+--- main.go
+	register()
+}
++++
+	register()
+	empty(c)
+}
+
+func empty(v any) {
+	type clearer interface{ Clear() }
+	if c, ok := v.(clearer); ok {
+		c.Clear()
+	}
+}

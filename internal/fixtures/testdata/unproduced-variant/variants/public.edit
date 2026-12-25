@@ -1,0 +1,5 @@
+Other modules may use the constants of a public package.
+--- gokage.toml
+public = "none"
++++
+public = "all"

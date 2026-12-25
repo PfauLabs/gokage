@@ -1,0 +1,34 @@
+A statement that returns a function is more than a line, so an import is worth it.
+--- internal/text/repeat.go
++++
+package text
+
+import "strings"
+
+// Repeater makes a function.
+func Repeater(fallback string) func(int) string {
+	return func(n int) string {
+		if n < 0 || n > 99 {
+			return fallback
+		}
+		return strings.Repeat(fallback, n)
+	}
+}
+
+func init() { println(Repeater("a")(1)) }
+--- internal/csvout/repeat.go
++++
+package csvout
+
+import "strings"
+
+func repeater(fallback string) func(int) string {
+	return func(n int) string {
+		if n < 0 || n > 99 {
+			return fallback
+		}
+		return strings.Repeat(fallback, n)
+	}
+}
+
+func init() { println(repeater("a")(1)) }

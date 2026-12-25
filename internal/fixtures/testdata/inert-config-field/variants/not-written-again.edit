@@ -1,0 +1,5 @@
+Without the encoder nobody reads the depth.
+--- internal/stats/stats.go
+	out, err := json.Marshal(d)
++++
+	out, err := json.Marshal(d.Path)

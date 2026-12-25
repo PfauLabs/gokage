@@ -1,0 +1,10 @@
+A second type has to write the method for the interface.
+--- internal/meter/meter.go
+// Add adds.
+func (l *Last)
++++
+// Hidden says no.
+func (l *Last) Hidden() bool { return l.n < 0 }
+
+// Add adds.
+func (l *Last)

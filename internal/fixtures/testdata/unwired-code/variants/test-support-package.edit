@@ -1,0 +1,33 @@
+Only tests import carttest, so it gets no findings. What it uses cannot live in a _test.go file
+of package cart, so it is left alone too.
+--- internal/carttest/carttest.go
++++
+// Package carttest fills carts.
+package carttest
+
+import "example.com/shop/internal/cart"
+
+// Full makes a cart and tells its size.
+func Full() (*cart.Cart, int) {
+	c := cart.New()
+	c.Add("tea", 9)
+	return c, cart.Size(c)
+}
+
+// Empty is not used at all.
+func Empty() *cart.Cart { return cart.New() }
+--- main_test.go
++++
+package main
+
+import (
+	"testing"
+
+	"example.com/shop/internal/carttest"
+)
+
+func TestFull(t *testing.T) {
+	if _, n := carttest.Full(); n != 1 {
+		t.Fatal(n)
+	}
+}

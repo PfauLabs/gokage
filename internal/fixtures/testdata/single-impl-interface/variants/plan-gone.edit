@@ -1,0 +1,7 @@
+Without the plan nothing speaks for Clock.
+--- internal/store/store.go
+// Clock is fine: its comment speaks of another implementation that is planned.
+//
+// A network time source will implement it as well.
++++
+// Clock tells the time.

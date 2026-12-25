@@ -1,0 +1,23 @@
+Without the jump the lines can go into a function.
+--- internal/shop/silent.go
+		fmt.Println("skim")
+		switch {
+		case strings.HasPrefix(line, "#") || strings.Contains(line, "//"):
+			fmt.Println("skip", strings.ToUpper(line), n)
+			continue
++++
+		fmt.Println("skim")
+		switch {
+		case strings.HasPrefix(line, "#") || strings.Contains(line, "//"):
+			fmt.Println("skip", strings.ToUpper(line), n)
+--- internal/shop/silent.go
+		fmt.Println("scan", len(line))
+		switch {
+		case strings.HasPrefix(line, "#") || strings.Contains(line, "//"):
+			fmt.Println("skip", strings.ToUpper(line), n)
+			continue
++++
+		fmt.Println("scan", len(line))
+		switch {
+		case strings.HasPrefix(line, "#") || strings.Contains(line, "//"):
+			fmt.Println("skip", strings.ToUpper(line), n)

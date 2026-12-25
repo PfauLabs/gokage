@@ -1,0 +1,45 @@
+main no longer asks, but the test does, and so does a package for tests. What they ask for need
+not arrive.
+--- main.go
+	if errors.Is(err, store.ErrMissing) {
+		text = "nothing yet"
+	}
++++
+	if err != nil {
+		text = "nothing yet"
+	}
+--- internal/notestest/notestest.go
++++
+// Package notestest is only used by tests.
+package notestest
+
+import (
+	"errors"
+
+	"example.com/notes/internal/notes"
+	"example.com/notes/internal/store"
+)
+
+// Missing looks for a note.
+func Missing() bool {
+	_, err := notes.Show("milk")
+	return errors.Is(err, store.ErrMissing)
+}
+--- internal/notes/notes_test.go
++++
+package notes_test
+
+import (
+	"errors"
+	"testing"
+
+	"example.com/notes/internal/notes"
+	"example.com/notes/internal/notestest"
+	"example.com/notes/internal/store"
+)
+
+func TestShow(t *testing.T) {
+	if _, err := notes.Show("milk"); errors.Is(err, store.ErrMissing) || notestest.Missing() {
+		t.Fatal(err)
+	}
+}

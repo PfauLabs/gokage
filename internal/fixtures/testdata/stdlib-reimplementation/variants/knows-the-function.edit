@@ -1,0 +1,6 @@
+Whoever wrote this helper knows what the standard library has.
+--- internal/stock/stock.go
+func contains(list []string, name string) bool {
++++
+// contains is slices.Contains for lists that may change.
+func contains(list []string, name string) bool {

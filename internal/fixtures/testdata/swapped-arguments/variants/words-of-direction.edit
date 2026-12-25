@@ -1,0 +1,10 @@
+Words such as left and right are the ends of one thing, and code that goes back swaps them.
+--- internal/frame/frame.go
+	p.hang(p.Title, wall)
++++
+	leftSide, rightSide := p.Title, wall
+	p.hang(rightSide, leftSide)
+--- internal/frame/frame.go
+hang(wall, title string) { println(wall, title) }
++++
+hang(leftSide, rightSide string) { println(leftSide, rightSide) }

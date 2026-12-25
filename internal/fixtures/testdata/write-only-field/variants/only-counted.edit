@@ -1,0 +1,5 @@
+A counter that nobody asks for its count is not read.
+--- internal/server/server.go
+Code: s.hits + len(all)}
++++
+Code: len(all)}

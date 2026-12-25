@@ -1,0 +1,14 @@
+An interface without a name asks for the method.
+--- main.go
+	register()
+}
++++
+	register()
+	empty(c)
+}
+
+func empty(v any) {
+	if c, ok := v.(interface{ Clear() }); ok {
+		c.Clear()
+	}
+}

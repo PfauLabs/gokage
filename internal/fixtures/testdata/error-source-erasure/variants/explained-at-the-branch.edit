@@ -1,0 +1,18 @@
+A comment about wrapping a few lines above the call explains it. One about something else does not.
+--- internal/notes/notes.go
+	text, err := store.Get(name)
+	if err != nil {
+		return "", fmt.Errorf("show %s: %v", name, err)
+	}
++++
+	text, err := store.Get(name)
+	// The cause is a part of the text and not wrapped: main must not take it for a missing note.
+	if err != nil {
+		what := "show " + name
+		return "", fmt.Errorf("%s: %v", what, err)
+	}
+--- internal/notes/notes.go
+	data, err := os.ReadFile("settings")
++++
+	// The settings are written by hand.
+	data, err := os.ReadFile("settings")

@@ -1,0 +1,5 @@
+log.Print lets the test pass.
+--- internal/lines/lines_test.go
+		log.Fatal("wrong count")
++++
+		log.Print("wrong count")

@@ -1,0 +1,5 @@
+Functions that differ in nothing are the business of duplicate-body.
+--- internal/shop/files.go
+filepath.Join(s.Dir, "orders.txt")
++++
+filepath.Join(s.Dir, "invoices.txt")

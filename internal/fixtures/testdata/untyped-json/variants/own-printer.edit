@@ -1,0 +1,12 @@
+What a function of the project does with a value is not known.
+--- internal/weather/weather.go
+	place, _ := answer["place"].(string)
++++
+	show(answer["place"])
+	place, _ := answer["place"].(string)
+--- internal/weather/weather.go
+// Report says
++++
+func show(v ...any) { println(len(v)) }
+
+// Report says

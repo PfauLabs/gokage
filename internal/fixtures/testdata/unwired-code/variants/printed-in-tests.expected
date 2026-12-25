@@ -1,0 +1,2 @@
++ error[unwired-code]: `internal/cart.Cart.String` is never used
++ error[unwired-code]: `internal/cart.Note.MarshalJSON` is never used

@@ -1,0 +1,24 @@
+A package for tests may be careless.
+--- internal/index/index.go
+	"strconv"
+	"strings"
+)
++++
+	"strconv"
+	"strings"
+	"testing"
+)
+
+func helper(t *testing.T) { t.Helper() }
+--- main.go
+	"example.com/notes/internal/index"
+	"example.com/notes/internal/store"
++++
+	"example.com/notes/internal/store"
+--- main.go
+	words, err := index.Words("a b")
+	fmt.Println(count, words)
+	return err
++++
+	fmt.Println(count)
+	return nil

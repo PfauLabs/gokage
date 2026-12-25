@@ -1,0 +1,16 @@
+Read logs the error of the file and gives its caller another one.
+--- internal/notes/notes.go
+		return "", fmt.Errorf("read %s: %w", name, err)
+	}
+	if err := parse(data); err != nil {
+		slog.Warn("parse", "err", err)
+		return "", err
+	}
+	return string(data), nil
++++
+		return "", errors.New("no such note")
+	}
+	if perr := parse(data); perr != nil {
+		return "", perr
+	}
+	return string(data), err

@@ -1,0 +1,5 @@
+The code looks at the variable.
+--- cmd/relaylog/main.go
+fmt.Println(c.String("l"), from)
++++
+fmt.Println(c.String("l"), from, until)

@@ -1,0 +1,10 @@
+This comment stands above a branch as well, but it is about the length.
+--- internal/index/index.go
+	limit, _ := limits()
++++
+	// Three letters are enough for another word.
+	if len(text) > 3 {
+		text += "{"
+		first, _ = decode(text)
+	}
+	limit, _ := limits()

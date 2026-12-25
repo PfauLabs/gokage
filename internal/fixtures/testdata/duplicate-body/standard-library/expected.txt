@@ -1,0 +1,51 @@
+warning[duplicate-body]: `internal/in.has`, `internal/out.has` have the same signature and body
+  --> internal/in/in.go:20:6
+   |
+20 | func has(list []string, name string) bool {
+   |      ^^^
+   = evidence: here: `internal/in.has`
+   = evidence: internal/out/out.go:20:6: `internal/out.has`
+   = fix: delete all of them and use `slices.Contains(list, name)` instead
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+warning[duplicate-body]: `internal/in.keys`, `internal/out.keys` have the same signature and body
+  --> internal/in/in.go:29:6
+   |
+29 | func keys(m map[string]int) []string {
+   |      ^^^^
+   = evidence: here: `internal/in.keys`
+   = evidence: internal/out/out.go:29:6: `internal/out.keys`
+   = fix: delete all of them and use `slices.Sorted(maps.Keys(m))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+warning[duplicate-body]: `internal/in.same`, `internal/out.same` have the same signature and body
+  --> internal/in/in.go:40:6
+   |
+40 | func same(a, b []string) bool {
+   |      ^^^^
+   = evidence: here: `internal/in.same`
+   = evidence: internal/out/out.go:38:6: `internal/out.same`
+   = fix: use `slices.Equal(a, b)` instead of all of them; for one that has to stay it is enough as the body
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+warning[duplicate-body]: `internal/in.strange`, `internal/out.strange` have the same signature and body
+  --> internal/in/in.go:52:6
+   |
+52 | func strange(name string) bool {
+   |      ^^^^^^^
+   = evidence: here: `internal/in.strange`
+   = evidence: internal/out/out.go:50:6: `internal/out.strange`
+   = fix: write `return strings.ContainsFunc(name, unicode.IsControl)` as the body of each: one line is not worth a shared function
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+warning[duplicate-body]: `internal/in.place`, `internal/out.place` have the same signature and body
+  --> internal/in/in.go:62:6
+   |
+62 | func place(list []string, name string) int {
+   |      ^^^^^
+   = evidence: here: `internal/in.place`
+   = evidence: internal/out/out.go:59:6: `internal/out.place`
+   = fix: use the standard library if it has such a function; else move one copy into a package that all of them can import, such as one below `example.com/letters/internal`, and call it from each place
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+5 findings in 1 file

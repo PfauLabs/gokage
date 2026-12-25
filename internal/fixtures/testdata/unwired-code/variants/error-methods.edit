@@ -1,0 +1,17 @@
+Without Error the type is no error, and package errors calls Unwrap, Is and As through
+interfaces of its own. Nobody calls Code.
+--- internal/cart/limit.go
++++
+package cart
+
+import "errors"
+
+type limitError struct{ cause error }
+
+func (e *limitError) Error() string        { return "too many items" }
+func (e *limitError) Unwrap() error        { return e.cause }
+func (e *limitError) Is(target error) bool { return target == e.cause }
+func (e *limitError) As(any) bool          { return false }
+func (e *limitError) Code() int            { return 413 }
+
+func init() { println((&limitError{errors.New("full")}).cause != nil) }

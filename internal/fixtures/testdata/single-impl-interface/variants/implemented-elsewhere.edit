@@ -1,0 +1,28 @@
+A file for another system names both methods of Storage. It names one of the two of
+paper, which is not enough.
+--- internal/store/venti_plan9.go
++++
+package store
+
+type venti struct{}
+
+func (venti) Put(string, int) error { return nil }
+func (venti) Has(string) bool       { return false }
+func (venti) Fold() int             { return 0 }
+--- internal/store/paper.go
++++
+package store
+
+type paper interface {
+	Fold() int
+	Unfold() int
+}
+
+type letter struct{}
+
+func (letter) Fold() int   { return 1 }
+func (letter) Unfold() int { return 2 }
+
+func mail(p paper) int { return p.Fold() + p.Unfold() }
+
+func init() { println(mail(letter{})) }

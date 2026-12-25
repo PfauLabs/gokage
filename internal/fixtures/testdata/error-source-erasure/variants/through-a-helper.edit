@@ -1,0 +1,12 @@
+The function that makes the text gets the error as a parameter.
+--- internal/notes/notes.go
+		return "", fmt.Errorf("find %s: %w", name, err)
++++
+		return "", failed("find", err)
+--- internal/notes/failed.go
++++
+package notes
+
+import "fmt"
+
+func failed(what string, err error) error { return fmt.Errorf("%s: %v", what, err) }

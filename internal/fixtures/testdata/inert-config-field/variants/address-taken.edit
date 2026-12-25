@@ -1,0 +1,12 @@
+Who gets the address of the field may read it.
+--- main.go
+	c, err := config.Load(opts.path)
++++
+	extend(&opts.wait)
+	c, err := config.Load(opts.path)
+--- main.go
+func main() {
++++
+func extend(d *time.Duration) { *d *= 2 }
+
+func main() {

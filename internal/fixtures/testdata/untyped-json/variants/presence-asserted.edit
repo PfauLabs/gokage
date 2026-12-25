@@ -1,0 +1,5 @@
+A key counts when the code says what its value is.
+--- internal/weather/weather.go
+sensor["state"] == "off"
++++
+sensor["state"].(string) == "off"

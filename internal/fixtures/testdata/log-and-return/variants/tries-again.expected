@@ -1,0 +1,2 @@
++ warning[log-and-return]: `internal/notes.Pull` logs the error of `os.Chdir` and returns it, and `main.main` logs it again
++ warning[log-and-return]: `internal/notes.Push` logs the error of `os.Mkdir` and returns it, and `main.main` logs it again

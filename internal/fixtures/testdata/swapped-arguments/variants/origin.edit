@@ -1,0 +1,10 @@
+Origin and destination are the ends of a trip.
+--- internal/frame/frame.go
+	p.hang(p.Title, wall)
++++
+	origin, destination := p.Title, wall
+	p.hang(destination, origin)
+--- internal/frame/frame.go
+hang(wall, title string) { println(wall, title) }
++++
+hang(origin, destination string) { println(origin, destination) }

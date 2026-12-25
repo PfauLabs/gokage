@@ -1,0 +1,12 @@
+So does the comment above the branch that the statement is in.
+--- internal/index/index.go
+	last, _ := decode(text + "}")
+	limit, _ := limits()
++++
+	last := new(entry)
+	// Best effort: a malformed end is ignored.
+	if len(text) > 3 {
+		text += "}"
+		last, _ = decode(text)
+	}
+	limit, _ := limits()

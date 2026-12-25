@@ -1,0 +1,2 @@
++ error[unwired-code]: `internal/index.limits` is never used
++ warning[silent-error]: `internal/index.Words` does nothing when `internal/index.decode` fails

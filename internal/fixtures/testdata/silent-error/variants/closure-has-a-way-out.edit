@@ -1,0 +1,10 @@
+The literal gives no error, but the function around it does and could pass it on.
+--- internal/index/index.go
+	limit, _ := limits()
++++
+	limit, _ := limits()
+	add := func() {
+		other, _ := decode(text)
+		n += len(other.Word)
+	}
+	add()

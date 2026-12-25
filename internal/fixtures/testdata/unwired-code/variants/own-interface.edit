@@ -1,0 +1,16 @@
+Code that asks for an interface of the project can call the method.
+--- main.go
+	register()
+}
++++
+	register()
+	empty(c)
+}
+
+type clearer interface{ Clear() }
+
+func empty(v any) {
+	if c, ok := v.(clearer); ok {
+		c.Clear()
+	}
+}

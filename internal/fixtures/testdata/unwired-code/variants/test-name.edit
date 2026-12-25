@@ -1,0 +1,9 @@
+A name with Test in it speaks for itself.
+--- internal/cart/cart.go
+func Size(c *Cart) int {
++++
+func SizeForTest(c *Cart) int {
+--- internal/cart/cart_test.go
+	if Size(c) != 0 {
++++
+	if SizeForTest(c) != 0 {

@@ -1,0 +1,7 @@
+The author is about to use the whole type.
+--- stats/stats.go
+// Options say how to count. Nothing hands them out.
++++
+// Options say how to count. Nothing hands them out.
+//
+// TODO(ann): Use it for the other counters.

@@ -1,0 +1,17 @@
+A project can name more decoders.
+--- gokage.toml
++++
+[models.decoding]
+maps = ["fmt.Sscan"]
+--- internal/weather/weather.go
+	var answer map[string]any
+	if err := json.Unmarshal(data, &answer); err != nil {
+		return ""
+	}
+	return text(answer["name"].(string), answer["place"].(string))
++++
+	var answer map[string]any
+	if _, err := fmt.Sscan(string(data), &answer); err != nil {
+		return ""
+	}
+	return text(answer["name"].(string), answer["place"].(string), answer["owner"].(string))

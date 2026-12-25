@@ -1,0 +1,13 @@
+A function that differs in one word of its name has the parameter as well.
+--- internal/mail/mail.go
+// Preview has a hook that nobody sets.
++++
+// SendAll gets both.
+func SendAll(c *Client, draft bool) { fmt.Fprintln(c.Out, draft) }
+
+// Preview has a hook that nobody sets.
+--- main.go
+	c := &mail.Client{Out: os.Stdout}
++++
+	c := &mail.Client{Out: os.Stdout}
+	mail.SendAll(c, len(os.Args) > 1)

@@ -1,0 +1,37 @@
+The text itself is the answer when it does not parse. No text at all is not.
+--- internal/index/plain.go
++++
+package index
+
+import (
+	"encoding/json"
+	"errors"
+)
+
+func plain(raw []byte) ([]byte, error) {
+	if len(raw) == 0 {
+		return nil, errors.New("no text")
+	}
+	var out []byte
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return raw, nil
+	}
+	return out, nil
+}
+
+func empty(raw []byte) ([]byte, error) {
+	if len(raw) == 0 {
+		return nil, errors.New("no text")
+	}
+	var out []byte
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return nil, nil
+	}
+	return out, nil
+}
+
+func init() {
+	a, first := plain(nil)
+	b, second := empty(nil)
+	println(len(a), len(b), first == nil, second == nil)
+}

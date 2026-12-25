@@ -1,0 +1,152 @@
+# Corpus
+
+How precise the rules are, measured on real projects. `labels.tsv` holds the judgements for the corpus, `labels-heldout.tsv` those for held-out repositories, and `internal/fixtures/labels_test.go` keeps a rule out of the `slop` and `architecture` profiles until they are good enough.
+
+```sh
+go build -o /tmp/gokage .
+scripts/corpus/run.py --gokage /tmp/gokage --skip kubernetes   # results/corpus.md and results/raw/
+scripts/corpus/precision.py                                    # moves stale labels, writes results/precision.md
+scripts/corpus/precision.py --unlabelled silent-error --total 48 --per-repo 8
+```
+
+The last command prints rows for `labels.tsv`. Use one build for a whole round of labels: a rebuilt binary can change fingerprints under your hands.
+
+## Labels
+
+- **TP**: a maintainer would accept a change that addresses the finding.
+- **FP**: the finding is wrong about the code, or right and not worth changing there.
+- **unsure**: the rest. It does not count.
+
+Read the code, look for other uses (other build tags, nested modules, templates, tests of other packages, comments that explain the code) and try to prove the finding wrong before you call it TP. The note names the place that decides it, as `file:line`, and the reason.
+
+The samples follow the hash of the fingerprint, with at most 8 findings of a rule from one repository. So a precision here is an average over projects; a rule that is bad on one large project is worse there.
+
+## Held-out repositories
+
+Run them only with a frozen build, with `--set heldout`. `labels-heldout.tsv` has the result of the last such check of each rule, with the commit of the build. precision.py never changes it, so a rule that is fixed after somebody has seen its findings there keeps its old number until the next check. When a rule is checked again, its rows from the check before move to `labels.tsv`.
+
+A repository is used up for a rule once somebody has changed the rule after seeing its findings there. When that is so for the rules at hand, move the repository to `corpus` and choose a new one.
+
+All sets were chosen on 2026-12-25, before gokage had run on any of their code. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
+
+### Fourth set
+
+Chosen on 2026-12-25 with the same requirements, before gokage had run on any of it. None of the ten shares its main authors with a project in the manifest. Each passes a plain `go build ./... && go vet ./...`, which covers the module at the root; none has a `go.work`. Command lines with different flag libraries, servers with SQL and configuration files were wanted, and small dependency trees. The root modules have 28,000 to 159,000 lines of Go without tests, with comments and generated files (110,000 of the 141,000 lines of gqlgen are generated).
+
+- Libraries: gqlgen (GraphQL server and generator) and atlas (database schemas). minisql, below, is a library too.
+- Applications: golangci-lint (runner of linters), nats-server (messaging), listmonk (mailing lists), loop (daemon and command line for Lightning swaps).
+- Written largely by agents: spirit (schema changes for MySQL), chroncal (terminal calendar), minisql (embedded SQL database) and acepanel (web panel for servers); 56, 99, 58 and 74 of the last 100 commits. chroncal names the agent in a line `Assisted-by`, the others as co-author. In the other six it is 0.
+- Flags: urfave/cli in gqlgen, loop and acepanel; cobra and viper in golangci-lint and chroncal; pflag in golangci-lint and listmonk; kong in spirit; the standard library in nats-server.
+- SQL: the servers listmonk (sqlx) and loop (database/sql with pgx and SQLite); also atlas, spirit and chroncal, and acepanel through gorm.
+- Configuration files: nats-server has a syntax of its own, atlas a language in HCL; gqlgen and golangci-lint read YAML with a schema of their own.
+- Tried and left out: maddy (its helper for PAM does not compile on macOS), sparrow (a clone of 381 MB), dtctl (145,000 lines, and golangci-lint and chroncal have cobra and viper already), pmg (builds, but close in its libraries to chroncal; acepanel adds a server). Left out without a clone: pocketbase (archived), centrifugo, memos, bruin and kopia (cloud SDKs), frp (Kubernetes client), nginx-ui (needs built web files), sqlc and pebble (45 and 48 of the last 100 commits name an agent, so they are in neither group).
+
+What it gave, with the commit of the build:
+
+| rule | commit | TP | judged | precision |
+| --- | --- | ---: | ---: | ---: |
+| unwired-code | 788c026 | 26 | 40 | 0.65 |
+| repeated-logic | 788c026 | 23 | 30 | 0.77 |
+| duplicate-body | 788c026 | 13 | 16 | 0.81 |
+| silent-error | 788c026 | 6 | 9 | 0.67 |
+| inert-config-field | 788c026 | 1 | 8 | 0.12 |
+| assertless-test | 788c026 | 3 | 8 | 0.38 |
+| any-with-one-type | 788c026 | 0 | 7 | 0.00 |
+| invariant-argument | 788c026 | 5 | 5 | 1.00 |
+| error-source-erasure | 788c026 | 2 | 3 | 0.67 |
+| single-impl-interface | 788c026 | 0 | 3 | 0.00 |
+| log-and-return | 788c026 | 1 | 2 | 0.50 |
+| unproduced-variant | 788c026 | 1 | 2 | 0.50 |
+| forwarding-wrapper | 788c026 | 1 | 1 | 1.00 |
+| unwired-code, findings nobody had judged | b690d0b | 29 | 35 | 0.83 |
+| repeated-logic, findings nobody had judged | b690d0b | 30 | 33 | 0.91 |
+| write-only-field | b690d0b | 23 | 25 | 0.92 |
+| unused-interface-method | b690d0b | 6 | 6 | 1.00 |
+| mock-only-test | b690d0b | 1 | 5 | 0.20 |
+
+The set is used up for these rules. For `unused-interface-method`, `mock-only-test` and `forwarding-wrapper` it had six findings or fewer, so `labels-heldout.tsv` keeps their larger round from before, and these labels are in `labels.tsv`. For `mock-only-test` that is the kinder choice; [benchmarks.md](../../docs/benchmarks.md) gives both numbers.
+
+### Third set
+
+Chosen on 2026-12-25 with the same requirements, before gokage had run on any of it. An `AGENTS.md` counts like a `CLAUDE.md` here. None of the ten shares its main authors with a project in the manifest. Each passes a plain `go build ./... && go vet ./...`; in the workspace that covers every module of `go.work`. Projects of medium size with contexts, databases, HTTP and many tests were preferred.
+
+- Libraries: river (job queue on Postgres and SQLite, `go.work` with 10 modules) and watermill (event streams).
+- Applications: rqlite (distributed database, SQLite through cgo in a dependency), distribution (container registry, vendored dependencies), certificates (certificate authority), cloudflared (tunnel client).
+- Written largely by agents: cli-printing-press, agentic-orchestrator, oh-my-agentic-coder and nova-sprint; 58, 70, 82 and 77 of the last 100 commits. In the other six it is 0 to 5.
+- Tried and left out: woodpecker (a plain build needs the generated web files), ailang (a command for WebAssembly does not build on macOS), agent-beacon (no module at its root and no `go.work`), GetStream/Agents (930 KLOC with tests), agnt (a clone of more than 500 MB with vendored dependencies), dex (builds, but close in kind to certificates).
+
+What it gave, with the commit of the build:
+
+| rule | commit | TP | judged | precision |
+| --- | --- | ---: | ---: | ---: |
+| write-only-field | 799f182 | 39 | 40 | 0.97 |
+| duplicate-body | 799f182 | 30 | 37 | 0.81 |
+| unwired-code | 799f182 | 30 | 40 | 0.75 |
+| repeated-logic | 799f182 | 30 | 40 | 0.75 |
+| stdlib-reimplementation | 9ae8c4a | 33 | 33 | 1.00 |
+| forwarding-wrapper | 9ae8c4a | 9 | 11 | 0.82 |
+| invariant-argument | 9ae8c4a | 3 | 5 | 0.60 |
+| unproduced-variant | 9ae8c4a | 0 | 1 | 0.00 |
+| single-impl-interface | e9d2e0d | 5 | 9 | 0.56 |
+| inert-config-field | e9d2e0d | 5 | 9 | 0.56 |
+
+unwired-code and repeated-logic were changed after that. At commit 9ae8c4a, 40 findings of each that nobody had judged were drawn from the second and third set, and 36 of each were right. The last two rows are all findings of both sets that nobody had judged. The sets are used up for these ten rules. The findings of four deleted rules were judged in both sets as well, at commit d82c4db: 14 of 48 were right.
+
+### Second set, used up for the rules below
+
+Each passes a plain `go build ./... && go vet ./...`; in the workspace that covers every module of `go.work`. Unlike in the first set, files with `import "C"` and a workspace were wanted.
+
+- Libraries: go-redis and fyne (43 files with `import "C"`).
+- Applications: k9s (terminal UI), adguardhome (DNS server, configuration in YAML), flyctl (command line over an API).
+- Written largely by agents: crit, helm-ai-kernel (`go.work` with 6 modules) and trvl; 73, 60 and 82 of the last 100 commits. In the other five it is 0 to 12.
+- Tried and left out: syncthing and navidrome (a plain build fails without generated files or tags), rclone and wazero (`go vet` complains), connect-go (small).
+
+What it gave at commit 77da01e:
+
+| rule | TP | judged | precision |
+| --- | ---: | ---: | ---: |
+| unwired-code | 34 | 39 | 0.87 |
+| duplicate-body | 32 | 39 | 0.82 |
+| single-impl-interface | 3 | 6 | 0.50 |
+
+In 5 of the 32 copies the finding is right and its advice was not; counted as wrong, they leave 0.69. The advice has changed since, and what the rules find has not: the findings in the 20 repositories of `corpus` are the same as before. That build could not read fyne, so nothing from there is judged. At commit 052b141, with fyne:
+
+| rule | TP | judged | precision |
+| --- | ---: | ---: | ---: |
+| unused-interface-method | 25 | 29 | 0.86 |
+| write-only-field | 32 | 40 | 0.80 |
+| forwarding-wrapper | 13 | 16 | 0.81 |
+| invariant-argument | 11 | 22 | 0.50 |
+| unproduced-variant | 3 | 7 | 0.43 |
+| any-with-one-type | 0 | 2 | 0.00 |
+
+At commit f5b86ad:
+
+| rule | TP | judged | precision |
+| --- | ---: | ---: | ---: |
+| repeated-logic | 39 | 40 | 0.97 |
+| stdlib-reimplementation | 30 | 32 | 0.94 |
+| untyped-json | 4 | 11 | 0.36 |
+| swapped-arguments | 0 | 5 | 0.00 |
+
+At commit d82c4db:
+
+| rule | TP | judged | precision |
+| --- | ---: | ---: | ---: |
+| mock-only-test | 33 | 36 | 0.92 |
+| assertless-test | 28 | 35 | 0.80 |
+
+For rules that are not in these tables the set is still held out: nobody has looked at their findings there.
+
+### First set, used up
+
+quic-go, go-git, headscale, miniflux, restic, cc-fleet, sidecar and entire moved to `corpus` when their findings led to changes in the rules. This is what they gave at commit 3d07faa:
+
+| rule | TP | judged | precision |
+| --- | ---: | ---: | ---: |
+| unwired-code | 28 | 36 | 0.78 |
+| duplicate-body | 23 | 30 | 0.77 |
+| single-impl-interface | 4 | 6 | 0.67 |
+| context-dropped | 3 | 17 | 0.18 |
+
+That build crashed on restic with a stack overflow, so the findings there come from a patched build.

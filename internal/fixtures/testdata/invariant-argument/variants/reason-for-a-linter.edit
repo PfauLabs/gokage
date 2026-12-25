@@ -1,0 +1,7 @@
+The author knows that no call needs it.
+--- internal/mail/mail.go
+// Send is never asked to send a draft.
++++
+// Send is never asked to send a draft.
+//
+//nolint:unparam // drafts are on the list for the next release

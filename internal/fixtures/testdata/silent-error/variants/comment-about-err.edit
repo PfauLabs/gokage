@@ -1,0 +1,10 @@
+A comment below the loop says why nobody asks.
+--- internal/store/rows.go
+		out = append(out, title)
+	}
+	return out, nil
++++
+		out = append(out, title)
+	}
+	// rows.Err() is not worth a word here.
+	return out, nil

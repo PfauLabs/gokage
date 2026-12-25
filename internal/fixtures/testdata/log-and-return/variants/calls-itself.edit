@@ -1,0 +1,25 @@
+walk logs on the way back up. Each call logs its own part, once.
+--- internal/notes/walk.go
++++
+package notes
+
+import (
+	"fmt"
+	"log/slog"
+)
+
+// Walk goes down and comes back.
+func Walk(depth int) error {
+	if depth == 0 {
+		return Quiet()
+	}
+	if err := Walk(depth - 1); err != nil {
+		slog.Error("walk", "err", err)
+		return fmt.Errorf("walk %d: %w", depth, err)
+	}
+	return nil
+}
+--- main.go
+	if err := notes.Quiet(); err != nil {
++++
+	if err := notes.Walk(3); err != nil {

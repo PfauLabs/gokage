@@ -1,0 +1,56 @@
+A list of an interface has room for more types: as a parameter, a declared type, a field or the
+values of a map. single is no list.
+--- internal/store/checks.go
++++
+package store
+
+type rule interface{ Rule() int }
+
+type check interface{ Check() int }
+
+type checks []check
+
+type hook interface{ Fire() int }
+
+type engine struct{ hooks []hook }
+
+type codec interface{ Code() int }
+
+var codecs = map[string]codec{"one": one{}}
+
+type single interface{ Single() int }
+
+type one struct{}
+
+func (one) Rule() int   { return 1 }
+func (one) Check() int  { return 1 }
+func (one) Fire() int   { return 1 }
+func (one) Code() int   { return 1 }
+func (one) Single() int { return 1 }
+
+func rules(list []rule) (n int) {
+	for _, r := range list {
+		n += r.Rule()
+	}
+	return n
+}
+
+func (l checks) all() (n int) {
+	for _, c := range l {
+		n += c.Check()
+	}
+	return n
+}
+
+func (e engine) all() (n int) {
+	for _, h := range e.hooks {
+		n += h.Fire()
+	}
+	return n
+}
+
+func of(s single) int { return s.Single() }
+
+func init() {
+	println(rules([]rule{one{}}), checks{one{}}.all(), engine{[]hook{one{}}}.all(), codecs["one"].Code(), of(one{}))
+}

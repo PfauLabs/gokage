@@ -1,0 +1,5 @@
+Nothing of ours writes this text, so it is about an error of somebody else.
+--- main.go
+	if err != nil && strings.Contains(err.Error(), "no such note") {
++++
+	if err != nil && strings.Contains(err.Error(), "connection refused") {

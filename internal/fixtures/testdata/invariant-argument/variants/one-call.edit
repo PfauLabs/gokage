@@ -1,0 +1,4 @@
+One call proves too little.
+--- main.go
+		mail.Preview(c, "copy of "+to, nil)
++++

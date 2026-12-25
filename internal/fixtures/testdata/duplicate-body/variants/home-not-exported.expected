@@ -1,0 +1,1 @@
++ warning[duplicate-body]: `internal/csvout.quoted`, `internal/text.Quote` have the same signature and body

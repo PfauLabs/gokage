@@ -1,0 +1,2 @@
+- warning[inert-config-field]: configuration field `internal/profile.Profile.Folder` is filled in but never read
+- warning[write-only-field]: field `internal/profile.session.folder` is set but never read

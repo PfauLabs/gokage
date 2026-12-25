@@ -1,0 +1,14 @@
+The value goes through a function first, which is more than a copy.
+--- internal/profile/profile.go
+folder: p.Folder}
++++
+folder: known(p.Folder)}
+--- internal/profile/profile.go
+type session struct {
++++
+func known(folder string) string {
+	println(folder)
+	return folder
+}
+
+type session struct {

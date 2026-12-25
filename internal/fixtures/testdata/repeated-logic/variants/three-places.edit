@@ -1,0 +1,5 @@
+Three places that differ are not too many for so much code. Four are.
+--- internal/shop/silent.go
+	fmt.Println("last one",
++++
+	fmt.Println("first one",

@@ -1,0 +1,1 @@
++ warning[single-impl-interface]: interface `internal/store.mark` has one implementation and no test double

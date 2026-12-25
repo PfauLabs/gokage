@@ -1,0 +1,27 @@
+Now all the statements stand in one list, and two functions have the same ones.
+--- internal/shop/silent.go
+	if dir == "" || len(names) > 5 {
+		n += len(strings.TrimSpace(dir)) + len(strings.ToUpper(names[0])) + strings.Count(dir, "/")
+		if n > 10 || strings.HasPrefix(dir, "/") {
+			fmt.Println("inside", n, strings.ToLower(dir))
+		}
+	} else {
++++
+	if dir == "" || len(names) > 5 {
+		n += len(strings.TrimSpace(dir)) + len(strings.ToUpper(names[0])) + strings.Count(dir, "/")
+		if n > 10 || strings.HasPrefix(dir, "/") {
+			fmt.Println("inside", n, strings.ToLower(dir))
+		}
+--- internal/shop/silent.go
+	if strings.Contains(dir, "either") {
+		n += len(strings.TrimSpace(dir)) + len(strings.ToUpper(names[0])) + strings.Count(dir, "/")
+		if n > 10 || strings.HasPrefix(dir, "/") {
+			fmt.Println("inside", n, strings.ToLower(dir))
+		}
+	} else {
++++
+	if strings.Contains(dir, "either") {
+		n += len(strings.TrimSpace(dir)) + len(strings.ToUpper(names[0])) + strings.Count(dir, "/")
+		if n > 10 || strings.HasPrefix(dir, "/") {
+			fmt.Println("inside", n, strings.ToLower(dir))
+		}

@@ -1,0 +1,1 @@
++ warning[single-impl-interface]: interface `main.rooted` has one implementation and no test double

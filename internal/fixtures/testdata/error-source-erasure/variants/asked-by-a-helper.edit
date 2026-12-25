@@ -1,0 +1,19 @@
+The question may be in another function.
+--- internal/notes/notes.go
+		return "", fmt.Errorf("show %s: %v", name, err)
++++
+		if missing(err) {
+			return "nothing", nil
+		}
+		return "", fmt.Errorf("show %s: %v", name, err)
+--- internal/notes/missing.go
++++
+package notes
+
+import (
+	"errors"
+
+	"example.com/notes/internal/store"
+)
+
+func missing(err error) bool { return errors.Is(err, store.ErrMissing) }

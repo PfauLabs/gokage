@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/store.pack` does not look at the error of `(*compress/zlib.Writer).Close`

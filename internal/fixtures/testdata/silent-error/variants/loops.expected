@@ -1,0 +1,2 @@
++ warning[silent-error]: `internal/store.count` never asks whether a failure has ended its loop
++ warning[silent-error]: `internal/store.steps` never asks whether a failure has ended its loop

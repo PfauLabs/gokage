@@ -1,0 +1,5 @@
+A method that sets what nothing gives back feeds no mock.
+--- internal/cart/state.go
+func (f *FakeBank) SetAnswer(text string) { f.answer = text }
++++
+func (f *FakeBank) SetAnswer(text string) { f.asked = len(text) }

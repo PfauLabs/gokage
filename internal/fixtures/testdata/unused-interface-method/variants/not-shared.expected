@@ -1,0 +1,1 @@
++ warning[unused-interface-method]: nobody calls `Hidden` through the interface `internal/meter.Meter`

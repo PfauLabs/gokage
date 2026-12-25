@@ -1,0 +1,1 @@
++ warning[untyped-json]: `internal/weather.Height` decodes into `place`, and the code only reads 4 fixed keys of it

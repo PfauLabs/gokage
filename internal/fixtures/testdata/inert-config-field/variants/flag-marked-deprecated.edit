@@ -1,0 +1,4 @@
+The library no longer hears that the flag is deprecated.
+--- cmd/relayctl/main.go
+	_ = sendCmd.Flags().MarkDeprecated("seal", "mail is always sealed")
++++

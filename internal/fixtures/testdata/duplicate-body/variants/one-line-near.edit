@@ -1,0 +1,19 @@
+Within a package there is no import to pay for. The third one, in another package, is left out.
+--- internal/text/text.go
+// Lower is one line.
++++
+func quiet(s string) string { return strings.ToLower(strings.TrimSpace(strings.TrimRight(s, "!"))) + "." }
+
+func calm(s string) string { return strings.ToLower(strings.TrimSpace(strings.TrimRight(s, "!"))) + "." }
+
+func init() { println(quiet("Hey!"), calm("Ho!")) }
+
+// Lower is one line.
+--- internal/clip/clip.go
+func lower(s string) string {
++++
+func soft(s string) string { return str.ToLower(str.TrimSpace(str.TrimRight(s, "!"))) + "." }
+
+func init() { println(soft("Hi!")) }
+
+func lower(s string) string {

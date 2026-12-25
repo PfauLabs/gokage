@@ -1,0 +1,66 @@
+The only caller of versionOf decodes the same data and looks at the error. The caller of kindOf
+decodes other data. A comment that knows about malformed data explains the third.
+--- internal/index/again.go
++++
+package index
+
+import (
+	"encoding/json"
+	"errors"
+)
+
+func versionOf(data []byte) ([]int, error) {
+	if len(data) == 0 {
+		return nil, errors.New("no data")
+	}
+	var out []int
+	if err := json.Unmarshal(data, &out); err != nil {
+		return nil, nil
+	}
+	return out, nil
+}
+
+func kindOf(data []byte) ([]int, error) {
+	if len(data) == 0 {
+		return nil, errors.New("no data")
+	}
+	var out []int
+	if err := json.Unmarshal(data, &out); err != nil {
+		return nil, nil
+	}
+	return out, nil
+}
+
+// tagsOf gives none for malformed data.
+func tagsOf(data []byte) ([]int, error) {
+	if len(data) == 0 {
+		return nil, errors.New("no data")
+	}
+	var out []int
+	if err := json.Unmarshal(data, &out); err != nil {
+		return nil, nil
+	}
+	return out, nil
+}
+
+func whole(data, other []byte) ([]int, error) {
+	version, err := versionOf(data)
+	if err != nil {
+		return nil, err
+	}
+	kind, err := kindOf(other)
+	if err != nil {
+		return nil, err
+	}
+	var all map[string]any
+	if err := json.Unmarshal(data, &all); err != nil {
+		return nil, err
+	}
+	return append(version, kind...), nil
+}
+
+func init() {
+	a, first := whole(nil, nil)
+	b, second := tagsOf(nil)
+	println(len(a), len(b), first == nil, second == nil)
+}

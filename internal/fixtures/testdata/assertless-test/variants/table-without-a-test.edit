@@ -1,0 +1,11 @@
+Functions in a table that do not get the test cannot fail it.
+--- internal/lines/lines_test.go
+		want func(*testing.T, string)
+		text string
+	}{{want: isShort, text: "a b"}, {want: isEmpty, text: ""}} {
+		row.want(t, Strip(row.text))
++++
+		want func(string)
+		text string
+	}{{want: func(string) {}, text: "a b"}, {want: func(s string) { t.Log(s) }, text: ""}} {
+		row.want(Strip(row.text))

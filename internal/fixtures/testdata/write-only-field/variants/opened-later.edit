@@ -1,0 +1,7 @@
+A handler that becomes an any may be encoded, whatever it was before.
+--- main.go
+	log.Fatal(http.ListenAndServe(s.Name(), s))
++++
+	var h http.Handler = s
+	log.Print(h)
+	log.Fatal(http.ListenAndServe(s.Name(), h))

@@ -1,0 +1,25 @@
+A type switch asks for expired, and nothing makes one. arrived comes from elsewhere in the
+package, and closer is an interface.
+--- internal/cart/events.go
++++
+package cart
+
+type arrived struct{ at int }
+
+type expired struct{ at int }
+
+type closer interface{ Close() error }
+
+func handle(event any) int {
+	switch event := event.(type) {
+	case arrived:
+		return event.at
+	case expired:
+		return -event.at
+	case closer:
+		return 0
+	}
+	return 1
+}
+
+func init() { println(handle(arrived{at: 1})) }

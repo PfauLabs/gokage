@@ -1,0 +1,13 @@
+The interface has no method that fails.
+--- internal/lines/lines_test.go
+type reporter interface {
+	Errorf(format string, args ...any)
+}
++++
+type reporter interface {
+	Logf(format string, args ...any)
+}
+--- internal/lines/lines_test.go
+		r.Errorf("got %d", got)
++++
+		r.Logf("got %d", got)

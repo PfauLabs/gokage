@@ -1,0 +1,1 @@
+- warning[repeated-logic]: `internal/shop.Store.Cancel`, `internal/shop.Store.Ship` repeat the same 13 lines

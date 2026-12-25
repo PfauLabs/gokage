@@ -1,0 +1,45 @@
+Other modules may read the fields of a public type.
+--- gokage.toml
++++
+[api]
+public = ["settings"]
+--- settings/settings.go
++++
+// Package settings is public.
+package settings
+
+import (
+	"encoding/json"
+	"io"
+)
+
+// Settings is for others, too.
+type Settings struct {
+	Name string `json:"name"`
+}
+
+type limitSettings struct {
+	Window int `json:"window"`
+}
+
+// Read reads both.
+func Read(r io.Reader) (*Settings, error) {
+	var l limitSettings
+	if err := json.NewDecoder(r).Decode(&l); err != nil {
+		return nil, err
+	}
+	s := new(Settings)
+	return s, json.NewDecoder(r).Decode(s)
+}
+--- main.go
+	"example.com/relay/internal/stats"
++++
+	"example.com/relay/internal/stats"
+	"example.com/relay/settings"
+--- main.go
+	c, err := config.Load(opts.path)
++++
+	if _, err := settings.Read(os.Stdin); err != nil {
+		os.Exit(1)
+	}
+	c, err := config.Load(opts.path)

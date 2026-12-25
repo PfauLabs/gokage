@@ -1,0 +1,16 @@
+A function without an error among its results has no way to report the failure.
+--- internal/index/index.go
+func lengths(text string) (map[string]int, error) {
+	if text == "" {
+		return nil, errors.New("no text")
+	}
++++
+func lengths(text string) (map[string]int, any) {
+	if text == "" {
+		return nil, 1
+	}
+--- internal/index/index.go
+	"encoding/json"
+	"errors"
++++
+	"encoding/json"

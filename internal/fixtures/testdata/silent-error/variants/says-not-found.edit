@@ -1,0 +1,40 @@
+"Not found" for every failure sends the reader the wrong way. A text without a cause does not, and
+neither does one for a library function such as os.Stat, where it is mostly true.
+--- internal/index/tell.go
++++
+package index
+
+import "os"
+
+func tell(text string) (string, error) {
+	e, err := pick(text)
+	if err != nil {
+		return "word not found", nil
+	}
+	return e.Word, nil
+}
+
+func hint(text string) (string, error) {
+	e, err := pick(text)
+	if err != nil {
+		return "try another word", nil
+	}
+	return e.Word, nil
+}
+
+func look(name string) (string, error) {
+	info, err := os.Stat(name)
+	if err != nil {
+		return "file not found", nil
+	}
+	return info.Name(), nil
+}
+
+func pick(text string) (*entry, error) { return decode(text) }
+
+func init() {
+	a, first := tell("a")
+	b, second := hint("b")
+	c, third := look("c")
+	println(a, b, c, first == nil, second == nil, third == nil)
+}

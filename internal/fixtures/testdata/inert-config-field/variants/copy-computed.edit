@@ -1,0 +1,5 @@
+The other field gets more than a copy.
+--- internal/profile/profile.go
+folder: p.Folder}
++++
+folder: p.Folder + "/"}

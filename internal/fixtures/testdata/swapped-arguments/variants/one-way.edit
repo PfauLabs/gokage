@@ -1,0 +1,11 @@
+A call in the right order to another function does not make it a way back.
+--- internal/frame/frame.go
+	p.carry(room, shop)
++++
+	p.promise(room, shop)
+--- internal/frame/frame.go
+func (p *Picture) carry(
++++
+func (p *Picture) promise(room, shop string) { println(shop, room) }
+
+func (p *Picture) carry(

@@ -1,0 +1,1 @@
+- warning[silent-error]: `internal/store.titles` never asks whether a failure has ended its loop

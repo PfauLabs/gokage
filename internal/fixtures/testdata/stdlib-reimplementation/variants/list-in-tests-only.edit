@@ -1,0 +1,9 @@
+Code for tests is not judged.
+--- go.mod
+go 1.22
++++
+go 1.23
+--- internal/shop/shop.go
+// Package shop knows when and where the items are sold.
++++
+// Package shop knows when and where the items are sold, for tests only.

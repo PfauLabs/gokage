@@ -1,0 +1,5 @@
+As long as there are two copies, duplicate-body reports them. The one that is left is a finding here.
+--- internal/report/report.go
+		if a[i] != b[i] {
++++
+		if a[i] > b[i] {

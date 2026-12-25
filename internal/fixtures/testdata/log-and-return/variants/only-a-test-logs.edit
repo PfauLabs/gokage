@@ -1,0 +1,42 @@
+A test may log what it gets, and so may a package for tests. main does so for the error of List, which List logs now.
+--- internal/notes/notes.go
+	if _, err := os.ReadDir(dir); err != nil {
++++
+	if _, err := os.ReadDir(dir); err != nil {
+		slog.Error("list", "err", err)
+--- internal/notestest/notestest.go
++++
+// Package notestest is only used by tests.
+package notestest
+
+import (
+	"log"
+
+	"example.com/notes/internal/notes"
+)
+
+// Quiet logs what it gets.
+func Quiet() {
+	if err := notes.Quiet(); err != nil {
+		log.Print(err)
+	}
+}
+--- internal/notes/notes_test.go
++++
+package notes_test
+
+import (
+	"log"
+	"testing"
+
+	"example.com/notes/internal/notes"
+	"example.com/notes/internal/notestest"
+)
+
+// It is enough that nothing panics.
+func TestQuiet(t *testing.T) {
+	notestest.Quiet()
+	if err := notes.Quiet(); err != nil {
+		log.Print(err)
+	}
+}

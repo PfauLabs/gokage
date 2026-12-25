@@ -1,0 +1,10 @@
+The doc comment stands right above the statement here, but it is about the function.
+--- internal/store/store.go
+// Refresh counts the notes.
++++
+// Rename moves a note.
+func Rename(from, to string) error { _ = os.Rename(from, to); return nil }
+
+func init() { println(Rename("a", "b") == nil) }
+
+// Refresh counts the notes.

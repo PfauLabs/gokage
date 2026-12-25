@@ -1,0 +1,43 @@
+warning[untyped-json]: `internal/weather.Report` decodes into `answer`, and the code only reads 3 fixed keys of it
+  --> internal/weather/weather.go:12:6
+   |
+12 |     var answer map[string]any
+   |         ^^^^^^
+   = evidence: `encoding/json.Unmarshal` fills it
+   = evidence: the keys are `place`, `wind`, `wind.speed`
+   = fix: decode into a struct with these fields, and drop the type assertions
+   = legit if: the data comes in several shapes, so that no struct fits all of them; then add `//gokage:ignore untyped-json <reason>`
+
+warning[untyped-json]: `internal/weather.Stations` decodes into `answer`, and the code only reads 3 fixed keys of it
+  --> internal/weather/weather.go:27:2
+   |
+27 |     answer := map[string]any{}
+   |     ^^^^^^
+   = evidence: `(*encoding/json.Decoder).Decode` fills it
+   = evidence: the keys are `owner`, `stations`, `stations[].name`
+   = evidence: it is read in `internal/weather.names`, `internal/weather.owner`
+   = fix: decode into a struct with these fields, and drop the type assertions
+   = legit if: the data comes in several shapes, so that no struct fits all of them; then add `//gokage:ignore untyped-json <reason>`
+
+warning[untyped-json]: `internal/weather.Alarms` decodes into `alarms`, and the code only reads 3 fixed keys of it
+   --> internal/weather/weather.go:105:6
+    |
+105 |     var alarms []map[string]any
+    |         ^^^^^^
+    = evidence: `encoding/json.Unmarshal` fills it
+    = evidence: the keys are `kind`, `since`, `until`
+    = fix: decode into a struct with these fields, and drop the type assertions
+    = legit if: the data comes in several shapes, so that no struct fits all of them; then add `//gokage:ignore untyped-json <reason>`
+
+warning[untyped-json]: `internal/weather.Configure` decodes into `settings`, and the code only reads 3 fixed keys of it
+   --> internal/weather/weather.go:122:2
+    |
+122 |     settings = map[string]any{}
+    |     ^^^^^^^^
+    = evidence: `encoding/json.Unmarshal` fills it
+    = evidence: the keys are `interval`, `temperature`, `wind`
+    = evidence: it is read in `internal/weather.Interval`, `internal/weather.Unit`
+    = fix: decode into a struct with these fields, and drop the type assertions
+    = legit if: the data comes in several shapes, so that no struct fits all of them; then add `//gokage:ignore untyped-json <reason>`
+
+4 findings in 1 file

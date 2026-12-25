@@ -1,0 +1,1 @@
++ warning[stdlib-reimplementation]: `internal/shop.Stall.Near` does what `slices.Contains(streets, s.Street)` does

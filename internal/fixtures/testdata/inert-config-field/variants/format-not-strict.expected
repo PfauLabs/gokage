@@ -1,0 +1,1 @@
+- warning[inert-config-field]: configuration field `internal/profile.rules.Allow` is filled in but never read

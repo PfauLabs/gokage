@@ -1,0 +1,3 @@
++ warning[assertless-test]: `TestEmpty` checks nothing: only a panic can make it fail
++ warning[assertless-test]: `TestLong` checks nothing: only a panic can make it fail
++ warning[assertless-test]: `TestTwice` checks nothing: only a panic can make it fail

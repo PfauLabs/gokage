@@ -1,0 +1,7 @@
+The variable has a name and a use.
+--- internal/lines/lines_test.go
+	var _ func(string) int = Count
+	Count("a")
++++
+	var count func(string) int = Count
+	count("a")

@@ -1,0 +1,5 @@
+Without fmt.Println(c) no Cart becomes an interface value, and nobody can look for its methods.
+--- main.go
+	fmt.Println(c)
++++
+	fmt.Println("done")

@@ -1,0 +1,49 @@
+Comments and empty lines do not turn three lines of code into more. tidy stays silent with them,
+and so does key, whose second copy is the one with comments.
+trailer now does what header does, so that one finding takes the place of another.
+--- internal/clip/clip.go
+	cell = str.ReplaceAll(cell, "\r\n", "\n")
+	cell = str.ReplaceAll(cell, "\n", " ")
+	return str.TrimSpace(cell)
++++
+	// Windows ends lines with two characters.
+	cell = str.ReplaceAll(cell, "\r\n", "\n")
+
+	// A cell is one line.
+	cell = str.ReplaceAll(cell, "\n", " ")
+
+	return str.TrimSpace(cell)
+--- internal/csvout/csvout.go
+	return strings.Repeat("-", n+len(lines))
++++
+	return strings.Repeat("=", n+len(lines))
+--- internal/clip/key.go
++++
+package clip
+
+import "strings"
+
+func key(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	s = strings.ReplaceAll(s, "_", "-")
+	return strings.Trim(s, "-")
+}
+
+func init() { println(key("a")) }
+--- internal/csvout/key.go
++++
+package csvout
+
+import "strings"
+
+func key(s string) string {
+	// The case does not matter.
+	s = strings.ToLower(strings.TrimSpace(s))
+
+	// One separator is enough.
+	s = strings.ReplaceAll(s, "_", "-")
+
+	return strings.Trim(s, "-")
+}
+
+func init() { println(key("a")) }

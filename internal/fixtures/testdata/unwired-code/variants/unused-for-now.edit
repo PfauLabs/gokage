@@ -1,0 +1,26 @@
+The author knows that nobody uses it yet, and says so over two lines. The comment of freePort is
+about ports. dump and trace are there for whoever looks for a bug.
+--- internal/cart/later.go
++++
+package cart
+
+// parcel comes with the next version, which has several addresses. Unused
+// for now.
+type parcel struct{ address string }
+
+// layout shows the format of an order. It serves only
+// as documentation.
+type layout struct{ Name, Price string }
+
+// dump prints the cart (unused; retained for debugging).
+func dump(c *Cart) { println(len(c.items)) }
+
+// trace should only be used during development.
+func trace(c *Cart) { println(len(c.items)) }
+
+// freePort finds a port that is not used yet.
+func freePort(from int) int { return from + 1 }
+
+// hold keeps an order back.
+// TODO(ann): this doesn't seem to be used / set currently.
+func hold(c *Cart) { println(len(c.items)) }

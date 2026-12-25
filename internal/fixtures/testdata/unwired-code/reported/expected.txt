@@ -1,0 +1,58 @@
+error[unwired-code]: `internal/cart.Cart.Remove` is only used by tests (1 test reference)
+  --> internal/cart/cart.go:27:16
+   |
+27 | func (c *Cart) Remove(name string) { delete(c.items, name) }
+   |                ^^^^^^
+   = evidence: 1 test reference and no production use; the first is at internal/cart/cart_test.go:8:4
+   = fix: delete `internal/cart.Cart.Remove`, or move it into a _test.go file if the tests need it; or call it from production code
+   = legit if: `internal/cart.Cart.Remove` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/cart.Cart.Clear` is never used
+  --> internal/cart/cart.go:30:16
+   |
+30 | func (c *Cart) Clear() { clear(c.items) }
+   |                ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/cart.Cart.Clear`; or call it from production code
+   = legit if: `internal/cart.Cart.Clear` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/cart.Coupon` is never used
+  --> internal/cart/cart.go:39:6
+   |
+39 | type Coupon struct{ Code string }
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = evidence: its 1 method would go with it
+   = fix: delete `internal/cart.Coupon`; or call it from production code
+   = legit if: `internal/cart.Coupon` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/cart.ErrEmpty` is never used
+  --> internal/cart/cart.go:45:5
+   |
+45 | var ErrEmpty = errors.New("cart is empty")
+   |     ^^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/cart.ErrEmpty`; or call it from production code
+   = legit if: `internal/cart.ErrEmpty` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/cart.Size` is only used by tests (1 test reference)
+  --> internal/cart/cart.go:48:6
+   |
+48 | func Size(c *Cart) int { return len(c.items) }
+   |      ^^^^
+   = evidence: 1 test reference and no production use; the first is at internal/cart/cart_test.go:9:5
+   = fix: delete `internal/cart.Size`, or move it into a _test.go file if the tests need it; or call it from production code
+   = legit if: `internal/cart.Size` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.forgotten` is never used
+  --> main.go:23:6
+   |
+23 | func forgotten() int { return helperOfForgotten() }
+   |      ^^^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = evidence: nothing else uses `main.helperOfForgotten`
+   = fix: delete `main.forgotten`, with `main.helperOfForgotten`; or call it from production code
+   = legit if: `main.forgotten` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+6 findings in 2 files
+gokage: `gokage fix` can fix 4 of them by itself

@@ -1,0 +1,23 @@
+name: Nix
+
+# vendorHash in flake.nix has to change with go.sum, and nothing else would notice.
+on:
+  pull_request:
+    paths:
+      - flake.nix
+      - flake.lock
+      - go.mod
+      - go.sum
+      - .github/workflows/nix.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - run: nix build -L

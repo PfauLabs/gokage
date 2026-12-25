@@ -1,0 +1,5 @@
+If the answer depends on the value for most types, somebody should ask for it.
+--- internal/queue/queue.go
+func (f *File) IsSafe() bool { return true }
++++
+func (f *File) IsSafe() bool { return f.name != "" }

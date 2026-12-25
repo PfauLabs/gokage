@@ -1,0 +1,6 @@
+Without the loop over all keys the keys are fixed.
+--- internal/weather/weather.go
+	for key := range labels {
+		out = append(out, key)
+	}
++++

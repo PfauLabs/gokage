@@ -1,0 +1,51 @@
+An interface with one implementation leads to one function. With two nobody knows which one has
+logged.
+--- main.go
+	if err := notes.Quiet(); err != nil {
+		panic(err)
+	}
++++
+	var p puller = disk{}
+	if err := p.pull(); err != nil {
+		log.Println("pull:", err)
+	}
+	for _, p := range []pusher{disk{}, tape{}} {
+		if err := p.push(); err != nil {
+			log.Println("push:", err)
+		}
+	}
+--- main.go
+func run() error {
++++
+type puller interface{ pull() error }
+
+type pusher interface{ push() error }
+
+type disk struct{}
+
+func (disk) pull() error {
+	if err := os.Chdir("disk"); err != nil {
+		log.Println("disk:", err)
+		return err
+	}
+	return nil
+}
+
+func (disk) push() error {
+	if err := os.Chdir("to the disk"); err != nil {
+		log.Println("disk:", err)
+		return err
+	}
+	return nil
+}
+
+type tape struct{}
+
+func (tape) push() error { return os.Chdir("tape") }
+
+func run() error {
+--- main.go
+	"log"
++++
+	"log"
+	"os"

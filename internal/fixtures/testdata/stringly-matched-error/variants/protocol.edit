@@ -1,0 +1,14 @@
+Code that compares a field of a message with the same text shows that the wording is a part of the
+protocol.
+--- main.go
+func isBusy(err error) bool { return err.Error() == "note is busy" }
++++
+func isBusy(err error) bool { return err.Error() == "note is busy" }
+
+type answer struct {
+	Error string `json:"error"`
+}
+
+func told(a *answer) bool { return a.Error == "note is busy" }
+
+func init() { fmt.Println(told(&answer{})) }

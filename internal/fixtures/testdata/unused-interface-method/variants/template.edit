@@ -1,0 +1,12 @@
+A template may call the method.
+--- internal/jobs/jobs.go
+// Run pushes all names and does what comes out.
++++
+// Page is a template.
+const Page = `{{ .Queue.Clear }}`
+
+// Run pushes all names and does what comes out.
+--- internal/jobs/jobs.go
+		log.Print("done: ", job)
++++
+		log.Print(Page, "done: ", job)

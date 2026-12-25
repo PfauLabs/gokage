@@ -1,0 +1,38 @@
+A comment about messages says that somebody has decided to look at them: at the search, at the
+function or at the pattern. A comment about something else does not.
+--- internal/notes/told.go
++++
+package notes
+
+import (
+	"regexp"
+	"strings"
+)
+
+// missing goes by the message, since the servers send nothing else.
+func missing(err error) bool { return strings.Contains(err.Error(), "no such note") }
+
+// oldWording holds the wording of version 1.
+var oldWording = regexp.MustCompile("no such note")
+
+// silent is asked first.
+func silent(err error) bool { return oldWording.MatchString(err.Error()) }
+
+func first(err error) bool {
+	// The wording is the same everywhere.
+	return strings.HasPrefix(err.Error(), "no such note")
+}
+
+// last is asked at the end.
+func last(err error) bool { return strings.Contains(err.Error(), "no such note") }
+
+// Told asks all of them.
+func Told(name string) bool {
+	_, err := Show(name)
+	return err != nil && missing(err) && silent(err) && first(err) && last(err)
+}
+--- main.go
+	if err := notes.Lock("milk"); err != nil && isBusy(err) {
++++
+	fmt.Println(notes.Told("a"))
+	if err := notes.Lock("milk"); err != nil && isBusy(err) {

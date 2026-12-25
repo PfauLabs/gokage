@@ -1,0 +1,37 @@
+The only type is in a test, so production code has something else in mind. The second interface
+has its type in production code.
+--- internal/store/clock.go
++++
+package store
+
+type clock interface{ Now() int }
+
+type timer interface{ Left() int }
+
+type sand int
+
+func (s sand) Left() int { return int(s) }
+
+func wait(c clock, t timer) int {
+	if c == nil {
+		return t.Left()
+	}
+	return c.Now()
+}
+
+func init() { println(wait(nil, sand(3))) }
+--- internal/store/clock_test.go
++++
+package store
+
+import "testing"
+
+type fixed int
+
+func (f fixed) Now() int { return int(f) }
+
+func TestWait(t *testing.T) {
+	if wait(fixed(1), nil) != 1 {
+		t.Fail()
+	}
+}

@@ -1,0 +1,8 @@
+Functions with other statements are not the same code.
+--- internal/shop/files.go
+// Orders lists the orders.
+func (s *Store) Orders() ([]string, error) {
++++
+// Orders lists the orders.
+func (s *Store) Orders() ([]string, error) {
+	s.Skipped = 0

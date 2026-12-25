@@ -1,0 +1,125 @@
+A switch that maps one list to another computes nothing. When it is long, it counts all the same.
+Five short cases are not long enough.
+--- internal/text/kinds.go
++++
+package text
+
+// The kinds of a pane.
+const (
+	Primary = iota
+	Document
+	Issue
+	Note
+	Search
+	Diff
+	Resource
+	Terminal
+	Board
+	Help
+)
+
+func kindName(kind int) string {
+	switch kind {
+	case Primary:
+		return "primary"
+	case Document:
+		return "document"
+	case Issue:
+		return "issue"
+	case Note:
+		return "note"
+	case Search:
+		return "search"
+	case Diff:
+		return "diff"
+	case Resource:
+		return "resource"
+	case Terminal:
+		return "terminal"
+	case Board:
+		return "board"
+	case Help:
+		return "help"
+	}
+	return ""
+}
+
+func nameOfKind(kind int) string {
+	switch kind {
+	case Primary:
+		return "primary"
+	case Document:
+		return "document"
+	case Issue:
+		return "issue"
+	case Note:
+		return "note"
+	case Search:
+		return "search"
+	case Diff:
+		return "diff"
+	case Resource:
+		return "resource"
+	case Terminal:
+		return "terminal"
+	case Board:
+		return "board"
+	case Help:
+		return "help"
+	}
+	return ""
+}
+
+func size(kind int) int {
+	switch kind {
+	case Primary:
+		return 1
+	case Document:
+		return 2
+	}
+	return 0
+}
+
+func width(kind int) int {
+	switch kind {
+	case Primary:
+		return 1
+	case Document:
+		return 2
+	}
+	return 0
+}
+
+func label(level int) string {
+	switch level {
+	case 0:
+		return "critical"
+	case 1:
+		return "high"
+	case 2:
+		return "medium"
+	case 3:
+		return "low"
+	case 4:
+		return "none"
+	}
+	return ""
+}
+
+func title(level int) string {
+	switch level {
+	case 0:
+		return "critical"
+	case 1:
+		return "high"
+	case 2:
+		return "medium"
+	case 3:
+		return "low"
+	case 4:
+		return "none"
+	}
+	return ""
+}
+
+func init() { println(kindName(1), nameOfKind(2), size(3), width(4), label(1), title(2)) }

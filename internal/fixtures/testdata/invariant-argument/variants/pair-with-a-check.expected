@@ -1,0 +1,1 @@
+- warning[invariant-argument]: every call of `internal/mail.Skip` passes `0` for `lines`

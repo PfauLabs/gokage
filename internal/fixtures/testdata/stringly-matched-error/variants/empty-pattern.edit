@@ -1,0 +1,12 @@
+A pattern that fits any text finds nothing out.
+--- main.go
+func isBusy(err error) bool { return err.Error() == "note is busy" }
++++
+var busy = regexp.MustCompile(`(note is busy)?`)
+
+func isBusy(err error) bool { return busy.MatchString(err.Error()) }
+--- main.go
+	"os"
++++
+	"os"
+	"regexp"

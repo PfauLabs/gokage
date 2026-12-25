@@ -1,0 +1,14 @@
+A call that this build leaves out is still a call.
+--- main.go
+	c := &mail.Client{Out: os.Stdout}
++++
+	c := &mail.Client{Out: os.Stdout}
+	if debug {
+		mail.Preview(c, "debug", func(s string) string { return s + "!" })
+	}
+--- main.go
+func main() {
++++
+const debug = false
+
+func main() {

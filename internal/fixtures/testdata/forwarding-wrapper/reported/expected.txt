@@ -1,0 +1,30 @@
+warning[forwarding-wrapper]: `internal/paths.trimSuffix` does nothing but call `strings.TrimSuffix`
+  --> internal/paths/paths.go:25:6
+   |
+25 | func trimSuffix(path, suffix string) string { return strings.TrimSuffix(path, suffix) }
+   |      ^^^^^^^^^^
+   = evidence: 2 calls: internal/paths/paths.go:15:19, internal/paths/paths.go:22:72
+   = fix: call `strings.TrimSuffix` instead of `internal/paths.trimSuffix`, and delete `internal/paths.trimSuffix`
+   = legit if: `internal/paths.trimSuffix` is about to do more than `strings.TrimSuffix`, or the callers must not depend on it; then add `//gokage:ignore forwarding-wrapper <reason>`
+
+warning[forwarding-wrapper]: `internal/store.isHidden` does nothing but call `internal/names.IsHidden`
+  --> internal/store/store.go:29:6
+   |
+29 | func isHidden(path string) bool { return names.IsHidden(path) }
+   |      ^^^^^^^^
+   = evidence: internal/names/names.go:16:6: `internal/names.IsHidden` takes and returns the same
+   = evidence: 1 call: internal/store/store.go:23:13
+   = fix: call `internal/names.IsHidden` instead of `internal/store.isHidden`, and delete `internal/store.isHidden`
+   = legit if: `internal/store.isHidden` is about to do more than `internal/names.IsHidden`, or the callers must not depend on it; then add `//gokage:ignore forwarding-wrapper <reason>`
+
+warning[forwarding-wrapper]: `main.cleanPath` does nothing but call `internal/paths.Clean`
+  --> main.go:22:6
+   |
+22 | func cleanPath(path string) (string, error) { return paths.Clean(path) }
+   |      ^^^^^^^^^
+   = evidence: internal/paths/paths.go:11:6: `internal/paths.Clean` takes and returns the same
+   = evidence: 1 call: main.go:13:23
+   = fix: call `internal/paths.Clean` instead of `main.cleanPath`, and delete `main.cleanPath`
+   = legit if: `main.cleanPath` is about to do more than `internal/paths.Clean`, or the callers must not depend on it; then add `//gokage:ignore forwarding-wrapper <reason>`
+
+3 findings in 3 files

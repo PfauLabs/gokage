@@ -1,0 +1,11 @@
+A file for another system asks for the flag.
+--- cmd/relayctl/send_plan9.go
++++
+package main
+
+import "github.com/spf13/cobra"
+
+func hurry(cmd *cobra.Command) bool {
+	on, _ := cmd.Flags().GetBool("urgent")
+	return on
+}

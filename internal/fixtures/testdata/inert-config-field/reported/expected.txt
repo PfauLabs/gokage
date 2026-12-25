@@ -1,0 +1,222 @@
+warning[inert-config-field]: flag `urgent` is accepted and has no effect
+  --> cmd/relayctl/main.go:39:23
+   |
+39 |     sendCmd.Flags().Bool("urgent", false, "send it at once")
+   |                          ^^^^^^^^
+   = evidence: `(*github.com/spf13/pflag.FlagSet).Bool` declares it, and no code reads the value
+   = evidence: no code asks for `urgent`
+   = fix: read `urgent` where it should take effect; deleting the flag breaks the scripts that pass it, so once it has been released, mark it as deprecated first
+   = legit if: `urgent` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: flag `count` is accepted and has no effect
+  --> cmd/relayctl/main.go:48:22
+   |
+48 |     listCmd.Flags().Int("count", 10, "how many to show")
+   |                         ^^^^^^^
+   = evidence: `(*github.com/spf13/pflag.FlagSet).Int` declares it, and no code reads the value
+   = evidence: the code that asks for `count` belongs to other commands: cmd/relayctl/main.go:22:33
+   = fix: read `count` where it should take effect; deleting the flag breaks the scripts that pass it, so once it has been released, mark it as deprecated first
+   = legit if: `count` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: flag `limit` is accepted and has no effect
+  --> cmd/relayctl/main.go:55:36
+   |
+55 |     listCmd.Flags().StringVar(&limit, "limit", "", "stop at this mail")
+   |                                       ^^^^^^^
+   = evidence: `(*github.com/spf13/pflag.FlagSet).StringVar` fills `cmd/relayctl.limit`, and no production code reads that
+   = evidence: no code asks for `limit`
+   = fix: read `limit` where it should take effect; deleting the flag breaks the scripts that pass it, so once it has been released, mark it as deprecated first
+   = legit if: `limit` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: flag `quiet` is accepted and has no effect
+  --> cmd/relayctl/main.go:67:30
+   |
+67 |     cmd.Flags().BoolVar(&quiet, "quiet", false, "print nothing")
+   |                                 ^^^^^^^
+   = evidence: `(*github.com/spf13/pflag.FlagSet).BoolVar` declares it, and no code reads the value
+   = evidence: no code asks for `quiet`
+   = fix: read `quiet` where it should take effect; deleting the flag breaks the scripts that pass it, so once it has been released, mark it as deprecated first
+   = legit if: `quiet` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: flag `format` is accepted and has no effect
+  --> cmd/relaylog/main.go:16:26
+   |
+16 |             &cli.StringFlag{Name: "format", Usage: "text or json"},
+   |                                   ^^^^^^^^
+   = evidence: `github.com/urfave/cli/v2.StringFlag` declares it, and no code reads the value
+   = evidence: no code asks for `format`; cmd/relaylog/main.go:24:32 goes over all there are, whatever their names
+   = fix: read `format` where it should take effect; deleting the flag breaks the scripts that pass it, so once it has been released, mark it as deprecated first
+   = legit if: `format` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: flag `until` is accepted and has no effect
+  --> cmd/relaylog/main.go:18:26
+   |
+18 |             &cli.StringFlag{Name: "until", Destination: &until},
+   |                                   ^^^^^^^
+   = evidence: `github.com/urfave/cli/v2.StringFlag` declares it, and no code reads the value
+   = evidence: no code asks for `until`; cmd/relaylog/main.go:24:32 goes over all there are, whatever their names
+   = fix: read `until` where it should take effect; deleting the flag breaks the scripts that pass it, so once it has been released, mark it as deprecated first
+   = legit if: `until` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: flag `wide` is accepted and has no effect
+  --> cmd/relaytop/main.go:12:11
+   |
+12 |     app.Flag("wide", "use the whole screen").Hidden().Bool()
+   |              ^^^^^^
+   = evidence: `(*github.com/alecthomas/kingpin/v2.Application).Flag` declares it, and no code reads the value
+   = evidence: no code asks for `wide`
+   = fix: read `wide` where it should take effect; deleting the flag breaks the scripts that pass it, so once it has been released, mark it as deprecated first
+   = legit if: `wide` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/config.Config.Retries` is filled in but never read
+  --> internal/config/config.go:20:2
+   |
+20 |     Retries int `json:"retries"`
+   |     ^^^^^^^
+   = evidence: `encoding/json.Unmarshal` fills it, and no production code reads it
+   = evidence: only tests read it, 1 time
+   = fix: read `internal/config.Config.Retries` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/config.Config.Retries` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/config.Config.Tags` is filled in but never read
+  --> internal/config/config.go:23:2
+   |
+23 |     Tags []string `json:"tags,omitempty"`
+   |     ^^^^
+   = evidence: `encoding/json.Unmarshal` fills it, and no production code reads it
+   = fix: read `internal/config.Config.Tags` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/config.Config.Tags` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/config.Config.Log.Level` is filled in but never read
+  --> internal/config/config.go:32:3
+   |
+32 |         Level string `json:"level"`
+   |         ^^^^^
+   = evidence: `encoding/json.Unmarshal` fills it, and the code that reads it only sets it again
+   = fix: read `internal/config.Config.Log.Level` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/config.Config.Log.Level` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/config.Config.Log.File` is filled in but never read
+  --> internal/config/config.go:33:3
+   |
+33 |         File  string `json:"file"`
+   |         ^^^^
+   = evidence: `encoding/json.Unmarshal` fills it, and the code that reads it only sets it again
+   = fix: read `internal/config.Config.Log.File` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/config.Config.Log.File` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/config.Config.Backup` is filled in but never read
+  --> internal/config/config.go:37:2
+   |
+37 |     Backup Backup `json:"backup"`
+   |     ^^^^^^
+   = evidence: `encoding/json.Unmarshal` fills it, and no production code reads it
+   = fix: read `internal/config.Config.Backup` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/config.Config.Backup` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[write-only-field]: field `internal/config.Config.cache` is set but never read
+  --> internal/config/config.go:43:2
+   |
+43 |     cache map[string]string
+   |     ^^^^^
+   = evidence: set at internal/config/config.go:70:27
+   = evidence: no code reads it, tests included
+   = fix: delete `internal/config.Config.cache` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `internal/config.Config.cache` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/config.Limits.Burst` is filled in but never read
+  --> internal/config/config.go:49:2
+   |
+49 |     Burst int `json:"burst"`
+   |     ^^^^^
+   = evidence: `encoding/json.Unmarshal` fills it, and no production code reads it
+   = evidence: only tests read it, 2 times
+   = fix: read `internal/config.Limits.Burst` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/config.Limits.Burst` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: setting `ui.sound` is accepted and has no effect
+  --> internal/config/keys.go:16:18
+   |
+16 |     keys.SetDefault("ui.sound", false)
+   |                     ^^^^^^^^^^
+   = evidence: `(*github.com/spf13/viper.Viper).SetDefault` declares it, and no code reads the value
+   = evidence: no code asks for `ui.sound`
+   = fix: read `ui.sound` where it should take effect, or delete it with its documentation
+   = legit if: `ui.sound` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/profile.Profile.Shell` is filled in but never read
+  --> internal/profile/profile.go:15:2
+   |
+15 |     Shell string `yaml:"shell"`
+   |     ^^^^^
+   = evidence: `gopkg.in/yaml.v3.Unmarshal` fills it, and no production code reads it
+   = fix: read `internal/profile.Profile.Shell` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/profile.Profile.Shell` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/profile.Profile.Folder` is filled in but never read
+  --> internal/profile/profile.go:19:2
+   |
+19 |     Folder string `yaml:"folder"`
+   |     ^^^^^^
+   = evidence: `gopkg.in/yaml.v3.Unmarshal` fills it, and no production code reads it
+   = evidence: its value only goes to `internal/profile.session.folder`, which no production code reads either
+   = fix: read `internal/profile.Profile.Folder` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/profile.Profile.Folder` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[write-only-field]: field `internal/profile.session.folder` is set but never read
+  --> internal/profile/profile.go:24:2
+   |
+24 |     folder string
+   |     ^^^^^^
+   = evidence: set at internal/profile/profile.go:42:29
+   = evidence: no code reads it, tests included
+   = fix: delete `internal/profile.session.folder` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `internal/profile.session.folder` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/profile.peerConfig.Region` is filled in but never read
+  --> internal/profile/profile.go:60:2
+   |
+60 |     Region  string `yaml:"region"`
+   |     ^^^^^^
+   = evidence: `gopkg.in/yaml.v3.Unmarshal` fills it, and no production code reads it
+   = fix: read `internal/profile.peerConfig.Region` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/profile.peerConfig.Region` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/profile.rules.Allow` is filled in but never read
+  --> internal/profile/profile.go:72:2
+   |
+72 |     Allow []string `yaml:"allow"`
+   |     ^^^^^
+   = evidence: `(*gopkg.in/yaml.v3.Decoder).Decode` fills it, and no production code reads it
+   = fix: read `internal/profile.rules.Allow` where the setting should take effect, or warn whoever sets it; the decoder refuses unknown keys, so without the field a file that has the key fails to load
+   = legit if: `internal/profile.rules.Allow` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `internal/profile.badge.Color` is filled in but never read
+  --> internal/profile/profile.go:78:2
+   |
+78 |     Color string `yaml:"color"`
+   |     ^^^^^
+   = evidence: `gopkg.in/yaml.v3.Unmarshal` fills it, and no production code reads it
+   = fix: read `internal/profile.badge.Color` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/profile.badge.Color` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[inert-config-field]: configuration field `main.options.wait` is filled in but never read
+  --> main.go:17:2
+   |
+17 |     wait    time.Duration
+   |     ^^^^
+   = evidence: `flag.DurationVar` fills it, and no production code reads it
+   = fix: read `main.options.wait` where the flag should take effect; deleting the flag breaks the scripts that pass it, so once it has been released, mark it as deprecated first
+   = legit if: `main.options.wait` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[write-only-field]: field `main.options.started` is set but never read
+  --> main.go:19:2
+   |
+19 |     started time.Time
+   |     ^^^^^^^
+   = evidence: set at main.go:23:18
+   = evidence: no code reads it, tests included
+   = fix: delete `main.options.started` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `main.options.started` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+23 findings in 7 files

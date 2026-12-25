@@ -1,0 +1,13 @@
+So does comparing it.
+--- main.go
+	fmt.Println(c.Addr(), stats.Fetch())
++++
+	fmt.Println(c.Addr(), stats.Fetch(), c.Limits == config.Limits{})
+--- main.go
+	if opts.verbose {
+		fmt.Println(c.Limits.Rate, c.TLS != nil)
+	}
++++
+	if opts.verbose && c.Limits == (config.Limits{}) {
+		fmt.Println(c.Limits.Rate, c.TLS != nil)
+	}

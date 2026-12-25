@@ -1,0 +1,9 @@
+Now both lists hold whole numbers.
+--- internal/shop/silent.go
+func Costs(numbers []float64, name string) string {
++++
+func Costs(numbers []int, name string) string {
+--- main.go
+[]float64{0.5}
++++
+[]int{5}

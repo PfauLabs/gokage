@@ -1,0 +1,50 @@
+A query for one row fails when there is none, and when the database is down. A function that asks
+which one it is has decided. One that only returns an error claims nothing.
+--- internal/store/row.go
++++
+package store
+
+import (
+	"database/sql"
+	"errors"
+)
+
+func oldest(db *sql.DB) (string, error) {
+	if db == nil {
+		return "", errors.New("no database")
+	}
+	var title string
+	if err := db.QueryRow("SELECT title FROM notes").Scan(&title); err != nil {
+		return "", nil
+	}
+	return title, nil
+}
+
+func newest(db *sql.DB) (string, error) {
+	var title string
+	err := db.QueryRow("SELECT title FROM notes").Scan(&title)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", err
+	}
+	if err != nil {
+		return "", nil
+	}
+	return title, nil
+}
+
+func verify(db *sql.DB) error {
+	if db == nil {
+		return errors.New("no database")
+	}
+	var title string
+	if err := db.QueryRow("SELECT title FROM notes").Scan(&title); err != nil {
+		return nil
+	}
+	return errors.New(title)
+}
+
+func init() {
+	a, first := oldest(nil)
+	b, second := newest(nil)
+	println(a, b, first == nil, second == nil, verify(nil) == nil)
+}

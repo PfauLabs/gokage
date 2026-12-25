@@ -1,0 +1,21 @@
+"Returns an error if" is how most functions are described. It does not say that one is dropped,
+so the second function gets a finding.
+--- internal/index/index.go
+// lengths reads
++++
+// pair decodes two texts. It returns an error if the first one is invalid.
+func pair(a, b string) (string, error) {
+	x, err := decode(a)
+	if err != nil {
+		return "", err
+	}
+	y, _ := decode(b)
+	return x.Word + y.Word, nil
+}
+
+func init() {
+	text, err := pair("{}", "{}")
+	println(text, err == nil)
+}
+
+// lengths reads

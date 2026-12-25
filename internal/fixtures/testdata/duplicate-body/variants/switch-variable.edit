@@ -1,0 +1,29 @@
+The name of the variable in a type switch makes no difference.
+--- internal/text/show.go
++++
+package text
+
+import "fmt"
+
+// Show writes a value and a number.
+func Show(v any, extra int) string {
+	switch x := v.(type) {
+	case int:
+		return fmt.Sprint(x+extra, x*2)
+	case string:
+		return fmt.Sprint(len(x)+extra, x+"!")
+	}
+	return ""
+}
+
+func display(value any, more int) string {
+	switch y := value.(type) {
+	case int:
+		return fmt.Sprint(y+more, y*2)
+	case string:
+		return fmt.Sprint(len(y)+more, y+"!")
+	}
+	return ""
+}
+
+func init() { println(Show(1, 2), display(2, 3)) }

@@ -1,0 +1,25 @@
+A method that belongs to an interface is of no use to it when the type lacks the others: a Cart is
+no counter, and no entry of a directory.
+--- internal/cart/stock.go
++++
+package cart
+
+type counter interface {
+	Count() int
+	Missing() []string
+}
+
+type shelf struct{}
+
+func (shelf) Count() int        { return 1 }
+func (shelf) Missing() []string { return nil }
+
+// Count is one half of a counter.
+func (c *Cart) Count() int { return len(c.items) }
+
+// IsDir is a quarter of an fs.DirEntry.
+func (c *Cart) IsDir() bool { return false }
+
+func total(c counter) int { return c.Count() + len(c.Missing()) }
+
+func init() { println(total(shelf{})) }

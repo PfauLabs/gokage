@@ -1,0 +1,27 @@
+An interface asks for the method, so its parameters are not ours to choose.
+--- internal/mail/mail.go
+// SetLoud is a setter.
++++
+// Close closes at once or later.
+func (c *Client) Close(reason string, now bool) { fmt.Fprintln(c.Out, reason, now) }
+
+// Drop closes at once or later, and no interface asks for it.
+func (c *Client) Drop(reason string, now bool) { fmt.Fprintln(c.Out, reason, now) }
+
+// SetLoud is a setter.
+--- main.go
+	c := &mail.Client{Out: os.Stdout}
++++
+	c := &mail.Client{Out: os.Stdout}
+	c.Close("a", false)
+	c.Close("b", false)
+	c.Drop("a", false)
+	c.Drop("b", false)
+	var x closer = c
+	x.Close(os.Args[0], len(os.Args) > 1)
+--- main.go
+func main() {
++++
+type closer interface{ Close(reason string, now bool) }
+
+func main() {

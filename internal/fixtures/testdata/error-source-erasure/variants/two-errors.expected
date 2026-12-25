@@ -1,0 +1,2 @@
++ warning[duplicate-body]: `internal/notes.Both`, `internal/notes.Pair` have the same signature and body
++ warning[error-source-erasure]: `internal/notes.Pair` keeps only the text of an error, and `main.main` asks for `internal/store.ErrMissing` later

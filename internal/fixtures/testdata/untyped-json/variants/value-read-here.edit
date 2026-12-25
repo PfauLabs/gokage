@@ -1,0 +1,5 @@
+The code says itself what the pressure is.
+--- internal/weather/weather.go
+number(place["pressure"])
++++
+number(place["pressure"].(string))

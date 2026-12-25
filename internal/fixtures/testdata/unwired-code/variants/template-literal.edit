@@ -1,0 +1,10 @@
+A template in a string literal calls the method by its name.
+--- main.go
+	register()
+}
++++
+	register()
+	fmt.Println(button)
+}
+
+const button = `<button onclick="{{.Clear}}">Empty the cart</button>`

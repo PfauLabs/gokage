@@ -1,0 +1,73 @@
+name: "False positive"
+description: "gokage reports code that is fine, or its fix would break correct code"
+labels: ["false-positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A small reproduction gets a false positive fixed fastest: the fewest files that still trigger the finding, with your own names replaced.
+
+        If the finding is right but your code needs the reported shape anyway, that is what `legit_if` and a `//gokage:ignore <rule> <reason>` comment are for. The [rule docs](https://github.com/PfauLabs/gokage/tree/main/docs/rules) describe both.
+
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: "The rule in brackets, as in `error[silent-error]`."
+      placeholder: "silent-error"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: gokage version
+      description: "Output of `gokage --version`."
+      placeholder: "gokage 0.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: go
+    attributes:
+      label: Go version
+      description: "Output of `go version` in the directory of the module."
+      placeholder: "go version go1.27.5 linux/amd64"
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: Reproduction
+      description: "Minimal Go code that triggers the finding. Put each file under a comment with its path (`// internal/store/store.go`). Add `go.mod` when a dependency, the Go version or a workspace matters."
+      render: go
+    validations:
+      required: true
+
+  - type: textarea
+    id: finding
+    attributes:
+      label: Finding
+      description: "The finding as gokage prints it: the text block or the JSON object."
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is wrong
+      description: "Which `evidence` line is false, or what breaks when you apply the `fix`. If the code is fine for a reason `legit_if` does not cover, say what that reason is."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: "I reproduced this with the latest gokage release."
+          required: true
+        - label: "The code here is mine to share. Issues are public."
+          required: true

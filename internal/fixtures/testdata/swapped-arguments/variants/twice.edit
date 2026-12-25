@@ -1,0 +1,6 @@
+Two calls are two findings.
+--- internal/frame/frame.go
+	p.hang(p.Title, wall)
++++
+	p.hang(p.Title, wall)
+	p.hang(p.Title, wall)

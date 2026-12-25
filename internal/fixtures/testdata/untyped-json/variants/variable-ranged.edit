@@ -1,0 +1,8 @@
+Another function looks at all settings.
+--- internal/weather/weather.go
+	seconds, _ := settings["interval"].(float64)
++++
+	for key := range settings {
+		println(key)
+	}
+	seconds, _ := settings["interval"].(float64)

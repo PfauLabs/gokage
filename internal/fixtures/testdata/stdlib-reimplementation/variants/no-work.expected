@@ -1,0 +1,1 @@
++ warning[stdlib-reimplementation]: `internal/shop.Shop.Home` does what `slices.Contains(names, strings.ToLower(s.Name))` does

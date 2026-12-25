@@ -1,0 +1,61 @@
+Two functions use the helper that makes the text. main asks for the error of a missing note only
+where the helper has got the error of a file, so the note is not lost there. told gets two errors
+and prints the first.
+--- internal/notes/helper.go
++++
+package notes
+
+import (
+	"fmt"
+	"os"
+
+	"example.com/notes/internal/store"
+)
+
+func told(first, second error) error {
+	if second == nil {
+		return nil
+	}
+	return fmt.Errorf("told: %v", first)
+}
+
+func words(err error) error { return fmt.Errorf("words: %v", err) }
+
+// File reads a file.
+func File(name string) error {
+	if _, err := os.ReadFile(name); err != nil {
+		return words(err)
+	}
+	return nil
+}
+
+// Note reads a note.
+func Note(name string) error {
+	if _, err := store.Get(name); err != nil {
+		return words(err)
+	}
+	return nil
+}
+
+// Told hands on the text of the first error. The second is no part of it.
+func Told(name string) error {
+	_, first := os.ReadFile(name)
+	_, second := store.Get(name)
+	return told(first, second)
+}
+--- main.go
+	if _, err := notes.Find("milk"); errors.Is(err, store.ErrMissing) {
++++
+	if err := notes.File("a"); errors.Is(err, store.ErrMissing) {
+		os.Exit(4)
+	}
+	if err := notes.Note("a"); err != nil {
+		os.Exit(5)
+	}
+	if err := notes.Told("a"); errors.Is(err, store.ErrMissing) {
+		os.Exit(6)
+	}
+	if err := notes.Told("a"); errors.Is(err, fs.ErrPermission) {
+		os.Exit(7)
+	}
+	if _, err := notes.Find("milk"); errors.Is(err, store.ErrMissing) {

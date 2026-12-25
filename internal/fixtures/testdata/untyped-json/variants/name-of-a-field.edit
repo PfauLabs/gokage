@@ -1,0 +1,5 @@
+A key without a path in it can be a field.
+--- internal/weather/weather.go
+"weather.org/driver"
++++
+"driver"

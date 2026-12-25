@@ -1,0 +1,11 @@
+A type switch is there because the value comes in several shapes.
+--- internal/weather/weather.go
+	place, _ := answer["place"].(string)
++++
+	place := ""
+	switch v := answer["place"].(type) {
+	case string:
+		place = v
+	case []any:
+		place = fmt.Sprint(v...)
+	}

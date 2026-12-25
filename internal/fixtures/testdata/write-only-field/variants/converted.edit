@@ -1,0 +1,37 @@
+A conversion to another struct type carries the field over.
+--- internal/server/server.go
+// view is printed as a whole.
++++
+type options struct {
+	trim bool
+	skip string
+}
+
+type copied options
+
+// Skip skips.
+func Skip(o options) bool {
+	c := copied(o)
+	return c.trim
+}
+
+// view is printed as a whole.
+--- internal/server/server.go
+	return s
+}
+
+var all
++++
+	log.Print(Skip(options{trim: true, skip: name}))
+	return s
+}
+
+var all
+--- internal/server/server.go
+	retries int       // set and never read
++++
+
+--- internal/server/server.go
+name: name, retries: retries,
++++
+name: strings.Repeat(name, retries),

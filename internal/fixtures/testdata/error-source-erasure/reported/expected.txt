@@ -1,0 +1,28 @@
+warning[error-source-erasure]: `internal/notes.Show` keeps only the text of an error, and `main.main` asks for `internal/store.ErrMissing` later
+  --> internal/notes/notes.go:16:14
+   |
+16 |         return "", fmt.Errorf("show %s: %v", name, err)
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `internal/store.ErrMissing` can come from `internal/store.Get` at internal/store/store.go:23:41; main.go:18:5 asks for it with `errors.Is`, which never finds it behind `fmt.Errorf` with `%v`
+   = fix: in `internal/notes.Show`, write `%w` instead of `%v` for the error in `fmt.Errorf`
+   = legit if: callers of `internal/notes.Show` must not learn about `internal/store.ErrMissing`; then add `//gokage:ignore error-source-erasure <reason>`
+
+warning[error-source-erasure]: `internal/notes.Lock` keeps only the text of an error, and `main.main` asks for `internal/store.BusyError` later
+  --> internal/notes/notes.go:24:10
+   |
+24 |         return errors.New("lock: " + err.Error())
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `internal/store.BusyError` can come from `internal/store.Hold` at internal/store/store.go:31:20; main.go:24:2 asks for it with a type assertion, which never finds it behind `errors.New` with its text
+   = fix: in `internal/notes.Lock`, return the error itself, or wrap it with `fmt.Errorf` and `%w`, and ask with `errors.Is` or `errors.As` at main.go:24:2
+   = legit if: callers of `internal/notes.Lock` must not learn about `internal/store.BusyError`; then add `//gokage:ignore error-source-erasure <reason>`
+
+warning[error-source-erasure]: `internal/notes.Settings` keeps only the text of an error, and `main.main` asks for `io/fs.ErrNotExist` later
+  --> internal/notes/notes.go:33:14
+   |
+33 |         return "", fmt.Errorf("settings: %s", err)
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `io/fs.ErrNotExist` can come from `os.ReadFile` at internal/notes/notes.go:31:26; main.go:31:5 asks for it with `errors.Is`, which never finds it behind `fmt.Errorf` with `%s`
+   = fix: in `internal/notes.Settings`, write `%w` instead of `%s` for the error in `fmt.Errorf`
+   = legit if: callers of `internal/notes.Settings` must not learn about `io/fs.ErrNotExist`; then add `//gokage:ignore error-source-erasure <reason>`
+
+3 findings in 1 file

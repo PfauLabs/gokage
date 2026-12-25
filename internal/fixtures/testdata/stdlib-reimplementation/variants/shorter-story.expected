@@ -1,0 +1,1 @@
++ warning[stdlib-reimplementation]: `internal/stock.label` does what `cmp.Or(name, other)` does

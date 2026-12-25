@@ -1,0 +1,3 @@
+- warning[inert-config-field]: configuration field `internal/config.Config.Backup` is filled in but never read
++ warning[inert-config-field]: configuration field `internal/config.Backup.Dir` is filled in but never read
++ warning[inert-config-field]: configuration field `internal/config.Backup.Keep` is filled in but never read

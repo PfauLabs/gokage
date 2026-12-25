@@ -1,0 +1,1 @@
++ warning[error-source-erasure]: `internal/notes.Rename` keeps only the text of an error, and `main.main` asks for `internal/store.ErrMissing` later

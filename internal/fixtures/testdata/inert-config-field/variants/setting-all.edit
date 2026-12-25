@@ -1,0 +1,5 @@
+Somebody gets all settings at once.
+--- internal/config/keys.go
+	if !known["ui.theme"] || !strings.HasPrefix("ui.theme", "ui.") || strings.ToLower("UI") != "ui" {
++++
+	if len(keys.AllSettings()) == 0 || !strings.HasPrefix("ui.theme", "ui.") || strings.ToLower("UI") != "ui" {

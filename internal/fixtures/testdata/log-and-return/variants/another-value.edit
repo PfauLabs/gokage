@@ -1,0 +1,71 @@
+Between the log line and the return the variable gets another value, so an error is logged or
+returned. In the last function only one of two ways does that.
+--- main.go
+	if err := notes.Quiet(); err != nil {
+		panic(err)
+	}
++++
+	for _, err := range []error{notes.Quiet(), notes.Soft("a"), notes.Named("b"), notes.Hard("c")} {
+		log.Println(err)
+	}
+	if err := notes.Soft("a"); err != nil {
+		log.Println("soft:", err)
+	}
+	if err := notes.Named("b"); err != nil {
+		log.Println("named:", err)
+	}
+	if err := notes.Hard("c"); err != nil {
+		log.Println("hard:", err)
+	}
+--- internal/notes/values.go
++++
+package notes
+
+import (
+	"log/slog"
+	"os"
+)
+
+// Soft logs or returns.
+func Soft(name string) error {
+	err := os.Chdir(name)
+	if err != nil {
+		if name == "a" {
+			slog.Warn("soft", "err", err)
+			err = nil
+		}
+		return err
+	}
+	return nil
+}
+
+// Named does so with a variable that a literal shares.
+func Named(name string) (err error) {
+	defer func() {
+		if err == nil {
+			slog.Info("done", "name", name)
+		}
+	}()
+	err = os.Chdir(name)
+	if err != nil {
+		if name == "b" {
+			slog.Warn("named", "err", err)
+			err = nil
+		}
+		return err
+	}
+	return nil
+}
+
+// Hard logs and returns, unless it is about c.
+func Hard(name string) error {
+	err := os.Chdir(name)
+	if err != nil {
+		slog.Warn("hard", "err", err)
+		if name == "c" {
+			err = nil
+		}
+		return err
+	}
+	return nil
+}

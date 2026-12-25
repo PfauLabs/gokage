@@ -1,0 +1,15 @@
+The same words in another order: one function keeps the line, the other the whole text.
+--- internal/shop/files.go
+		out = append(out, strings.ToUpper(line))
+	}
+	return out, nil
+}
+
+// Invoices
++++
+		out = append(out, strings.ToUpper(string(data)))
+	}
+	return out, nil
+}
+
+// Invoices

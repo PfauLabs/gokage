@@ -1,0 +1,9 @@
+A loop over the list is no check, and works as well with nothing in it.
+--- internal/mail/mail.go
+	if len(tags) > 0 {
+		event += strings.Join(tags, ",")
+	}
++++
+	for _, tag := range tags {
+		event += tag
+	}

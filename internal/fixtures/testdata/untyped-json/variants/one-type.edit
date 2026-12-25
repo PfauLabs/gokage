@@ -1,0 +1,10 @@
+The height is always a number now.
+--- internal/weather/weather.go
+	height, ok := place["height"].(string)
+	if !ok {
+		meters := place["height"].(float64)
+		return fmt.Sprintf("%s %.0f m", name, meters)
+	}
+	return name + " " + height
++++
+	return fmt.Sprintf("%s %.0f m", name, place["height"].(float64))

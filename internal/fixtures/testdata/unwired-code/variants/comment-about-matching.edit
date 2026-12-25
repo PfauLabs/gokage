@@ -1,0 +1,5 @@
+Tests that match on something need it.
+--- internal/cart/cart.go
+// Size counts the items; nobody asks but TestRemove.
++++
+// Size counts the items. It is the number tests and log scans match on.

@@ -1,0 +1,4 @@
+- warning[untyped-json]: `internal/weather.Alarms` decodes into `alarms`, and the code only reads 3 fixed keys of it
+- warning[untyped-json]: `internal/weather.Configure` decodes into `settings`, and the code only reads 3 fixed keys of it
+- warning[untyped-json]: `internal/weather.Report` decodes into `answer`, and the code only reads 3 fixed keys of it
+- warning[untyped-json]: `internal/weather.Stations` decodes into `answer`, and the code only reads 3 fixed keys of it

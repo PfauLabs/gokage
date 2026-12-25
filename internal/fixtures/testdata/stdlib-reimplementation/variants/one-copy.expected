@@ -1,0 +1,2 @@
+- warning[duplicate-body]: `internal/report.sameTags`, `internal/stock.sameTags` have the same signature and body
++ warning[stdlib-reimplementation]: `internal/stock.sameTags` does what `slices.Equal(a, b)` does

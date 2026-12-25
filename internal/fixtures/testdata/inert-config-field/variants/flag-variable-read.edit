@@ -1,0 +1,5 @@
+The command looks at the package variable.
+--- cmd/relayctl/main.go
+		fmt.Println("all of it")
++++
+		fmt.Println("all of it", limit)

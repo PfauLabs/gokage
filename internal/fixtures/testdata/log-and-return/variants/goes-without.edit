@@ -1,0 +1,9 @@
+A line that says how the code goes on tells more than the error does.
+--- internal/notes/notes.go
+		slog.Error("read", "name", name, "err", err)
++++
+		slog.Error("read failed, keeping the last text", "name", name, "err", err)
+--- internal/notes/notes.go
+		slog.Warn("parse", "err", err)
++++
+		slog.Warn("parse failed, using the raw text instead", "err", err)

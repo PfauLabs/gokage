@@ -1,0 +1,11 @@
+An empty branch loses the error without a return.
+--- internal/index/index.go
+	limit, _ := limits()
++++
+	limit, bad := decode("{}")
+	if bad != nil {
+	}
+--- internal/index/index.go
+ + len(limit.Word), err
++++
+ + len(limit.Word), err

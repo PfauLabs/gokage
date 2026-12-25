@@ -1,0 +1,7 @@
+Refresh starts to tell a server, so `_ =` in main is no longer fine.
+--- internal/store/store.go
+	s.count = len(entries)
+	return nil
++++
+	s.count = len(entries)
+	return s.save("count", strconv.Itoa(s.count))

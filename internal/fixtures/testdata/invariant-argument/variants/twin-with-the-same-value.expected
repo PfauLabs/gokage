@@ -1,0 +1,2 @@
++ warning[invariant-argument]: every call of `internal/mail.PrintFullPage` passes `false` for `wide`
++ warning[invariant-argument]: every call of `internal/mail.PrintPage` passes `false` for `wide`

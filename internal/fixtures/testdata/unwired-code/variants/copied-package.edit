@@ -1,0 +1,5 @@
+The comment of a package speaks for all its files.
+--- internal/cart/doc.go
++++
+// Package cart is a copy of github.com/shops/cart at version 2.
+package cart

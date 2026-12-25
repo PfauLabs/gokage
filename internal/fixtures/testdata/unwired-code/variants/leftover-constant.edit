@@ -1,0 +1,38 @@
+One constant of a group has lost its last user, and is no member of a list: its name starts
+like none of the others. colorGreen and small are in a list, a pair says too little, and
+iota counts places.
+--- internal/cart/limits.go
++++
+package cart
+
+const (
+	maxItems   = 99
+	gitDir     = ".git"
+	lineLength = 80
+)
+
+const (
+	colorRed   = "red"
+	colorBlue  = "blue"
+	colorGreen = "green"
+)
+
+const (
+	small = 1
+	large = 10
+)
+
+const (
+	first = iota
+	other
+	last
+)
+
+const (
+	width  = 3
+	height = 4
+	depth  = 5
+	weight = 6
+)
+
+func init() { println(maxItems, lineLength, colorRed, colorBlue, large, first, last, width, height) }

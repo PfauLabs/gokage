@@ -1,0 +1,23 @@
+Close is what io.Closer asks for. With another name, nobody needs it.
+--- internal/queue/queue.go
+	Peek() (string, bool)
+	Close() error
++++
+	Peek() (string, bool)
+	Finish() error
+--- internal/queue/queue.go
+func (m *Memory) Close() error
++++
+func (m *Memory) Finish() error
+--- internal/queue/queue.go
+func (f *File) Close() error
++++
+func (f *File) Finish() error
+--- internal/queue/queue.go
+func (l *logged) Close() error
++++
+func (l *logged) Finish() error
+--- internal/queue/queue.go
+	return l.inner.Close()
++++
+	return l.inner.Finish()

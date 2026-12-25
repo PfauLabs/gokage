@@ -1,0 +1,31 @@
+Each system has its own IsHidden, and the name in store belongs to all of them.
+--- internal/names/names.go
+// IsHidden tells whether a file is hidden.
+func IsHidden(path string) bool { return strings.HasPrefix(string(Of(path)), ".") }
++++
+
+--- internal/names/names.go
+import (
+	"path/filepath"
+	"strings"
+)
++++
+import "path/filepath"
+--- internal/names/hidden_unix.go
++++
+//go:build unix
+
+package names
+
+import "strings"
+
+// IsHidden tells whether a file is hidden.
+func IsHidden(path string) bool { return strings.HasPrefix(string(Of(path)), ".") }
+--- internal/names/hidden_other.go
++++
+//go:build !unix
+
+package names
+
+// IsHidden tells whether a file is hidden.
+func IsHidden(string) bool { return false }

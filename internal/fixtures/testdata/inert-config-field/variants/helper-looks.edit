@@ -1,0 +1,13 @@
+The helper that decodes also prints what it gets.
+--- internal/profile/profile.go
+func decode(data []byte, v any) error { return yaml.Unmarshal(data, v) }
++++
+func decode(data []byte, v any) error {
+	defer fmt.Println(v)
+	return yaml.Unmarshal(data, v)
+}
+--- internal/profile/profile.go
+	"bytes"
++++
+	"bytes"
+	"fmt"

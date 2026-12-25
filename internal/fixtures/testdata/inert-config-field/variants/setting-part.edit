@@ -1,0 +1,5 @@
+Whoever asks for ui gets ui.sound with it.
+--- internal/config/keys.go
+	return read("ui.theme") +
++++
+	return read("ui.theme") + keys.GetString("ui") +

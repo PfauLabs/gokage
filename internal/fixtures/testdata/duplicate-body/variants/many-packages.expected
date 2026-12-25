@@ -1,0 +1,1 @@
++ warning[duplicate-body]: `internal/ant.short`, `internal/bee.short`, `internal/cat.short`, `internal/dog.short`, `internal/elk.short`, `internal/fox.short` have the same signature and body

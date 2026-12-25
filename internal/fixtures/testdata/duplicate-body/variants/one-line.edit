@@ -1,0 +1,11 @@
+On one line, slug is not worth an import.
+--- internal/csvout/csvout.go
+	title = strings.ToLower(strings.TrimSpace(title))
+	return strings.ReplaceAll(title, " ", "-")
++++
+	return strings.ReplaceAll(strings.ToLower(strings.TrimSpace(title)), " ", "-")
+--- internal/text/text.go
+	s = strings.ToLower(strings.TrimSpace(s))
+	return strings.ReplaceAll(s, " ", "-")
++++
+	return strings.ReplaceAll(strings.ToLower(strings.TrimSpace(s)), " ", "-")

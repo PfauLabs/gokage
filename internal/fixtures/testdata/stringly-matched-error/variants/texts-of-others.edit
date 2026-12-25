@@ -1,0 +1,7 @@
+The function looks for the texts of a database, and ours is made to look like one.
+--- main.go
+func isBusy(err error) bool { return err.Error() == "note is busy" }
++++
+func isBusy(err error) bool {
+	return strings.Contains(err.Error(), "database is locked") || strings.Contains(err.Error(), "note is busy")
+}

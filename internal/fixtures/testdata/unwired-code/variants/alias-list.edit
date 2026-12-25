@@ -1,0 +1,36 @@
+A file that hands on the types of another package does so for all of them. An alias that stands
+alone has no such reason.
+--- internal/cart/money/money.go
++++
+// Package money has the types.
+package money
+
+// Price is an amount.
+type Price int
+
+// Tax is a share of it.
+type Tax int
+
+// Rate is another one.
+type Rate int
+--- internal/cart/aliases.go
++++
+package cart
+
+import "example.com/shop/internal/cart/money"
+
+// The types of package money.
+type (
+	Price = money.Price
+	Tax   = money.Tax
+)
+
+func init() { println(Price(1), money.Tax(1), money.Rate(1)) }
+--- internal/cart/rate.go
++++
+package cart
+
+import "example.com/shop/internal/cart/money"
+
+// Rate has a file of its own.
+type Rate = money.Rate

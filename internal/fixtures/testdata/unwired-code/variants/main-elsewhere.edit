@@ -1,0 +1,6 @@
+main is an entry point only in package main.
+--- internal/cart/main.go
++++
+package cart
+
+func main() { println("cart") }

@@ -1,0 +1,5 @@
+Somebody reads the field.
+--- internal/server/server.go
+func (s *Server) Name() string { return s.name }
++++
+func (s *Server) Name() string { return strings.Repeat(s.name, s.retries) }

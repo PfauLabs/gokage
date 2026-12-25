@@ -1,0 +1,12 @@
+A test reads the field.
+--- internal/server/server_test.go
++++
+package server
+
+import "testing"
+
+func TestNew(t *testing.T) {
+	if New("a", 2).retries != 2 {
+		t.Error("no retries")
+	}
+}

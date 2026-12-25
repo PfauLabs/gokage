@@ -1,0 +1,5 @@
+The command looks at the variable.
+--- cmd/relayctl/main.go
+		if strict {
++++
+		if strict && !quiet {

@@ -1,0 +1,6 @@
+That the level is missing has another effect, too.
+--- internal/config/config.go
+		c.Log.Level = "info"
++++
+		c.Log.Level = "info"
+		c.Port++

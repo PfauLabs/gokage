@@ -1,0 +1,135 @@
+A command in tools/ has to work without the program. Its copy of intFromEnv does not join the
+finding, and does not hide it. wrap has a copy
+in scripts/ only, which is no finding. fold and crease are one. A package
+in tools/ that is no command can be imported like any other.
+--- tools/release/main.go
++++
+// Command release has a copy.
+package main
+
+import (
+	"fmt"
+	"os"
+	"strconv"
+)
+
+func main() { fmt.Println(intFromEnv("RELEASE", 1)) }
+
+func intFromEnv(name string, def int) int {
+	n, err := strconv.Atoi(os.Getenv(name))
+	if err != nil {
+		return def
+	}
+	return n
+}
+--- scripts/check/main.go
++++
+// Command check looks at lines.
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func main() { fmt.Println(wrap("a", 3)) }
+
+func wrap(s string, n int) string {
+	var b strings.Builder
+	for i, r := range s {
+		if i > 0 && i%n == 0 {
+			b.WriteByte('\n')
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+--- cmd/export/wrap.go
++++
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func wrap(s string, n int) string {
+	var b strings.Builder
+	for i, r := range s {
+		if i > 0 && i%n == 0 {
+			b.WriteByte('\n')
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+func init() { fmt.Println(wrap("b", 2)) }
+--- internal/clip/wrap.go
++++
+package clip
+
+import "strings"
+
+func fold(s string, n int) string {
+	var b strings.Builder
+	for i, r := range s {
+		if i > 0 && i%n == 0 {
+			b.WriteByte(' ')
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+func crease(s string, n int) string {
+	var b strings.Builder
+	for i, r := range s {
+		if i > 0 && i%n == 0 {
+			b.WriteByte(' ')
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+func init() { println(fold("a", 1), crease("b", 1)) }
+--- tools/lines/lines.go
++++
+// Package lines is no command.
+package lines
+
+import "strings"
+
+// Dots writes dots.
+func Dots(s string, n int) string {
+	var b strings.Builder
+	for i, r := range s {
+		if i > 0 && i%n == 0 {
+			b.WriteByte('.')
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+func init() { println(Dots("a", 1)) }
+--- internal/text/dots.go
++++
+package text
+
+import "strings"
+
+// Points writes dots, too.
+func Points(s string, n int) string {
+	var b strings.Builder
+	for i, r := range s {
+		if i > 0 && i%n == 0 {
+			b.WriteByte('.')
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+func init() { println(Points("a", 1)) }

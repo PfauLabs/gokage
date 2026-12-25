@@ -1,0 +1,5 @@
+A call that wraps one error and prints another has made its choice.
+--- internal/notes/notes.go
+		return "", fmt.Errorf("settings: %s", err)
++++
+		return "", fmt.Errorf("settings: %w (%s)", os.ErrInvalid, err)

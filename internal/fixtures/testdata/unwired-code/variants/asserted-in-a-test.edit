@@ -1,0 +1,8 @@
+`var _ = cart.Size` in the test of another package uses nothing, as anywhere else.
+--- main_test.go
++++
+package main
+
+import "example.com/shop/internal/cart"
+
+var _ = cart.Size

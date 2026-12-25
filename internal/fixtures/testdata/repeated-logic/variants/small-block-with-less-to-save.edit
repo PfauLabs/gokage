@@ -1,0 +1,8 @@
+One of the two goes another way at the end, so that the lines that are left save too little.
+--- internal/shop/small.go
+	if dust > 9 || len(rooms) > 3 {
+		fmt.Println("much", dust, len(rooms))
+	}
+	return dust * 2
++++
+	return dust * 2

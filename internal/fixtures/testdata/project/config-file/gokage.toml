@@ -1,0 +1,17 @@
+tags = ["pro"]
+
+exclude_paths = ["old/**"]
+generated = ["**/*_table.go"]
+
+[api]
+public = ["sdk"]
+
+[rules.unwired-code]
+exclude_paths = ["cmd/**"]
+
+[models.errors]
+harmless = ["(*log/slog.TextHandler).Handle", "example.com/gateway/audit.Note"]
+serious = ["os.Setenv", "example.com/gateway/audit.Record"]
+
+[models.config]
+decoders = ["(*encoding/gob.Decoder).Decode"]

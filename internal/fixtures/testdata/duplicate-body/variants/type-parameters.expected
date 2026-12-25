@@ -1,0 +1,1 @@
++ warning[duplicate-body]: `internal/text.sizeOfValues`, `internal/text.valueBytes` have the same signature and body

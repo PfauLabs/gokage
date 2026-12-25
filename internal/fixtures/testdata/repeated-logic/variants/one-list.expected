@@ -1,0 +1,1 @@
++ warning[repeated-logic]: `internal/shop.Behind`, `internal/shop.Either` repeat the same 8 lines

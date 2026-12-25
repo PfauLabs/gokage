@@ -1,0 +1,12 @@
+A template may read an exported field, and cannot read the others.
+--- internal/server/server.go
+var all
++++
+// Page is a template.
+const Page = `{{ .Mode }} {{ .retries }}`
+
+var all
+--- internal/server/server.go
+fmt.Sprint(s.view)
++++
+fmt.Sprint(s.view, Page)

@@ -1,0 +1,11 @@
+What a function defers runs at its own end, and not at the end of the caller.
+--- internal/shop/orders.go
+	have, err := strconv.Atoi(strings.TrimPrefix(fields[1], "x"))
++++
+	defer fmt.Println(order)
+	have, err := strconv.Atoi(strings.TrimPrefix(fields[1], "x"))
+--- internal/shop/orders.go
+	left, err := strconv.Atoi(strings.TrimPrefix(parts[1], "x"))
++++
+	defer fmt.Println(order)
+	left, err := strconv.Atoi(strings.TrimPrefix(parts[1], "x"))

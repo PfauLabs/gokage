@@ -1,0 +1,17 @@
+A fake stands in for the real thing in the tests of other packages, and so may what it calls.
+--- internal/cart/clock.go
++++
+package cart
+
+// FakeCart answers without a cart.
+type FakeCart struct{ real *Cart }
+
+// Len asks the real one.
+func (f *FakeCart) Len() int { return Size(f.real) }
+--- internal/cart/clock_test.go
++++
+package cart
+
+import "testing"
+
+func TestFake(t *testing.T) { t.Log((&FakeCart{real: New()}).Len()) }

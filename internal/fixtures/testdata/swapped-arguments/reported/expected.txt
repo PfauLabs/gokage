@@ -1,0 +1,20 @@
+warning[swapped-arguments]: `internal/frame.Picture.hang` gets `p.Title` for its parameter `wall`, and `wall` for `title`
+  --> internal/frame/frame.go:16:9
+   |
+16 |     p.hang(p.Title, wall)
+   |            ^^^^^^^
+   = evidence: both parameters have the type `string`, so the compiler does not notice
+   = evidence: internal/frame/frame.go:39:19: `internal/frame.Picture.hang`
+   = fix: swap the two: `wall` goes to `wall`, and `p.Title` to `title`
+   = legit if: the call exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+warning[swapped-arguments]: `net.JoinHostPort` gets `port` for its parameter `host`, and `host` for `port`
+  --> main.go:14:31
+   |
+14 |     fmt.Println(net.JoinHostPort(port, host))
+   |                                  ^^^^
+   = evidence: both parameters have the type `string`, so the compiler does not notice
+   = fix: swap the two: `host` goes to `host`, and `port` to `port`
+   = legit if: the call exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+2 findings in 2 files

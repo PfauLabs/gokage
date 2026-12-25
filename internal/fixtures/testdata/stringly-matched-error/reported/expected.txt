@@ -1,0 +1,19 @@
+warning[stringly-matched-error]: `main.main` tells an error that `internal/notes.Show` makes by its text
+  --> main.go:17:19
+   |
+17 |     if err != nil && strings.Contains(err.Error(), "no such note") {
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `strings.Contains` at main.go:17:19 looks for "no such note", which is written at internal/notes/notes.go:18:14
+   = fix: declare a variable for this error in `internal/notes`, such as `var ErrX = errors.New(...)`, wrap it with `%w` in `internal/notes.Show`, and ask for it with `errors.Is`
+   = legit if: the same text also comes from another program, and nothing else tells that error; then add `//gokage:ignore stringly-matched-error <reason>`
+
+warning[stringly-matched-error]: `main.isBusy` tells an error that `internal/notes.ErrBusy` makes by its text
+  --> main.go:28:38
+   |
+28 | func isBusy(err error) bool { return err.Error() == "note is busy" }
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `==` at main.go:28:38 looks for "note is busy", which is written at internal/notes/notes.go:10:15
+   = fix: ask `errors.Is(err, notes.ErrBusy)` instead
+   = legit if: the same text also comes from another program, and nothing else tells that error; then add `//gokage:ignore stringly-matched-error <reason>`
+
+2 findings in 1 file

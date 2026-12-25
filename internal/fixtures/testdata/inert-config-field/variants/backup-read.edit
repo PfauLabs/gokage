@@ -1,0 +1,5 @@
+When main looks at the backup, the field that is left unread is a finding of its own.
+--- main.go
+	fmt.Println(c.Addr(), stats.Fetch())
++++
+	fmt.Println(c.Addr(), stats.Fetch(), c.Backup.Dir)

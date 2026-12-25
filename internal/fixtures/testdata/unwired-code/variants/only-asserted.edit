@@ -1,0 +1,8 @@
+`var _ = register` keeps the compiler quiet and uses nothing.
+--- main.go
+	register()
+}
++++
+}
+
+var _ = register

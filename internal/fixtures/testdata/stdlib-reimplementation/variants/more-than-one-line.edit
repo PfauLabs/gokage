@@ -1,0 +1,12 @@
+One line is shorter than a loop.
+--- internal/shop/shop.go
+func Drinks(text, drink string) bool { return strings.Index(text, drink) >= 0 }
++++
+func Drinks(text, drink string) bool {
+	for i := 0; i+len(drink) <= len(text); i++ {
+		if text[i:i+len(drink)] == drink {
+			return true
+		}
+	}
+	return false
+}

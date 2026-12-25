@@ -1,0 +1,18 @@
+The parts of a constant address have been read by whoever wrote it. The address in an argument may
+not parse.
+--- internal/index/address.go
++++
+package index
+
+import "net/url"
+
+func hosts(address string) (string, error) {
+	a, _ := url.Parse("https://example.com")
+	b, _ := url.Parse(address)
+	return a.Host + b.Host, nil
+}
+
+func init() {
+	text, err := hosts("")
+	println(text, err == nil)
+}

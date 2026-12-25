@@ -1,0 +1,41 @@
+Two places drop the error and eighteen look at it: nine of ten. A goroutine drops it as well, which
+makes three for the second function.
+--- internal/store/most.go
++++
+package store
+
+import (
+	"errors"
+	"os"
+)
+
+func (s *Store) Keep(text string) error { return os.WriteFile(s.dir, []byte(text), 0o644) }
+
+func (s *Store) Mark(text string) error { return os.WriteFile(s.dir, []byte(text), 0o644) }
+
+func keepAll(s *Store) error {
+	return errors.Join(s.Keep("1"), s.Keep("2"), s.Keep("3"), s.Keep("4"), s.Keep("5"), s.Keep("6"),
+		s.Keep("7"), s.Keep("8"), s.Keep("9"), s.Keep("10"), s.Keep("11"), s.Keep("12"),
+		s.Keep("13"), s.Keep("14"), s.Keep("15"), s.Keep("16"), s.Keep("17"), s.Keep("18"),
+		s.Mark("1"), s.Mark("2"), s.Mark("3"), s.Mark("4"), s.Mark("5"), s.Mark("6"),
+		s.Mark("7"), s.Mark("8"), s.Mark("9"), s.Mark("10"), s.Mark("11"), s.Mark("12"),
+		s.Mark("13"), s.Mark("14"), s.Mark("15"), s.Mark("16"), s.Mark("17"), s.Mark("18"))
+}
+
+func milk(s *Store) error {
+	_ = s.Keep("milk")
+	_ = s.Mark("milk")
+	return nil
+}
+
+func eggs(s *Store) error {
+	_ = s.Keep("eggs")
+	_ = s.Mark("eggs")
+	go s.Mark("bread")
+	return nil
+}
+
+func init() {
+	s := &Store{}
+	println(keepAll(s) == nil, milk(s) == nil, eggs(s) == nil)
+}

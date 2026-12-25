@@ -1,0 +1,5 @@
+Other modules may call the functions of a public package.
+--- gokage.toml
+public = "none"
++++
+public = "all"

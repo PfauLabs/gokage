@@ -1,0 +1,11 @@
+And using it as the key of a map.
+--- internal/config/config.go
+// Load reads and checks the file.
++++
+var seen = map[Limits]bool{}
+
+func (c *Config) again() bool { return seen[c.Limits] }
+
+func init() { println((&Config{}).again()) }
+
+// Load reads and checks the file.

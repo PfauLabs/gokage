@@ -1,0 +1,10 @@
+warning[stdlib-reimplementation]: `main.cutPrefix` does what `strings.CutPrefix(s, prefix)` does
+  --> main.go:15:6
+   |
+15 | func cutPrefix(s, prefix string) (string, bool) {
+   |      ^^^^^^^^^
+   = evidence: the code is written for Go 1.20, and `strings.CutPrefix` exists since Go 1.20
+   = fix: delete `main.cutPrefix` and use `strings.CutPrefix(s, prefix)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+1 finding in 1 file

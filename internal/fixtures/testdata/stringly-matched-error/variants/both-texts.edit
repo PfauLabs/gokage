@@ -1,0 +1,5 @@
+A condition asks for two texts, and no error of ours has both.
+--- main.go
+	if err != nil && strings.Contains(err.Error(), "no such note") {
++++
+	if err != nil && strings.Contains(err.Error(), "no such note") && strings.Contains(err.Error(), "remote") {

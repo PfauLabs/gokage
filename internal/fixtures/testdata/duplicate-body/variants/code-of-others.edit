@@ -1,0 +1,4 @@
+A license beside the code says that it comes from another project.
+--- internal/text/LICENSE
++++
+The license of whoever wrote it.

@@ -1,0 +1,6 @@
+Nothing is there for the compiler alone.
+--- internal/shop/shop_test.go
+	var _ Store = &mockStore{}
+
++++
+

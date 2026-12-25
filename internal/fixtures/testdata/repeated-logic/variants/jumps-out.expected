@@ -1,0 +1,1 @@
+- warning[repeated-logic]: `internal/shop.Store.Compare` has the same 17 lines 2 times

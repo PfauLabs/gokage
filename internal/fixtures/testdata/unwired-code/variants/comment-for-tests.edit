@@ -1,0 +1,5 @@
+The comment says that the function is there for tests.
+--- internal/cart/cart.go
+// Size counts the items; nobody asks but TestRemove.
++++
+// Size counts the items. Exported for the integration tests.

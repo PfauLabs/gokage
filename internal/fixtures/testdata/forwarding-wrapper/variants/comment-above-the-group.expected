@@ -1,0 +1,1 @@
+- warning[forwarding-wrapper]: `main.cleanPath` does nothing but call `internal/paths.Clean`

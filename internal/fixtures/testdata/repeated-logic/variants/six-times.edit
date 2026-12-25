@@ -1,0 +1,37 @@
+The same step six times in a row is twice the same three, and not four times.
+--- internal/shop/silent.go
+// First differs
++++
+// Mark writes six lines.
+func Mark(name string) string {
+	out := ""
+	if len(out) < 80 && strings.TrimSpace(name) != "" || strings.HasPrefix(out, name) {
+		out += strings.ToUpper(name) + strings.Repeat("-", len(name))
+		out = strings.TrimSpace(out)
+	}
+	if len(out) < 80 && strings.TrimSpace(name) != "" || strings.HasPrefix(out, name) {
+		out += strings.ToUpper(name) + strings.Repeat("-", len(name))
+		out = strings.TrimSpace(out)
+	}
+	if len(out) < 80 && strings.TrimSpace(name) != "" || strings.HasPrefix(out, name) {
+		out += strings.ToUpper(name) + strings.Repeat("-", len(name))
+		out = strings.TrimSpace(out)
+	}
+	if len(out) < 80 && strings.TrimSpace(name) != "" || strings.HasPrefix(out, name) {
+		out += strings.ToUpper(name) + strings.Repeat("-", len(name))
+		out = strings.TrimSpace(out)
+	}
+	if len(out) < 80 && strings.TrimSpace(name) != "" || strings.HasPrefix(out, name) {
+		out += strings.ToUpper(name) + strings.Repeat("-", len(name))
+		out = strings.TrimSpace(out)
+	}
+	if len(out) < 80 && strings.TrimSpace(name) != "" || strings.HasPrefix(out, name) {
+		out += strings.ToUpper(name) + strings.Repeat("-", len(name))
+		out = strings.TrimSpace(out)
+	}
+	return out
+}
+
+func init() { println(Mark("a")) }
+
+// First differs

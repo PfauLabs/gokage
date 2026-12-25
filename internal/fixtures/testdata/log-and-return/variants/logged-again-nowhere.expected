@@ -1,0 +1,1 @@
++ warning[log-and-return]: `internal/notes.Quiet` logs the error of `os.Chdir` and returns it, and `main.main` logs it again

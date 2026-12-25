@@ -1,0 +1,1 @@
++ warning[duplicate-body]: `internal/cat.Low`, `internal/dog.low` have the same signature and body

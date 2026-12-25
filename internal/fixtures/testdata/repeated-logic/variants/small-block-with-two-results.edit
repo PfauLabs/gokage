@@ -1,0 +1,39 @@
+A small block that gives back two numbers is not worth a function.
+--- internal/shop/small.go
+	fmt.Println("sweep")
+	dust := 0
+	for i, room := range rooms {
+		if strings.HasPrefix(room, "#") {
+			continue
+		}
++++
+	fmt.Println("sweep")
+	dust, skipped := 0, 0
+	for i, room := range rooms {
+		if strings.HasPrefix(room, "#") {
+			skipped++
+			continue
+		}
+--- internal/shop/small.go
+	return dust * 2
++++
+	return dust * skipped
+--- internal/shop/small.go
+	fmt.Println("mop", water)
+	dust := 0
+	for i, room := range rooms {
+		if strings.HasPrefix(room, "#") {
+			continue
+		}
++++
+	fmt.Println("mop", water)
+	dust, skipped := 0, 0
+	for i, room := range rooms {
+		if strings.HasPrefix(room, "#") {
+			skipped++
+			continue
+		}
+--- internal/shop/small.go
+	return dust + water
++++
+	return dust + water*skipped

@@ -1,0 +1,12 @@
+A test pauses the job.
+--- internal/job/job_test.go
++++
+package job
+
+import "testing"
+
+func TestDescribe(t *testing.T) {
+	if (&Job{state: Paused}).Describe() != "paused" {
+		t.Error("not paused")
+	}
+}

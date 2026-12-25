@@ -1,0 +1,13 @@
+Owner and place are parts of the stall, and what they say is there to read.
+--- internal/shop/shop.go
+	*Owner
+	*Place
+}
++++
+	Owner
+	Place
+}
+--- main.go
+shop.Stall{Owner: o, Place: &shop.Place
++++
+shop.Stall{Owner: *o, Place: shop.Place

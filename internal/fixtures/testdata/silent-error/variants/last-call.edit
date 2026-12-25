@@ -1,0 +1,51 @@
+`return s.Close()` at the end does not say that something has failed: neither the write before it
+nor the loop is excused. rows.Close does not give the error of the loop. `return because(err)` does
+say it.
+--- internal/store/last.go
++++
+package store
+
+import (
+	"database/sql"
+	"fmt"
+	"os"
+)
+
+func adopt(s *Store, id string) error {
+	if id != "" {
+		_ = os.WriteFile("pid", []byte(id), 0o644)
+		return s.shut()
+	}
+	return nil
+}
+
+func giveUp(s *Store, id string) error {
+	if id != "" {
+		_ = os.WriteFile("pid", []byte(id), 0o644)
+		return because(os.ErrInvalid)
+	}
+	if s == nil {
+		_ = os.WriteFile("pid", []byte(id), 0o644)
+		return fmt.Errorf("no store for %s", id)
+	}
+	return nil
+}
+
+func because(err error) error { return fmt.Errorf("give up: %w", err) }
+
+func counted(rows func() (*sql.Rows, error)) (int, error) {
+	all, err := rows()
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for all.Next() {
+		n++
+	}
+	return n, all.Close()
+}
+
+func init() {
+	n, err := counted(nil)
+	println(adopt(nil, "") == nil, giveUp(nil, "") == nil, n, err == nil)
+}

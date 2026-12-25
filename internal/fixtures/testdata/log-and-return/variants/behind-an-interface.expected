@@ -1,0 +1,3 @@
++ error[unwired-code]: `internal/notes.Quiet` is never used
++ warning[log-and-return]: `main.disk.pull` logs the error of `os.Chdir` and returns it, and `main.main` logs it again
++ warning[single-impl-interface]: interface `main.puller` has one implementation and no test double

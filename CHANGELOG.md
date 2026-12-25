@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to `gokage` are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- `gokage check` loads a whole module or `go.work` workspace, tests included, and reports what no single package shows.
+- `gokage fix` deletes unused code, with the imports that only it needed, and keeps a fix only if the project still builds.
+- `unwired-code` also finds types that code asks for and nobody makes, helpers for tests that no test uses, and methods whose interface the type does not fit as a whole. `duplicate-body` also finds long functions that differ only in literals or types, and `write-only-field` fields that nothing uses at all.
+- Rules about needless abstractions and dead values: `unused-interface-method`, `invariant-argument`, `forwarding-wrapper`, `write-only-field` and the experimental `unproduced-variant`.
+- Two rules about tests that prove nothing: `mock-only-test` and the experimental `assertless-test`.
+- Exported names that other modules can import are left alone, and a note counts those without a use. `public = "none"` under `[api]` checks them, too.
+- `inert-config-field` also finds flags and viper settings whose name nobody asks for, flags that fill a variable nobody reads, settings that are only copied to a field nobody reads or only set again, and settings that helpers of the project decode or that a default file contains. It leaves alone files that belong to another program, and says what breaks when a flag or a setting goes.
+- `single-impl-interface` leaves interfaces alone whose comment says that another implementation is planned.

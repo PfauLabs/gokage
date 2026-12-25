@@ -1,0 +1,7 @@
+The file may be there for the sake of an older Go.
+--- internal/stock/stock.go
+// Package stock knows the items.
++++
+//go:build !plan9
+
+// Package stock knows the items.

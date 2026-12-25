@@ -1,0 +1,1 @@
++ warning[unused-interface-method]: nobody calls `drop` through the interface `internal/jobs.store`

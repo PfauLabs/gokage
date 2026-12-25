@@ -1,0 +1,5 @@
+The code asks for the short name.
+--- cmd/relaylog/main.go
+Name: "level", Aliases: []string{"l"}, Usage
++++
+Name: "level", Usage

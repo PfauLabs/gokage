@@ -1,0 +1,2 @@
+- warning[inert-config-field]: flag `count` is accepted and has no effect
+- warning[inert-config-field]: flag `urgent` is accepted and has no effect

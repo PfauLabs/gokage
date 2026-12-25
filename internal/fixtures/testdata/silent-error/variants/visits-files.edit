@@ -1,0 +1,48 @@
+In a callback of filepath.WalkDir, nil means to go on with the next file.
+--- internal/store/walk.go
++++
+package store
+
+import (
+	"encoding/json"
+	"io/fs"
+	"os"
+	"path/filepath"
+)
+
+func total(dir string) (int, error) {
+	sum := 0
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, _ error) error {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		var n int
+		if err := json.Unmarshal(data, &n); err != nil {
+			return nil
+		}
+		sum += n
+		return nil
+	})
+	each := func(name string) error {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			return err
+		}
+		var n int
+		if err := json.Unmarshal(data, &n); err != nil {
+			return nil
+		}
+		sum += n
+		return nil
+	}
+	if err := each("a"); err != nil {
+		return 0, err
+	}
+	return sum, err
+}
+
+func init() {
+	sum, err := total(".")
+	println(sum, err == nil)
+}

@@ -1,0 +1,13 @@
+Two functions that only call each other are one finding.
+--- main.go
+func forgotten() int { return helperOfForgotten() }
++++
+func forgotten() int { return helperOfForgotten() }
+
+func ping(n int) { pong(n) }
+
+func pong(n int) {
+	if n > 0 {
+		ping(n - 1)
+	}
+}

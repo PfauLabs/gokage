@@ -1,0 +1,16 @@
+A type parameter asks for Clear.
+--- internal/jobs/jobs.go
+	for _, name := range names {
++++
+	reset(q)
+	for _, name := range names {
+--- internal/jobs/jobs.go
+// Run pushes all names and does what comes out.
++++
+func reset[C interface{ Clear() error }](c C) {
+	if err := c.Clear(); err != nil {
+		log.Print(err)
+	}
+}
+
+// Run pushes all names and does what comes out.

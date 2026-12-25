@@ -1,0 +1,5 @@
+The author is about to read it.
+--- internal/server/server.go
+	started time.Time // written twice, never read. TODO: use a clock that tests can set
++++
+	started time.Time // TODO: use it for the uptime

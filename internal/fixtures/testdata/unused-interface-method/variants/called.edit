@@ -1,0 +1,8 @@
+Somebody clears the queue.
+--- internal/jobs/jobs.go
+	for _, name := range names {
++++
+	if len(names) == 0 {
+		return q.Clear()
+	}
+	for _, name := range names {

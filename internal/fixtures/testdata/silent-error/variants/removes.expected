@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/store.commands` drops the error of `(*os/exec.Cmd).Run`

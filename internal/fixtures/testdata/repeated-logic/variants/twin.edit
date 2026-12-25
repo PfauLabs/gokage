@@ -1,0 +1,5 @@
+The comment says that the code is there twice on purpose.
+--- internal/shop/files.go
+// Title cuts a text for the title bar.
++++
+// Title cuts a text for the title bar. Keep it in sync with Shorten.

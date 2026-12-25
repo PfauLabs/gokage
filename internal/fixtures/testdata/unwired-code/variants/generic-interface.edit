@@ -1,0 +1,16 @@
+The interface has a type parameter where the method has a string.
+--- main.go
+	register()
+}
++++
+	register()
+	drop(c, "tea")
+}
+
+type remover[T any] interface{ Remove(T) }
+
+func drop[T any](v any, x T) {
+	if c, ok := v.(remover[T]); ok {
+		c.Remove(x)
+	}
+}

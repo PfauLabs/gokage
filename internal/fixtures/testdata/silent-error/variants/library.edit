@@ -1,0 +1,41 @@
+Nobody has read what a library of others gives along with an error, so it is left alone. The
+standard library keeps the custom of nil.
+--- internal/index/values.go
++++
+package index
+
+import (
+	"os"
+
+	"example.org/shapes"
+)
+
+func area() (int64, error) {
+	square, _ := shapes.New(os.Args[0])
+	info, _ := os.Stat(os.Args[0])
+	return square.Area + info.Size(), nil
+}
+
+func init() {
+	n, err := area()
+	println(n, err == nil)
+}
+--- vendor/modules.txt
++++
+# example.org/shapes v1.0.0
+## explicit; go 1.24
+example.org/shapes
+--- vendor/example.org/shapes/shapes.go
++++
+// Package shapes is somebody else's.
+package shapes
+
+type Shape struct{ Area int64 }
+
+func New(name string) (*Shape, error) { return &Shape{int64(len(name))}, nil }
+--- go.mod
+go 1.24
++++
+go 1.24
+
+require example.org/shapes v1.0.0

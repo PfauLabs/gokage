@@ -1,0 +1,14 @@
+Whoever gets the address may read the field.
+--- internal/server/server.go
+	return s
+}
+
+var all
++++
+	fill(&s.retries)
+	return s
+}
+
+func fill(n *int) { *n++ }
+
+var all

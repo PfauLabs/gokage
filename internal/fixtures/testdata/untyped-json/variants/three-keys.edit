@@ -1,0 +1,5 @@
+From the third key on a struct is shorter.
+--- internal/weather/weather.go
+	return text(answer["name"].(string), answer["place"].(string))
++++
+	return text(answer["name"].(string), answer["place"].(string), answer["owner"].(string))

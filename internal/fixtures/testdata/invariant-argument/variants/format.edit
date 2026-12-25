@@ -1,0 +1,15 @@
+A function that formats like Printf takes any arguments, used or not.
+--- internal/mail/mail.go
+func Trace(c *Client, event string, tags ...string) {
+	if len(tags) > 0 {
+		event += strings.Join(tags, ",")
+	}
+	fmt.Fprintln(c.Out, event, c.loud)
+}
++++
+func Trace(c *Client, event string, tags ...any) {
+	if len(tags) > 0 {
+		event = fmt.Sprintf(event, tags...)
+	}
+	fmt.Fprint(c.Out, event)
+}

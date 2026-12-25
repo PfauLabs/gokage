@@ -1,0 +1,7 @@
+A comment behind the line above belongs to that line.
+--- internal/index/index.go
+	first, _ := decode(text)
++++
+	first, _ := decode(text) // it may be missing
+	other, _ := decode(text)
+	n += len(other.Word)

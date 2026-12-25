@@ -1,0 +1,48 @@
+Only a test and a package for tests write these texts. The project makes neither of the errors.
+--- internal/notes/judge.go
++++
+package notes
+
+import "strings"
+
+// Full tells whether the disk is full. The error comes from the system.
+func Full(err error) bool {
+	return strings.Contains(err.Error(), "disk is full") || strings.Contains(err.Error(), "disk is gone")
+}
+--- internal/notes/judge_test.go
++++
+package notes_test
+
+import (
+	"errors"
+	"testing"
+
+	"example.com/notes/internal/notes"
+	"example.com/notes/internal/notestest"
+)
+
+func TestFull(t *testing.T) {
+	if !notes.Full(errors.New("the disk is full")) || !notes.Full(notestest.Gone()) || !notestest.Judged() {
+		t.Fail()
+	}
+}
+--- internal/notestest/notestest.go
++++
+// Package notestest makes errors for tests.
+package notestest
+
+import (
+	"errors"
+
+	"example.com/notes/internal/notes"
+)
+
+// Gone is an error of the system.
+func Gone() error { return errors.New("the disk is gone") }
+
+// Judged hands one to production code.
+func Judged() bool { return notes.Full(errors.New("the disk is gone")) }
+--- main.go
+	if err != nil && strings.Contains(err.Error(), "no such note") {
++++
+	if err != nil && notes.Full(err) {

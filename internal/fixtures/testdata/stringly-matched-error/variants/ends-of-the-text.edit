@@ -1,0 +1,14 @@
+A prefix has to stand at the start of the text and a suffix at its end. The two searches in ends
+look in the wrong place, those in right find the text.
+--- main.go
+func isBusy(err error) bool { return err.Error() == "note is busy" }
++++
+func isBusy(err error) bool { return ends(err) || right(err) }
+
+func ends(err error) bool {
+	return strings.HasPrefix(err.Error(), "is busy") || strings.HasSuffix(err.Error(), "note is")
+}
+
+func right(err error) bool {
+	return strings.HasPrefix(err.Error(), "note is") || strings.HasSuffix(err.Error(), "is busy")
+}

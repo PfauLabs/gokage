@@ -1,0 +1,12 @@
+The test is skipped only under a condition.
+--- internal/shop/shop_test.go
+func TestLater(t *testing.T) { t.Skip("no discounts yet") }
++++
+func TestLater(t *testing.T) {
+	if testing.Short() {
+		t.Skip("takes long")
+	}
+	if strings.ToLower("A") != "a" {
+		t.Fatal("odd")
+	}
+}

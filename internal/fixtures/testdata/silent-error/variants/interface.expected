@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/store.size` uses the nil that `os.Stat` gives when it fails

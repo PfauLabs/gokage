@@ -1,0 +1,13 @@
+The caller logs one kind of error only, and this one may be another.
+--- main.go
+		log.Fatalf("notes: %v", err)
++++
+		if errors.Is(err, fs.ErrNotExist) {
+			log.Fatalf("notes: %v", err)
+		}
+--- main.go
+	"log"
++++
+	"errors"
+	"io/fs"
+	"log"

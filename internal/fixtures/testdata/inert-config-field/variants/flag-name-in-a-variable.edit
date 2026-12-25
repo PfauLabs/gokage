@@ -1,0 +1,5 @@
+Of the names that chosen gets, one is missing now.
+--- cmd/relayctl/main.go
+chosen(cmd, "plain", "fancy")
++++
+chosen(cmd, "plain")

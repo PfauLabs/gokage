@@ -1,0 +1,29 @@
+Which type parameter stands where matters: the first two differ, the last two do not.
+--- internal/text/sizes.go
++++
+package text
+
+import (
+	"fmt"
+	"reflect"
+)
+
+func keyBytes[K comparable, V any](m map[K]V) int {
+	var zero K
+	return int(reflect.TypeOf(zero).Size())*len(m) + len(fmt.Sprint(m))
+}
+
+func valueBytes[K comparable, V any](m map[K]V) int {
+	var zero V
+	return int(reflect.TypeOf(zero).Size())*len(m) + len(fmt.Sprint(m))
+}
+
+func sizeOfValues[A comparable, B any](items map[A]B) int {
+	var none B
+	return int(reflect.TypeOf(none).Size())*len(items) + len(fmt.Sprint(items))
+}
+
+func init() {
+	m := map[string]int{}
+	println(keyBytes(m), valueBytes(m), sizeOfValues(m))
+}

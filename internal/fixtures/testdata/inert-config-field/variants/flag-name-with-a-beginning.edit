@@ -1,0 +1,5 @@
+The code adds "no-" to a name. Without that nobody asks for no-wait.
+--- cmd/relayctl/main.go
+return chosen(cmd, "no-"+name) != ""
++++
+return chosen(cmd, name) != ""

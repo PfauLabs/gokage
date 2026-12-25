@@ -1,0 +1,5 @@
+The compiler would find a swap of a string and a number. Of two values of any type it does not.
+--- internal/frame/frame.go
+annotate(title string, note any) {
++++
+annotate(title, note any) {

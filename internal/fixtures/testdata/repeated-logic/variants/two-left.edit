@@ -1,0 +1,16 @@
+Two short functions are not worth a third one. Three are.
+--- internal/shop/files.go
+// Blue marks a text.
+func Blue(text string) string {
+	if os.Getenv("NO_COLOR") != "" || strings.TrimSpace(text) == "" {
+		return text
+	}
+	var w strings.Builder
+	w.WriteString("\x1b[34m")
+	w.WriteString(strings.ReplaceAll(text, "\n", " "))
+	w.WriteString("\x1b[0m")
+	return w.String()
+}
++++
+// Blue marks nothing.
+func Blue(text string) string { return text }

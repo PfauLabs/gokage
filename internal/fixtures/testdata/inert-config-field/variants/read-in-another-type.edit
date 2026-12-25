@@ -1,0 +1,21 @@
+The limits are decoded a second time, into a type of another package, and Burst is read there.
+--- internal/stats/quota.go
++++
+package stats
+
+import "encoding/json"
+
+type quotaConfig struct {
+	Rate  int `json:"rate"`
+	Burst int `json:"burst"`
+}
+
+func burst(data []byte) int {
+	var q quotaConfig
+	if err := json.Unmarshal(data, &q); err != nil {
+		return 0
+	}
+	return q.Burst
+}
+
+func init() { println(burst([]byte("{}"))) }

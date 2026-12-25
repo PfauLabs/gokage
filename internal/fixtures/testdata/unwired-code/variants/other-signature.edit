@@ -1,0 +1,21 @@
+An interface that wants a method of the same name with another type does not call this one.
+--- main.go
+	register()
+}
++++
+	register()
+	drop(c)
+}
+
+type remover interface{ Remove(id int) }
+
+type clearer interface{ Clear() }
+
+func drop(v any) {
+	switch c := v.(type) {
+	case remover:
+		c.Remove(1)
+	case clearer:
+		c.Clear()
+	}
+}

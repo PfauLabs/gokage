@@ -1,0 +1,44 @@
+One type per system, and only one of them is built. The interface is what they have in common.
+--- main.go
+	return p.Put(name, by.Scale(640)+resize.Twice(by, 640))
+}
++++
+	return p.Put(name, by.Scale(640)+resize.Twice(by, 640)+newPoller().Wait()+wait(alarm(1)))
+}
+
+type poller interface{ Wait() int }
+
+type timer interface{ Left() int }
+
+type alarm int
+
+func (a alarm) Left() int { return int(a) }
+
+func wait(t timer) int { return t.Left() }
+--- poll_darwin.go
++++
+package main
+
+type kqueue struct{ fd int }
+
+func (p *kqueue) Wait() int { return p.fd }
+
+func newPoller() poller { return &kqueue{} }
+--- poll_linux.go
++++
+package main
+
+type epoll struct{ fd int }
+
+func (p *epoll) Wait() int { return p.fd }
+
+func newPoller() poller { return &epoll{} }
+--- poll_windows.go
++++
+package main
+
+type iocp struct{ fd int }
+
+func (p *iocp) Wait() int { return p.fd }
+
+func newPoller() poller { return &iocp{} }

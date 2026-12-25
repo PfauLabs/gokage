@@ -1,0 +1,5 @@
+A persistent flag also belongs to the commands below, so it does not matter who asks for it.
+--- cmd/relayctl/main.go
+	listCmd.Flags().Int("count", 10
++++
+	listCmd.PersistentFlags().Int("count", 10

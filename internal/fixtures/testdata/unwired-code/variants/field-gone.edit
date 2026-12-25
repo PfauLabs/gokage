@@ -1,0 +1,10 @@
+A Note that is not part of a Cart does not reach an encoder.
+--- internal/cart/cart.go
+	note  Note
+}
++++
+}
+--- internal/cart/cart.go
+c.note.text
++++
+Note{}.text

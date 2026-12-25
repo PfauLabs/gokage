@@ -1,0 +1,7 @@
+Changes belong into the project that the code comes from.
+--- internal/stock/stock.go
+// Package stock knows the items.
++++
+// This file is copied from https://example.org/stock.
+
+// Package stock knows the items.

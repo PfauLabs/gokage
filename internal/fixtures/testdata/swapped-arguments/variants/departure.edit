@@ -1,0 +1,10 @@
+So are departure and arrival.
+--- internal/frame/frame.go
+	p.hang(p.Title, wall)
++++
+	departureHall, arrivalHall := p.Title, wall
+	p.hang(arrivalHall, departureHall)
+--- internal/frame/frame.go
+hang(wall, title string) { println(wall, title) }
++++
+hang(departureHall, arrivalHall string) { println(departureHall, arrivalHall) }

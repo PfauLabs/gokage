@@ -1,0 +1,1 @@
++ warning[stdlib-reimplementation]: `internal/stock.cheaper` does what `min(a, b)` does

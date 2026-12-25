@@ -1,0 +1,7 @@
+A comment above several functions speaks for all of them.
+--- main.go
+// cleanPath checks a path that the user gives.
++++
+// The functions below are wrappers that keep the names of this program stable.
+
+// cleanPath checks a path that the user gives.

@@ -1,0 +1,19 @@
+The type of the method depends on the type argument, the interface has it written out. The
+interface asks for Peek and not for Top.
+--- main.go
+	register()
+}
++++
+	register()
+	fmt.Println(isEmpty(&stack[int]{}))
+}
+
+type stack[T any] struct{ items []T }
+
+func (s *stack[T]) Peek(or T) T { return append(s.items, or)[0] }
+func (s *stack[T]) Top(or T) T  { return append(s.items, or)[len(s.items)] }
+
+func isEmpty(v any) bool {
+	p, ok := v.(interface{ Peek(int) int })
+	return ok && p.Peek(-1) == -1
+}

@@ -1,0 +1,21 @@
+warning[unproduced-variant]: code checks for `internal/job.Paused`, but nothing ever has that value
+  --> internal/job/job.go:16:2
+   |
+16 |     Paused // nobody pauses a job
+   |     ^^^^^^
+   = evidence: checked at internal/job/job.go:75:7
+   = evidence: values of its type that the code uses: `internal/job.Done`, `internal/job.Running`
+   = fix: delete the branches that handle `internal/job.Paused`, and write `_` in its place if the constants below must keep their values; or use it where the case arises
+   = legit if: the code that produces it is about to come; then add `//gokage:ignore unproduced-variant <reason>`
+
+warning[unproduced-variant]: code checks for `wire.Goodbye`, but nothing ever has that value
+  --> wire/wire.go:11:2
+   |
+11 |     Goodbye
+   |     ^^^^^^^
+   = evidence: checked at wire/wire.go:16:10
+   = evidence: values of its type that the code uses: `wire.Hello`
+   = fix: delete the branches that handle `wire.Goodbye`, and write `_` in its place if the constants below must keep their values; or use it where the case arises
+   = legit if: the code that produces it is about to come; then add `//gokage:ignore unproduced-variant <reason>`
+
+2 findings in 2 files

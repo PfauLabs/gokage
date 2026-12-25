@@ -1,0 +1,7 @@
+A file that only some systems build may have a twin that is written the same by chance.
+--- internal/text/text.go
+// Package text has helpers for strings.
++++
+//go:build !plan9
+
+// Package text has helpers for strings.

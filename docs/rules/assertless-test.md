@@ -1,0 +1,63 @@
+# `assertless-test`
+
+**Profile:** experimental · **Severity:** warning · **Category:** Hollow tests
+
+Reports tests that pass whatever the code returns. They run it, perhaps log the result, and compare nothing. In a list of passed tests they look like all others, and coverage counts them.
+
+## What it catches
+
+- A test in which nothing can call `t.Error`, `t.Fatal` or `t.Fail`, helpers, subtests and function literals included.
+- Tests that log a difference with `t.Logf` and do not report it.
+
+gokage follows the test through all code for tests. If the test, or something that stands for it, goes to a function that gokage does not know, such as `assert.Equal` or `slogtest.Run`, the test can fail there and is silent.
+
+## Example
+
+```go
+func TestStrip(t *testing.T) {
+	for in, want := range map[string]string{"2009/01/23 foo": "foo", "foo": "foo"} {
+		t.Run(in, func(t *testing.T) {
+			if got := Strip(in); got != want {
+				t.Logf("Strip(%q) = %q; want %q", in, got, want)
+			}
+		})
+	}
+}
+```
+
+```text
+warning[assertless-test]: `TestStrip` checks nothing: only a panic can make it fail
+  --> internal/lines/lines_test.go:16:6
+   |
+16 | func TestStrip(t *testing.T) {
+   |      ^^^^^^^^^
+   = evidence: it runs `internal/lines.Strip`, and nothing it calls can fail the test
+   = fix: in `TestStrip`, compare what the code gives with what it should give, and call `t.Errorf` if they differ; or delete the test
+   = legit if: it is enough that the code runs to the end (a comment in the test that says so, as in `must not panic`, silences the rule too); then add `//gokage:ignore assertless-test <reason>`
+```
+
+## How to fix
+
+Compare the result with what it should be. If the test is only there to show that nothing panics, say so in a comment or in its name.
+
+## What is left alone and limits
+
+- **Tests that say what they are for.** A word such as panic, crash, race, leak, deadlock, compile, smoke, coverage or no-op in the name, a comment or a string of the test. About one in eight of the tests that this hides should be looked at too.
+- **Races and deadlocks.** Tests that start goroutines, read from channels or wait for a `sync.WaitGroup`. They fail under `-race`, or never end.
+- **Tests for the compiler**, with a line such as `var _ io.Reader = (*T)(nil)`.
+- **Tests that are switched off** with `t.Skip` as a statement of its own, and empty ones.
+- **Tests that people run by hand**, which ask for a variable of the environment or for a flag, as in `if !*results { t.Skip() }`.
+- **Helpers that panic.** `must.Do(err)` and functions for tests that panic on purpose check something. `log.Fatal` in a test does too.
+- **Checks that cannot fail**, such as `if got == nil && got != nil`, are not seen: a call of `t.Error` anywhere on the way is enough.
+- **Tests without any production code** belong to [`mock-only-test`](mock-only-test.md), also when they check nothing.
+- **Examples, benchmarks and fuzz targets** are not looked at.
+
+## When the finding is wrong
+
+It is enough that the code runs to the end. Say why:
+
+```go
+//gokage:ignore assertless-test <reason>
+```
+
+Write it above the line, at its end, or in the doc comment of the declaration. `//gokage:ignore-file assertless-test <reason>` covers the whole file.

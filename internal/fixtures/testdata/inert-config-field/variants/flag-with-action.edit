@@ -1,0 +1,5 @@
+Without its function the flag does nothing.
+--- cmd/relaylog/main.go
+Name: "color", Action: paint}
++++
+Name: "color"}

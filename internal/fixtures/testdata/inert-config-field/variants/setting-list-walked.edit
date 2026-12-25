@@ -1,0 +1,10 @@
+Somebody goes through the list of names, and may ask for each.
+--- internal/config/keys.go
+	if !known["ui.theme"] || !strings.HasPrefix("ui.theme", "ui.") || strings.ToLower("UI") != "ui" {
+		return ""
+	}
++++
+	for key := range known {
+		key = strings.TrimSpace(key)
+		println(read(key))
+	}

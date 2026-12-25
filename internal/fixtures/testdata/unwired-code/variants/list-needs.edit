@@ -1,0 +1,23 @@
+A list of variables is left alone, and so is what it needs. alone is no list.
+--- internal/cart/colors.go
++++
+package cart
+
+import "strings"
+
+var (
+	red   = strings.ToUpper(dye("red"))
+	green = strings.ToUpper(dye("green"))
+	blue  = strings.ToUpper(dye("blue"))
+)
+
+func dye(name string) string { return "dyed " + name }
+
+func alone(name string) string { return "plain " + name }
+--- internal/cart/colors_test.go
++++
+package cart
+
+import "testing"
+
+func TestColors(t *testing.T) { t.Log(red, green, blue) }

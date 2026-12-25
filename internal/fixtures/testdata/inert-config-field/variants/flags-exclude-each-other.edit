@@ -1,0 +1,4 @@
+Two flags that refuse each other have an effect, even if nobody asks for them.
+--- cmd/relayctl/main.go
+	listCmd.MarkFlagsMutuallyExclusive("short", "long")
++++

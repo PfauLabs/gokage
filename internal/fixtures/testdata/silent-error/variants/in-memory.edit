@@ -1,0 +1,36 @@
+What writes to a buffer, a terminal or a writer that somebody else flushes loses nothing. What
+writes to a file does.
+--- internal/store/memory.go
++++
+package store
+
+import (
+	"archive/tar"
+	"archive/zip"
+	"bufio"
+	"bytes"
+	"compress/gzip"
+	"compress/zlib"
+	"io"
+	"os"
+)
+
+func pack(f *os.File) error {
+	buf := &bytes.Buffer{}
+	a := zip.NewWriter(buf)
+	a.Close()
+	var w io.Writer = buf
+	b := gzip.NewWriter(w)
+	defer b.Close()
+	c := tar.NewWriter(os.Stdout)
+	_ = c.Close()
+	out := bufio.NewWriter(f)
+	d := zlib.NewWriter(out)
+	d.Close()
+	var direct io.Writer = f
+	e := zlib.NewWriter(direct)
+	e.Close()
+	return out.Flush()
+}
+
+func init() { println(pack(os.Stdin) == nil) }

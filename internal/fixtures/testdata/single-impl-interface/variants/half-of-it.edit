@@ -1,0 +1,19 @@
+Memory has one of the two methods, so it is no Storage. It is what haver is about.
+--- internal/store/memory.go
++++
+package store
+
+type haver interface{ Lost(name string) bool }
+
+// Memory forgets.
+type Memory struct{}
+
+// Has says no.
+func (Memory) Has(string) bool { return false }
+
+// Lost says yes.
+func (Memory) Lost(string) bool { return true }
+
+func lost(h haver) bool { return h.Lost("") }
+
+func init() { println(Memory{}.Has(""), lost(Memory{})) }

@@ -1,0 +1,5 @@
+Somebody reads the copy.
+--- internal/profile/profile.go
+	p.Name = s.name + open(data)
++++
+	p.Name = s.name + s.folder + open(data)

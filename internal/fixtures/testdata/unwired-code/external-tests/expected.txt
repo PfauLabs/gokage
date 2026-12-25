@@ -1,0 +1,29 @@
+error[unwired-code]: `internal/count.Counter.Reset` is only used by tests (1 test reference)
+  --> internal/count/count.go:18:19
+   |
+18 | func (c *Counter) Reset() { c.n, c.resets = 0, c.resets+1 }
+   |                   ^^^^^
+   = evidence: 1 test reference and no production use; the first is at internal/count/count_test.go:12:4
+   = fix: delete `internal/count.Counter.Reset`, and change the tests that use it; or call it from production code
+   = legit if: `internal/count.Counter.Reset` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/count.peak` is only used by tests (1 test reference)
+  --> internal/count/count.go:21:6
+   |
+21 | func peak(values []int) int {
+   |      ^^^^
+   = evidence: 1 test reference and no production use; the first is at internal/count/export_test.go:5:10
+   = fix: delete `internal/count.peak`, or move it into a _test.go file if the tests need it; or call it from production code
+   = legit if: `internal/count.peak` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/count.Counter.forgotten` is never used
+  --> internal/count/count.go:30:19
+   |
+30 | func (c *Counter) forgotten() int { return c.resets }
+   |                   ^^^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/count.Counter.forgotten`; or call it from production code
+   = legit if: `internal/count.Counter.forgotten` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+3 findings in 1 file
+gokage: `gokage fix` can fix 1 of them by itself

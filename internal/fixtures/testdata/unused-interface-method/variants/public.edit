@@ -1,0 +1,5 @@
+Other modules may call the methods of a public interface.
+--- gokage.toml
+public = "none"
++++
+public = "all"

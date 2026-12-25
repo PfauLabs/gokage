@@ -1,0 +1,37 @@
+Behind the interface are two readers, and only one of them logs. The error may be the other's.
+--- internal/notes/reader.go
++++
+package notes
+
+import "os"
+
+// Reader reads a note.
+type Reader interface{ Get(name string) (string, error) }
+
+// Loud logs.
+type Loud struct{}
+
+// Get is Read.
+func (Loud) Get(name string) (string, error) { return Read(name) }
+
+// Still does not.
+type Still struct{}
+
+// Get reads a file.
+func (Still) Get(name string) (string, error) {
+	data, err := os.ReadFile(name)
+	return string(data), err
+}
+--- main.go
+	text, err := notes.Read("milk")
++++
+	var r notes.Reader = notes.Loud{}
+	if len(os.Args) > 1 {
+		r = notes.Still{}
+	}
+	text, err := r.Get("milk")
+--- main.go
+	"log"
++++
+	"log"
+	"os"

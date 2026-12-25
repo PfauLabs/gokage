@@ -1,0 +1,7 @@
+Whoever gets a function value may keep it, so gokage leaves functions alone that are values.
+--- main.go
+	s := store.Open(dir)
++++
+	s := store.Open(dir)
+	check := cleanPath
+	log.Print(check != nil)

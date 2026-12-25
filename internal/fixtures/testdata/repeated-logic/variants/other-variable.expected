@@ -1,0 +1,1 @@
+- warning[repeated-logic]: `internal/shop.Store.Invoices`, `internal/shop.Store.Orders` differ in 1 place only

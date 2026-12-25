@@ -1,0 +1,5 @@
+A decoder that reads nothing but configuration makes every type count, whatever its name.
+--- gokage.toml
++++
+[models.config]
+decoders = ["(*encoding/json.Decoder).Decode"]

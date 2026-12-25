@@ -1,0 +1,18 @@
+Regular expressions are searches too.
+--- main.go
+func isBusy(err error) bool { return err.Error() == "note is busy" }
++++
+func isBusy(err error) bool { return err.Error() == "note is free" }
+
+var pattern = regexp.MustCompile(`note:? \W`)
+
+func init() {
+	if _, err := notes.Show("a"); err != nil && pattern.MatchString(err.Error()) {
+		os.Exit(3)
+	}
+}
+--- main.go
+	"os"
++++
+	"os"
+	"regexp"

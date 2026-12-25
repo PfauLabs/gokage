@@ -1,0 +1,9 @@
+Only a list in the usual order is what slices.Sorted gives.
+--- go.mod
+go 1.22
++++
+go 1.23
+--- internal/shop/shop.go
+	sort.Sort(sort.Reverse(sort.StringSlice(backwards)))
++++
+	sort.Strings(backwards)

@@ -1,0 +1,3 @@
+- warning[inert-config-field]: configuration field `internal/config.Limits.Burst` is filled in but never read
+- warning[write-only-field]: field `internal/config.Config.cache` is set but never read
++ warning[inert-config-field]: configuration field `internal/config.Config.Limits` is filled in but never read

@@ -1,0 +1,16 @@
+A queue has to fit into an interface that asks for Clear.
+--- internal/jobs/jobs.go
+	for _, name := range names {
++++
+	reset(q)
+	for _, name := range names {
+--- internal/jobs/jobs.go
+// Run pushes all names and does what comes out.
++++
+func reset(c interface{ Clear() error }) {
+	if err := c.Clear(); err != nil {
+		log.Print(err)
+	}
+}
+
+// Run pushes all names and does what comes out.

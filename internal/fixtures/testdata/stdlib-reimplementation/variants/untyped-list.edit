@@ -1,0 +1,13 @@
+With the library the list would lose its type. This one has none.
+--- go.mod
+go 1.22
++++
+go 1.23
+--- internal/shop/shop.go
+	var more names
++++
+	var more []string
+--- internal/shop/shop.go
+more.String()
++++
+names(more).String()

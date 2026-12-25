@@ -1,0 +1,5 @@
+Reading the setting where it should take effect is one way to fix it.
+--- internal/config/config.go
+	return fmt.Sprintf("%s:%d", c.Host, c.Port)
++++
+	return fmt.Sprintf("%s:%d/%d", c.Host, c.Port, c.Retries)

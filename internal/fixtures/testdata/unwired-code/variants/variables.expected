@@ -1,0 +1,4 @@
++ error[unwired-code]: `internal/cart.blue` is never used
++ error[unwired-code]: `internal/cart.errBlue` is never used
++ error[unwired-code]: `internal/cart.large` is never used
++ warning[assertless-test]: `TestGreen` checks nothing: only a panic can make it fail

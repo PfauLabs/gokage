@@ -1,0 +1,13 @@
+Both sides are compared in any case, however each of them is written.
+--- internal/notes/notes.go
+errors.New("note is busy")
++++
+errors.New("Note is Busy")
+--- main.go
+return err.Error() == "note is busy"
++++
+return strings.EqualFold(err.Error(), "NOTE is busy")
+--- main.go
+	if err != nil && strings.Contains(err.Error(), "no such note") {
++++
+	if err != nil && strings.Contains(err.Error(), "No Such note") {

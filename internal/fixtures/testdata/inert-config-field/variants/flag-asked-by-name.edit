@@ -1,0 +1,8 @@
+The command asks for the flag.
+--- cmd/relayctl/main.go
+	to, _ := cmd.Flags().GetString("to")
++++
+	to, _ := cmd.Flags().GetString("to")
+	if now, _ := cmd.Flags().GetBool("urgent"); now {
+		to += "!"
+	}

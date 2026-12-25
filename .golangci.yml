@@ -1,0 +1,74 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - copyloopvar
+    - errcheck
+    - errname
+    - errorlint
+    - exhaustive
+    - gocritic
+    - ineffassign
+    - misspell
+    - modernize
+    - nolintlint
+    - predeclared
+    - revive
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - wastedassign
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: true
+      # Ours only: a switch over go/token would have to name 90 tokens.
+      ignore-types: ^go/
+    gocritic:
+      enabled-tags: [diagnostic, performance]
+      disabled-checks:
+        # A Location or Finding passed by value is clearer, and none of them is on a hot path.
+        - hugeParam
+        - rangeValCopy
+        # Messages put names between backquotes; %#q would change some to double quotes.
+        - sprintfQuotedString
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: dot-imports
+        - name: early-return
+        - name: empty-block
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: if-return
+        - name: indent-error-flow
+        - name: package-comments
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unnecessary-stmt
+        - name: unreachable-code
+        - name: var-declaration
+        - name: var-naming
+  exclusions:
+    # Printing to a terminal or a buffer has no useful way to fail.
+    presets: [std-error-handling]
+
+formatters:
+  enable: [gofmt]
+  exclusions:
+    paths:
+      - testdata/
+      - scripts/corpus/work/
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

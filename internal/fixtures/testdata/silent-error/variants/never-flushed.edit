@@ -1,0 +1,65 @@
+Flush of a csv.Writer returns nothing: Error says whether the disk was full. Whoever asks, writes to
+the terminal or to memory, or hands the writer on is left alone, and so is a tabwriter.
+--- internal/store/table.go
++++
+package store
+
+import (
+	"bytes"
+	"encoding/csv"
+	"os"
+)
+
+type streams struct{ Out *os.File }
+
+func table(f *os.File) error {
+	w := csv.NewWriter(f)
+	defer w.Flush()
+	return w.Write([]string{"a"})
+}
+
+func atOnce(f *os.File) error {
+	w := csv.NewWriter(f)
+	if err := w.Write([]string{"a"}); err != nil {
+		return err
+	}
+	w.Flush()
+	return nil
+}
+
+func asked(f *os.File) error {
+	w := csv.NewWriter(f)
+	w.Flush()
+	return w.Error()
+}
+
+func shown(s streams) error {
+	w := csv.NewWriter(s.Out)
+	w.Flush()
+	return nil
+}
+
+func kept() error {
+	w := csv.NewWriter(&bytes.Buffer{})
+	w.Flush()
+	return nil
+}
+
+func handed(f *os.File) error {
+	w := csv.NewWriter(f)
+	w.Flush()
+	return check(w)
+}
+
+func check(w *csv.Writer) error { return w.Error() }
+
+func explained(f *os.File) error {
+	w := csv.NewWriter(f)
+	w.Flush() // a short table is fine
+	return nil
+}
+
+func init() {
+	f := os.Stdin
+	println(table(f) == nil, atOnce(f) == nil, asked(f) == nil, shown(streams{f}) == nil, kept() == nil, handed(f) == nil, explained(f) == nil)
+}

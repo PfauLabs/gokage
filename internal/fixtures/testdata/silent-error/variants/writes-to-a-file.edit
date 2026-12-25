@@ -1,0 +1,8 @@
+A write right here needs nobody else who looks at the error. A mode that cannot be changed is no
+loss.
+--- main.go
+	_ = s.Refresh()
++++
+	_ = s.Refresh()
+	_ = os.WriteFile("last", nil, 0o644)
+	_ = os.Chmod("last", 0o600)

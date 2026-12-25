@@ -1,0 +1,38 @@
+warning[error-source-erasure]: `remote.Get` keeps only the text of an error, and `main.main` asks for `remote.ErrGone` later
+  --> remote/remote.go:34:10
+   |
+34 |         return errors.New(err.Error())
+   |                ^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `remote.ErrGone` can come from `remote.ask` at remote/remote.go:24:10; main.go:13:29 asks for it with `==`, which never finds it behind `errors.New` with its text
+   = fix: in `remote.Get`, return the error itself, or wrap it with `fmt.Errorf` and `%w`, and ask with `errors.Is` or `errors.As` at main.go:13:29
+   = legit if: callers of `remote.Get` must not learn about `remote.ErrGone`; then add `//gokage:ignore error-source-erasure <reason>`
+
+warning[error-source-erasure]: `remote.List` keeps only the text of an error, and `main.main` asks for `remote.ErrBusy` and `remote.ErrGone` later
+  --> remote/remote.go:42:10
+   |
+42 |         return fmt.Errorf("list %s: %s", name, err)
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `remote.ErrBusy` can come from `remote.ask` at remote/remote.go:26:10; main.go:16:64 asks for it with `errors.Is`, which never finds it behind `fmt.Errorf` with `%s`
+   = evidence: `remote.ErrGone` can come from `remote.ask` at remote/remote.go:24:10; main.go:16:30 asks for it with `errors.Is`, which never finds it behind `fmt.Errorf` with `%s`
+   = fix: in `remote.List`, write `%w` instead of `%s` for the error in `fmt.Errorf`
+   = legit if: callers of `remote.List` must not learn about `remote.ErrBusy` and `remote.ErrGone`; then add `//gokage:ignore error-source-erasure <reason>`
+
+warning[error-source-erasure]: `remote.Put` keeps only the text of an error, and `main.main` asks for `remote.SlowError` later
+  --> remote/remote.go:50:10
+   |
+50 |         return fmt.Errorf("put: %q", &SlowError{len(name)})
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `remote.SlowError` can come from `remote.Put` at remote/remote.go:50:42; main.go:20:29 asks for it with `errors.As`, which never finds it behind `fmt.Errorf` with `%q`
+   = fix: in `remote.Put`, write `%w` instead of `%q` for the error in `fmt.Errorf`
+   = legit if: callers of `remote.Put` must not learn about `remote.SlowError`; then add `//gokage:ignore error-source-erasure <reason>`
+
+warning[error-source-erasure]: `remote.Ping` keeps only the text of an error, and `main.main` asks for `io/fs.ErrNotExist` later
+  --> remote/remote.go:58:10
+   |
+58 |         return errors.New(fmt.Sprintf("ping %s: %v", name, err))
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `io/fs.ErrNotExist` can come from `os.Stat` at remote/remote.go:57:22; main.go:23:30 asks for it with `errors.Is`, which never finds it behind `errors.New` with its text
+   = fix: in `remote.Ping`, return the error itself, or wrap it with `fmt.Errorf` and `%w`
+   = legit if: callers of `remote.Ping` must not learn about `io/fs.ErrNotExist`; then add `//gokage:ignore error-source-erasure <reason>`
+
+4 findings in 1 file

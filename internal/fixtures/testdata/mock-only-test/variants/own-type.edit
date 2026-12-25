@@ -1,0 +1,13 @@
+The type with the method is declared in the test.
+--- internal/shop/shop_test.go
+	var euros interface{ Euros() int } = Cents(250)
++++
+	var euros interface{ Euros() int } = coins(2)
+--- internal/shop/shop_test.go
+func TestTags(
++++
+type coins int
+
+func (c coins) Euros() int { return int(c) }
+
+func TestTags(

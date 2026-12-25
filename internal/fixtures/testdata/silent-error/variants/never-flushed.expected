@@ -1,0 +1,2 @@
++ warning[silent-error]: `internal/store.atOnce` never asks whether `w` could write everything
++ warning[silent-error]: `internal/store.table` never asks whether `w` could write everything

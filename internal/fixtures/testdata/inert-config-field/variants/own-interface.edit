@@ -1,0 +1,24 @@
+A value that becomes one of our interfaces is there for its methods, not for its fields.
+--- internal/config/config.go
+// Load reads and checks the file.
++++
+type listener interface{ Addr() string }
+
+type fixed string
+
+func (f fixed) Addr() string { return string(f) }
+
+func show(l listener) { println(l.Addr()) }
+
+func init() {
+	show(&Config{})
+	show(fixed("a"))
+}
+
+// Load reads and checks the file.
+--- internal/config/config.go
+	Retries int `json:"retries"`
++++
+	Retries int `json:"retries"`
+
+	Queue string `json:"queue"`

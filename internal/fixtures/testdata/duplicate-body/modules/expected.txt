@@ -1,0 +1,21 @@
+warning[duplicate-body]: `main.topic`, `proto.Topic` have the same signature and body
+  --> agent/main.go:12:6
+   |
+12 | func topic(parts []string) string {
+   |      ^^^^^
+   = evidence: here: `main.topic`
+   = evidence: proto/proto.go:7:6: `proto.Topic`
+   = fix: use the standard library if it has such a function; else move one copy into a module that the modules of all of them can require, and call it from each place
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+warning[duplicate-body]: `proto.Retry`, `main.retry` have the same signature and body
+  --> server/main.go:13:6
+   |
+13 | func retry(n int) time.Duration {
+   |      ^^^^^
+   = evidence: here: `main.retry`
+   = evidence: proto/retry.go:6:6: `proto.Retry`
+   = fix: delete `main.retry` and call `proto.Retry` instead (import `example.com/fleet/proto`)
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+2 findings in 2 files

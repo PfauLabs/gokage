@@ -1,0 +1,5 @@
+No other test needs the helper.
+--- internal/shop/shop_test.go
+Sum(&mockStore{orders: orders(3)}, 1)
++++
+Sum(&mockStore{orders: map[int]Order{1: {Total: 3}}}, 1)

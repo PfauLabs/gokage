@@ -1,0 +1,2 @@
++ warning[unused-interface-method]: nobody calls `Drop` through the interface `internal/store.Store`
++ warning[unused-interface-method]: nobody calls `Keep` through the interface `internal/jobs.Keeper`

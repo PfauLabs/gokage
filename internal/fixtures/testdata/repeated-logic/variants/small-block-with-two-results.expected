@@ -1,0 +1,1 @@
+- warning[repeated-logic]: `internal/shop.Mop`, `internal/shop.Sweep` repeat the same 13 lines

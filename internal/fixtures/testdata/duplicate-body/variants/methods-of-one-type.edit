@@ -1,0 +1,54 @@
+Two methods of one type look alike for no interface, so they need no more code than functions.
+Those of two types do.
+--- internal/text/panes.go
++++
+package text
+
+type pane struct{ id int }
+
+type board struct{ panes []*pane }
+
+func (b *board) paneByID(id int) *pane {
+	for _, p := range b.panes {
+		if p != nil && p.id == id {
+			return p
+		}
+	}
+	return nil
+}
+
+func (b *board) find(id int) *pane {
+	for _, p := range b.panes {
+		if p != nil && p.id == id {
+			return p
+		}
+	}
+	return nil
+}
+
+type left struct{}
+
+type right struct{}
+
+func (left) pick(panes []*pane, id int) *pane {
+	for _, p := range panes {
+		if p != nil && p.id == id {
+			return p
+		}
+	}
+	return nil
+}
+
+func (right) pick(panes []*pane, id int) *pane {
+	for _, p := range panes {
+		if p != nil && p.id == id {
+			return p
+		}
+	}
+	return nil
+}
+
+func init() {
+	b := &board{}
+	println(b.paneByID(1), b.find(2), left{}.pick(nil, 1), right{}.pick(nil, 1))
+}

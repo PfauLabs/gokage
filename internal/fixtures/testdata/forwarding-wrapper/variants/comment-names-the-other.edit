@@ -1,0 +1,5 @@
+The author knows both functions.
+--- main.go
+// cleanPath checks a path that the user gives.
++++
+// cleanPath is paths.Clean, for the day when users may give URLs.

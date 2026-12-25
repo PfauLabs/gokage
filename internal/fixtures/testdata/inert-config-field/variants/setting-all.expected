@@ -1,0 +1,2 @@
+- warning[inert-config-field]: setting `ui.sound` is accepted and has no effect
++ error[unwired-code]: `internal/config.known` is never used

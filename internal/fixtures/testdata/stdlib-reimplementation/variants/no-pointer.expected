@@ -1,0 +1,1 @@
++ warning[stdlib-reimplementation]: `internal/shop.Shop.Contact` does what `slices.Contains(names, s.Owner.Name)` does

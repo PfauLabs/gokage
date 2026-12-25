@@ -1,0 +1,26 @@
+Going on with a struct that is empty is left alone, like a number or a text. So is a pointer that
+is only handed on.
+--- internal/index/index.go
+	last, _ := decode(text + "}")
++++
+	last, _ := parsed(text + "}")
+	next, _ := decode(text)
+	keep(next)
+--- internal/index/index.go
+// limits always gives nil.
++++
+var kept []*entry
+
+func keep(e *entry) { kept = append(kept, e) }
+
+func parsed(text string) (entry, error) {
+	e, err := decode(text)
+	if err != nil {
+		return entry{}, err
+	}
+	return *e, nil
+}
+
+func init() { println(len(kept)) }
+
+// limits always gives nil.

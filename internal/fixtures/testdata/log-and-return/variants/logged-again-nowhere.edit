@@ -1,0 +1,5 @@
+Quiet is fine until a caller logs its error.
+--- main.go
+		panic(err)
++++
+		log.Panic(err)

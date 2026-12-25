@@ -1,0 +1,8 @@
+The second name does not help when nothing produces the first one either.
+--- internal/mouse/mouse.go
+	if button > 0 {
+		return Press
+	}
+	return Move
++++
+	return Move

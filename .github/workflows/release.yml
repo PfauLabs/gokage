@@ -1,0 +1,144 @@
+name: Release
+
+# A release is a dispatch, not a tag push. Until the last job everything happens in the
+# workflow alone, so a failure costs a run and nothing else. The tag comes last, together
+# with the release: proxy.golang.org keeps the first commit it sees under a tag for good.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, without the leading v (for example 0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  prepare:
+    name: Cut the changelog and verify
+    runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Record the commit
+        id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+
+      - name: Cut the changelog
+        run: .github/scripts/cut-changelog.sh "${VERSION}" "$(date -u +%Y-%m-%d)"
+
+      - name: Check that the version is free
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/check-version.sh "${VERSION}"
+
+      - name: Extract the release notes
+        run: .github/scripts/release-notes.sh "${VERSION}" > release-notes.md
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+
+      - run: just check
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: changelog
+          path: |
+            CHANGELOG.md
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 1
+
+  archives:
+    name: Archives
+    needs: prepare
+    uses: ./.github/workflows/archives.yml
+    with:
+      version: ${{ inputs.version }}
+      ref: ${{ needs.prepare.outputs.base }}
+
+  publish:
+    name: Commit, tag and release
+    needs: [prepare, archives]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: changelog
+          path: changelog
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: archives
+          path: dist
+
+      - name: Commit the changelog
+        env:
+          BASE: ${{ needs.prepare.outputs.base }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "${BASE}" ]; then
+            echo "::error::main has moved since the archives were built. Start the workflow again."
+            exit 1
+          fi
+          cp changelog/CHANGELOG.md CHANGELOG.md
+          # Nothing changes when an earlier run got this far and then failed.
+          if ! git diff --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit --all --message "Cut ${VERSION} in the changelog"
+            git push origin main
+          fi
+
+      # gh uploads the files to a draft and then publishes it, which creates the tag: there
+      # is no moment with a tag and an incomplete release.
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          case "${VERSION}" in
+            *-*) flags+=(--prerelease) ;;
+          esac
+          gh release create "v${VERSION}" dist/* install.sh install.ps1 \
+            --target "$(git rev-parse HEAD)" \
+            --title "v${VERSION}" \
+            --notes-file changelog/release-notes.md \
+            "${flags[@]}"
+
+  homebrew:
+    name: Homebrew tap
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v${{ inputs.version }}
+
+      - name: Update the formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAP_DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: .github/scripts/sync-release-meta.sh "${VERSION}"

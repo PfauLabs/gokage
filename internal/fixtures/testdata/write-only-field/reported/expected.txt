@@ -1,0 +1,51 @@
+warning[write-only-field]: field `internal/server.Server.retries` is set but never read
+  --> internal/server/server.go:19:2
+   |
+19 |     retries int       // set and never read
+   |     ^^^^^^^
+   = evidence: set at internal/server/server.go:46:27
+   = evidence: no code reads it, tests included
+   = fix: delete `internal/server.Server.retries` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `internal/server.Server.retries` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[write-only-field]: field `internal/server.Server.started` is set but never read
+  --> internal/server/server.go:20:2
+   |
+20 |     started time.Time // written twice, never read. TODO: use a clock that tests can set
+   |     ^^^^^^^
+   = evidence: set at internal/server/server.go:46:45, internal/server/server.go:75:4
+   = evidence: no code reads it, tests included
+   = fix: delete `internal/server.Server.started` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `internal/server.Server.started` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[write-only-field]: field `internal/server.Server.Mode` is set but never read
+  --> internal/server/server.go:26:2
+   |
+26 |     Mode    string // encoding/json could see it if a Server became an any
+   |     ^^^^
+   = evidence: set at internal/server/server.go:46:108
+   = evidence: no code reads it, tests included
+   = fix: delete `internal/server.Server.Mode` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `internal/server.Server.Mode` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[write-only-field]: field `stats.Result.Words` is set but never read
+  --> stats/stats.go:7:28
+   |
+ 7 | type Result struct{ Lines, Words int }
+   |                            ^^^^^
+   = evidence: set at stats/stats.go:11:50
+   = evidence: no code reads it, tests included
+   = fix: delete `stats.Result.Words` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `stats.Result.Words` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[write-only-field]: field `stats.Options.Trim` is set but never read
+  --> stats/stats.go:16:2
+   |
+16 |     Trim bool
+   |     ^^^^
+   = evidence: set at internal/server/server.go:47:41
+   = evidence: no code reads it, tests included
+   = fix: delete `stats.Options.Trim` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `stats.Options.Trim` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+5 findings in 2 files

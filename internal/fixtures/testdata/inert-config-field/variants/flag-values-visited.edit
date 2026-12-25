@@ -1,0 +1,6 @@
+Somebody gets the values of all flags. Those with a variable of their own are meant to be read
+there.
+--- cmd/relayctl/main.go
+f.Name+" "+f.Value.Type())
++++
+f.Name+" "+f.Value.String())

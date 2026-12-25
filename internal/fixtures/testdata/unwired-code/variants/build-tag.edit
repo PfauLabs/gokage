@@ -1,0 +1,8 @@
+A file behind a tag that is not set uses the function.
+--- internal/cart/debug.go
++++
+//go:build cartdebug
+
+package cart
+
+func dump(c *Cart) { println(Size(c)) }

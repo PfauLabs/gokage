@@ -1,0 +1,10 @@
+The second end is a unit now, so the first is a number like any other.
+--- internal/mail/mail.go
+func Clamp(n, lo, hi int) int { return min(max(n, lo), hi) }
++++
+func Clamp(n, lo, unit int) int {
+	if lo != 0 {
+		n = max(n, lo)
+	}
+	return n * unit
+}

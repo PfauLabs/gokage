@@ -1,0 +1,55 @@
+warning[invariant-argument]: no call of `hooks.Run` passes anything for `opts`
+  --> hooks/hooks.go:10:6
+   |
+10 | func Run(name string, opts ...Option) {
+   |      ^^^
+   = evidence: 2 calls: main.go:18:11, main.go:19:11
+   = fix: delete the parameter `opts` of `hooks.Run` and the code that handles it
+   = legit if: a call that passes something else for `opts` is about to come; then add `//gokage:ignore invariant-argument <reason>`
+
+warning[invariant-argument]: every call of `internal/mail.Send` passes `false` for `draft`
+  --> internal/mail/mail.go:24:6
+   |
+24 | func Send(c *Client, to, text string, draft bool) error {
+   |      ^^^^
+   = evidence: 2 calls: main.go:22:22, main.go:25:22
+   = fix: delete the parameter `draft` of `internal/mail.Send` and the code that only another value reaches
+   = legit if: a call that passes something else for `draft` is about to come; then add `//gokage:ignore invariant-argument <reason>`
+
+warning[invariant-argument]: every call of `internal/mail.Preview` passes `nil` for `decorate`
+  --> internal/mail/mail.go:33:6
+   |
+33 | func Preview(c *Client, to string, decorate func(string) string) {
+   |      ^^^^^^^
+   = evidence: 2 calls: main.go:28:15, main.go:29:15
+   = fix: delete the parameter `decorate` of `internal/mail.Preview` and the code that only another value reaches
+   = legit if: a call that passes something else for `decorate` is about to come; then add `//gokage:ignore invariant-argument <reason>`
+
+warning[invariant-argument]: no call of `internal/mail.Trace` passes anything for `tags`
+  --> internal/mail/mail.go:41:6
+   |
+41 | func Trace(c *Client, event string, tags ...string) {
+   |      ^^^^^
+   = evidence: 2 calls: main.go:30:13, main.go:31:13
+   = fix: delete the parameter `tags` of `internal/mail.Trace` and the code that handles it
+   = legit if: a call that passes something else for `tags` is about to come; then add `//gokage:ignore invariant-argument <reason>`
+
+warning[invariant-argument]: every call of `internal/mail.Skip` passes `0` for `lines`
+  --> internal/mail/mail.go:87:6
+   |
+87 | func Skip(c *Client, text string, lines int) {
+   |      ^^^^
+   = evidence: 2 calls: main.go:47:12, main.go:48:12
+   = fix: delete the parameter `lines` of `internal/mail.Skip` and the code that only another value reaches
+   = legit if: a call that passes something else for `lines` is about to come; then add `//gokage:ignore invariant-argument <reason>`
+
+warning[invariant-argument]: every call of `text.Cut` passes `false` for `hard`
+  --> text/text.go:5:6
+   |
+ 5 | func Cut(s string, hard bool) string {
+   |      ^^^
+   = evidence: 2 calls: main.go:20:20, main.go:20:42
+   = fix: delete the parameter `hard` of `text.Cut` and the code that only another value reaches
+   = legit if: a call that passes something else for `hard` is about to come; then add `//gokage:ignore invariant-argument <reason>`
+
+6 findings in 3 files

@@ -1,0 +1,2 @@
++ warning[duplicate-body]: `internal/clip.crease`, `internal/clip.fold` have the same signature and body
++ warning[duplicate-body]: `internal/text.Points`, `tools/lines.Dots` have the same signature and body

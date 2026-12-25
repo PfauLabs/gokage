@@ -1,0 +1,5 @@
+gokage does not follow maps, so entries that go into one count as a use, even if nobody sees them.
+--- internal/server/server.go
+	s.seen[strings.ToLower(r.URL.Path)] = true
++++
+	s.seen = map[string]bool{strings.ToLower(r.URL.Path): true}

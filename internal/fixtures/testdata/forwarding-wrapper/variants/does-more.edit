@@ -1,0 +1,5 @@
+The wrapper does something of its own.
+--- main.go
+func cleanPath(path string) (string, error) { return paths.Clean(path) }
++++
+func cleanPath(path string) (string, error) { return paths.Clean(os.ExpandEnv(path)) }

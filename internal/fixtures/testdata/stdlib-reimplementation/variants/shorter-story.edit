@@ -1,0 +1,6 @@
+A helper without a story of its own can go, however short its code is.
+--- internal/stock/stock.go
+// label is the name that the list shows. Items without a name are not in it,
+// but the shop system sends them at times.
++++
+// label is the name that the list shows.

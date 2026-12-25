@@ -1,0 +1,10 @@
+Somebody pauses the job.
+--- internal/job/job.go
+	j.state = Running
+	log.Print(j.name)
++++
+	j.state = Running
+	if j.name == "" {
+		j.state = Paused
+	}
+	log.Print(j.name)

@@ -1,0 +1,4 @@
+Nobody edits generated code.
+--- gokage.toml
++++
+generated = ["internal/shop/*.go"]

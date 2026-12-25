@@ -1,0 +1,1 @@
+- warning[repeated-logic]: `internal/mail.Index`, `internal/shop.Bill` repeat the same 17 lines

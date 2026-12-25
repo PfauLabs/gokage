@@ -1,0 +1,5 @@
+The library looks at the flag help, and at no other.
+--- cmd/relayctl/main.go
+	root.Flags().Bool("help",
++++
+	root.Flags().Bool("hint",

@@ -1,0 +1,26 @@
+fmt prints a note by its value, the text included, and of the author only the address. JSON shows
+the exported fields of both.
+--- internal/server/note.go
++++
+package server
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type author struct {
+	Name string
+	born int
+}
+
+type note struct {
+	text   string
+	author *author
+}
+
+func init() {
+	n := note{text: "a", author: &author{Name: "b", born: 1900}}
+	fmt.Println(n)
+	fmt.Println(json.Marshal(n))
+}

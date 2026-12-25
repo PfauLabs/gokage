@@ -1,0 +1,8 @@
+A function without a body is written in assembly or bound by the linker.
+--- internal/cart/cart.go
+func Size(c *Cart) int { return len(c.items) }
++++
+func Size(c *Cart) int
+--- internal/cart/empty.s
++++
+// The function is in an object file that the build adds.

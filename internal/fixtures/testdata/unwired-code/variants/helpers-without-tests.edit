@@ -1,0 +1,37 @@
+Code for tests that no test uses is dead like any other. Asked is there for an interface that a
+test wants, and Forgotten for nobody.
+--- internal/cart/fake.go
++++
+package cart
+
+// FakeStock stands in for a warehouse.
+type FakeStock struct{ n int }
+
+// Asked fits the interface in the test.
+func (f FakeStock) Asked() int { return f.n }
+
+// Forgotten fits none.
+func (f FakeStock) Forgotten() int { return f.n + 1 }
+
+// fillForTest is a helper.
+func fillForTest(c *Cart) { c.Add("tea", 1) }
+
+// sortedNames is useful for tests.
+func sortedNames(c *Cart) []string { return nil }
+
+// spare is kept for later.
+//
+//nolint:unused // comes with the next version
+func spare() {}
+--- internal/cart/fake_test.go
++++
+package cart
+
+import "testing"
+
+type asker interface{ Asked() int }
+
+func TestStock(t *testing.T) {
+	var a asker = FakeStock{n: 1}
+	t.Log(a.Asked())
+}

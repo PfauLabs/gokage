@@ -1,0 +1,17 @@
+Without the request there is nothing to lose.
+--- internal/store/store.go
+	resp, err := http.Post("https://example.com/"+name, "text/plain", strings.NewReader(text))
+	if err != nil {
+		return fmt.Errorf("save %s: %w", name, err)
+	}
+	return resp.Body.Close()
++++
+	fmt.Println(name, text)
+	return nil
+--- internal/store/store.go
+	"io/fs"
+	"net/http"
+	"os"
++++
+	"io/fs"
+	"os"

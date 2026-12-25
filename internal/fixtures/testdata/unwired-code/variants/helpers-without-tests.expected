@@ -1,0 +1,4 @@
++ error[unwired-code]: `internal/cart.FakeStock.Forgotten` is never used
++ error[unwired-code]: `internal/cart.fillForTest` is never used
++ error[unwired-code]: `internal/cart.sortedNames` is never used
++ warning[assertless-test]: `TestStock` checks nothing: only a panic can make it fail

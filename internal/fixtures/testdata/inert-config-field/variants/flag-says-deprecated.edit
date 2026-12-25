@@ -1,0 +1,5 @@
+Without the word in its description the flag promises something.
+--- cmd/relayctl/main.go
+"sign it (deprecated)")
++++
+"sign it")

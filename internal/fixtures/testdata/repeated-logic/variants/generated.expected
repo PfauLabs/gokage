@@ -1,0 +1,11 @@
+- warning[repeated-logic]: `internal/mail.Index`, `internal/shop.Bill` repeat the same 17 lines
+- warning[repeated-logic]: `internal/shop.Blue`, `internal/shop.Green`, `internal/shop.Red` differ in 1 place only
+- warning[repeated-logic]: `internal/shop.Letter.Check`, `internal/shop.Parcel.Check` differ in 1 place only
+- warning[repeated-logic]: `internal/shop.Mop`, `internal/shop.Sweep` repeat the same 13 lines
+- warning[repeated-logic]: `internal/shop.Shorten`, `internal/shop.Title` differ in 1 place only
+- warning[repeated-logic]: `internal/shop.Store.Cancel`, `internal/shop.Store.Ship` repeat the same 13 lines
+- warning[repeated-logic]: `internal/shop.Store.Compare` has the same 17 lines 2 times
+- warning[repeated-logic]: `internal/shop.Store.Invoices`, `internal/shop.Store.Orders` differ in 1 place only
+- warning[write-only-field]: field `internal/shop.Letter.Stamps` is never used
+- warning[write-only-field]: field `internal/shop.Parcel.Weight` is never used
+- warning[write-only-field]: field `internal/shop.Store.Skipped` is set but never read

@@ -1,0 +1,5 @@
+The relay only reads the badge, which may belong to somebody else.
+--- internal/profile/profile.go
+	return yaml.Marshal(b)
++++
+	return []byte(b.Text), nil

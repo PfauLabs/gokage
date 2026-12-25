@@ -1,0 +1,14 @@
+Entries that go into a local map say nothing about the field before them.
+--- internal/server/server.go
+	s := &Server{
++++
+	local := map[string]bool{}
+	var spare Server
+	spare.hits = 1
+	local[name] = true
+	log.Print(len(local))
+	s := &Server{
+--- internal/server/server.go
+Code: s.hits + len(all)}
++++
+Code: len(all)}

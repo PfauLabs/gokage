@@ -1,0 +1,5 @@
+A difference is there for all numbers.
+--- internal/shop/shop.go
+	if have == strconv.Itoa(all/rooms) {
++++
+	if have == strconv.Itoa(all-rooms) {

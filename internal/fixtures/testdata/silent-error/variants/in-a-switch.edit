@@ -1,0 +1,23 @@
+Cases hold statements like blocks do.
+--- internal/store/store.go
+	s.count = len(entries)
+	return nil
+}
++++
+	s.count = len(entries)
+	switch s.dir {
+	case "":
+		if err := json.Unmarshal([]byte(s.dir), &s.count); err != nil {
+			return nil
+		}
+	}
+	ready := make(chan int, 1)
+	ready <- 1
+	select {
+	case <-ready:
+		if err := json.Unmarshal([]byte(s.dir), &s.size); err != nil {
+			return nil
+		}
+	}
+	return nil
+}

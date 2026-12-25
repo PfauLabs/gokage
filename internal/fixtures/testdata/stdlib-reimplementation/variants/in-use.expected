@@ -1,0 +1,7 @@
+- error[unwired-code]: `internal/stock.known` is never used
+- error[unwired-code]: `internal/stock.longest` is never used
++ warning[stdlib-reimplementation]: `internal/shop.Goods` does what `slices.Sorted(maps.Keys(prices))` does
++ warning[stdlib-reimplementation]: `internal/shop.Prices` fills `keys` by hand with what `slices.Sorted(maps.Keys(prices))` gives
++ warning[stdlib-reimplementation]: `internal/stock.known` does what `slices.Contains(list, n)` does
++ warning[stdlib-reimplementation]: `internal/stock.longest` fills `names` by hand with what `slices.Sorted(maps.Keys(counts))` gives
++ warning[stdlib-reimplementation]: `internal/stock.sortedNames` does what `slices.Sorted(maps.Keys(items))` does

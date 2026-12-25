@@ -1,0 +1,7 @@
+Its twin is written for another system.
+--- internal/shop/files.go
+// Package shop reads
++++
+//go:build !plan9
+
+// Package shop reads

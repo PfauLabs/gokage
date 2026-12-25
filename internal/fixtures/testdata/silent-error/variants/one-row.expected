@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/store.oldest` reports success when `(*database/sql.Row).Scan` fails

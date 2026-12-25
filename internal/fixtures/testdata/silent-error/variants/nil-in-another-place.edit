@@ -1,0 +1,32 @@
+The nil that split gives is the second result, and the code uses the first. halves is the other
+way round.
+--- internal/index/split.go
++++
+package index
+
+import "errors"
+
+func split(ok bool) (*entry, *entry, error) {
+	if !ok {
+		return &entry{}, nil, errors.New("no")
+	}
+	return &entry{"a"}, &entry{"b"}, nil
+}
+
+func halves(ok bool) (*entry, *entry, error) {
+	if !ok {
+		return nil, &entry{}, errors.New("no")
+	}
+	return &entry{"a"}, &entry{"b"}, nil
+}
+
+func parts() (int, error) {
+	a, _, _ := split(true)
+	b, _, _ := halves(true)
+	return len(a.Word) + len(b.Word), nil
+}
+
+func init() {
+	n, err := parts()
+	println(n, err == nil)
+}

@@ -1,0 +1,29 @@
+error[unwired-code]: `internal/seq.Filter` is never used
+  --> internal/seq/seq.go:28:6
+   |
+28 | func Filter[T any](items []T, keep func(T) bool) []T {
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/seq.Filter`; or call it from production code
+   = legit if: `internal/seq.Filter` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/seq.Stack.Pop` is never used
+  --> internal/seq/seq.go:48:20
+   |
+48 | func (s *Stack[T]) Pop() T {
+   |                    ^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/seq.Stack.Pop`; or call it from production code
+   = legit if: `internal/seq.Stack.Pop` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.word.Shout` is never used
+  --> main.go:17:15
+   |
+17 | func (w word) Shout() string { return strings.ToUpper(string(w)) }
+   |               ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `main.word.Shout`; or call it from production code
+   = legit if: `main.word.Shout` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+3 findings in 2 files
+gokage: `gokage fix` can fix all of them by itself

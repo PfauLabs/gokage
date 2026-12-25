@@ -1,0 +1,7 @@
+The helper has a body for the call graph and only logs.
+--- internal/lines/lines_test.go
+	if len(got) != len("b") {
+		t.Error(got)
+	}
++++
+	t.Log(got)

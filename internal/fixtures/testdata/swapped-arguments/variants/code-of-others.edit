@@ -1,0 +1,7 @@
+Changes belong into the project that the code comes from.
+--- internal/frame/frame.go
+// Package frame knows
++++
+// This file is copied from https://example.org/frame.
+
+// Package frame knows

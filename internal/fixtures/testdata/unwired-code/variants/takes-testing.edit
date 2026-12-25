@@ -1,0 +1,16 @@
+A function that wants a *testing.T is a helper for tests.
+--- internal/cart/cart.go
+	"strings"
+)
++++
+	"strings"
+	"testing"
+)
+--- internal/cart/cart.go
+func Size(c *Cart) int {
++++
+func Size(_ *testing.T, c *Cart) int {
+--- internal/cart/cart_test.go
+	if Size(c) != 0 {
++++
+	if Size(t, c) != 0 {

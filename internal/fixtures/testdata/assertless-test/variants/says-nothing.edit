@@ -1,0 +1,13 @@
+Neither the name, nor a comment, nor a text says that running is enough.
+--- internal/lines/lines_test.go
+func TestEmptyDoesNotPanic(
++++
+func TestEmpty(
+--- internal/lines/lines_test.go
+ // must not crash
++++
+
+--- internal/lines/lines_test.go
+	t.Run("without panic",
++++
+	t.Run("again",

@@ -1,0 +1,1 @@
+- warning[stdlib-reimplementation]: `internal/stock.contains` does what `slices.Contains(list, name)` does

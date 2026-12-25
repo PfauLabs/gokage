@@ -1,0 +1,14 @@
+Code for two types cannot be one function without type parameters.
+--- internal/shop/files.go
+	var w strings.Builder
+	w.WriteString("\x1b[34m")
++++
+	var w bytes.Buffer
+	w.WriteString("\x1b[34m")
+--- internal/shop/files.go
+import (
+	"fmt"
++++
+import (
+	"bytes"
+	"fmt"

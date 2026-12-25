@@ -1,0 +1,5 @@
+The helpers differ in a number, so the functions differ in one place.
+--- internal/stats/stats.go
+	if n := len(text); n > 2 && text[n-2:] == ".0" {
++++
+	if n := len(text); n > 3 && text[n-2:] == ".0" {

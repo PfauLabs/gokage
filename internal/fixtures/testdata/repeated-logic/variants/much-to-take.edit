@@ -1,0 +1,35 @@
+A function that takes and returns seven variables is no help.
+--- internal/shop/orders.go
+func (s *Store) Ship(order string, count int) error {
+	name := filepath.Join(s.Dir, order+".txt")
++++
+func (s *Store) Ship(order string, count int) error {
+	least, prefix, ending, sort := 3, "y", ".txt", "order"
+	name := filepath.Join(s.Dir, order+ending)
+--- internal/shop/orders.go
+	if len(fields) < 2 || fields[0] != order {
++++
+	if len(fields) < least || fields[0] != order+sort {
+--- internal/shop/orders.go
+TrimPrefix(fields[1], "x")
++++
+TrimPrefix(fields[1], prefix)
+--- internal/shop/orders.go
+	if count == 0 {
+		return nil
+	}
+	path := filepath.Join(s.Dir, order+".txt")
++++
+	if count == 0 {
+		return nil
+	}
+	least, prefix, ending, sort := 2, "x", ".txt", "order"
+	path := filepath.Join(s.Dir, order+ending)
+--- internal/shop/orders.go
+	if len(parts) < 2 || parts[0] != order {
++++
+	if len(parts) < least || parts[0] != order+sort {
+--- internal/shop/orders.go
+TrimPrefix(parts[1], "x")
++++
+TrimPrefix(parts[1], prefix)

@@ -1,0 +1,22 @@
+A pool gives back what it gets, and looks at nothing in it.
+--- internal/server/server.go
+// Label prints the view.
++++
+var pool sync.Pool
+
+// Free keeps the server for later.
+func (s *Server) Free() {
+	pool.Put(&view{Color: "blue"})
+	log.Print(pool.Get() != nil)
+}
+
+// Label prints the view.
+--- internal/server/server.go
+func (s *Server) Label() string { return fmt.Sprint(s.view) }
++++
+func (s *Server) Label() string { return fmt.Sprint(s.name) }
+--- main.go
+	log.Fatal(http
++++
+	s.Free()
+	log.Fatal(http

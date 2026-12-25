@@ -1,0 +1,10 @@
+Width and height change places when a picture turns. Width and depth do not.
+--- internal/frame/frame.go
+	p.resize(p.Height, p.Width)
++++
+	width, depth := p.Width, 1
+	p.resize(depth, width)
+--- internal/frame/frame.go
+resize(width, height int) { p.Width, p.Height = width, height }
++++
+resize(width, depth int) { p.Width, p.Height = width, depth }

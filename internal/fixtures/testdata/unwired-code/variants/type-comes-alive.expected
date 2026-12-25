@@ -1,0 +1,2 @@
+- error[unwired-code]: `internal/cart.Coupon` is never used
++ error[unwired-code]: `internal/cart.Coupon.Valid` is never used

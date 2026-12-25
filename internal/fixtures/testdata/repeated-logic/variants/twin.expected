@@ -1,0 +1,1 @@
+- warning[repeated-logic]: `internal/shop.Shorten`, `internal/shop.Title` differ in 1 place only

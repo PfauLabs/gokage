@@ -1,0 +1,51 @@
+Three packages have the same two lines, and copies in two of them can each serve one other. The exported one
+is the better home, and the pair with it is the finding.
+--- internal/ant/ant.go
++++
+// Package ant is a home that would have to export its copy.
+package ant
+
+import "strings"
+
+func low(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "+", "-")
+	return strings.Trim(s, "+")
+}
+
+func lower(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "+", "-")
+	return strings.Trim(s, "+")
+}
+
+func init() { println(low("a"), lower("b")) }
+--- internal/cat/cat.go
++++
+// Package cat has an exported copy.
+package cat
+
+import "strings"
+
+// Low is for others.
+func Low(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "+", "-")
+	return strings.Trim(s, "+")
+}
+
+func init() { println(Low("c")) }
+--- internal/dog/dog.go
++++
+// Package dog imports cat.
+package dog
+
+import (
+	"strings"
+
+	"example.com/export/internal/cat"
+)
+
+func low(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "+", "-")
+	return strings.Trim(s, "+")
+}
+
+func init() { println(low("d"), cat.Low("d")) }

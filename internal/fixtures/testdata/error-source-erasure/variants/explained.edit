@@ -1,0 +1,6 @@
+A comment says that the cause is hidden on purpose.
+--- internal/notes/notes.go
+		return "", fmt.Errorf("show %s: %v", name, err)
++++
+		// Callers must not see the store.
+		return "", fmt.Errorf("show %s: %v", name, err)

@@ -1,0 +1,130 @@
+warning[repeated-logic]: `internal/mail.Size`, `internal/stats.Size` have the same code, and so do the helpers they call
+  --> internal/mail/mail.go:7:6
+   |
+ 7 | func Size(n int64) string {
+   |      ^^^^
+   = evidence: here: `internal/mail.Size`
+   = evidence: internal/stats/stats.go:7:6: `internal/stats.Size`
+   = fix: move one copy into a package that all of them can import, such as one below `example.com/shop/internal`, and call it from each place; do the same with the copies of `internal/mail.trim`
+   = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[duplicate-body]: `internal/mail.trim`, `internal/stats.trim` have the same signature and body
+  --> internal/mail/mail.go:21:6
+   |
+21 | func trim(value float64) string {
+   |      ^^^^
+   = evidence: here: `internal/mail.trim`
+   = evidence: internal/stats/stats.go:21:6: `internal/stats.trim`
+   = fix: use the standard library if it has such a function; else move one copy into a package that all of them can import, such as one below `example.com/shop/internal`, and call it from each place
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+warning[repeated-logic]: `internal/mail.Index`, `internal/shop.Bill` repeat the same 17 lines
+  --> internal/mail/table.go:11:2
+   |
+11 |     widths := make([]int, 8)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: here: lines 11 to 27 of `internal/mail.Index`
+   = evidence: internal/shop/table.go:11:2: lines 11 to 27 of `internal/shop.Bill`
+   = fix: move the lines into a function in a package that all of them can import, such as one below `example.com/shop/internal`, that takes `rows`, `w` and returns `widths`, and call it from each place; do the same with the copies of `internal/mail.writeCells`
+   = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[write-only-field]: field `internal/shop.Letter.Stamps` is never used
+  --> internal/shop/check.go:11:2
+   |
+11 |     Stamps  int
+   |     ^^^^^^
+   = evidence: no code sets or reads it, tests included
+   = fix: delete `internal/shop.Letter.Stamps`; or set and read it where it was meant to matter
+   = legit if: `internal/shop.Letter.Stamps` has to be there for the size or layout of the struct, or something uses it by reflection; then add `//gokage:ignore write-only-field <reason>`
+
+warning[write-only-field]: field `internal/shop.Parcel.Weight` is never used
+  --> internal/shop/check.go:17:2
+   |
+17 |     Weight  int
+   |     ^^^^^^
+   = evidence: no code sets or reads it, tests included
+   = fix: delete `internal/shop.Parcel.Weight`; or set and read it where it was meant to matter
+   = legit if: `internal/shop.Parcel.Weight` has to be there for the size or layout of the struct, or something uses it by reflection; then add `//gokage:ignore write-only-field <reason>`
+
+warning[repeated-logic]: `internal/shop.Letter.Check`, `internal/shop.Parcel.Check` differ in 1 place only
+  --> internal/shop/check.go:21:18
+   |
+21 | func (l *Letter) Check(country string) error {
+   |                  ^^^^^
+   = evidence: here: `internal/shop.Letter.Check`
+   = evidence: internal/shop/check.go:34:18: `internal/shop.Parcel.Check` has `internal/shop.Parcel.Address` for `internal/shop.Letter.Address`
+   = fix: write the code once, in a function that takes what differs (here `internal/shop.Letter.Address`), and call it from each of them
+   = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[write-only-field]: field `internal/shop.Store.Skipped` is set but never read
+  --> internal/shop/files.go:14:2
+   |
+14 |     Skipped int
+   |     ^^^^^^^
+   = evidence: set at internal/shop/files.go:27:6, internal/shop/files.go:51:6
+   = evidence: no code reads it, tests included
+   = fix: delete `internal/shop.Store.Skipped` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `internal/shop.Store.Skipped` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[repeated-logic]: `internal/shop.Store.Invoices`, `internal/shop.Store.Orders` differ in 1 place only
+  --> internal/shop/files.go:42:17
+   |
+42 | func (s *Store) Invoices() ([]string, error) {
+   |                 ^^^^^^^^
+   = evidence: here: `internal/shop.Store.Invoices`
+   = evidence: internal/shop/files.go:18:17: `internal/shop.Store.Orders` has `"orders.txt"` for `"invoices.txt"`
+   = fix: write the code once, in a function that takes what differs (here `"invoices.txt"`), and call it from each of them
+   = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/shop.Blue`, `internal/shop.Green`, `internal/shop.Red` differ in 1 place only
+  --> internal/shop/files.go:90:6
+   |
+90 | func Blue(text string) string {
+   |      ^^^^
+   = evidence: here: `internal/shop.Blue`
+   = evidence: internal/shop/files.go:78:6: `internal/shop.Green` has `"\x1b[32m"` for `"\x1b[34m"`
+   = evidence: internal/shop/files.go:66:6: `internal/shop.Red` has `"\x1b[31m"` for `"\x1b[34m"`
+   = fix: write the code once, in a function that takes what differs (here `"\x1b[34m"`), and call it from each of them
+   = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/shop.Shorten`, `internal/shop.Title` differ in 1 place only
+   --> internal/shop/files.go:102:6
+    |
+102 | func Shorten(text string, limit int) string {
+    |      ^^^^^^^
+    = evidence: here: `internal/shop.Shorten`
+    = evidence: internal/shop/files.go:118:6: `internal/shop.Title` has `40` for `limit`
+    = fix: let `internal/shop.Title` call `internal/shop.Shorten`, which has a parameter for what differs
+    = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/shop.Store.Cancel`, `internal/shop.Store.Ship` repeat the same 13 lines
+  --> internal/shop/orders.go:39:2
+   |
+39 |     path := filepath.Join(s.Dir, order+".txt")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: here: lines 39 to 51 of `internal/shop.Store.Cancel`
+   = evidence: internal/shop/orders.go:14:2: lines 14 to 26 of `internal/shop.Store.Ship`
+   = fix: move the lines into a function that takes `s`, `order` and returns `path`, `left`, and call it from each place; its result has to say when the caller returns
+   = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/shop.Store.Compare` has the same 17 lines 2 times
+  --> internal/shop/orders.go:59:2
+   |
+59 |     for _, name := range orders {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: here: lines 59 to 75 of `internal/shop.Store.Compare`
+   = evidence: internal/shop/orders.go:78:2: lines 78 to 94 of `internal/shop.Store.Compare`
+   = fix: move the lines into a function that takes `orders`, `s`, `longest` and returns `longest`, and call it from each place
+   = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/shop.Mop`, `internal/shop.Sweep` repeat the same 13 lines
+  --> internal/shop/small.go:54:2
+   |
+54 |     dust := 0
+   |     ^^^^^^^^^
+   = evidence: here: lines 54 to 66 of `internal/shop.Mop`
+   = evidence: internal/shop/small.go:35:2: lines 35 to 47 of `internal/shop.Sweep`
+   = fix: move the lines into a function that takes `rooms` and returns `dust`, and call it from each place
+   = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+13 findings in 6 files

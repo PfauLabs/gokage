@@ -1,0 +1,5 @@
+t.Log does not end the test.
+--- internal/lines/lines_test.go
+compare(Count("a"), 1, t.Fatal)
++++
+compare(Count("a"), 1, t.Log)

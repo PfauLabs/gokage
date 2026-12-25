@@ -1,0 +1,21 @@
+warning[stdlib-reimplementation]: `text.Has` does what `slices.Contains(words, word)` does
+  --> text.go:5:6
+   |
+ 5 | func Has(words []string, word string) bool {
+   |      ^^^
+   = evidence: the code is written for Go 1.22, and `slices.Contains` exists since Go 1.21
+   = fix: write `return slices.Contains(words, word)` as its body
+   = legit if: the body has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `text.find` does what `slices.Index(words, word)` does
+  --> text.go:19:6
+   |
+19 | func find(words []string, word string) int {
+   |      ^^^^
+   = evidence: the code is written for Go 1.22, and `slices.Index` exists since Go 1.21
+   = fix: delete `text.find` and use `slices.Index(words, word)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+note: no code of this project uses 2 exported symbols of `example.com/text`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+
+2 findings in 1 file

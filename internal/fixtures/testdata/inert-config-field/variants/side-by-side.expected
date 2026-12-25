@@ -1,0 +1,2 @@
++ warning[inert-config-field]: configuration field `internal/stats.Metrics.Listen` is filled in but never read
++ warning[inert-config-field]: configuration field `internal/stats.Metrics.On` is filled in but never read

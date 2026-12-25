@@ -1,0 +1,17 @@
+Two siblings in the file have the parameter, so Send has it to be like them.
+--- internal/mail/mail.go
+// Preview has a hook that nobody sets.
++++
+// Queue queues.
+func Queue(c *Client, to string, draft bool) { fmt.Fprintln(c.Out, to, draft) }
+
+// Store stores.
+func Store(c *Client, to string, draft bool) { fmt.Fprintln(c.Out, to, draft) }
+
+// Preview has a hook that nobody sets.
+--- main.go
+	c := &mail.Client{Out: os.Stdout}
++++
+	c := &mail.Client{Out: os.Stdout}
+	mail.Queue(c, "me", len(os.Args) > 1)
+	mail.Store(c, "me", len(os.Args) > 1)

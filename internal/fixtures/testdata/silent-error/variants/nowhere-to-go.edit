@@ -1,0 +1,23 @@
+Without an error among its results, Words has nobody to tell.
+--- internal/index/index.go
+func Words(text string) (int, error) {
++++
+func Words(text string) (int, bool) {
+--- internal/index/index.go
+		return n, nil
+	}
++++
+		return n, true
+	}
+--- internal/index/index.go
+len(limit.Word), err
++++
+len(limit.Word), err == nil
+--- main.go
+	words, err := index.Words("a b")
+	fmt.Println(count, words)
+	return err
++++
+	words, ok := index.Words("a b")
+	fmt.Println(count, words, ok)
+	return nil

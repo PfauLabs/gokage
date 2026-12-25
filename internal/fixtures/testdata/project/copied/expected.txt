@@ -1,0 +1,74 @@
+warning[silent-error]: `internal/about.Run` drops the error of `os.Rename`
+  --> internal/about/about.go:8:2
+   |
+ 8 |     _ = os.Rename("a", "b")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Rename("a", "b")` assigns the error to `_`
+   = fix: in `internal/about.Run`, return or handle the error of `os.Rename`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+error[unwired-code]: `internal/about.unused` is never used
+  --> internal/about/about.go:12:6
+   |
+12 | func unused() {}
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/about.unused`; or call it from production code
+   = legit if: `internal/about.unused` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+warning[silent-error]: `internal/deep.Run` drops the error of `os.Rename`
+  --> internal/deep/deep.go:9:2
+   |
+ 9 |     _ = os.Rename("a", "b")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Rename("a", "b")` assigns the error to `_`
+   = fix: in `internal/deep.Run`, return or handle the error of `os.Rename`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+error[unwired-code]: `internal/deep.unused` is never used
+  --> internal/deep/deep.go:13:6
+   |
+13 | func unused() {}
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/deep.unused`; or call it from production code
+   = legit if: `internal/deep.unused` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+warning[silent-error]: `internal/snapshot.Run` drops the error of `os.Rename`
+  --> internal/snapshot/snapshot.go:10:2
+   |
+10 |     _ = os.Rename("a", "b")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Rename("a", "b")` assigns the error to `_`
+   = fix: in `internal/snapshot.Run`, return or handle the error of `os.Rename`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+error[unwired-code]: `internal/snapshot.unused` is never used
+  --> internal/snapshot/snapshot.go:14:6
+   |
+14 | func unused() {}
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/snapshot.unused`; or call it from production code
+   = legit if: `internal/snapshot.unused` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/term.ours` is never used
+  --> internal/term/own.go:4:6
+   |
+ 4 | func ours() {}
+   |      ^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/term.ours`; or call it from production code
+   = legit if: `internal/term.ours` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.unused` is never used
+  --> main.go:22:6
+   |
+22 | func unused() {}
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `main.unused`; or call it from production code
+   = legit if: `main.unused` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+8 findings in 5 files
+gokage: `gokage fix` can fix 5 of them by itself

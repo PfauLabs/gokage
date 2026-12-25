@@ -1,0 +1,12 @@
+warning[log-and-return]: `internal/notes.Read` logs the error of `os.ReadFile` and returns it, and `main.main` logs it again
+  --> internal/notes/notes.go:14:2
+   |
+14 |     if err != nil {
+   |     ^^^^^^^^^^^^^
+   = evidence: `log/slog.Error` at internal/notes/notes.go:15:13 logs it first
+   = evidence: `log/slog.Warn` at internal/notes/notes.go:19:12 logs it first
+   = evidence: `log.Fatalf` at main.go:13:13 logs what `internal/notes.Read` returned
+   = fix: in `internal/notes.Read`, return the error with what the log line says, using `fmt.Errorf` and `%w`, and leave the logging to `main.main`
+   = legit if: the two logs have different readers; then add `//gokage:ignore log-and-return <reason>`
+
+1 finding in 1 file

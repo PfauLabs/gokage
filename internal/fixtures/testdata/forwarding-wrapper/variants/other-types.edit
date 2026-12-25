@@ -1,0 +1,13 @@
+The wrapper keeps the error away from its callers, so to speak.
+--- main.go
+func cleanPath(path string) (string, error) { return paths.Clean(path) }
++++
+func cleanPath(path string) (any, error) { return paths.Clean(path) }
+--- main.go
+	s := store.Open(dir)
++++
+	s := store.Open(dir.(string))
+--- main.go
+	log.Print(s.Get("a"), s.Size(), store.IsHidden(dir), trim(dir), isAbsolute(dir), store.Kind(dir), readAll(dir))
++++
+	log.Print(s.Get("a"), s.Size(), store.IsHidden(os.Args[1]), trim(os.Args[1]), isAbsolute(os.Args[1]), store.Kind(os.Args[1]), readAll(os.Args[1]))

@@ -1,0 +1,49 @@
+The test needs a drawer that fits opener, and the assertion needs one that fits closer. Nobody
+calls open or shut on a drawer. A foreign interface works the same way: Len is for
+sort.Interface. slam belongs to none of them.
+--- internal/cart/drawer.go
++++
+package cart
+
+import "sort"
+
+type opener interface{ open() int }
+
+type closer interface{ shut() int }
+
+type drawer struct{ n int }
+
+func (d drawer) open() int { return d.n }
+func (d drawer) shut() int { return -d.n }
+func (d drawer) slam() int { return 0 }
+
+var _ closer = drawer{}
+
+type labels []string
+
+func (l labels) Len() int           { return len(l) }
+func (l labels) Less(i, j int) bool { return l[i] < l[j] }
+func (l labels) Swap(i, j int)      { l[i], l[j] = l[j], l[i] }
+func (l labels) Last() string       { return l[len(l)-1] }
+
+var _ sort.Interface = labels(nil)
+
+func pull(o opener) int {
+	if o == nil {
+		return 0
+	}
+	return 1
+}
+
+func init() { println(pull(nil), drawer{1}.n, labels{"a"}[0]) }
+--- internal/cart/drawer_test.go
++++
+package cart
+
+import "testing"
+
+func TestPull(t *testing.T) {
+	if pull(drawer{}) != 1 {
+		t.Fail()
+	}
+}

@@ -1,0 +1,3 @@
++ warning[assertless-test]: `TestByName` checks nothing: only a panic can make it fail
++ warning[assertless-test]: `TestHelper` checks nothing: only a panic can make it fail
++ warning[assertless-test]: `TestWithHelper` checks nothing: only a panic can make it fail

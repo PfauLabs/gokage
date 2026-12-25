@@ -1,0 +1,9 @@
+Four calls further up nobody knows as much about the failure as the first line does.
+--- main.go
+func run() error {
++++
+func run() error { return walk() }
+
+func walk() error { return step() }
+
+func step() error {

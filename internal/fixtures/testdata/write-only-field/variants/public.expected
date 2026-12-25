@@ -1,0 +1,2 @@
+- warning[write-only-field]: field `stats.Options.Trim` is set but never read
+- warning[write-only-field]: field `stats.Result.Words` is set but never read

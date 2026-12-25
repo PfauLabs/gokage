@@ -1,0 +1,25 @@
+`v.(token)` compiles only while token has every method of the interface that v has: kind, but not
+extra.
+--- internal/cart/token.go
++++
+package cart
+
+type part interface{ kind() int }
+
+type token struct{ n int }
+
+func (t token) kind() int  { return t.n }
+func (t token) extra() int { return t.n + 1 }
+
+type space struct{}
+
+func (space) kind() int { return 0 }
+
+func value(p part) int {
+	if t, ok := p.(token); ok {
+		return t.n
+	}
+	return 0
+}
+
+func init() { println(value(space{}), value(token{n: 1})) }

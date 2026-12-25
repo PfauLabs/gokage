@@ -1,0 +1,5 @@
+Printing the value shows every field.
+--- main.go
+	fmt.Println(c.Addr(), stats.Fetch())
++++
+	fmt.Println(c.Addr(), stats.Fetch(), c.Limits)

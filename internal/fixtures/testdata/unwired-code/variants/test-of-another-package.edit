@@ -1,0 +1,16 @@
+The test of another package needs Size, and cannot see what is in a _test.go file here.
+--- main_test.go
++++
+package main
+
+import (
+	"testing"
+
+	"example.com/shop/internal/cart"
+)
+
+func TestEmpty(t *testing.T) {
+	if cart.Size(cart.New()) != 0 {
+		t.Fail()
+	}
+}

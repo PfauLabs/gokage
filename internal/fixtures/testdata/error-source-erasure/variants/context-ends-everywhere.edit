@@ -1,0 +1,36 @@
+A context that ends means the same at every place, also when it arrives from another one.
+--- internal/notes/wait.go
++++
+package notes
+
+import (
+	"context"
+	"fmt"
+)
+
+func ready(ctx context.Context) error { return ctx.Err() }
+
+// Wait asks twice.
+func Wait(ctx context.Context) error {
+	if err := ready(ctx); err != nil {
+		return err
+	}
+	if err := ready(ctx); err != nil {
+		return fmt.Errorf("again: %v", err)
+	}
+	return nil
+}
+--- main.go
+	if err := notes.Rename(
++++
+	if errors.Is(notes.Wait(context.Background()), context.Canceled) {
+		os.Exit(2)
+	}
+	if err := notes.Rename(
+--- main.go
+	"errors"
+	"fmt"
++++
+	"context"
+	"errors"
+	"fmt"

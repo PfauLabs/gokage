@@ -1,0 +1,16 @@
+A function that never returns an error has a rule of its own: no failure is one.
+--- internal/index/index.go
+	if text == "" {
+		return nil, errors.New("no text")
+	}
+	var out
++++
+	if text == "" {
+		return nil, nil
+	}
+	var out
+--- internal/index/index.go
+	"encoding/json"
+	"errors"
++++
+	"encoding/json"

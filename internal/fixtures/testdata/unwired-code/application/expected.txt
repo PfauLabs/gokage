@@ -1,0 +1,40 @@
+warning[write-only-field]: field `address.Address.User` is set but never read
+  --> address/address.go:7:22
+   |
+ 7 | type Address struct{ User, Host string }
+   |                      ^^^^
+   = evidence: set at address/address.go:12:17
+   = evidence: no code reads it, tests included
+   = fix: delete `address.Address.User` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `address.Address.User` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[write-only-field]: field `address.Address.Host` is set but never read
+  --> address/address.go:7:28
+   |
+ 7 | type Address struct{ User, Host string }
+   |                            ^^^^
+   = evidence: set at address/address.go:12:23
+   = evidence: no code reads it, tests included
+   = fix: delete `address.Address.Host` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `address.Address.Host` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+error[unwired-code]: `address.Valid` is never used
+  --> address/address.go:18:6
+   |
+18 | func Valid(s string) bool {
+   |      ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `address.Valid`; or call it from production code
+   = legit if: `address.Valid` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `address.trim` is never used
+  --> address/address.go:24:6
+   |
+24 | func trim(s string) string { return strings.Trim(s, "<>") }
+   |      ^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `address.trim`; or call it from production code
+   = legit if: `address.trim` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+4 findings in 1 file
+gokage: `gokage fix` can fix 2 of them by itself

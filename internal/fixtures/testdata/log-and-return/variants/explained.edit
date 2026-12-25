@@ -1,0 +1,11 @@
+A comment says who reads the first line.
+--- internal/notes/notes.go
+		slog.Error("read", "name", name, "err", err)
++++
+		// The audit log needs the name.
+		slog.Error("read", "name", name, "err", err)
+--- internal/notes/notes.go
+		slog.Warn("parse", "err", err)
++++
+		// The audit log needs this too.
+		slog.Warn("parse", "err", err)

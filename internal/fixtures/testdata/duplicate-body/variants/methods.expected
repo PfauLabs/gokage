@@ -1,0 +1,4 @@
++ warning[duplicate-body]: `internal/text.Name.Check`, `internal/text.Title.Check` have the same signature and body
++ warning[duplicate-body]: `internal/text.Name.Plain`, `internal/text.Title.Plain` have the same signature and body
++ warning[write-only-field]: field `internal/text.Name.Text` is never used
++ warning[write-only-field]: field `internal/text.Title.Text` is never used

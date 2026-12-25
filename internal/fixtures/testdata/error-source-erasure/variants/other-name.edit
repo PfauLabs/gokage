@@ -1,0 +1,20 @@
+os.ErrNotExist and fs.ErrNotExist are one error with two names. Nobody asks Lock any more.
+--- main.go
+	if errors.Is(err, fs.ErrNotExist) {
++++
+	if errors.Is(err, os.ErrNotExist) {
+--- main.go
+	"io/fs"
++++
+
+--- main.go
+	switch err := notes.Lock("milk").(type) {
+	case *store.BusyError:
+		fmt.Println("held by", err.Holder)
+	case nil:
+		fmt.Println("yours")
+	}
++++
+	if err := notes.Lock("milk"); err != nil {
+		fmt.Println(err)
+	}

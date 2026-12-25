@@ -1,0 +1,17 @@
+A command cannot be imported, whatever it exports.
+--- main.go
+func size(s source) int { return s.Len() }
++++
+func size(s source) int { return s.Len() }
+
+// Clock tells the time.
+type Clock interface{ Now() int }
+
+type quartz struct{}
+
+func (quartz) Now() int { return 12 }
+
+// Show takes a Clock.
+func Show(c Clock) { fmt.Println(c.Now()) }
+
+func init() { Show(quartz{}) }

@@ -1,0 +1,4 @@
++ warning[stdlib-reimplementation]: `internal/shop.Goods` does what `slices.Sorted(maps.Keys(prices))` does
++ warning[stdlib-reimplementation]: `internal/shop.Prices` fills `backwards` by hand with what `slices.Sorted(maps.Keys(extra))` gives
++ warning[stdlib-reimplementation]: `internal/shop.Prices` fills `keys` by hand with what `slices.Sorted(maps.Keys(prices))` gives
++ warning[stdlib-reimplementation]: `internal/stock.sortedNames` does what `slices.Sorted(maps.Keys(items))` does

@@ -1,0 +1,2 @@
+- error[unwired-code]: `internal/cart.Size` is only used by tests (1 test reference)
++ warning[assertless-test]: `TestThree` checks nothing: only a panic can make it fail

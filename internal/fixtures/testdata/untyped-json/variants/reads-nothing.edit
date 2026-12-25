@@ -1,0 +1,10 @@
+What a function does with a map that it reads no key of is not known.
+--- internal/weather/weather.go
+	if answer["owner"] == nil {
+		return "nobody"
+	}
+	fmt.Println("the owner is", answer["owner"])
+	owner, _ := answer["owner"].(string)
+	return owner
++++
+	return fmt.Sprint(answer)

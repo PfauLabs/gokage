@@ -1,0 +1,25 @@
+Across packages less code is enough, when an exported function can serve the others.
+--- internal/text/text.go
+// Width uses them all.
++++
+// Count is for other packages.
+func Count(s string) int {
+	n := len(strings.Fields(s))
+	return n + 1
+}
+
+func init() { println(Count("a")) }
+
+// Width uses them all.
+--- internal/csvout/words.go
++++
+package csvout
+
+import "strings"
+
+func terms(s string) int {
+	n := len(strings.Fields(s))
+	return n + 1
+}
+
+func init() { println(terms("a")) }

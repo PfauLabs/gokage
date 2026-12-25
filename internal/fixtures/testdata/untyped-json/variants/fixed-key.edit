@@ -1,0 +1,9 @@
+A constant is as good as a literal.
+--- internal/weather/weather.go
+	return station[key]
+}
++++
+	const height = "height"
+	println(key)
+	return station[height].(string)
+}

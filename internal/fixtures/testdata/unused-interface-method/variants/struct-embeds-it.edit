@@ -1,0 +1,22 @@
+A struct that embeds the interface gets its Clear from there, and another interface asks the struct for it.
+--- internal/jobs/jobs.go
+	for _, name := range names {
++++
+	var c clearer = &named{q, "jobs"}
+	if err := c.Clear(); err != nil {
+		return err
+	}
+	for _, name := range names {
+--- internal/jobs/jobs.go
+// Run pushes all names and does what comes out.
++++
+type clearer interface{ Clear() error }
+
+type named struct {
+	queue.Queue
+	name string
+}
+
+func (n *named) String() string { return n.name }
+
+// Run pushes all names and does what comes out.

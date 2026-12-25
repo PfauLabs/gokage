@@ -1,0 +1,2 @@
+- warning[invariant-argument]: every call of `text.Cut` passes `false` for `hard`
+- warning[invariant-argument]: no call of `hooks.Run` passes anything for `opts`

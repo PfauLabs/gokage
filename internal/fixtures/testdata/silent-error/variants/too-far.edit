@@ -1,0 +1,11 @@
+Behind four calls or more the write proves little.
+--- internal/store/store.go
+	return s.save(strconv.Itoa(s.count), strings.Join(tags, " ")+owner+text)
+}
++++
+	return s.first(strconv.Itoa(s.count), strings.Join(tags, " ")+owner+text)
+}
+
+func (s *Store) first(name, text string) error  { return s.second(name, text) }
+func (s *Store) second(name, text string) error { return s.third(name, text) }
+func (s *Store) third(name, text string) error  { return s.save(name, text) }

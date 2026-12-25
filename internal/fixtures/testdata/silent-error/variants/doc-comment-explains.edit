@@ -1,0 +1,10 @@
+The comment of the function says what happens on failure.
+--- internal/store/rows.go
+// titles stops at a broken connection and calls the rest of the table missing. A row that does
+// not fit is left out.
++++
+// titles lists what it can read. Rows that do not fit are skipped.
+--- internal/index/index.go
+// Words counts them.
++++
+// Words counts them. It falls back to an empty entry and ignores malformed text.

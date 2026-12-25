@@ -1,0 +1,55 @@
+A question that returns has taken the error out before the search: by its own variable, or by one that
+it wraps. The last function asks for another variable, and its search finds the text.
+--- main.go
+func isBusy(err error) bool { return err.Error() == "note is busy" }
++++
+func isBusy(err error) bool {
+	if errors.Is(err, notes.ErrBusy) {
+		return true
+	}
+	return err.Error() == "note is busy"
+}
+
+func isTorn(err error) bool {
+	if errors.Is(err, notes.ErrTorn) {
+		return true
+	}
+	return strings.Contains(err.Error(), "a page is missing")
+}
+
+func isLost(err error) bool {
+	if errors.Is(err, notes.ErrBusy) {
+		return true
+	}
+	return strings.Contains(err.Error(), "a page is missing")
+}
+
+func init() {
+	if err := notes.Open("milk"); err != nil && isTorn(err) && isLost(err) {
+		fmt.Println("torn")
+	}
+}
+--- main.go
+import (
++++
+import (
+	"errors"
+--- internal/notes/torn.go
++++
+package notes
+
+import (
+	"errors"
+	"fmt"
+)
+
+// ErrTorn says that a note is damaged.
+var ErrTorn = errors.New("torn")
+
+// Open looks at a note.
+func Open(name string) error {
+	if texts[name] == "" {
+		return fmt.Errorf("a page is missing: %w", ErrTorn)
+	}
+	return nil
+}

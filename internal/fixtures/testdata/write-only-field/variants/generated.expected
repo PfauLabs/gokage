@@ -1,0 +1,3 @@
+- warning[write-only-field]: field `internal/server.Server.Mode` is set but never read
+- warning[write-only-field]: field `internal/server.Server.retries` is set but never read
+- warning[write-only-field]: field `internal/server.Server.started` is set but never read

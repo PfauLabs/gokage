@@ -1,0 +1,65 @@
+error[unwired-code]: `audit.Unused` is never used
+  --> audit/audit.go:36:6
+   |
+36 | func Unused() {}
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `audit.Unused`; or call it from production code
+   = legit if: `audit.Unused` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+warning[silent-error]: `cmd/probe.probe` drops the error of `os.Mkdir`
+  --> cmd/probe/main.go:9:2
+   |
+ 9 |     _ = os.Mkdir("probe", 0o700)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Mkdir("probe", 0o700)` assigns the error to `_`
+   = fix: in `cmd/probe.probe`, return or handle the error of `os.Mkdir`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+warning[inert-config-field]: configuration field `main.limits.Burst` is filled in but never read
+  --> main.go:18:2
+   |
+18 |     Burst int `ini:"burst"`
+   |     ^^^^^
+   = evidence: `(*encoding/gob.Decoder).Decode` fills it, and no production code reads it
+   = fix: read `main.limits.Burst` where the setting should take effect, or delete the field and its documentation
+   = legit if: `main.limits.Burst` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
+warning[silent-error]: `main.run` uses the nil that `audit.Count` gives when it fails
+  --> main.go:32:2
+   |
+32 |     m, _ := audit.Count(n.Size)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `m, _ := audit.Count(n.Size)` assigns the error to `_`, and the code goes on to use `m`
+   = fix: in `main.run`, return or handle the error of `audit.Count` before `m` is used
+   = legit if: the call cannot fail here; then add `//gokage:ignore silent-error <reason>`
+
+warning[silent-error]: `main.run` drops the error of `audit.Record`
+  --> main.go:33:2
+   |
+33 |     _ = audit.Record(m.Size)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = audit.Record(m.Size)` assigns the error to `_`
+   = fix: in `main.run`, return or handle the error of `audit.Record`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+warning[silent-error]: `main.run` drops the error of `os.Setenv`
+  --> main.go:34:2
+   |
+34 |     _ = os.Setenv("LEVEL", fmt.Sprint(m.Size))
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = os.Setenv("LEVEL", fmt.Sprint(m.Size))` assigns the error to `_`
+   = fix: in `main.run`, return or handle the error of `os.Setenv`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+error[unwired-code]: `main.unusedExtra` is never used
+  --> pro.go:8:6
+   |
+ 8 | func unusedExtra() string { return "pro" }
+   |      ^^^^^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `main.unusedExtra`; or call it from production code
+   = legit if: `main.unusedExtra` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+7 findings in 4 files
+gokage: `gokage fix` can fix 2 of them by itself

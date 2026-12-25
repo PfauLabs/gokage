@@ -1,0 +1,60 @@
+A method has to be longer. Key is long enough for functions, Check for methods too.
+Plain has few lines, but the two are in one package, where no new package is needed.
+--- internal/text/rules.go
++++
+package text
+
+import (
+	"errors"
+	"strings"
+)
+
+// Name is checked before it is stored.
+type Name struct{ Text string }
+
+// Title is, too.
+type Title struct{ Text string }
+
+func (Name) Key(s string) string  { return strings.ReplaceAll(strings.ToLower(strings.TrimSpace(s)), " ", "-") + "!" }
+func (Title) Key(s string) string { return strings.ReplaceAll(strings.ToLower(strings.TrimSpace(s)), " ", "-") + "!" }
+
+func (Name) Check(s string) error {
+	switch {
+	case strings.TrimSpace(s) == "":
+		return errors.New("empty")
+	case len(s) > 80:
+		return errors.New("too long")
+	case strings.ContainsAny(s, "\r\n\t"):
+		return errors.New("control characters")
+	}
+	return nil
+}
+
+func (Title) Check(s string) error {
+	switch {
+	case strings.TrimSpace(s) == "":
+		return errors.New("empty")
+	case len(s) > 80:
+		return errors.New("too long")
+	case strings.ContainsAny(s, "\r\n\t"):
+		return errors.New("control characters")
+	}
+	return nil
+}
+
+func (Name) Plain(s string) string {
+	s = strings.ReplaceAll(strings.ToLower(strings.TrimSpace(s)), "_", " ")
+	s = strings.ReplaceAll(strings.ReplaceAll(s, "\t", " "), "  ", " ")
+	return strings.ToUpper(s[:1]) + s[1:]
+}
+
+func (Title) Plain(s string) string {
+	s = strings.ReplaceAll(strings.ToLower(strings.TrimSpace(s)), "_", " ")
+	s = strings.ReplaceAll(strings.ReplaceAll(s, "\t", " "), "  ", " ")
+	return strings.ToUpper(s[:1]) + s[1:]
+}
+
+func init() {
+	println(Name{}.Plain("a"), Title{}.Plain("b"))
+	println(Name{}.Key(""), Title{}.Key(""), Name{}.Check("") == nil, Title{}.Check("") == nil)
+}

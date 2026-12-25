@@ -1,0 +1,29 @@
+# Errors of common libraries that callers may drop.
+[errors]
+harmless = [
+    # A wrong flag name fails on the first run.
+    "(*github.com/spf13/cobra.Command).Mark*", "(*github.com/spf13/cobra.Command).RegisterFlagCompletionFunc",
+    "(*github.com/spf13/cobra.Command).Help", "(*github.com/spf13/cobra.Command).Usage",
+    "(*github.com/spf13/pflag.FlagSet).Mark*", "(*github.com/spf13/pflag.FlagSet).Set",
+    "(*github.com/spf13/pflag.FlagSet).Get*",
+    "github.com/spf13/viper.BindPFlag*", "github.com/spf13/viper.BindEnv", "(*github.com/spf13/viper.Viper).Bind*",
+    # Flushing logs to a terminal fails on some systems.
+    "(*go.uber.org/zap.Logger).Sync", "(*go.uber.org/zap.SugaredLogger).Sync",
+    "(github.com/go-kit/log.Logger).Log",
+]
+serious = [
+    "(*github.com/jmoiron/sqlx.*).*Exec*", "(*github.com/jackc/pgx/v5*).Exec", "(github.com/jackc/pgx/v5*).Exec", "(github.com/jackc/pgx/v5.Tx).Commit",
+    "(*gorm.io/gorm.DB).*", "(*go.etcd.io/bbolt.DB).Update", "(*github.com/redis/go-redis/v9*).Set",
+    "(*github.com/klauspost/compress/*.Writer).Close", "(*github.com/klauspost/compress/zstd.Encoder).Close",
+]
+decoders = [
+    "github.com/BurntSushi/toml.Decode*", "github.com/BurntSushi/toml.Unmarshal", "(*github.com/BurntSushi/toml.Decoder).Decode",
+    "github.com/pelletier/go-toml*.Unmarshal", "(*github.com/pelletier/go-toml*.Decoder).Decode",
+    "gopkg.in/yaml.v*.Unmarshal*", "(*gopkg.in/yaml.v*.Decoder).Decode", "go.yaml.in/yaml/v*.Unmarshal*", "(*go.yaml.in/yaml/v*.Decoder).Decode",
+    "github.com/goccy/go-yaml.Unmarshal*", "(*github.com/goccy/go-yaml.Decoder).Decode", "sigs.k8s.io/yaml.Unmarshal*",
+    "google.golang.org/protobuf/proto.Unmarshal", "github.com/golang/protobuf/proto.Unmarshal", "google.golang.org/protobuf/encoding/*.Unmarshal",
+    "github.com/mitchellh/mapstructure.*Decode*", "github.com/go-viper/mapstructure/v2.*Decode*",
+    "github.com/json-iterator/go.Unmarshal", "github.com/goccy/go-json.Unmarshal", "github.com/fxamacker/cbor/v2.Unmarshal",
+]
+rows = ["(*github.com/jmoiron/sqlx.Rows).*Scan", "(github.com/jackc/pgx/v5.Rows).Scan"]
+single = ["(*github.com/jmoiron/sqlx.Row).*Scan", "(github.com/jackc/pgx/v5.Row).Scan"]

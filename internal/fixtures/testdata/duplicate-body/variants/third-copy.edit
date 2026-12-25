@@ -1,0 +1,39 @@
+One more copy, in a command that does not import package text itself, does not hide the other two.
+Nor does it join them.
+--- cmd/export/main.go
+	limit := intFromEnv("EXPORT_LIMIT", 100)
++++
+	fmt.Println(slug("The Export"))
+	limit := intFromEnv("EXPORT_LIMIT", 100)
+--- cmd/export/main.go
+	"strconv"
++++
+	"strconv"
+	"strings"
+--- cmd/export/main.go
+// intFromEnv is in the other command, too.
++++
+func slug(title string) string {
+	title = strings.ToLower(strings.TrimSpace(title))
+	return strings.ReplaceAll(title, " ", "-")
+}
+
+// intFromEnv is in the other command, too.
+--- internal/text/text.go
+func Slug(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	return strings.ReplaceAll(s, " ", "-")
+}
++++
+func Slug(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	return strings.ReplaceAll(s, " ", "-")
+}
+
+// Slug2 is the same again.
+func Slug2(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	return strings.ReplaceAll(s, " ", "-")
+}
+
+func init() { println(Slug2("a")) }

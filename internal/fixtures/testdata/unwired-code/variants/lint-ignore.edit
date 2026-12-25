@@ -1,0 +1,7 @@
+The same in the form of staticcheck.
+--- internal/cart/cart.go
+// Clear has neither.
++++
+// Clear has neither.
+//
+//lint:ignore U1000 comes with the next release

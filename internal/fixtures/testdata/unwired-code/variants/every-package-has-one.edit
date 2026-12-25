@@ -1,0 +1,53 @@
+Five packages declare a function Kind(string) string, and somebody uses one of them. A sixth
+package has another Kind, which is no part of the custom.
+--- internal/kinds/ant/kind.go
++++
+// Package ant is one of several.
+package ant
+
+// Kind names what the package is about.
+func Kind(name string) string { return "ant/" + name }
+--- internal/kinds/bee/kind.go
++++
+// Package bee is one of several.
+package bee
+
+// Kind names what the package is about.
+func Kind(name string) string { return "bee/" + name }
+--- internal/kinds/cat/kind.go
++++
+// Package cat is one of several.
+package cat
+
+// Kind names what the package is about.
+func Kind(name string) string { return "cat/" + name }
+--- internal/kinds/dog/kind.go
++++
+// Package dog is one of several.
+package dog
+
+// Kind names what the package is about.
+func Kind(name string) string { return "dog/" + name }
+--- internal/kinds/elk/kind.go
++++
+// Package elk is one of several.
+package elk
+
+// Kind names what the package is about.
+func Kind(name string) string { return "elk/" + name }
+--- internal/kinds/fox/kind.go
++++
+// Package fox has a function of the same name.
+package fox
+
+// Kind counts.
+func Kind(n int) int { return n + 1 }
+--- main.go
+	"example.com/shop/internal/cart"
+)
++++
+	"example.com/shop/internal/cart"
+	"example.com/shop/internal/kinds/ant"
+)
+
+func init() { println(ant.Kind("a")) }

@@ -1,0 +1,26 @@
+The bytes of a header come from a file, so its fields keep the place of the others. The other type
+is filled by hand.
+--- internal/server/header.go
++++
+package server
+
+import "unsafe"
+
+type header struct {
+	magic uint32
+	pad   uint32
+	size  uint64
+}
+
+type footer struct {
+	size uint64
+	pad  uint32
+}
+
+func parse(b []byte) uint64 {
+	h := (*header)(unsafe.Pointer(&b[0]))
+	f := footer{size: h.size}
+	return h.size + f.size + uint64(h.magic)
+}
+
+func init() { println(parse(make([]byte, 16))) }

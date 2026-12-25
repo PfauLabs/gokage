@@ -1,0 +1,1 @@
++ warning[stdlib-reimplementation]: `internal/shop.digits` does what `strconv.Itoa(n)` does

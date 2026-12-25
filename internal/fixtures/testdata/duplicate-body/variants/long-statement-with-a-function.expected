@@ -1,0 +1,1 @@
++ warning[duplicate-body]: `internal/csvout.banner`, `internal/text.Banner` have the same signature and body

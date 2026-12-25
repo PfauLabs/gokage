@@ -1,0 +1,1297 @@
+warning[stdlib-reimplementation]: `main.slicesContains1` does what `slices.Contains(p0, p1)` does
+  --> helpers.go:14:6
+   |
+14 | func slicesContains1(p0 []string, p1 string) bool {
+   |      ^^^^^^^^^^^^^^^
+   = evidence: the code is written for Go 1.23, and `slices.Contains` exists since Go 1.21
+   = fix: delete `main.slicesContains1` and use `slices.Contains(p0, p1)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesContains2` does what `slices.Contains(p0, p1)` does
+  --> helpers.go:23:6
+   |
+23 | func slicesContains2(p0 []string, p1 string) bool {
+   |      ^^^^^^^^^^^^^^^
+   = evidence: the code is written for Go 1.23, and `slices.Contains` exists since Go 1.21
+   = fix: delete `main.slicesContains2` and use `slices.Contains(p0, p1)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesContains3` does what `slices.Contains(p0, p1)` does
+  --> helpers.go:32:6
+   |
+32 | func slicesContains3(p0 []string, p1 string) bool {
+   |      ^^^^^^^^^^^^^^^
+   = evidence: the code is written for Go 1.23, and `slices.Contains` exists since Go 1.21
+   = fix: delete `main.slicesContains3` and use `slices.Contains(p0, p1)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesContains4` does what `slices.Contains(p0, p1)` does
+  --> helpers.go:41:6
+   |
+41 | func slicesContains4(p0 []string, p1 string) bool {
+   |      ^^^^^^^^^^^^^^^
+   = evidence: the code is written for Go 1.23, and `slices.Contains` exists since Go 1.21
+   = fix: delete `main.slicesContains4` and use `slices.Contains(p0, p1)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesContains5` does what `slices.Contains(p0, p1)` does
+  --> helpers.go:50:6
+   |
+50 | func slicesContains5(p0 []string, p1 string) bool {
+   |      ^^^^^^^^^^^^^^^
+   = evidence: the code is written for Go 1.23, and `slices.Contains` exists since Go 1.21
+   = fix: delete `main.slicesContains5` and use `slices.Contains(p0, p1)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesContains6` does what `slices.Contains(p0, p1)` does
+  --> helpers.go:61:6
+   |
+61 | func slicesContains6(p0 []string, p1 string) bool {
+   |      ^^^^^^^^^^^^^^^
+   = evidence: the code is written for Go 1.23, and `slices.Contains` exists since Go 1.21
+   = fix: delete `main.slicesContains6` and use `slices.Contains(p0, p1)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesContains7` does what `slices.Contains(p0, p1)` does
+  --> helpers.go:71:6
+   |
+71 | func slicesContains7(p0 []string, p1 string) bool {
+   |      ^^^^^^^^^^^^^^^
+   = evidence: the code is written for Go 1.23, and `slices.Contains` exists since Go 1.21
+   = fix: delete `main.slicesContains7` and use `slices.Contains(p0, p1)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesContains8` does what `!slices.Contains(p0, p1)` does
+  --> helpers.go:83:6
+   |
+83 | func slicesContains8(p0 []string, p1 string) bool {
+   |      ^^^^^^^^^^^^^^^
+   = evidence: the code is written for Go 1.23, and `slices.Contains` exists since Go 1.21
+   = fix: delete `main.slicesContains8` and use `!slices.Contains(p0, p1)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesContainsfunc9` does what `slices.ContainsFunc(p0, p1)` does
+  --> helpers.go:92:6
+   |
+92 | func slicesContainsfunc9(p0 []string, p1 func(string) bool) bool {
+   |      ^^^^^^^^^^^^^^^^^^^
+   = evidence: the code is written for Go 1.23, and `slices.ContainsFunc` exists since Go 1.21
+   = fix: delete `main.slicesContainsfunc9` and use `slices.ContainsFunc(p0, p1)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesIndex10` does what `slices.Index(p0, p1)` does
+   --> helpers.go:101:6
+    |
+101 | func slicesIndex10(p0 []string, p1 string) int {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Index` exists since Go 1.21
+    = fix: delete `main.slicesIndex10` and use `slices.Index(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesIndex11` does what `slices.Index(p0, p1)` does
+   --> helpers.go:110:6
+    |
+110 | func slicesIndex11(p0 []string, p1 string) int {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Index` exists since Go 1.21
+    = fix: delete `main.slicesIndex11` and use `slices.Index(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesIndex12` does what `slices.Index(p0, p1)` does
+   --> helpers.go:119:6
+    |
+119 | func slicesIndex12(p0 []string, p1 string) int {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Index` exists since Go 1.21
+    = fix: delete `main.slicesIndex12` and use `slices.Index(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesIndexfunc13` does what `slices.IndexFunc(p0, p1)` does
+   --> helpers.go:128:6
+    |
+128 | func slicesIndexfunc13(p0 []string, p1 func(string) bool) int {
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.IndexFunc` exists since Go 1.21
+    = fix: delete `main.slicesIndexfunc13` and use `slices.IndexFunc(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesEqual14` does what `slices.Equal(p0, p1)` does
+   --> helpers.go:137:6
+    |
+137 | func slicesEqual14(p0 []string, p1 []string) bool {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Equal` exists since Go 1.21
+    = fix: delete `main.slicesEqual14` and use `slices.Equal(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesEqual15` does what `slices.Equal(p0, p1)` does
+   --> helpers.go:149:6
+    |
+149 | func slicesEqual15(p0 []string, p1 []string) bool {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Equal` exists since Go 1.21
+    = fix: delete `main.slicesEqual15` and use `slices.Equal(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesEqual16` does what `slices.Equal(p0, p1)` does
+   --> helpers.go:161:6
+    |
+161 | func slicesEqual16(p0 []string, p1 []string) bool {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Equal` exists since Go 1.21
+    = fix: delete `main.slicesEqual16` and use `slices.Equal(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesEqual17` does what `slices.Equal(p0, p1)` does
+   --> helpers.go:173:6
+    |
+173 | func slicesEqual17(p0 []string, p1 []string) bool {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Equal` exists since Go 1.21
+    = fix: delete `main.slicesEqual17` and use `slices.Equal(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesMax18` does what `slices.Max(p0)` does
+   --> helpers.go:185:6
+    |
+185 | func slicesMax18(p0 []string) string {
+    |      ^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Max` exists since Go 1.21
+    = fix: delete `main.slicesMax18` and use `slices.Max(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesMax19` does what `slices.Max(p0)` does
+   --> helpers.go:195:6
+    |
+195 | func slicesMax19(p0 []string) string {
+    |      ^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Max` exists since Go 1.21
+    = fix: delete `main.slicesMax19` and use `slices.Max(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesMin20` does what `slices.Min(p0)` does
+   --> helpers.go:205:6
+    |
+205 | func slicesMin20(p0 []string) string {
+    |      ^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Min` exists since Go 1.21
+    = fix: delete `main.slicesMin20` and use `slices.Min(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesMin21` does what `slices.Min(p0)` does
+   --> helpers.go:215:6
+    |
+215 | func slicesMin21(p0 []string) string {
+    |      ^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Min` exists since Go 1.21
+    = fix: delete `main.slicesMin21` and use `slices.Min(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesReverse22` does what `slices.Reverse(p0)` does
+   --> helpers.go:225:6
+    |
+225 | func slicesReverse22(p0 []string) {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Reverse` exists since Go 1.21
+    = fix: delete `main.slicesReverse22` and use `slices.Reverse(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesReverse23` does what `slices.Reverse(p0)` does
+   --> helpers.go:231:6
+    |
+231 | func slicesReverse23(p0 []string) {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Reverse` exists since Go 1.21
+    = fix: delete `main.slicesReverse23` and use `slices.Reverse(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesReverse24` does what `slices.Reverse(p0)` does
+   --> helpers.go:238:6
+    |
+238 | func slicesReverse24(p0 []string) {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Reverse` exists since Go 1.21
+    = fix: delete `main.slicesReverse24` and use `slices.Reverse(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesClone25` does what `slices.Clone(p0)` does
+   --> helpers.go:245:6
+    |
+245 | func slicesClone25(p0 []string) []string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Clone` exists since Go 1.21
+    = fix: delete `main.slicesClone25` and use `slices.Clone(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesClone26` does what `slices.Clone(p0)` does
+   --> helpers.go:254:6
+    |
+254 | func slicesClone26(p0 []string) []string { v0 := make([]string, len(p0)); copy(v0, p0); return v0 }
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Clone` exists since Go 1.21
+    = fix: delete `main.slicesClone26` and use `slices.Clone(p0)` instead; for a nil slice it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesClone27` does what `slices.Clone(p0)` does
+   --> helpers.go:256:6
+    |
+256 | func slicesClone27(p0 []string) []string { return append([]string{}, p0...) }
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Clone` exists since Go 1.21
+    = fix: delete `main.slicesClone27` and use `slices.Clone(p0)` instead; for a nil slice it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesClone28` does what `slices.Clone(p0)` does
+   --> helpers.go:258:6
+    |
+258 | func slicesClone28(p0 []string) []string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Clone` exists since Go 1.21
+    = fix: delete `main.slicesClone28` and use `slices.Clone(p0)` instead; for a nil slice it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesClone29` does what `slices.Clone(p0)` does
+   --> helpers.go:266:6
+    |
+266 | func slicesClone29(p0 []string) []string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Clone` exists since Go 1.21
+    = fix: delete `main.slicesClone29` and use `slices.Clone(p0)` instead; for a nil slice it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesClone30` does what `slices.Clone(p0)` does
+   --> helpers.go:272:6
+    |
+272 | func slicesClone30(p0 []string) []string { return append([]string(nil), p0...) }
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Clone` exists since Go 1.21
+    = fix: delete `main.slicesClone30` and use `slices.Clone(p0)` instead; for an empty slice that is not nil it returns an empty slice and not nil
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesClone31` does what `slices.Clone(p0)` does
+   --> helpers.go:274:6
+    |
+274 | func slicesClone31(p0 []string) []string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Clone` exists since Go 1.21
+    = fix: delete `main.slicesClone31` and use `slices.Clone(p0)` instead; for an empty slice that is not nil it returns an empty slice and not nil
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesClone32` does what `slices.Clone(p0)` does
+   --> helpers.go:283:6
+    |
+283 | func slicesClone32(p0 []string) []string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Clone` exists since Go 1.21
+    = fix: delete `main.slicesClone32` and use `slices.Clone(p0)` instead; for an empty slice that is not nil it returns an empty slice and not nil
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted33` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:290:6
+    |
+290 | func slicesSorted33(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted33` and use `slices.Sorted(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted34` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:302:6
+    |
+302 | func slicesSorted34(p0 map[int]int) []int {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted34` and use `slices.Sorted(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted35` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:314:6
+    |
+314 | func slicesSorted35(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted35` and use `slices.Sorted(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted36` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:326:6
+    |
+326 | func slicesSorted36(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted36` and use `slices.Sorted(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted37` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:335:6
+    |
+335 | func slicesSorted37(p0 map[int]int) []int {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted37` and use `slices.Sorted(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted38` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:344:6
+    |
+344 | func slicesSorted38(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted38` and use `slices.Sorted(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted39` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:353:6
+    |
+353 | func slicesSorted39(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted39` and use `slices.Sorted(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted40` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:359:6
+    |
+359 | func slicesSorted40(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted40` and use `slices.Sorted(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted41` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:365:6
+    |
+365 | func slicesSorted41(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted41` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted42` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:374:6
+    |
+374 | func slicesSorted42(p0 map[int]int) []int {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted42` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted43` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:383:6
+    |
+383 | func slicesSorted43(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted43` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted44` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:392:6
+    |
+392 | func slicesSorted44(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted44` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted45` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:401:6
+    |
+401 | func slicesSorted45(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted45` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted46` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:410:6
+    |
+410 | func slicesSorted46(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted46` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted47` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:419:6
+    |
+419 | func slicesSorted47(p0 map[int]int) []int {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted47` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted48` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:428:6
+    |
+428 | func slicesSorted48(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted48` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted49` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:437:6
+    |
+437 | func slicesSorted49(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted49` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted50` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:448:6
+    |
+448 | func slicesSorted50(p0 map[int]int) []int {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted50` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted51` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:459:6
+    |
+459 | func slicesSorted51(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted51` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted52` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:470:6
+    |
+470 | func slicesSorted52(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted52` and use `slices.Sorted(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesSorted53` does what `slices.Sorted(maps.Keys(p0))` does
+   --> helpers.go:479:6
+    |
+479 | func slicesSorted53(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Sorted` exists since Go 1.23
+    = fix: delete `main.slicesSorted53` and use `slices.Sorted(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesCollect54` does what `slices.Collect(maps.Keys(p0))` does
+   --> helpers.go:488:6
+    |
+488 | func slicesCollect54(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Collect` exists since Go 1.23
+    = fix: delete `main.slicesCollect54` and use `slices.Collect(maps.Keys(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesCollect55` does what `slices.Collect(maps.Keys(p0))` does
+   --> helpers.go:496:6
+    |
+496 | func slicesCollect55(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Collect` exists since Go 1.23
+    = fix: delete `main.slicesCollect55` and use `slices.Collect(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesCollect56` does what `slices.Collect(maps.Keys(p0))` does
+   --> helpers.go:504:6
+    |
+504 | func slicesCollect56(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Collect` exists since Go 1.23
+    = fix: delete `main.slicesCollect56` and use `slices.Collect(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesCollect57` does what `slices.Collect(maps.Keys(p0))` does
+   --> helpers.go:512:6
+    |
+512 | func slicesCollect57(p0 map[string]int) []string {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Collect` exists since Go 1.23
+    = fix: delete `main.slicesCollect57` and use `slices.Collect(maps.Keys(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesCollect58` does what `slices.Collect(maps.Values(p0))` does
+   --> helpers.go:520:6
+    |
+520 | func slicesCollect58(p0 map[string]int) []int {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Collect` exists since Go 1.23
+    = fix: delete `main.slicesCollect58` and use `slices.Collect(maps.Values(p0))` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesCollect59` does what `slices.Collect(maps.Values(p0))` does
+   --> helpers.go:528:6
+    |
+528 | func slicesCollect59(p0 map[string]int) []int {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Collect` exists since Go 1.23
+    = fix: delete `main.slicesCollect59` and use `slices.Collect(maps.Values(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesCollect60` does what `slices.Collect(maps.Values(p0))` does
+   --> helpers.go:536:6
+    |
+536 | func slicesCollect60(p0 map[string]int) []int {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Collect` exists since Go 1.23
+    = fix: delete `main.slicesCollect60` and use `slices.Collect(maps.Values(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.slicesCollect61` does what `slices.Collect(maps.Values(p0))` does
+   --> helpers.go:544:6
+    |
+544 | func slicesCollect61(p0 map[string]int) []int {
+    |      ^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `slices.Collect` exists since Go 1.23
+    = fix: delete `main.slicesCollect61` and use `slices.Collect(maps.Values(p0))` instead; for an empty map it returns nil and not an empty slice, which JSON writes as null
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.mapsClone62` does what `maps.Clone(p0)` does
+   --> helpers.go:552:6
+    |
+552 | func mapsClone62(p0 map[string]int) map[string]int {
+    |      ^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `maps.Clone` exists since Go 1.21
+    = fix: delete `main.mapsClone62` and use `maps.Clone(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.mapsClone63` does what `maps.Clone(p0)` does
+   --> helpers.go:563:6
+    |
+563 | func mapsClone63(p0 map[string]int) map[string]int {
+    |      ^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `maps.Clone` exists since Go 1.21
+    = fix: delete `main.mapsClone63` and use `maps.Clone(p0)` instead; for an empty map that is not nil it returns an empty map and not nil
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.mapsCopy64` does what `maps.Copy(p0, p1)` does
+   --> helpers.go:574:6
+    |
+574 | func mapsCopy64(p0 map[string]int, p1 map[string]int) {
+    |      ^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `maps.Copy` exists since Go 1.21
+    = fix: delete `main.mapsCopy64` and use `maps.Copy(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.mapsEqual65` does what `maps.Equal(p0, p1)` does
+   --> helpers.go:580:6
+    |
+580 | func mapsEqual65(p0 map[string]int, p1 map[string]int) bool {
+    |      ^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `maps.Equal` exists since Go 1.21
+    = fix: delete `main.mapsEqual65` and use `maps.Equal(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.mapsEqual66` does what `maps.Equal(p0, p1)` does
+   --> helpers.go:592:6
+    |
+592 | func mapsEqual66(p0 map[string]int, p1 map[string]int) bool {
+    |      ^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `maps.Equal` exists since Go 1.21
+    = fix: delete `main.mapsEqual66` and use `maps.Equal(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.mapsEqual67` does what `maps.Equal(p0, p1)` does
+   --> helpers.go:605:6
+    |
+605 | func mapsEqual67(p0 map[string]struct{}, p1 map[string]struct{}) bool {
+    |      ^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `maps.Equal` exists since Go 1.21
+    = fix: delete `main.mapsEqual67` and use `maps.Equal(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContainsfunc68` does what `strings.ContainsFunc(p0, p1)` does
+   --> helpers.go:617:6
+    |
+617 | func stringsContainsfunc68(p0 string, p1 func(rune) bool) bool {
+    |      ^^^^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.ContainsFunc` exists since Go 1.21
+    = fix: delete `main.stringsContainsfunc68` and use `strings.ContainsFunc(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContainsrune69` does what `strings.ContainsRune(p0, p1)` does
+   --> helpers.go:626:6
+    |
+626 | func stringsContainsrune69(p0 string, p1 rune) bool {
+    |      ^^^^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.ContainsRune` exists since Go 1.0
+    = fix: delete `main.stringsContainsrune69` and use `strings.ContainsRune(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContainsany70` does what `strings.ContainsAny(p0, p1)` does
+   --> helpers.go:635:6
+    |
+635 | func stringsContainsany70(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.ContainsAny` exists since Go 1.0
+    = fix: delete `main.stringsContainsany70` and use `strings.ContainsAny(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsIndexbyte71` does what `strings.IndexByte(p0, p1) >= 0` does
+   --> helpers.go:644:6
+    |
+644 | func stringsIndexbyte71(p0 string, p1 byte) bool {
+    |      ^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.IndexByte` exists since Go 1.2
+    = fix: delete `main.stringsIndexbyte71` and use `strings.IndexByte(p0, p1) >= 0` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsIndexbyte72` does what `strings.IndexByte(p0, p1) >= 0` does
+   --> helpers.go:653:6
+    |
+653 | func stringsIndexbyte72(p0 string, p1 byte) bool {
+    |      ^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.IndexByte` exists since Go 1.2
+    = fix: delete `main.stringsIndexbyte72` and use `strings.IndexByte(p0, p1) >= 0` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContains73` does what `strings.Contains(p0, p1)` does
+   --> helpers.go:662:6
+    |
+662 | func stringsContains73(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Contains` exists since Go 1.0
+    = fix: delete `main.stringsContains73` and use `strings.Contains(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContains74` does what `strings.Contains(p0, p1)` does
+   --> helpers.go:671:6
+    |
+671 | func stringsContains74(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Contains` exists since Go 1.0
+    = fix: delete `main.stringsContains74` and use `strings.Contains(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContains75` does what `strings.Contains(p0, p1)` does
+   --> helpers.go:680:6
+    |
+680 | func stringsContains75(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Contains` exists since Go 1.0
+    = fix: delete `main.stringsContains75` and use `strings.Contains(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContains76` does what `strings.Contains(p0, p1)` does
+   --> helpers.go:689:6
+    |
+689 | func stringsContains76(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Contains` exists since Go 1.0
+    = fix: delete `main.stringsContains76` and use `strings.Contains(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContains77` does what `strings.Contains(p0, p1)` does
+   --> helpers.go:701:6
+    |
+701 | func stringsContains77(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Contains` exists since Go 1.0
+    = fix: delete `main.stringsContains77` and use `strings.Contains(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContains78` does what `strings.Contains(p0, p1)` does
+   --> helpers.go:717:6
+    |
+717 | func stringsContains78(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Contains` exists since Go 1.0
+    = fix: delete `main.stringsContains78` and use `strings.Contains(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContains79` does what `strings.Contains(p0, p1)` does
+   --> helpers.go:733:6
+    |
+733 | func stringsContains79(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Contains` exists since Go 1.0
+    = fix: delete `main.stringsContains79` and use `strings.Contains(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContains80` does what `strings.Contains(p0, p1)` does
+   --> helpers.go:749:6
+    |
+749 | func stringsContains80(p0 string, p1 string) bool { return 0 <= strings.Index(p0, p1) }
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Contains` exists since Go 1.0
+    = fix: delete `main.stringsContains80` and use `strings.Contains(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsContains81` does what `strings.Contains(p0, p1)` does
+   --> helpers.go:751:6
+    |
+751 | func stringsContains81(p0 string, p1 string) bool { return -1 != strings.Index(p0, p1) }
+    |      ^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Contains` exists since Go 1.0
+    = fix: delete `main.stringsContains81` and use `strings.Contains(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsIndex82` does what `strings.Index(p0, p1)` does
+   --> helpers.go:753:6
+    |
+753 | func stringsIndex82(p0 string, p1 string) int {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Index` exists since Go 1.0
+    = fix: delete `main.stringsIndex82` and use `strings.Index(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsIndex83` does what `strings.Index(p0, p1)` does
+   --> helpers.go:762:6
+    |
+762 | func stringsIndex83(p0 string, p1 string) int {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Index` exists since Go 1.0
+    = fix: delete `main.stringsIndex83` and use `strings.Index(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsIndex84` does what `strings.Index(p0, p1)` does
+   --> helpers.go:771:6
+    |
+771 | func stringsIndex84(p0 string, p1 string) int {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Index` exists since Go 1.0
+    = fix: delete `main.stringsIndex84` and use `strings.Index(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsHasprefix85` does what `strings.HasPrefix(p0, p1)` does
+   --> helpers.go:780:6
+    |
+780 | func stringsHasprefix85(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.HasPrefix` exists since Go 1.0
+    = fix: delete `main.stringsHasprefix85` and use `strings.HasPrefix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsHassuffix86` does what `strings.HasSuffix(p0, p1)` does
+   --> helpers.go:784:6
+    |
+784 | func stringsHassuffix86(p0 string, p1 string) bool {
+    |      ^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.HasSuffix` exists since Go 1.0
+    = fix: delete `main.stringsHassuffix86` and use `strings.HasSuffix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsTrimprefix87` does what `strings.TrimPrefix(p0, p1)` does
+   --> helpers.go:788:6
+    |
+788 | func stringsTrimprefix87(p0 string, p1 string) string {
+    |      ^^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.TrimPrefix` exists since Go 1.1
+    = fix: delete `main.stringsTrimprefix87` and use `strings.TrimPrefix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsTrimprefix88` does what `strings.TrimPrefix(p0, p1)` does
+   --> helpers.go:795:6
+    |
+795 | func stringsTrimprefix88(p0 string, p1 string) string {
+    |      ^^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.TrimPrefix` exists since Go 1.1
+    = fix: delete `main.stringsTrimprefix88` and use `strings.TrimPrefix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsTrimsuffix89` does what `strings.TrimSuffix(p0, p1)` does
+   --> helpers.go:802:6
+    |
+802 | func stringsTrimsuffix89(p0 string, p1 string) string {
+    |      ^^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.TrimSuffix` exists since Go 1.1
+    = fix: delete `main.stringsTrimsuffix89` and use `strings.TrimSuffix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsTrimsuffix90` does what `strings.TrimSuffix(p0, p1)` does
+   --> helpers.go:809:6
+    |
+809 | func stringsTrimsuffix90(p0 string, p1 string) string {
+    |      ^^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.TrimSuffix` exists since Go 1.1
+    = fix: delete `main.stringsTrimsuffix90` and use `strings.TrimSuffix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsCutprefix91` does what `strings.CutPrefix(p0, p1)` does
+   --> helpers.go:816:6
+    |
+816 | func stringsCutprefix91(p0 string, p1 string) (string, bool) {
+    |      ^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.CutPrefix` exists since Go 1.20
+    = fix: delete `main.stringsCutprefix91` and use `strings.CutPrefix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsCutprefix92` does what `strings.CutPrefix(p0, p1)` does
+   --> helpers.go:823:6
+    |
+823 | func stringsCutprefix92(p0 string, p1 string) (string, bool) {
+    |      ^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.CutPrefix` exists since Go 1.20
+    = fix: delete `main.stringsCutprefix92` and use `strings.CutPrefix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsCutsuffix93` does what `strings.CutSuffix(p0, p1)` does
+   --> helpers.go:830:6
+    |
+830 | func stringsCutsuffix93(p0 string, p1 string) (string, bool) {
+    |      ^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.CutSuffix` exists since Go 1.20
+    = fix: delete `main.stringsCutsuffix93` and use `strings.CutSuffix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsCutsuffix94` does what `strings.CutSuffix(p0, p1)` does
+   --> helpers.go:837:6
+    |
+837 | func stringsCutsuffix94(p0 string, p1 string) (string, bool) {
+    |      ^^^^^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.CutSuffix` exists since Go 1.20
+    = fix: delete `main.stringsCutsuffix94` and use `strings.CutSuffix(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsJoin95` does what `strings.Join(p0, p1)` does
+   --> helpers.go:844:6
+    |
+844 | func stringsJoin95(p0 []string, p1 string) string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Join` exists since Go 1.0
+    = fix: delete `main.stringsJoin95` and use `strings.Join(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsJoin96` does what `strings.Join(p0, p1)` does
+   --> helpers.go:855:6
+    |
+855 | func stringsJoin96(p0 []string, p1 string) string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Join` exists since Go 1.0
+    = fix: delete `main.stringsJoin96` and use `strings.Join(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsJoin97` does what `strings.Join(p0, p1)` does
+   --> helpers.go:866:6
+    |
+866 | func stringsJoin97(p0 []string, p1 string) string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Join` exists since Go 1.0
+    = fix: delete `main.stringsJoin97` and use `strings.Join(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsJoin98` does what `strings.Join(p0, p1)` does
+   --> helpers.go:877:6
+    |
+877 | func stringsJoin98(p0 []string, p1 string) string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Join` exists since Go 1.0
+    = fix: delete `main.stringsJoin98` and use `strings.Join(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsJoin99` does what `strings.Join(p0, p1)` does
+   --> helpers.go:888:6
+    |
+888 | func stringsJoin99(p0 []string, p1 string) string {
+    |      ^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Join` exists since Go 1.0
+    = fix: delete `main.stringsJoin99` and use `strings.Join(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsJoin100` does what `strings.Join(p0, p1)` does
+   --> helpers.go:899:6
+    |
+899 | func stringsJoin100(p0 []string, p1 string) string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Join` exists since Go 1.0
+    = fix: delete `main.stringsJoin100` and use `strings.Join(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsJoin101` does what `strings.Join(p0, p1)` does
+   --> helpers.go:910:6
+    |
+910 | func stringsJoin101(p0 []string, p1 string) string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Join` exists since Go 1.0
+    = fix: delete `main.stringsJoin101` and use `strings.Join(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsJoin102` does what `strings.Join(p0, p1)` does
+   --> helpers.go:921:6
+    |
+921 | func stringsJoin102(p0 []string, p1 string) string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Join` exists since Go 1.0
+    = fix: delete `main.stringsJoin102` and use `strings.Join(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.stringsJoin103` does what `strings.Join(p0, p1)` does
+   --> helpers.go:932:6
+    |
+932 | func stringsJoin103(p0 []string, p1 string) string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strings.Join` exists since Go 1.0
+    = fix: delete `main.stringsJoin103` and use `strings.Join(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.strconvItoa104` does what `strconv.Itoa(p0)` does
+   --> helpers.go:945:6
+    |
+945 | func strconvItoa104(p0 int) string { return fmt.Sprintf("%d", p0) }
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strconv.Itoa` exists since Go 1.0
+    = fix: delete `main.strconvItoa104` and use `strconv.Itoa(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.strconvItoa105` does what `strconv.Itoa(p0)` does
+   --> helpers.go:947:6
+    |
+947 | func strconvItoa105(p0 int) string { return fmt.Sprint(p0) }
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strconv.Itoa` exists since Go 1.0
+    = fix: delete `main.strconvItoa105` and use `strconv.Itoa(p0)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.strconvItoa106` does what `strconv.Itoa(p0)` does
+   --> helpers.go:949:6
+    |
+949 | func strconvItoa106(p0 int) string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strconv.Itoa` exists since Go 1.0
+    = fix: delete `main.strconvItoa106` and use `strconv.Itoa(p0)` instead; it also writes negative numbers and those with more digits
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.strconvItoa107` does what `strconv.Itoa(p0)` does
+   --> helpers.go:963:6
+    |
+963 | func strconvItoa107(p0 int) string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strconv.Itoa` exists since Go 1.0
+    = fix: delete `main.strconvItoa107` and use `strconv.Itoa(p0)` instead; it also writes negative numbers and those with more digits
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.strconvItoa108` does what `strconv.Itoa(p0)` does
+   --> helpers.go:977:6
+    |
+977 | func strconvItoa108(p0 int) string {
+    |      ^^^^^^^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `strconv.Itoa` exists since Go 1.0
+    = fix: delete `main.strconvItoa108` and use `strconv.Itoa(p0)` instead; it also writes negative numbers and those with more digits
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr109` does what `cmp.Or(p0, p1)` does
+   --> helpers.go:991:6
+    |
+991 | func cmpOr109(p0 string, p1 string) string {
+    |      ^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+    = fix: delete `main.cmpOr109` and use `cmp.Or(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr110` does what `cmp.Or(p0, p1)` does
+   --> helpers.go:998:6
+    |
+998 | func cmpOr110(p0 string, p1 string) string {
+    |      ^^^^^^^^
+    = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+    = fix: delete `main.cmpOr110` and use `cmp.Or(p0, p1)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr111` does what `cmp.Or(p0, p1)` does
+    --> helpers.go:1005:6
+     |
+1005 | func cmpOr111(p0 int, p1 int) int {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr111` and use `cmp.Or(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr112` does what `cmp.Or(p0, p1)` does
+    --> helpers.go:1012:6
+     |
+1012 | func cmpOr112(p0 int, p1 int) int {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr112` and use `cmp.Or(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr113` does what `cmp.Or(p0, p1)` does
+    --> helpers.go:1019:6
+     |
+1019 | func cmpOr113(p0 *string, p1 *string) *string {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr113` and use `cmp.Or(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr114` does what `cmp.Or(p0, p1)` does
+    --> helpers.go:1026:6
+     |
+1026 | func cmpOr114(p0 *string, p1 *string) *string {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr114` and use `cmp.Or(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr115` does what `cmp.Or(p0, p1)` does
+    --> helpers.go:1033:6
+     |
+1033 | func cmpOr115(p0 error, p1 error) error {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr115` and use `cmp.Or(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr116` does what `cmp.Or(p0, p1)` does
+    --> helpers.go:1040:6
+     |
+1040 | func cmpOr116(p0 error, p1 error) error {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr116` and use `cmp.Or(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr117` does what `cmp.Or(p0, p1, p2)` does
+    --> helpers.go:1047:6
+     |
+1047 | func cmpOr117(p0 string, p1 string, p2 string) string {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr117` and use `cmp.Or(p0, p1, p2)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr118` does what `cmp.Or(p0...)` does
+    --> helpers.go:1057:6
+     |
+1057 | func cmpOr118(p0 ...string) string {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr118` and use `cmp.Or(p0...)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr119` does what `cmp.Or(p0...)` does
+    --> helpers.go:1066:6
+     |
+1066 | func cmpOr119(p0 ...int) int {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr119` and use `cmp.Or(p0...)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpOr120` does what `cmp.Or(p0...)` does
+    --> helpers.go:1075:6
+     |
+1075 | func cmpOr120(p0 ...error) error {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Or` exists since Go 1.22
+     = fix: delete `main.cmpOr120` and use `cmp.Or(p0...)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpCompare121` does what `cmp.Compare(p0, p1)` does
+    --> helpers.go:1084:6
+     |
+1084 | func cmpCompare121(p0 string, p1 string) int {
+     |      ^^^^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Compare` exists since Go 1.21
+     = fix: delete `main.cmpCompare121` and use `cmp.Compare(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpCompare122` does what `cmp.Compare(p0, p1)` does
+    --> helpers.go:1094:6
+     |
+1094 | func cmpCompare122(p0 string, p1 string) int {
+     |      ^^^^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Compare` exists since Go 1.21
+     = fix: delete `main.cmpCompare122` and use `cmp.Compare(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpCompare123` does what `cmp.Compare(p0, p1)` does
+    --> helpers.go:1104:6
+     |
+1104 | func cmpCompare123(p0 string, p1 string) int {
+     |      ^^^^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Compare` exists since Go 1.21
+     = fix: delete `main.cmpCompare123` and use `cmp.Compare(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpCompare124` does what `cmp.Compare(p0, p1)` does
+    --> helpers.go:1114:6
+     |
+1114 | func cmpCompare124(p0 string, p1 string) int {
+     |      ^^^^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Compare` exists since Go 1.21
+     = fix: delete `main.cmpCompare124` and use `cmp.Compare(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpCompare125` does what `cmp.Compare(p0, p1)` does
+    --> helpers.go:1123:6
+     |
+1123 | func cmpCompare125(p0 string, p1 string) int {
+     |      ^^^^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Compare` exists since Go 1.21
+     = fix: delete `main.cmpCompare125` and use `cmp.Compare(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpCompare126` does what `cmp.Compare(p0, p1)` does
+    --> helpers.go:1134:6
+     |
+1134 | func cmpCompare126(p0 string, p1 string) int {
+     |      ^^^^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Compare` exists since Go 1.21
+     = fix: delete `main.cmpCompare126` and use `cmp.Compare(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.cmpCompare127` does what `cmp.Compare(p0, p1)` does
+    --> helpers.go:1145:6
+     |
+1145 | func cmpCompare127(p0 string, p1 string) int {
+     |      ^^^^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `cmp.Compare` exists since Go 1.21
+     = fix: delete `main.cmpCompare127` and use `cmp.Compare(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.min128` does what `min(p0, p1)` does
+    --> helpers.go:1155:6
+     |
+1155 | func min128(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `min` exists since Go 1.21
+     = fix: delete `main.min128` and use `min(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.min129` does what `min(p0, p1)` does
+    --> helpers.go:1162:6
+     |
+1162 | func min129(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `min` exists since Go 1.21
+     = fix: delete `main.min129` and use `min(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.min130` does what `min(p0, p1)` does
+    --> helpers.go:1169:6
+     |
+1169 | func min130(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `min` exists since Go 1.21
+     = fix: delete `main.min130` and use `min(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.min131` does what `min(p0, p1)` does
+    --> helpers.go:1176:6
+     |
+1176 | func min131(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `min` exists since Go 1.21
+     = fix: delete `main.min131` and use `min(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.min132` does what `min(p0, p1)` does
+    --> helpers.go:1184:6
+     |
+1184 | func min132(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `min` exists since Go 1.21
+     = fix: delete `main.min132` and use `min(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.max133` does what `max(p0, p1)` does
+    --> helpers.go:1192:6
+     |
+1192 | func max133(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `max` exists since Go 1.21
+     = fix: delete `main.max133` and use `max(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.max134` does what `max(p0, p1)` does
+    --> helpers.go:1199:6
+     |
+1199 | func max134(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `max` exists since Go 1.21
+     = fix: delete `main.max134` and use `max(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.max135` does what `max(p0, p1)` does
+    --> helpers.go:1206:6
+     |
+1206 | func max135(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `max` exists since Go 1.21
+     = fix: delete `main.max135` and use `max(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.max136` does what `max(p0, p1)` does
+    --> helpers.go:1213:6
+     |
+1213 | func max136(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `max` exists since Go 1.21
+     = fix: delete `main.max136` and use `max(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.max137` does what `max(p0, p1)` does
+    --> helpers.go:1221:6
+     |
+1221 | func max137(p0 string, p1 string) string {
+     |      ^^^^^^
+     = evidence: the code is written for Go 1.23, and `max` exists since Go 1.21
+     = fix: delete `main.max137` and use `max(p0, p1)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.clear138` does what `clear(p0)` does
+    --> helpers.go:1229:6
+     |
+1229 | func clear138(p0 []int) {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `clear` exists since Go 1.21
+     = fix: delete `main.clear138` and use `clear(p0)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.clear139` does what `clear(p0)` does
+    --> helpers.go:1235:6
+     |
+1235 | func clear139(p0 []string) {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `clear` exists since Go 1.21
+     = fix: delete `main.clear139` and use `clear(p0)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.clear140` does what `clear(p0)` does
+    --> helpers.go:1241:6
+     |
+1241 | func clear140(p0 []error) {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `clear` exists since Go 1.21
+     = fix: delete `main.clear140` and use `clear(p0)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.clear141` does what `clear(p0)` does
+    --> helpers.go:1247:6
+     |
+1247 | func clear141(p0 map[string]int) {
+     |      ^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `clear` exists since Go 1.21
+     = fix: delete `main.clear141` and use `clear(p0)` instead
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.mathAbs142` does what `math.Abs(p0)` does
+    --> helpers.go:1253:6
+     |
+1253 | func mathAbs142(p0 float64) float64 {
+     |      ^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `math.Abs` exists since Go 1.0
+     = fix: delete `main.mathAbs142` and use `math.Abs(p0)` instead; it also turns -0 into 0
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.mathAbs143` does what `math.Abs(p0)` does
+    --> helpers.go:1260:6
+     |
+1260 | func mathAbs143(p0 float64) float64 {
+     |      ^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `math.Abs` exists since Go 1.0
+     = fix: delete `main.mathAbs143` and use `math.Abs(p0)` instead; it also turns -0 into 0
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `main.mathAbs144` does what `math.Abs(p0)` does
+    --> helpers.go:1268:6
+     |
+1268 | func mathAbs144(p0 float64) float64 {
+     |      ^^^^^^^^^^
+     = evidence: the code is written for Go 1.23, and `math.Abs` exists since Go 1.0
+     = fix: delete `main.mathAbs144` and use `math.Abs(p0)` instead; it also turns -0 into 0
+     = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+144 findings in 1 file

@@ -1,0 +1,7 @@
+Without the name, the value is as fixed as the others.
+--- main.go
+		mail.Pad(c, mail.Narrow)
+		mail.Pad(c, mail.Narrow)
++++
+		mail.Pad(c, 0)
+		mail.Pad(c, 0)

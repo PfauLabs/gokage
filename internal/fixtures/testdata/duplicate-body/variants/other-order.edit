@@ -1,0 +1,15 @@
+Which parameter goes where matters.
+--- cmd/serve/main.go
+func intFromEnv(key string, fallback int) int {
+	port, err := strconv.Atoi(os.Getenv(key))
+	if err != nil {
+		return fallback
+	}
+	return port
++++
+func intFromEnv(key string, fallback int) int {
+	port, err := strconv.Atoi(os.Getenv(key))
+	if err != nil {
+		return port
+	}
+	return fallback

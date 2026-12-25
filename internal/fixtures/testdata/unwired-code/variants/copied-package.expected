@@ -1,0 +1,5 @@
+- error[unwired-code]: `internal/cart.Cart.Clear` is never used
+- error[unwired-code]: `internal/cart.Cart.Remove` is only used by tests (1 test reference)
+- error[unwired-code]: `internal/cart.Coupon` is never used
+- error[unwired-code]: `internal/cart.ErrEmpty` is never used
+- error[unwired-code]: `internal/cart.Size` is only used by tests (1 test reference)

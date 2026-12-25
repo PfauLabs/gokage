@@ -1,0 +1,8 @@
+The function has handled the error itself, so this is another one.
+--- internal/notes/notes.go
+		return "", fmt.Errorf("show %s: %v", name, err)
++++
+		if errors.Is(err, store.ErrMissing) {
+			return "nothing", nil
+		}
+		return "", fmt.Errorf("show %s: %v", name, err)

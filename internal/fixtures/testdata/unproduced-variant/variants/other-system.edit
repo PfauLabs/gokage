@@ -1,0 +1,6 @@
+A file for another system pauses jobs.
+--- internal/job/job_plan9.go
++++
+package job
+
+func (j *Job) pause() { j.state = Paused }

@@ -1,0 +1,9 @@
+Nothing reads the struct, which is written in place. The finding is about the field inside.
+--- internal/config/config.go
+	// Backup is never read.
++++
+	Cache struct {
+		Folder string `json:"folder"`
+	} `json:"cache"`
+
+	// Backup is never read.

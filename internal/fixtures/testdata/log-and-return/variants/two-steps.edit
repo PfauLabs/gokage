@@ -1,0 +1,40 @@
+Move logs the error of its first step and returns that of its second in another result. main logs
+the second, which nobody has logged before. Tidy has only one.
+--- internal/notes/tidy.go
++++
+package notes
+
+import (
+	"log/slog"
+	"os"
+)
+
+// Tidy removes what is left.
+func Tidy(dir string) error {
+	first := os.Remove(dir + "/tmp")
+	if first != nil {
+		slog.Error("tidy", "err", first)
+		return first
+	}
+	return nil
+}
+
+// Move gives the error of the renaming first.
+func Move(dir string) (error, error) {
+	first := os.Remove(dir + "/old")
+	if first != nil {
+		slog.Error("move", "err", first)
+		return nil, first
+	}
+	return os.Rename(dir, dir+"/old"), nil
+}
+--- main.go
+	text, err := notes.Read("milk")
++++
+	if err := notes.Tidy("."); err != nil {
+		log.Print(err)
+	}
+	if second, _ := notes.Move("."); second != nil {
+		log.Print(second)
+	}
+	text, err := notes.Read("milk")

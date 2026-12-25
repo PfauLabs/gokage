@@ -1,0 +1,37 @@
+A constant that both sides use keeps the texts together. The same text written twice does not.
+--- internal/notes/states.go
++++
+package notes
+
+import (
+	"errors"
+	"strings"
+)
+
+const frozen = "note is frozen"
+
+// Freeze gives the text of a constant.
+func Freeze(name string) error {
+	if name == "" {
+		return errors.New(frozen)
+	}
+	return errors.New("note is melted")
+}
+
+// Frozen looks for the constant.
+func Frozen(name string) bool {
+	err := Freeze(name)
+	return err != nil && err.Error() == frozen
+}
+
+// Melted has a constant of its own.
+func Melted(name string) bool {
+	const melted = "note is melted"
+	err := Freeze(name)
+	return err != nil && strings.Contains(err.Error(), melted)
+}
+--- main.go
+	if err := notes.Lock("milk"); err != nil && isBusy(err) {
++++
+	fmt.Println(notes.Frozen("a"), notes.Melted("b"))
+	if err := notes.Lock("milk"); err != nil && isBusy(err) {

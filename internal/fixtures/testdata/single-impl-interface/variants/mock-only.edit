@@ -1,0 +1,21 @@
+A type that calls itself a fake is a test double, wherever it stands.
+--- internal/resize/resize.go
+type Half struct{}
++++
+type FakeHalf struct{}
+--- internal/resize/resize.go
+func (Half) Scale(
++++
+func (FakeHalf) Scale(
+--- internal/resize/resize.go
+func (Half) Name(
++++
+func (FakeHalf) Name(
+--- main.go
+resize.Files(), resize.Half{}, stderr{})
++++
+resize.Files(), resize.FakeHalf{}, stderr{})
+--- main.go
+resize.Describe(resize.Half{})
++++
+resize.Describe(resize.FakeHalf{})

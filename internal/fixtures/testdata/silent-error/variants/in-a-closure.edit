@@ -1,0 +1,23 @@
+Code in a function literal belongs to the function around it. The returns of the literal count.
+--- main.go
+func init() {
++++
+func init() {
+	load := func(text []byte) error {
+		if len(text) == 0 {
+			return os.ErrInvalid
+		}
+		var out []string
+		if err := json.Unmarshal(text, &out); err != nil {
+			return nil
+		}
+		return nil
+	}
+	if load(nil) != nil {
+		return
+	}
+--- main.go
+import (
++++
+import (
+	"encoding/json"

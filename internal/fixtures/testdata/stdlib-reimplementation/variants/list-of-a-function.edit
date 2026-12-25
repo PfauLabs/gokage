@@ -1,0 +1,11 @@
+What the loop goes over runs once, also with the library.
+--- internal/shop/shop.go
+range strings.Split(goods, ",")
++++
+range parts(goods)
+--- internal/shop/shop.go
+// Listed looks
++++
+func parts(goods string) []string { println(goods); return strings.Fields(goods) }
+
+// Listed looks

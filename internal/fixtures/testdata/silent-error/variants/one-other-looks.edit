@@ -1,0 +1,8 @@
+One other function that looks at the error is no custom.
+--- internal/store/seed.go
+	if err := s.Add("second"); err != nil {
+		return err
+	}
+	if err := s.Close()
++++
+	if err := s.Close()

@@ -1,0 +1,10 @@
+A module that looks flags up by name does not need the fields. The settings in the file stay.
+--- main.go
+	c, err := config.Load(opts.path)
++++
+	fmt.Println(flag.Lookup("wait").Value)
+	c, err := config.Load(opts.path)
+--- gokage.toml
++++
+[models.config]
+lookups = ["flag.Lookup"]

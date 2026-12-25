@@ -1,0 +1,11 @@
+Without the first log line one is left.
+--- internal/notes/notes.go
+		slog.Error("read", "name", name, "err", err)
+		return "", fmt.Errorf("read %s: %w", name, err)
++++
+		return "", fmt.Errorf("read %s: %w", name, err)
+--- internal/notes/notes.go
+		slog.Warn("parse", "err", err)
+		return "", err
++++
+		return "", err

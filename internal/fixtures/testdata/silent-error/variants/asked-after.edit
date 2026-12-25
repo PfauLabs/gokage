@@ -1,0 +1,22 @@
+rows.Err makes the difference, and a row that does not fit is an error, too.
+--- internal/store/rows.go
+	for rows.Next() {
+		var title string
+		if err := rows.Scan(&title); err != nil {
+			continue
+		}
+		out = append(out, title)
+	}
+	return out, nil
++++
+	for rows.Next() {
+		var title string
+		if err := rows.Scan(&title); err != nil {
+			return nil, err
+		}
+		out = append(out, title)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return out, nil

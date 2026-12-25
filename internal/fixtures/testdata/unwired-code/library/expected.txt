@@ -1,0 +1,31 @@
+error[unwired-code]: `cmd/slug.Usage` is never used
+  --> cmd/slug/main.go:16:6
+   |
+16 | func Usage() string { return "usage: slug <title>" }
+   |      ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `cmd/slug.Usage`; or call it from production code
+   = legit if: `cmd/slug.Usage` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/ascii.IsASCII` is never used
+  --> internal/ascii/ascii.go:10:6
+   |
+10 | func IsASCII(s string) bool {
+   |      ^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/ascii.IsASCII`; or call it from production code
+   = legit if: `internal/ascii.IsASCII` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `slug.shorten` is never used
+  --> slug.go:32:6
+   |
+32 | func shorten(s string, n int) string { return s[:min(n, len(s))] }
+   |      ^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `slug.shorten`; or call it from production code
+   = legit if: `slug.shorten` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+note: no code of this project uses 1 exported symbol of `example.com/slug`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+
+3 findings in 3 files
+gokage: `gokage fix` can fix all of them by itself

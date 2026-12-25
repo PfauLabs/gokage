@@ -1,0 +1,11 @@
+A parameter without a name is there for a reason that the code cannot show.
+--- internal/mail/mail.go
+func Send(c *Client, to, text string, draft bool) error {
+	if draft {
+		return errors.New("drafts stay here")
+	}
++++
+func Send(c *Client, to, text string, _ bool) error {
+	if to == "" {
+		return errors.New("nobody to send to")
+	}

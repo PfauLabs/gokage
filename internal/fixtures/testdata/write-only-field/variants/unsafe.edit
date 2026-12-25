@@ -1,0 +1,21 @@
+Code outside Go sees the whole struct.
+--- internal/server/server.go
+	"time"
+
+	"example
++++
+	"time"
+	"unsafe"
+
+	"example
+--- internal/server/server.go
+	return s
+}
+
+var all
++++
+	log.Print(uintptr(unsafe.Pointer(s)) != 0)
+	return s
+}
+
+var all

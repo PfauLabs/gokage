@@ -1,0 +1,139 @@
+warning[duplicate-body]: `internal/report.sameTags`, `internal/stock.sameTags` have the same signature and body
+  --> internal/report/report.go:21:6
+   |
+21 | func sameTags(a, b []string) bool {
+   |      ^^^^^^^^
+   = evidence: here: `internal/report.sameTags`
+   = evidence: internal/stock/stock.go:171:6: `internal/stock.sameTags`
+   = fix: delete all of them and use `slices.Equal(a, b)` instead
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+warning[stdlib-reimplementation]: `internal/shop.Open` does what `slices.Contains(openDays, day)` does
+  --> internal/shop/shop.go:51:6
+   |
+51 | func Open(day string) bool {
+   |      ^^^^
+   = evidence: the code is written for Go 1.22, and `slices.Contains` exists since Go 1.21
+   = fix: write `return slices.Contains(openDays, day)` as its body
+   = legit if: the body has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `internal/shop.Shop.Has` does what `slices.Contains(s.Shelves, shelf)` does
+  --> internal/shop/shop.go:61:15
+   |
+61 | func (s Shop) Has(shelf string) bool {
+   |               ^^^
+   = evidence: the code is written for Go 1.22, and `slices.Contains` exists since Go 1.21
+   = fix: write `return slices.Contains(s.Shelves, shelf)` as its body
+   = legit if: the body has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `internal/shop.Listed` does what `slices.Contains(strings.Split(goods, ","), name)` does
+   --> internal/shop/shop.go:107:6
+    |
+107 | func Listed(goods, name string) bool {
+    |      ^^^^^^
+    = evidence: the code is written for Go 1.22, and `slices.Contains` exists since Go 1.21
+    = fix: write `return slices.Contains(strings.Split(goods, ","), name)` as its body
+    = legit if: the body has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `internal/shop.Shop.Line` does what `strings.Join(s.Shelves, ", ")` does
+   --> internal/shop/shop.go:125:16
+    |
+125 | func (s *Shop) Line() string {
+    |                ^^^^
+    = evidence: the code is written for Go 1.22, and `strings.Join` exists since Go 1.0
+    = fix: write `return strings.Join(s.Shelves, ", ")` as its body
+    = legit if: the body has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[write-only-field]: field `internal/stock.Item.Price` is set but never read
+  --> internal/stock/stock.go:12:2
+   |
+12 |     Price float64
+   |     ^^^^^
+   = evidence: set at internal/stock/stock.go:26:62
+   = evidence: no code reads it, tests included
+   = fix: delete `internal/stock.Item.Price` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `internal/stock.Item.Price` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[stdlib-reimplementation]: `internal/stock.contains` does what `slices.Contains(list, name)` does
+  --> internal/stock/stock.go:37:6
+   |
+37 | func contains(list []string, name string) bool {
+   |      ^^^^^^^^
+   = evidence: the code is written for Go 1.22, and `slices.Contains` exists since Go 1.21
+   = fix: delete `internal/stock.contains` and use `slices.Contains(list, name)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `internal/stock.orDefault` does what `cmp.Or(value, fallback)` does
+  --> internal/stock/stock.go:58:6
+   |
+58 | func orDefault(value, fallback string) string {
+   |      ^^^^^^^^^
+   = evidence: the code is written for Go 1.22, and `cmp.Or` exists since Go 1.22
+   = fix: delete `internal/stock.orDefault` and use `cmp.Or(value, fallback)` instead
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `internal/stock.copyTags` does what `slices.Clone(tags)` does
+  --> internal/stock/stock.go:92:6
+   |
+92 | func copyTags(tags []string) []string {
+   |      ^^^^^^^^
+   = evidence: the code is written for Go 1.22, and `slices.Clone` exists since Go 1.21
+   = fix: delete `internal/stock.copyTags` and use `slices.Clone(tags)` instead; for a nil slice it returns nil and not an empty slice, which JSON writes as null
+   = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `internal/stock.more` does what `max(a, b)` does
+   --> internal/stock/stock.go:105:6
+    |
+105 | func more(a, b int) int {
+    |      ^^^^
+    = evidence: the code is written for Go 1.22, and `max` exists since Go 1.21
+    = fix: delete `internal/stock.more` and use `max(a, b)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `internal/stock.shelf.has` does what `slices.Contains(list, name)` does
+   --> internal/stock/stock.go:115:14
+    |
+115 | func (shelf) has(list []string, name string) bool {
+    |              ^^^
+    = evidence: the code is written for Go 1.22, and `slices.Contains` exists since Go 1.21
+    = fix: write `return slices.Contains(list, name)` as its body
+    = legit if: the body has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `internal/stock.position` does what `slices.Index(list, item)` does
+   --> internal/stock/stock.go:124:6
+    |
+124 | func position[S ~[]E, E comparable](list S, item E) int {
+    |      ^^^^^^^^
+    = evidence: the code is written for Go 1.22, and `slices.Index` exists since Go 1.21
+    = fix: delete `internal/stock.position` and use `slices.Index(list, item)` instead
+    = legit if: the helper has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+warning[stdlib-reimplementation]: `internal/stock.hasSpace` does what `strings.ContainsFunc(name, unicode.IsSpace)` does
+   --> internal/stock/stock.go:143:6
+    |
+143 | func hasSpace(name string) bool {
+    |      ^^^^^^^^
+    = evidence: the code is written for Go 1.22, and `strings.ContainsFunc` exists since Go 1.21
+    = fix: write `return strings.ContainsFunc(name, unicode.IsSpace)` as its body
+    = legit if: the body has to stay, for example because it is about to do more; then add `//gokage:ignore stdlib-reimplementation <reason>`
+
+error[unwired-code]: `internal/stock.known` is never used
+   --> internal/stock/stock.go:184:6
+    |
+184 | func known(list []int, n int) bool {
+    |      ^^^^^
+    = evidence: no code of the project uses it, tests included
+    = fix: delete `internal/stock.known`; or call it from production code
+    = legit if: `internal/stock.known` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/stock.longest` is never used
+   --> internal/stock/stock.go:194:6
+    |
+194 | func longest(counts map[string]int) int {
+    |      ^^^^^^^
+    = evidence: no code of the project uses it, tests included
+    = fix: delete `internal/stock.longest`; or call it from production code
+    = legit if: `internal/stock.longest` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+15 findings in 3 files
+gokage: `gokage fix` can fix 2 of them by itself

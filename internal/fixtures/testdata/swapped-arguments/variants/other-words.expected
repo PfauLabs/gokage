@@ -1,0 +1,1 @@
++ warning[swapped-arguments]: `internal/frame.Picture.scale` gets `divisor` for its parameter `factor`, and `factor` for `divisor`

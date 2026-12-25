@@ -1,0 +1,5 @@
+The text that the relay writes no longer has the key.
+--- internal/profile/profile.go
+		return "address: %s\ntoken_variable: %s\n"
++++
+		return "address: %s\n"

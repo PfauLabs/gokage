@@ -1,0 +1,41 @@
+warning[single-impl-interface]: interface `internal/resize.Scaler` has one implementation and no test double
+  --> internal/resize/resize.go:7:6
+   |
+ 7 | type Scaler interface{ Scale(width int) int }
+   |      ^^^^^^
+   = evidence: internal/resize/resize.go:13:6: `internal/resize.Half` is the only type that implements it, tests included
+   = evidence: a change of 1 method has to be made in both places
+   = fix: use `internal/resize.Half` where `internal/resize.Scaler` is used now, and delete the interface
+   = legit if: a second implementation or a test double is about to come; then add `//gokage:ignore single-impl-interface <reason>`
+
+warning[single-impl-interface]: interface `internal/resize.Opener` has one implementation and no test double
+  --> internal/resize/resize.go:36:6
+   |
+36 | type Opener interface {
+   |      ^^^^^^
+   = evidence: internal/resize/resize.go:40:6: `internal/resize.files` is the only type that implements it, tests included
+   = evidence: a change of 1 method has to be made in both places
+   = fix: export `internal/resize.files`, use it where `internal/resize.Opener` is used now, and delete the interface
+   = legit if: a second implementation or a test double is about to come; then add `//gokage:ignore single-impl-interface <reason>`
+
+warning[write-only-field]: field `internal/resize.files.last` is set but never read
+  --> internal/resize/resize.go:40:20
+   |
+40 | type files struct{ last anything }
+   |                    ^^^^
+   = evidence: set at internal/resize/resize.go:50:4
+   = evidence: no code reads it, tests included
+   = fix: delete `internal/resize.files.last` with the code that only computes its value; or read it where the value matters
+   = legit if: something reads `internal/resize.files.last` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
+
+warning[single-impl-interface]: interface `internal/store.Storage` has one implementation and no test double
+  --> internal/store/store.go:7:6
+   |
+ 7 | type Storage interface {
+   |      ^^^^^^^
+   = evidence: internal/store/store.go:13:6: `internal/store.Disk` is the only type that implements it, tests included
+   = evidence: a change of 2 methods has to be made in both places
+   = fix: use `*internal/store.Disk` where `internal/store.Storage` is used now, and delete the interface
+   = legit if: a second implementation or a test double is about to come; then add `//gokage:ignore single-impl-interface <reason>`
+
+4 findings in 2 files

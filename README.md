@@ -1,0 +1,289 @@
+<p align="center">
+  <img src="assets/banner.jpg" alt="gokage" width="900" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/PfauLabs/gokage/releases/latest"><img src="https://img.shields.io/github/v/release/PfauLabs/gokage?style=flat-square&color=00ADD8" alt="Latest release"></a>
+  <a href="https://github.com/PfauLabs/gokage/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/PfauLabs/gokage/ci.yml?style=flat-square&label=CI" alt="CI"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Go-modules%20%26%20go.work-334155?style=flat-square" alt="Go modules and go.work"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-334155?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#what-it-catches-that-single-package-linters-miss">Examples</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#running-in-ci">CI</a> ·
+  <a href="#on-real-go-repositories">Benchmarks</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#configuration-and-suppressions">Config</a> ·
+  <a href="#limitations-and-when-to-skip-it">Limitations</a>
+</p>
+
+gokage is a linter for Go that loads a whole module or `go.work` workspace at once. It type-checks every package and test file with `go/types` into a single call and reference graph, so it catches dead functions kept alive by tests, copied helpers across packages, write-only fields, and broken error chains.
+
+When `unused` sees an exported function, it cannot know whether another package calls it, so it stays quiet. gokage has the whole module loaded and works out which packages other repositories can import. There is no LLM in it, and the same code always produces the same output.
+
+We built it for code that coding agents leave behind, and it turns up the same problems in hand-written Go; see [the counts by project](docs/benchmarks.md#findings-by-project). The name plays on Go and *Gokage* (五影), the Five Kage from Naruto: *go* is five and *kage* is shadow, after the bugs and structural mess sitting in the shadows between packages.
+
+## What it catches that single-package linters miss
+
+### Dead production code kept alive by tests
+
+Prometheus has a method that computes the shard key of a series, complete with a doc comment and unit tests:
+
+```go
+// shardKey returns the cached shard routing key for ref, or ref when custom
+// label-based sharding is disabled or ref matched none of shardByLabels.
+func (t *QueueManager) shardKey(ref chunks.HeadSeriesRef) uint64 {
+```
+
+```text
+error[unwired-code]: `storage/remote.QueueManager.shardKey` is only used by tests (2 test references)
+    --> storage/remote/queue_manager.go:1773:24
+     |
+1773 | func (t *QueueManager) shardKey(ref chunks.HeadSeriesRef) uint64 {
+     |                        ^^^^^^^^
+     = evidence: 2 test references and no production use; the first is at storage/remote/queue_manager_shard_labels_test.go:268:35
+     = fix: delete `storage/remote.QueueManager.shardKey`, or move it into a _test.go file if the tests need it; or call it from production code
+     = legit if: `storage/remote.QueueManager.shardKey` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+```
+
+Production code gets the key from `resolveShardKey` in another file. The test passes against a stale copy of the sharding logic, and a bug in the real path would never trip it.
+
+### Copy-pasted helpers across packages
+
+In GitHub's `gh`, `pr view` carries its own copy of a helper from a package it already imports:
+
+```text
+warning[duplicate-body]: `pkg/cmd/pr/shared.PrStateWithDraft`, `pkg/cmd/pr/view.prStateWithDraft` have the same signature and body
+   --> pkg/cmd/pr/view/view.go:503:6
+    |
+503 | func prStateWithDraft(pr *api.PullRequest) string {
+    |      ^^^^^^^^^^^^^^^^
+    = evidence: here: `pkg/cmd/pr/view.prStateWithDraft`
+    = evidence: pkg/cmd/pr/shared/display.go:20:6: `pkg/cmd/pr/shared.PrStateWithDraft`
+    = fix: delete `pkg/cmd/pr/view.prStateWithDraft` and call `pkg/cmd/pr/shared.PrStateWithDraft` instead (import `github.com/cli/cli/v2/pkg/cmd/pr/shared`)
+    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+```
+
+### Another example
+
+<details>
+<summary><img src="https://img.shields.io/static/v1?label=warning&message=error-source-erasure&color=ca8a04&style=flat-square" alt="warning: error-source-erasure"> &nbsp;<b>Erased error causes across files (experimental)</b></summary>
+
+<br>
+
+In Caddy, one function formats an error with `%v`. Further up the call chain, in a different file, a caller checks `errors.Is(err, context.Canceled)`, which is always false for that error:
+
+```text
+warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keeps only the text of an error, and a function literal in `modules/caddytls.TLS.Start` asks for `context.Canceled` later
+   --> modules/caddytls/ech.go:676:23
+    |
+676 |         return echConfig{}, fmt.Errorf("generating unique config ID: %v", err)
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = evidence: `context.Canceled` can come from `(context.Context).Err` at modules/caddytls/ech.go:1180:19; modules/caddytls/tls.go:471:11 asks for it with `errors.Is`, which never finds it behind `fmt.Errorf` with `%v`
+    = fix: in `modules/caddytls.generateAndStoreECHConfig`, write `%w` instead of `%v` for the error in `fmt.Errorf`
+    = legit if: callers of `modules/caddytls.generateAndStoreECHConfig` must not learn about `context.Canceled`; then add `//gokage:ignore error-source-erasure <reason>`
+```
+
+</details>
+
+### 19 rules
+
+Nine rules run by default across `slop` and `architecture`, and ten stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+
+| Rule | Profile | What it catches |
+|---|---|---|
+| [`unwired-code`](docs/rules/unwired-code.md) | `slop` | Production code that nothing reaches, or only tests do |
+| [`duplicate-body`](docs/rules/duplicate-body.md) | `architecture` | Functions with the same signature and body |
+| [`repeated-logic`](docs/rules/repeated-logic.md) | `architecture` | Functions that differ in a few places, and blocks that several functions repeat |
+| [`stdlib-reimplementation`](docs/rules/stdlib-reimplementation.md) | `architecture` | Helpers that do what a function of the standard library does |
+| [`mock-only-test`](docs/rules/mock-only-test.md) | `architecture` | Tests that never reach production code of the project |
+| [`write-only-field`](docs/rules/write-only-field.md) | `architecture` | Struct fields that the code sets and never reads, or never uses |
+| [`unused-interface-method`](docs/rules/unused-interface-method.md) | `architecture` | Interface methods that nobody calls through the interface |
+| [`invariant-argument`](docs/rules/invariant-argument.md) | `architecture` | Parameters that every call leaves empty or sets to the same bool |
+| [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
+
+<details>
+<summary><b>10 experimental rules</b></summary>
+
+<br>
+
+| Rule | What it catches |
+|---|---|
+| [`single-impl-interface`](docs/rules/single-impl-interface.md) | Internal interfaces with one implementation and no test double |
+| [`inert-config-field`](docs/rules/inert-config-field.md) | Settings and flags that the program accepts and nothing reads |
+| [`unproduced-variant`](docs/rules/unproduced-variant.md) | Constants that the code checks for and nothing ever produces |
+| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Calls in which two arguments carry the names of each other's parameters |
+| [`untyped-json`](docs/rules/untyped-json.md) | Decoded data in a `map[string]any` that the code reads by fixed keys |
+| [`assertless-test`](docs/rules/assertless-test.md) | Tests that can only fail by panicking |
+| [`silent-error`](docs/rules/silent-error.md) | Errors dropped without being returned, handled or explained |
+| [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |
+| [`stringly-matched-error`](docs/rules/stringly-matched-error.md) | Code that searches the text of the project's own errors, as in `strings.Contains(err.Error(), ...)` |
+| [`log-and-return`](docs/rules/log-and-return.md) | Errors logged and returned, then logged again by a caller |
+
+</details>
+
+## Install
+
+gokage invokes the `go` command to discover packages, so Go needs to be installed and the project has to compile, tests included. If compilation fails, gokage prints the compiler errors and reports no findings.
+
+```bash
+# Go
+go install github.com/PfauLabs/gokage@latest
+
+# macOS / Linux (Homebrew)
+brew install PfauLabs/tap/gokage
+
+# macOS / Linux (shell)
+curl -fsSL https://github.com/PfauLabs/gokage/releases/latest/download/install.sh | sh
+
+# Nix
+nix run github:PfauLabs/gokage -- check .
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://github.com/PfauLabs/gokage/releases/latest/download/install.ps1 | iex
+```
+
+Run from a module or workspace root:
+
+```bash
+gokage check                          # the nine rules that run by default
+gokage check --profile all            # every rule, including experimental
+gokage check --only silent-error
+gokage fix --dry-run                  # preview what would be deleted
+gokage fix
+```
+
+Exit code is `0` with no findings, `1` with findings, and `2` on error. `--format json` and `--format sarif` are available for scripts and code scanning.
+
+`gokage fix` deletes unused declarations along with their doc comments and any imports only they needed. It then builds and vets the result, tests included, and puts back anything the project turned out to need. On Charm's `crush`, which has 270 findings, it cleaned up 151 automatically. Read the diff before committing, since some deleted code may still be waiting for a caller.
+
+## Running in CI
+
+The GitHub Action installs the release, runs `gokage check`, and reports findings as pull request annotations. All inputs are listed in [`action.yml`](action.yml):
+
+```yaml
+- uses: actions/checkout@v7
+- uses: actions/setup-go@v7
+  with:
+    go-version-file: go.mod
+- uses: PfauLabs/gokage@v0.1.0
+  # with:
+  #   path: .
+  #   profile: slop
+  #   only: unwired-code,duplicate-body
+  #   ignore: repeated-logic
+  #   baseline: gokage-baseline.json
+  #   sarif: gokage.sarif
+  #   fail-on-findings: false
+```
+
+On a repository that already has findings, record them once and fail CI only on new ones:
+
+```bash
+gokage check --write-baseline gokage-baseline.json
+gokage check --baseline gokage-baseline.json
+```
+
+## On real Go repositories
+
+### Speed
+
+Median of three runs in seconds on an Apple M5 Pro that was busy with other work. "Cached" is a second run with nothing changed. Line counts exclude blank lines and tests, and dependencies were downloaded beforehand.
+
+| Project | Lines of Go | Empty cache | Cached | Peak memory |
+|---|---:|---:|---:|---:|
+| miniflux | 40,000 | 0.6 | 0.1 | 0.3 GB |
+| etcd | 109,000 | 0.9 | 0.2 | 0.6 GB |
+| gh | 128,000 | 1.1 | 0.2 | 0.6 GB |
+| Prometheus | 170,000 | 2.0 | 0.2 | 1.7 GB |
+| Kubernetes | 2,184,000 | 11.6 | 2.8 | 4.1 GB |
+
+### Precision
+
+We froze a build, ran it on projects the rules had not been tuned on (28 so far, including go-redis, k9s, flyctl, rqlite, cloudflared, nats-server, and golangci-lint), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
+
+| Rule | Right | Judged | Precision | 95% interval |
+|---|---:|---:|---:|---|
+| `stdlib-reimplementation` | 33 | 33 | 1.00 | 0.90 to 1.00 |
+| `write-only-field` | 23 | 25 | 0.92 | 0.75 to 0.98 |
+| `mock-only-test` | 33 | 36 | 0.92 | 0.78 to 0.97 |
+| `repeated-logic` | 30 | 33 | 0.91 | 0.76 to 0.97 |
+| `unused-interface-method` | 25 | 29 | 0.86 | 0.69 to 0.95 |
+| `invariant-argument` | 10 | 12 | 0.83 | 0.55 to 0.95 |
+| `unwired-code` | 29 | 35 | 0.83 | 0.67 to 0.92 |
+| `forwarding-wrapper` | 9 | 11 | 0.82 | 0.52 to 0.95 |
+| `duplicate-body` | 13 | 16 | 0.81 | 0.57 to 0.93 |
+| `error-source-erasure` | 2 | 3 | 0.67 | 0.21 to 0.94 |
+| `silent-error` | 6 | 9 | 0.67 | 0.35 to 0.88 |
+| `stringly-matched-error` | 7 | 12 | 0.58 | 0.32 to 0.81 |
+| `log-and-return` | 1 | 2 | 0.50 | 0.09 to 0.91 |
+| `unproduced-variant` | 1 | 2 | 0.50 | 0.09 to 0.91 |
+| `assertless-test` | 3 | 8 | 0.38 | 0.14 to 0.69 |
+| `untyped-json` | 4 | 11 | 0.36 | 0.15 to 0.65 |
+| `inert-config-field` | 1 | 8 | 0.12 | 0.02 to 0.47 |
+| `single-impl-interface` | 0 | 3 | 0.00 | 0.00 to 0.56 |
+| `swapped-arguments` | 0 | 5 | 0.00 | 0.00 to 0.43 |
+
+To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. `unwired-code` and `repeated-logic` first failed on the newest ten projects, at 26 of 40 and 23 of 30; we fixed the causes and drew fresh findings from the same repositories, so their numbers are a little kind. `mock-only-test` got 4 of 5 findings wrong there, too few for a round of its own; 3 of those 4 are fixed. Four rules covering database queries, connections, and input never got close (14 of 48 combined), so we deleted them. Earlier rounds and raw counts across 5.2M LOC are in [`docs/benchmarks.md`](docs/benchmarks.md).
+
+On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. It has since stopped reporting exported names that other modules can import, so it misses more of them unless you set `public = "none"`.
+
+## How it works
+
+gokage asks `go list` for the packages and type-checks changed ones from source with `go/types`. Each package turns into a compact fact file in a local cache (declarations, references, calls, error flow), so re-runs only touch packages that changed and the packages that import them.
+
+Those cached facts get merged into one graph along with library models from [`models/`](models/), public API boundaries are resolved, and the selected rules run over the merged graph. [`docs/design.md`](docs/design.md) covers the tradeoffs and the ideas that did not work out.
+
+## Configuration and suppressions
+
+No config file is needed. Put a `gokage.toml` at the module root or beside `go.work` to change profiles, exclude paths, set build tags, mark public API packages, or add custom loggers and error helpers; [`docs/configuration.md`](docs/configuration.md) lists every key and CLI flag:
+
+```toml
+profile = ["slop", "architecture"]
+ignore = ["duplicate-body"]
+exclude_paths = ["third_party/**", "examples/**"]
+tags = ["integration"]
+
+[api]
+public = "auto"
+
+[models.errors]
+harmless = ["example.com/app/metrics.Push"]
+```
+
+Inline suppressions require a reason. A comment without a reason is ignored, and stale comments that no longer suppress anything are reported:
+
+```go
+//gokage:ignore silent-error the next backup writes the file again
+_ = os.WriteFile("state", nil, 0o600)
+```
+
+## Using with coding agents
+
+For automated runs, `--format json` emits structured findings with `evidence`, `fix`, and `legit_if`. Put this into `AGENTS.md` or `CLAUDE.md`:
+
+> After changing Go code, run `gokage check` and fix what it reports. Add `//gokage:ignore <rule> <reason>` only if the "legit if" line of the finding is true.
+
+## Limitations and when to skip it
+
+If you maintain a small single-package library, gokage will not add much over `go vet` and `staticcheck`, because exported library APIs are left alone.
+
+Each run checks one build configuration. Files gated to another OS or architecture are not type-checked; gokage collects the identifier names in them so a function used from `_windows.go` does not look dead on macOS. That also means a dead function can hide behind the same name in another platform's file until you run `GOOS=windows gokage check`.
+
+Methods invoked by computed name through reflection look unused.
+
+Nothing in a module says whether other repositories import it. gokage therefore leaves exported names alone when they could, in applications as well as libraries, and prints how many of them the project itself never uses. If nobody imports your packages, set `public = "none"` under `[api]` in `gokage.toml` to have them checked.
+
+Code being built up across several pull requests can trigger `unwired-code` too. AdGuard Home is mid-migration on its DHCP server, and four wrong `unwired-code` findings in an earlier held-out round came from that work.
+
+gokage runs alongside `go vet`, [staticcheck](https://staticcheck.dev), and [golangci-lint](https://golangci-lint.run); this repository runs all three on itself. For reachability from `main` alone, the Go team maintains [deadcode](https://pkg.go.dev/golang.org/x/tools/cmd/deadcode).
+
+## Related and license
+
+Analysis is built on `go/types` and [golang.org/x/tools/go/ssa](https://pkg.go.dev/golang.org/x/tools/go/ssa).
+
+Part of the [Pfau Labs linters](https://github.com/orgs/PfauLabs/repositories?q=topic:deslop) alongside [`korsai`](https://github.com/PfauLabs/korsai) (Rust), [`tsuka`](https://github.com/PfauLabs/tsuka) (TypeScript), [`kotachi`](https://github.com/PfauLabs/kotachi) (Kotlin), and [`jakiri`](https://github.com/PfauLabs/jakiri) (Java). Contributing guidelines live in [`AGENTS.md`](AGENTS.md). Licensed under [MIT](LICENSE).

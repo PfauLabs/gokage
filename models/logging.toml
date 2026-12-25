@@ -1,0 +1,26 @@
+# Calls that tell somebody about an error: at the level of a warning or higher, or without
+# levels. Notes for debugging do not count.
+[logging]
+loggers = [
+    "log.Print*", "(*log.Logger).Print*",
+    "log/slog.Warn*", "log/slog.Error*", "(*log/slog.Logger).Warn*", "(*log/slog.Logger).Error*",
+    "(*go.uber.org/zap.Logger).Warn", "(*go.uber.org/zap.Logger).Error", "(*go.uber.org/zap.SugaredLogger).Warn*", "(*go.uber.org/zap.SugaredLogger).Error*",
+    "(*github.com/rs/zerolog.Event).Err", "(*github.com/rs/zerolog.Event).AnErr",
+    "github.com/sirupsen/logrus.Warn*", "github.com/sirupsen/logrus.Error*", "github.com/sirupsen/logrus.Print*",
+    "(*github.com/sirupsen/logrus.*).Warn*", "(*github.com/sirupsen/logrus.*).Error*", "(*github.com/sirupsen/logrus.*).Print*",
+    "(github.com/sirupsen/logrus.*).Warn*", "(github.com/sirupsen/logrus.*).Error*", "(github.com/sirupsen/logrus.*).Print*",
+    "k8s.io/klog*.Warning*", "k8s.io/klog*.Error*", "(k8s.io/klog*.Logger).Error",
+    "(github.com/go-logr/logr.Logger).Error", "(github.com/go-kit/log.Logger).Log",
+    "(*github.com/charmbracelet/log.Logger).Warn*", "(*github.com/charmbracelet/log.Logger).Error*",
+    "github.com/charmbracelet/log.Warn*", "github.com/charmbracelet/log.Error*",
+    "(github.com/hashicorp/go-hclog.Logger).Warn", "(github.com/hashicorp/go-hclog.Logger).Error",
+]
+# These end the process.
+exits = [
+    "log.Fatal*", "log.Panic*", "(*log.Logger).Fatal*", "(*log.Logger).Panic*",
+    "(*go.uber.org/zap.*).Fatal*", "(*go.uber.org/zap.*).Panic*",
+    "github.com/sirupsen/logrus.Fatal*", "(*github.com/sirupsen/logrus.*).Fatal*", "k8s.io/klog*.Fatal*", "k8s.io/klog*.Exit*",
+    "github.com/spf13/cobra.CheckErr",
+]
+# These log what they get when another argument is os.Stderr.
+writers = ["fmt.Fprint*"]

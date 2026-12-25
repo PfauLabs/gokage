@@ -1,0 +1,21 @@
+With one more call the functions are long enough to share.
+--- internal/text/text.go
+func words(s string) int {
+	n := len(strings.Fields(s))
+	return n + 1
+}
+
+func terms(s string) int {
+	n := len(strings.Fields(s))
+	return n + 1
+}
++++
+func words(s string) int {
+	n := len(strings.Fields(strings.ToLower(s)))
+	return n + 1
+}
+
+func terms(s string) int {
+	n := len(strings.Fields(strings.ToLower(s)))
+	return n + 1
+}

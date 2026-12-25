@@ -1,0 +1,6 @@
+Somebody else gets one of the maps.
+--- internal/weather/weather.go
+	last := alarms[len(alarms)-1]
++++
+	last := alarms[len(alarms)-1]
+	fmt.Println(alarms[0])

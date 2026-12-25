@@ -1,0 +1,12 @@
+A test that passes the same counts as a call.
+--- internal/mail/mail_test.go
++++
+package mail
+
+import (
+	"io"
+	"testing"
+)
+
+// It is enough that nothing panics.
+func TestThread(t *testing.T) { Thread(&Client{Out: io.Discard}, nil, "") }

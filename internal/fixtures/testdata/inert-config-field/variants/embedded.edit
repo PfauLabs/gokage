@@ -1,0 +1,6 @@
+An embedded struct may be read through the fields that it brings along, so these count one by one.
+--- internal/config/config.go
+	// Backup is never read. That covers the fields of its type.
+	Backup Backup `json:"backup"`
++++
+	Backup `json:"backup"`

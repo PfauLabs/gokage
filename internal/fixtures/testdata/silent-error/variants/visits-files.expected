@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/store.total` reports success when `encoding/json.Unmarshal` fails

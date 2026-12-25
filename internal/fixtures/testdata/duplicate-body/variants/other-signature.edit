@@ -1,0 +1,7 @@
+The bodies are the same, but one of the functions takes a named type.
+--- internal/csvout/csvout.go
+func trailer(lines [][]string) string {
++++
+type table [][]string
+
+func trailer(lines table) string {

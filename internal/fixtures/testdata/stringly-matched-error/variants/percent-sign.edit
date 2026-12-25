@@ -1,0 +1,27 @@
+%% is one character in the text, also when a letter follows after a space.
+--- internal/notes/room.go
++++
+package notes
+
+import "fmt"
+
+// Room looks for room.
+func Room(disk int) error {
+	if disk > 9 {
+		return fmt.Errorf("disk %d is 100%% busy", disk)
+	}
+	return nil
+}
+--- main.go
+	if err != nil && strings.Contains(err.Error(), "no such note") {
++++
+	if packed(notes.Room(10)) {
+		os.Exit(2)
+	}
+	if err != nil && strings.Contains(err.Error(), "no such note") {
+--- main.go
+func isBusy(
++++
+func packed(err error) bool { return err != nil && strings.Contains(err.Error(), "is 100% busy") }
+
+func isBusy(

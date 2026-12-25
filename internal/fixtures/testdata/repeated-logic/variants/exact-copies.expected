@@ -1,0 +1,2 @@
+- warning[repeated-logic]: `internal/shop.Store.Invoices`, `internal/shop.Store.Orders` differ in 1 place only
++ warning[duplicate-body]: `internal/shop.Store.Invoices`, `internal/shop.Store.Orders` have the same signature and body

@@ -1,0 +1,66 @@
+Four lines in three packages are not. The two copies in one package are another matter.
+--- internal/ant/ant.go
++++
+// Package ant has a copy.
+package ant
+
+func short(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func init() { println(short("ant")) }
+--- internal/bee/bee.go
++++
+// Package bee has a copy.
+package bee
+
+func short(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func init() { println(short("bee")) }
+--- internal/cat/cat.go
++++
+// Package cat has a copy.
+package cat
+
+func short(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func init() { println(short("cat")) }
+--- internal/cat/again.go
++++
+package cat
+
+func brief(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func long(id string) string {
+	if len(id) < 8 || id[0] == '-' {
+		return id + "-" + id
+	}
+	return id
+}
+
+func longer(id string) string {
+	if len(id) < 8 || id[0] == '-' {
+		return id + "-" + id
+	}
+	return id
+}
+
+func init() { println(brief("a"), long("b"), longer("c")) }

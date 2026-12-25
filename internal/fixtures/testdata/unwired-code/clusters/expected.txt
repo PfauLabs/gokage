@@ -1,0 +1,111 @@
+error[unwired-code]: `main.oldTable` is never used
+  --> main.go:12:6
+   |
+12 | func oldTable(rows [][]string) string {
+   |      ^^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = evidence: nothing else uses `main.bar`, `main.bottom`, `main.corner`, `main.left`, `main.line`, `main.repeat`, `main.right` and 1 more
+   = fix: delete `main.oldTable`, with `main.bar`, `main.bottom`, `main.corner`, `main.left`, `main.line`, `main.repeat`, `main.right` and 1 more; or call it from production code
+   = legit if: `main.oldTable` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.csvTable` is only used by tests (2 test references)
+  --> main.go:33:6
+   |
+33 | func csvTable(rows [][]string) string {
+   |      ^^^^^^^^
+   = evidence: 2 test references and no production use; the first is at main_test.go:6:12
+   = fix: delete `main.csvTable`, or move it into a _test.go file if the tests need it; or call it from production code
+   = legit if: `main.csvTable` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.column` is never used
+  --> main.go:47:6
+   |
+47 | type column struct{ width int }
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = evidence: nothing else uses `main.pad`
+   = evidence: its 2 methods would go with it
+   = fix: delete `main.column`, with `main.pad`; or call it from production code
+   = legit if: `main.column` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.even` is never used
+  --> main.go:55:6
+   |
+55 | func even(n int) bool { return n == 0 || odd(n-1) }
+   |      ^^^^
+   = evidence: no code of the project uses it, tests included
+   = evidence: nothing else uses `main.odd`
+   = fix: delete `main.even`, with `main.odd`; or call it from production code
+   = legit if: `main.even` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.spare` is never used
+  --> main.go:60:6
+   |
+60 | func spare() string { return "" }
+   |      ^^^^^
+   = evidence: no code of the project uses it, tests included; `var _ =` at main.go:62 only keeps the compiler quiet
+   = fix: delete `main.spare`; or call it from production code
+   = legit if: `main.spare` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.encode` is only used by tests (1 test reference to `main.escape`)
+  --> main.go:65:6
+   |
+65 | func encode(s string) string { return escape(s) }
+   |      ^^^^^^
+   = evidence: 1 test reference to `main.escape` and no production use; the first is at main_test.go:15:5
+   = evidence: nothing else uses `main.escape`
+   = fix: delete `main.encode`, with `main.escape`, and change the tests that use it; or call it from production code
+   = legit if: `main.encode` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.registered` is never used
+  --> main.go:71:5
+   |
+71 | var registered = register("csv", quote)
+   |     ^^^^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = evidence: its value comes from a call that may do more than that
+   = fix: delete `main.registered` if its initializer has no other effect; else move the call to where its effect belongs, or write `var _ =` instead of the name
+   = legit if: `main.registered` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.width` is never used
+  --> main.go:82:6
+   |
+82 | func width() int { return started }
+   |      ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = evidence: nothing else uses `main.started`
+   = fix: delete `main.width`, with `main.started`; or call it from production code
+   = legit if: `main.width` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.first` is never used
+  --> main.go:93:6
+   |
+93 | func first() int { return shared() + onlyFirst() }
+   |      ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = evidence: nothing else uses `main.onlyFirst`
+   = fix: delete `main.first`, with `main.onlyFirst`; or call it from production code
+   = legit if: `main.first` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.second` is never used
+  --> main.go:95:6
+   |
+95 | func second() int { return shared() * 2 }
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `main.second`; or call it from production code
+   = legit if: `main.second` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.shade` is never used
+   --> main.go:104:6
+    |
+104 | type shade int
+    |      ^^^^^
+    = evidence: no code of the project uses it, tests included
+    = evidence: only its own constants name it: `main.dark`, `main.light`
+    = evidence: its 1 method would go with it
+    = fix: delete `main.shade` with its constants; or call it from production code
+    = legit if: `main.shade` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+11 findings in 1 file
+gokage: `gokage fix` can fix 6 of them by itself

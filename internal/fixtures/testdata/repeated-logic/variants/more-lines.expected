@@ -1,0 +1,1 @@
++ warning[repeated-logic]: `internal/shop.Dense`, `internal/shop.Thick` repeat the same 7 lines

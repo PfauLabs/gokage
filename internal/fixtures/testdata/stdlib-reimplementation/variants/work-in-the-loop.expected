@@ -1,0 +1,1 @@
+- warning[stdlib-reimplementation]: `internal/shop.Listed` does what `slices.Contains(strings.Split(goods, ","), name)` does

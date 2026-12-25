@@ -1,0 +1,23 @@
+A function that looks at one call and drops the error of another has forgotten it, whatever others
+do. The second function never looks.
+--- internal/store/elsewhere.go
++++
+package store
+
+import "os"
+
+func (s *Store) put(text string) error { return os.WriteFile(s.dir, []byte(text), 0o644) }
+
+func twice(s *Store) {
+	s.put("milk")
+	if err := s.put("eggs"); err != nil {
+		println(err.Error())
+	}
+}
+
+func never(s *Store) { s.put("bread") }
+
+func init() {
+	twice(&Store{})
+	never(&Store{})
+}

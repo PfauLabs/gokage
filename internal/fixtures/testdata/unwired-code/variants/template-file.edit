@@ -1,0 +1,4 @@
+A template calls the method by its name.
+--- web/cart.tmpl
++++
+<button onclick="{{.Clear}}">Empty the cart</button>

@@ -1,0 +1,40 @@
+Code that runs because something else has failed cleans up, and so does a deferred literal or a
+function that ends something. A branch about something that is missing makes it.
+--- internal/store/leave.go
++++
+package store
+
+import (
+	"errors"
+	"io/fs"
+	"os"
+)
+
+var errOld = errors.New("old")
+
+func move(from, to string) error {
+	defer func() { _ = os.Rename("tmp", "done") }()
+	if err := os.Rename(from, to); err != nil {
+		_ = os.Rename(to, from)
+		return err
+	}
+	if from == to {
+		_ = os.Rename("a", "b")
+		return errOld
+	}
+	err := os.Chdir(to)
+	if errors.Is(err, errOld) {
+		_ = os.Rename("c", "d")
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		_ = os.Mkdir(to, 0o755)
+	}
+	return nil
+}
+
+func stopMoving() error {
+	_ = os.Rename("e", "f")
+	return nil
+}
+
+func init() { println(move("a", "b") == nil, stopMoving() == nil) }

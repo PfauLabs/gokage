@@ -1,0 +1,14 @@
+A test uses the method through the interface.
+--- internal/queue/queue_test.go
++++
+package queue
+
+import "testing"
+
+func TestClear(t *testing.T) {
+	for _, q := range []Queue{NewMemory(), Logged(NewMemory())} {
+		if err := q.Clear(); err != nil {
+			t.Error(err)
+		}
+	}
+}

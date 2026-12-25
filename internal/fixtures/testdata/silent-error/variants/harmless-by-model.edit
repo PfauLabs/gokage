@@ -1,0 +1,5 @@
+The project says which of its functions may fail.
+--- gokage.toml
++++
+[models.errors]
+harmless = ["example.com/notes/internal/index.decode"]

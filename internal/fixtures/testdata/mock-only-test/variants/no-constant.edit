@@ -1,0 +1,7 @@
+The number comes from the test.
+--- internal/shop/shop_test.go
+	if Free != 50 {
+		t.Fatal(Free)
++++
+	if free := 50; free != 50 {
+		t.Fatal(free)

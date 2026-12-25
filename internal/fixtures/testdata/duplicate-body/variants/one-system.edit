@@ -1,0 +1,47 @@
+Both files have a build constraint, and whoever builds the one builds the other. trim is in one of them
+and in a file for all systems, which cannot call it.
+--- internal/text/proc.go
++++
+//go:build !none
+
+package text
+
+import "strings"
+
+func fields(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "\t", " ")
+	return strings.ToUpper(strings.Trim(s, ";"))
+}
+
+func trim(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "_", " ")
+	return strings.ToUpper(strings.Trim(s, "?"))
+}
+
+func init() { println(fields("a"), trim("b")) }
+--- internal/text/info.go
++++
+//go:build !none
+
+package text
+
+import "strings"
+
+func columns(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "\t", " ")
+	return strings.ToUpper(strings.Trim(s, ";"))
+}
+
+func init() { println(columns("a")) }
+--- internal/text/all.go
++++
+package text
+
+import "strings"
+
+func trimAll(s string) string {
+	s = strings.ReplaceAll(strings.TrimSpace(s), "_", " ")
+	return strings.ToUpper(strings.Trim(s, "?"))
+}
+
+func init() { println(trimAll("a")) }

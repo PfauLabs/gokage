@@ -1,0 +1,1 @@
++ warning[duplicate-body]: `api/v1.Path`, `api/v1/admin.Path` have the same signature and body

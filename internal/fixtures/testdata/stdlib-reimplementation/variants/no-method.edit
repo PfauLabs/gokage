@@ -1,0 +1,5 @@
+A method may do more than compute. Adding two texts does not.
+--- internal/shop/shop.go
+		if have == s.Opened.Format("2006") {
++++
+		if have == s.Name+"!" {

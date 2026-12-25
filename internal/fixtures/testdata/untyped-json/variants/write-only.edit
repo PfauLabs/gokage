@@ -1,0 +1,11 @@
+One changed key is enough: what the code does not know has to survive.
+--- internal/weather/weather.go
+	out, _ := json.Marshal(station)
+	return out
++++
+	return []byte(name)
+--- internal/weather/weather.go
+	place, _ := answer["place"].(string)
++++
+	answer["seen"] = true
+	place, _ := answer["place"].(string)

@@ -1,0 +1,11 @@
+warning[duplicate-body]: `internal/left.key`, `internal/right.key` have the same signature and body
+  --> internal/left/left.go:14:6
+   |
+14 | func key(s string) string {
+   |      ^^^
+   = evidence: here: `internal/left.key`
+   = evidence: internal/right/right.go:14:6: `internal/right.key`
+   = fix: move one copy into a package that all of them can import, such as one below `example.com/keys/internal`, and call it from each place
+   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
+
+1 finding in 1 file

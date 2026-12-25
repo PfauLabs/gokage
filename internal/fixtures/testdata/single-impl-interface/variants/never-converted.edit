@@ -1,0 +1,28 @@
+A type that only happens to have the method is not used as a namer.
+--- internal/store/namer.go
++++
+package store
+
+type namer interface{ Label() string }
+
+type label string
+
+func (l label) Label() string { return string(l) }
+
+func show(n namer) string {
+	if n == nil {
+		return ""
+	}
+	return n.Label()
+}
+
+type titler interface{ Title() string }
+
+type title string
+
+func (t title) Title() string { return string(t) }
+
+func init() {
+	var t titler = title("a")
+	println(show(nil), label("a").Label(), t.Title())
+}

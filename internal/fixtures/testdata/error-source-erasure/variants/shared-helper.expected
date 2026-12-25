@@ -1,0 +1,1 @@
++ warning[error-source-erasure]: `internal/notes.told` keeps only the text of an error, and `main.main` asks for `io/fs.ErrPermission` later

@@ -1,0 +1,32 @@
+error[unwired-code]: `client.client.retry` is never used
+  --> client.go:20:18
+   |
+20 | func (c *client) retry() { c.Do() }
+   |                  ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `client.client.retry`; or call it from production code
+   = legit if: `client.client.retry` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+warning[write-only-field]: field `internal/session.Handle.open` is never used
+  --> internal/session/session.go:11:21
+   |
+11 | type Handle struct{ open bool }
+   |                     ^^^^
+   = evidence: no code sets or reads it, tests included
+   = fix: delete `internal/session.Handle.open`; or set and read it where it was meant to matter
+   = legit if: `internal/session.Handle.open` has to be there for the size or layout of the struct, or something uses it by reflection; then add `//gokage:ignore write-only-field <reason>`
+
+error[unwired-code]: `internal/session.Hidden` is never used
+  --> internal/session/session.go:23:6
+   |
+23 | type Hidden struct{}
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = evidence: its 1 method would go with it
+   = fix: delete `internal/session.Hidden`; or call it from production code
+   = legit if: `internal/session.Hidden` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+note: no code of this project uses 4 exported symbols of `example.com/client`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+
+3 findings in 2 files
+gokage: `gokage fix` can fix 2 of them by itself

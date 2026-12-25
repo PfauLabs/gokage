@@ -1,0 +1,8 @@
+With a user for the type, the finding is about the method that is left.
+--- main.go
+	register()
+}
++++
+	register()
+	fmt.Println(cart.Coupon{Code: "C1"}.Code)
+}

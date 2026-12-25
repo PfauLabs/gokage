@@ -1,0 +1,29 @@
+The comment of the package says that it is there for tests. In prices, the comment that says so
+stands in a test file. In rates, it is about one file and does not speak of the package.
+--- internal/samples/samples.go
++++
+// Package samples fills carts. It is only used by tests.
+package samples
+
+// Full fills one.
+func Full() int { return 3 }
+--- internal/prices/prices.go
++++
+// Package prices has amounts.
+package prices
+
+// List is not used.
+func List() int { return 3 }
+--- internal/prices/export_test.go
++++
+// Package prices exports its internals only for tests here.
+package prices
+
+var ListForTest = List
+--- internal/rates/rates.go
++++
+// The names in this file are short, because they are typed often. Long ones are used only by tests.
+package rates
+
+// Tax is not used.
+func Tax() int { return 3 }

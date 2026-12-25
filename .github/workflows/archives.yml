@@ -1,0 +1,99 @@
+name: Archives
+
+# Builds the archives of every platform on one Linux runner and runs those that a runner can
+# run. CI and the release share it, so every pull request tests the way a release is built.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version that the binaries report
+        required: true
+        type: string
+      ref:
+        description: Commit to build; the one that started the workflow if empty
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build all platforms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Build, pack and check
+        env:
+          VERSION: ${{ inputs.version }}
+        run: .github/scripts/build-release.sh "${VERSION}" dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: archives
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # macOS is missing on purpose: its runners queue for hours. The build checks the signature
+  # of the darwin/arm64 binary instead.
+  smoke:
+    name: Smoke test (${{ matrix.platform }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-amd64
+            archive: linux-amd64.tar.gz
+          - os: ubuntu-24.04-arm
+            platform: linux-arm64
+            archive: linux-arm64.tar.gz
+          - os: windows-latest
+            platform: windows-amd64
+            archive: windows-amd64.zip
+    env:
+      ARCHIVE: dist/gokage-${{ inputs.version }}-${{ matrix.archive }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: archives
+          path: dist
+
+      - name: Run it with an empty home and nothing but Go on PATH
+        shell: bash
+        run: .github/scripts/smoke-test.sh "${ARCHIVE}"
+
+      # The Ubuntu runners have wget too, so the test covers both downloaders.
+      - name: Install it with install.sh, under dash
+        if: runner.os == 'Linux'
+        env:
+          INSTALL_SH_SHELL: dash
+        run: .github/scripts/test-install.sh "${ARCHIVE}"
+
+      - name: Install it with install.ps1, under PowerShell 7
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .github/scripts/test-install.ps1 $env:ARCHIVE
+
+      - name: Install it with install.ps1, under Windows PowerShell 5.1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .github/scripts/test-install.ps1 $env:ARCHIVE

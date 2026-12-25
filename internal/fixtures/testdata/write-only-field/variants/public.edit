@@ -1,0 +1,5 @@
+Other modules may read the fields of public types.
+--- gokage.toml
+public = "none"
++++
+public = "all"

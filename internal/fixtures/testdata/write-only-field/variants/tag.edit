@@ -1,0 +1,5 @@
+A tag says that some decoder or encoder knows the field.
+--- internal/server/server.go
+	retries int       // set and never read
++++
+	retries int `json:"retries"`

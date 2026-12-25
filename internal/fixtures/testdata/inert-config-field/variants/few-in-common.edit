@@ -1,0 +1,35 @@
+Both types read a setting of the same name. SpikeConfig has one of the two limits, RetryConfig
+two of the many settings of Config. That is too little to be the same data, so Burst and Retries
+stay reported. Each has a field of its own that nothing reads.
+--- internal/stats/few.go
++++
+package stats
+
+import "encoding/json"
+
+// SpikeConfig is not about limits.
+type SpikeConfig struct {
+	Burst int `json:"burst"`
+	Shape int `json:"shape"`
+}
+
+// RetryConfig belongs to another program.
+type RetryConfig struct {
+	Retries int `json:"retries"`
+	Port    int `json:"port"`
+	Jitter  int `json:"jitter"`
+}
+
+func few(data []byte) int {
+	var s SpikeConfig
+	if err := json.Unmarshal(data, &s); err != nil {
+		return 0
+	}
+	var r RetryConfig
+	if err := json.Unmarshal(data, &r); err != nil {
+		return 0
+	}
+	return s.Burst + r.Retries + r.Port
+}
+
+func init() { println(few([]byte("{}"))) }

@@ -1,0 +1,51 @@
+[errors]
+harmless = [
+    # Writing to memory, a hash or the terminal.
+    "fmt.Print*", "fmt.Fprint*", "(*strings.Builder).*", "(*bytes.Buffer).*", "(hash.Hash*).Write", "(hash.Hash).Sum",
+    "(*bufio.Writer).Write*", "math/rand.Read", "crypto/rand.Read", "(*math/rand.Rand).Read",
+    # Closing and cleaning up: nobody can do anything about it any more.
+    "*.Close", "*.CloseRead", "*.CloseWrite", "os.Remove", "os.RemoveAll", "*.Rollback",
+    # The process or connection may be gone already.
+    "(*os.Process).*", "os.FindProcess", "syscall.Kill", "(*os/exec.Cmd).Wait", "*.SetDeadline", "*.SetReadDeadline", "*.SetWriteDeadline",
+    # The client went away.
+    "(net/http.ResponseWriter).Write", "io.WriteString", "(net/http.Flusher).Flush",
+    # Draining a body.
+    "io.Copy", "io.ReadAll",
+    # A second registration or a missing flag is a bug that shows on the first run.
+    "(*flag.FlagSet).*", "flag.Set", "mime.AddExtensionType",
+    # An empty string is a fine answer.
+    "os.Hostname", "os.UserHomeDir", "os.Getwd",
+    # The zero value is the wanted fallback.
+    "strconv.Parse*", "strconv.Atoi", "path/filepath.Rel", "path/filepath.Abs", "path/filepath.EvalSymlinks",
+    # Only types that JSON cannot express fail.
+    "encoding/json.Marshal*",
+    # Only an address that does not parse fails, which is a constant or has been looked at.
+    "net/http.NewRequest*",
+    # Only a malformed pattern fails.
+    "path.Match", "path/filepath.Match", "path/filepath.Glob",
+]
+serious = [
+    "os.WriteFile", "os.Rename", "os.Mkdir*", "os.Truncate", "os.Link", "os.Symlink",
+    "(*os.File).Write*", "(*os.File).Truncate",
+    "(*database/sql.*).Exec*", "(*database/sql.Tx).Commit",
+    "(*net/http.Client).Do", "(*net/http.Client).Post*", "net/http.Post*",
+    "net/smtp.SendMail", "(*os/exec.Cmd).Run", "(*os/exec.Cmd).Start",
+    # Closing writes what is left.
+    "(*archive/zip.Writer).Close", "(*archive/tar.Writer).Close", "(*compress/gzip.Writer).Close", "(*compress/zlib.Writer).Close", "(*compress/flate.Writer).Close",
+]
+decoders = [
+    "encoding/json.Unmarshal", "(*encoding/json.Decoder).Decode", "encoding/json/v2.Unmarshal*", "encoding/xml.Unmarshal", "(*encoding/xml.Decoder).Decode",
+    "(*encoding/gob.Decoder).Decode", "encoding/binary.Read", "encoding/asn1.Unmarshal*",
+]
+rows = ["(*database/sql.Rows).Scan"]
+single = ["(*database/sql.Row).Scan"]
+# The next call with the same path or file fails as well, and says so.
+prepares = ["os.Mkdir*", "os.Rename", "os.Symlink", "(*os.File).Write*"]
+
+[config]
+decoders = ["(*flag.FlagSet).*Var", "flag.*Var"]
+formats = [
+    "encoding/json.Unmarshal", "(*encoding/json.Decoder).Decode",
+    "encoding/json/v2.Unmarshal*", "encoding/xml.Unmarshal", "(*encoding/xml.Decoder).Decode",
+]
+flags = ["flag.*Var", "(*flag.FlagSet).*Var"]

@@ -1,0 +1,9 @@
+json.Valid looks at no type of the project.
+--- internal/shop/shop_test.go
+	data, err := json.Marshal(Order{Total: 1})
+	if err != nil || !strings.Contains(string(data), `"total"`) {
+		t.Fatal(string(data), err)
++++
+	data := `{"total": 1}`
+	if !json.Valid([]byte(data)) {
+		t.Fatal(data)

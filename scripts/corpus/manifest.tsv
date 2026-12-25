@@ -1,0 +1,49 @@
+name	url	commit	set	kind	args	note
+cobra	https://github.com/spf13/cobra	7e347144575b042e329f09a3d14110197f6d293a	corpus	library		command-line library; small and old, exported API everywhere
+go-toml	https://github.com/pelletier/go-toml	686c980c47581bf19b6119b60e9a59f2aed04170	corpus	library		TOML library
+tools	https://github.com/golang/tools	505531a880e04a94d70ff66774a4ddb40834e8db	corpus	library		golang.org/x/tools: many public packages beside gopls and other commands
+cli	https://github.com/cli/cli	0c8853fe5d5b5ec65e967daaf026b1f8ea130771	corpus	application		GitHub's gh
+hugo	https://github.com/gohugoio/hugo	6db7f67a95e7fe431df9c2b83e88aa4befdd832e	corpus	application		static site generator; templates call Go methods by name
+caddy	https://github.com/caddyserver/caddy	5d7ae8cad6598afddddab8fe68dcae058d67b0d6	corpus	application		web server; modules register themselves and are read from JSON
+prometheus	https://github.com/prometheus/prometheus	a9f5f406aa6be5115dd2ef721a17ce57c5b49c45	corpus	application		monitoring server; other projects import its packages
+etcd	https://github.com/etcd-io/etcd	f85a0b355cd1fc7a80dd6bc58e0ecde7e41262c1	corpus	application		workspace of 14 modules, server and client library
+tailscale	https://github.com/tailscale/tailscale	71dd0c84df5ff1b85cbe07bf5bdcef1a51b48238	corpus	application		VPN client; many files for one system only, two of them with cgo
+kubernetes	https://github.com/kubernetes/kubernetes	99bf58449c7bc01d5de02b645c60b9f9ab7c2a98	corpus	application		workspace with staging modules; large, leave it out with --skip kubernetes
+crush	https://github.com/charmbracelet/crush	b16b7ad46d851a8717c77955c6a11e97027882e2	corpus	agent-written		terminal agent of Charm, much of it written with agents; AGENTS.md
+beads	https://github.com/gastownhall/beads	d021f43ba033056bf87a02768f85747f418f96b8	corpus	agent-written	--tags gms_pure_go	issue tracker written by agents; without the tag it needs ICU through cgo
+quic-go	https://github.com/quic-go/quic-go	eb5c8394991993dcbb411f20a9d5a3928e82956e	corpus	library		QUIC and HTTP/3 library; most code in internal packages, generated mocks
+go-git	https://github.com/go-git/go-git	fbc7276a924ced83560e1fbfea964c282b87372e	corpus	library		git in Go; reads git's own configuration format
+headscale	https://github.com/juanfont/headscale	69349bdcd3f301592a8c364491109876859ac257	corpus	application		control server; configuration through viper
+miniflux	https://github.com/miniflux/v2	09473722554f9996a22b9abbcea1ad75f68c2e52	corpus	application		web feed reader; options from the environment, SQL, templates
+restic	https://github.com/restic/restic	c1812b9fb6f13c8ca8ba9edc47af12fb32da57ca	corpus	application		backup tool; all code internal, many storage backends
+cc-fleet	https://github.com/ethanhq/cc-fleet	29262a67d0537416e9395500dc302c094540af60	corpus	agent-written		CLAUDE.md; 83 of the last 100 commits have an agent as co-author
+sidecar	https://github.com/marcus/sidecar	8d4a46453ee7643a6a598aab3e256b4157983a40	corpus	agent-written		terminal UI; CLAUDE.md; 66 of the last 100 commits have an agent as co-author
+entire	https://github.com/entireio/cli	360fff117acab8e1a1935e67522cd2207fb4d46f	corpus	agent-written		CLAUDE.md; 65 of the last 100 commits have an agent as co-author
+go-redis	https://github.com/redis/go-redis	dd653819f7b2dd75b462fb3b8f0feb31b1b3bc22	heldout	library		Redis client; internal packages, hooks and pools; 32 modules without go.work, only the root one is checked
+fyne	https://github.com/fyne-io/fyne	b29f7f4e75a117d130f05cc6c0ba1e76f955d131	heldout	library		toolkit for graphical interfaces; 43 files import C, some of them for macOS
+k9s	https://github.com/derailed/k9s	28f399b6e123fa351260179c97f9531e305de627	heldout	application		terminal UI for Kubernetes; many YAML settings
+adguardhome	https://github.com/AdguardTeam/AdGuardHome	f266c2688110c71f1b648259b1f0a91e199f9255	heldout	application		DNS server with a web API; configuration in YAML
+flyctl	https://github.com/superfly/flyctl	0981b87b488941b0267b29c861ad3d97661267fb	heldout	application		command line of a cloud provider; many cobra commands over an API
+crit	https://github.com/tomasz-tomczyk/crit	357ff035cd32525e4b40dca4c8af1568f5800579	heldout	agent-written		review tool; CLAUDE.md; 73 of the last 100 commits have an agent as co-author
+helm-ai-kernel	https://github.com/Mindburn-Labs/helm-ai-kernel	b00c773dca84172e0e4ba3e3bc82fa914bc09817	heldout	agent-written		workspace with go.work; CLAUDE.md; 60 of the last 100 commits have an agent as co-author
+trvl	https://github.com/MikkoParkkola/trvl	530b611dd9ae6d13163b9a2c5346a90a66e0ced0	heldout	agent-written		travel search, command line and MCP server; CLAUDE.md; 82 of the last 100 commits have an agent as co-author
+river	https://github.com/riverqueue/river	33eb4bc936bf3de9278aa3b3a607d192c7b800d1	heldout	library		job queue on Postgres and SQLite; workspace with go.work and 10 modules
+watermill	https://github.com/ThreeDotsLabs/watermill	462225d7ef4f23f6ee40c3be7b6bad5723f50856	heldout	library		event streams and message routing; 42 modules without go.work, most of them examples, only the root one is checked
+rqlite	https://github.com/rqlite/rqlite	b54273e6a209671a350498131ba96f5a3f7d0be1	heldout	application		distributed database; SQLite through cgo in a dependency
+distribution	https://github.com/distribution/distribution	3a28549fac58f2b3f444f9a738afe29498bd693e	heldout	application		container registry; HTTP API and storage drivers; vendored dependencies
+certificates	https://github.com/smallstep/certificates	066a86ccb950b97f0add8a975c3f6b55c0446b0a	heldout	application		certificate authority and ACME server; cgo in dependencies
+cloudflared	https://github.com/cloudflare/cloudflared	00b084f2a66c8035b0028b416c57b784f5a5bd08	heldout	application		tunnel client; one file with import C, for Windows
+cli-printing-press	https://github.com/mvanhorn/cli-printing-press	75c60ce394d65f872367017ab4772e172390b635	heldout	agent-written		generator of command lines for APIs; CLAUDE.md; 58 of the last 100 commits have an agent as co-author
+agentic-orchestrator	https://github.com/doordash-oss/agentic-orchestrator	c620093b7ec13b37bd4bf96b019430a5c1d1b9c5	heldout	agent-written		supervisor of agent runs; AGENTS.md; 70 of the last 100 commits have an agent as co-author
+oh-my-agentic-coder	https://github.com/TNG/oh-my-agentic-coder	44f4788069ba3fc721f45740e4b551bf58b7a47c	heldout	agent-written		sandbox for coding agents; CLAUDE.md; 82 of the last 100 commits have an agent as co-author
+nova-sprint	https://github.com/mas-bandwidth/nova-sprint	bcadcbea4cddc0b4e870ef066caf8646567e28e9	heldout	agent-written		coordinator of agents on several machines; AGENTS.md; 77 of the last 100 commits have an agent as co-author
+gqlgen	https://github.com/99designs/gqlgen	602dbd867267bf335c30099163fb3f55fe8cf235	heldout	library		GraphQL server library and its generator; urfave/cli, configuration in gqlgen.yml; 14 modules without go.work, only the root one is checked
+atlas	https://github.com/ariga/atlas	ac90f89ccf78be195cc9b9116ff0d6c61b2b3bd5	heldout	library		database schemas and migrations; database/sql, a schema language in HCL; the command is a module of its own and is not checked
+golangci-lint	https://github.com/golangci/golangci-lint	a37ed4eea9f3a48224fb452d3b0342769e785945	heldout	application		runner of linters; cobra, viper and pflag, configuration in .golangci.yml; only the root module is checked
+nats-server	https://github.com/nats-io/nats-server	164418744058e704ded16bd015c6804e6c06b5c0	heldout	application		messaging server; configuration in a syntax of its own; flags of the standard library
+listmonk	https://github.com/knadh/listmonk	41ada938d582373bf9234847a8d04cfea19bfb36	heldout	application		mailing list server; sqlx on Postgres, pflag and koanf, configuration in TOML
+loop	https://github.com/lightninglabs/loop	f1088ff499852c8d832d234d505963986394377f	heldout	application		daemon and command line for swaps on the Lightning network; urfave/cli, go-flags, database/sql with pgx and SQLite; only the root module is checked
+spirit	https://github.com/block/spirit	a0ae7fad18c7e0897ec740386d82904f5f0686d0	heldout	agent-written		schema changes for MySQL; database/sql, kong; AGENTS.md; 56 of the last 100 commits have an agent as co-author
+chroncal	https://github.com/DouglasdeMoura/chroncal	d1641a3345bc0c8d0112a4570686753fdc7f27c3	heldout	agent-written		terminal calendar on SQLite; cobra and viper; AGENTS.md; 99 of the last 100 commits name an agent as Assisted-by
+minisql	https://github.com/RichardKnop/minisql	0b14b0577243473acdd9cf189a277e123aba1ad4	heldout	agent-written		embedded SQL database, a library; AGENTS.md; 58 of the last 100 commits have an agent as co-author
+acepanel	https://github.com/acepanel/panel	a765ddfdfc4202f20937dd7dca152852c4a8e567	heldout	agent-written		web panel for servers; urfave/cli, gorm; CLAUDE.md; 74 of the last 100 commits have an agent as co-author

@@ -1,0 +1,17 @@
+decode gives an empty entry along with its error, so there is no nil to use. The
+nil for an empty text comes without an error.
+--- internal/index/index.go
+		return nil, err
+	}
+	return &e, nil
++++
+		return &entry{}, err
+	}
+	return &e, nil
+--- internal/index/index.go
+	var e entry
++++
+	if text == "" {
+		return nil, nil
+	}
+	var e entry

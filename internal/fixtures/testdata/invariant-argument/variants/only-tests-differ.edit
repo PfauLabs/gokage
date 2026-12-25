@@ -1,0 +1,15 @@
+A test sends a draft, so the parameter has a purpose.
+--- internal/mail/mail_test.go
++++
+package mail
+
+import (
+	"io"
+	"testing"
+)
+
+func TestSend(t *testing.T) {
+	if Send(&Client{Out: io.Discard}, "me", "later", true) == nil {
+		t.Error("a draft was sent")
+	}
+}

@@ -1,0 +1,17 @@
+The methods of an interface inside a public struct are public, too.
+--- gokage.toml
+public = "none"
++++
+public = ["frame"]
+--- frame/frame.go
++++
+// Package frame is for other modules.
+package frame
+
+import "example.com/jobs/internal/queue"
+
+// Frame is a queue.
+type Frame struct{ queue.Queue }
+
+// New makes one.
+func New() Frame { return Frame{queue.NewMemory()} }

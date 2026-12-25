@@ -1,0 +1,56 @@
+error[unwired-code]: `internal/colors.Names` is never used
+  --> internal/colors/colors.go:10:6
+   |
+10 | func Names() string { return "red blue" }
+   |      ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/colors.Names`; or call it from production code
+   = legit if: `internal/colors.Names` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/colors.faint` is never used
+  --> internal/colors/colors.go:13:6
+   |
+13 | func faint() bool { return false }
+   |      ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/colors.faint`; or call it from production code
+   = legit if: `internal/colors.faint` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/light.Lamp.Dim` is never used
+  --> internal/light/light.go:11:15
+   |
+11 | func (l Lamp) Dim() string { return "dark " + l.Name }
+   |               ^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/light.Lamp.Dim`; or call it from production code
+   = legit if: `internal/light.Lamp.Dim` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `internal/light.Shines` is never used
+  --> internal/light/light.go:14:6
+   |
+14 | func Shines() bool { return true }
+   |      ^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `internal/light.Shines`; or call it from production code
+   = legit if: `internal/light.Shines` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.page.Columns` is never used
+  --> main.go:20:15
+   |
+20 | func (p page) Columns() int { return 1 }
+   |               ^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `main.page.Columns`; or call it from production code
+   = legit if: `main.page.Columns` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `main.bell` is never used
+  --> main.go:42:6
+   |
+42 | func bell() string { return "\a" }
+   |      ^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `main.bell`; or call it from production code
+   = legit if: `main.bell` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+6 findings in 3 files
+gokage: `gokage fix` can fix all of them by itself

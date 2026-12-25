@@ -1,0 +1,284 @@
+package rules
+
+import (
+	"slices"
+	"strings"
+	"unicode"
+
+	"github.com/PfauLabs/gokage/internal/facts"
+	"github.com/PfauLabs/gokage/internal/program"
+)
+
+// liveness is the set of symbols that some code can reach.
+type liveness struct {
+	*context
+	// withTests: tests count as code that uses something.
+	withTests bool
+	live      []bool
+	// escaped marks types whose values become interface values, directly or inside another
+	// value. Code that the graph does not show can call their methods.
+	escaped []bool
+	// interfaces holds the methods of each interface of the project, by the name of each.
+	interfaces map[string][][]facts.Signature
+	queue      []program.ID
+}
+
+// newLiveness knows what interfaces ask for and which types become interface values, in tests
+// too if withTests is set.
+func (c *context) newLiveness(withTests bool) *liveness {
+	l := &liveness{context: c, withTests: withTests, live: make([]bool, len(c.Symbols)), escaped: make([]bool, len(c.Symbols)),
+		interfaces: map[string][][]facts.Signature{}}
+	add := func(methods []facts.Signature) {
+		for _, m := range methods {
+			l.interfaces[m.Name] = append(l.interfaces[m.Name], methods)
+		}
+	}
+	for _, s := range c.Symbols {
+		if s.Iface != nil {
+			add(s.Iface.Methods)
+		}
+	}
+	for _, pkg := range c.Sorted() {
+		for _, methods := range pkg.Asked {
+			add(methods)
+		}
+	}
+	l.findEscapes()
+	return l
+}
+
+// askedMethods marks the methods that some interface asks for, by any type that has them. The
+// type need not fit the interface as a whole: a rule that would have a signature changed keeps
+// away from names that mean something.
+func (c *context) askedMethods() []bool {
+	l := c.newLiveness(true)
+	asked := make([]bool, len(c.Symbols))
+	for _, s := range c.Symbols {
+		if s.Type == nil {
+			continue
+		}
+		for _, m := range s.Type.Methods {
+			if m.Decl != facts.None && (errorMethod(m) || l.escaped[s.ID] && l.named(m)) {
+				asked[s.Pkg.ID(m.Decl)] = true
+			}
+		}
+	}
+	return asked
+}
+
+// reachable finds what production code uses, starting from extra symbols too.
+func (c *context) reachable(extra ...program.ID) []bool {
+	return c.newLiveness(false).spread(extra)
+}
+
+// reachableByTests finds what production code or tests use.
+func (c *context) reachableByTests() []bool { return c.newLiveness(true).spread(nil) }
+
+func (l *liveness) spread(extra []program.ID) []bool {
+	l.addRoots()
+	for _, id := range extra {
+		l.mark(id)
+	}
+	for len(l.queue) > 0 {
+		id := l.queue[len(l.queue)-1]
+		l.queue = l.queue[:len(l.queue)-1]
+		l.follow(id)
+	}
+	return l.live
+}
+
+func (l *liveness) mark(id program.ID) {
+	if id != program.None && !l.live[id] {
+		l.live[id] = true
+		l.queue = append(l.queue, id)
+	}
+}
+
+func (l *liveness) addRoots() {
+	for i := range l.Refs {
+		r := &l.Refs[i]
+		if (r.From == program.None || r.Runs) && l.counts(r) {
+			l.mark(r.To)
+		}
+	}
+	for _, s := range l.Symbols {
+		if s.Decl == nil {
+			continue
+		}
+		if s.Test {
+			if l.withTests {
+				l.mark(s.ID)
+			}
+			continue
+		}
+		isMain := s.Decl.Kind == facts.Func && s.Decl.Name == "main" && s.Pkg.Name == "main"
+		if isMain || s.Decl.Bound || s.File.Generated || l.IsPublic(s) || l.UsedUnseen(s) {
+			l.mark(s.ID)
+		}
+	}
+}
+
+// counts tells whether a reference is a use. A type that only `x.(T)` and `case T:` name has
+// no values that could be found there.
+func (l *liveness) counts(r *program.Ref) bool {
+	if r.Access == facts.Assertion || r.Test && !l.withTests {
+		return false
+	}
+	return r.Access != facts.Tested || !l.concrete(l.Symbols[r.To])
+}
+
+// concrete tells whether the symbol is a type of its own and no interface.
+func (c *context) concrete(s *program.Symbol) bool {
+	return s.Type != nil && s.Decl != nil && !s.Decl.Alias
+}
+
+func (l *liveness) follow(id program.ID) {
+	s := l.Symbols[id]
+	for _, i := range s.Out {
+		if r := &l.Refs[i]; l.counts(r) {
+			l.mark(r.To)
+		}
+	}
+	if s.Type != nil {
+		for _, m := range s.Type.Methods {
+			if m.Decl != facts.None && l.callable(s, m) {
+				l.mark(s.Pkg.ID(m.Decl))
+			}
+		}
+	}
+}
+
+// callable tells whether code can call the method without naming it. That takes an interface
+// that asks for it and that the type fits.
+func (l *liveness) callable(s *program.Symbol, m facts.Signature) bool {
+	if errorMethod(m) {
+		return true
+	}
+	if !l.escaped[s.ID] {
+		return false
+	}
+	if slices.ContainsFunc(l.interfaces[m.Name], func(methods []facts.Signature) bool {
+		return slices.ContainsFunc(methods, func(want facts.Signature) bool { return asksFor(want, m) }) &&
+			!slices.ContainsFunc(methods, func(want facts.Signature) bool {
+				return !slices.ContainsFunc(s.Type.Methods, func(own facts.Signature) bool { return asksFor(want, own) })
+			})
+	}) {
+		return true
+	}
+	return slices.ContainsFunc(l.Foreign[shapeOf(m)], func(methods []facts.MethodShape) bool {
+		return !slices.ContainsFunc(methods, func(want facts.MethodShape) bool {
+			return !slices.ContainsFunc(s.Type.Methods, func(own facts.Signature) bool { return shapeOf(own) == want })
+		})
+	})
+}
+
+// named tells whether any interface has such a method.
+func (l *liveness) named(m facts.Signature) bool {
+	return l.Foreign[shapeOf(m)] != nil || slices.ContainsFunc(l.interfaces[m.Name], func(methods []facts.Signature) bool {
+		return slices.ContainsFunc(methods, func(want facts.Signature) bool { return asksFor(want, m) })
+	})
+}
+
+// asksFor compares a method of an interface with one of a type. Where a type parameter is
+// involved, the numbers of parameters and results have to do.
+func asksFor(want, own facts.Signature) bool {
+	return want.Name == own.Name && (want.Type == own.Type ||
+		shapeOf(want) == shapeOf(own) && (strings.Contains(want.Type, "$") || strings.Contains(own.Type, "$")))
+}
+
+func shapeOf(m facts.Signature) facts.MethodShape {
+	return facts.MethodShape{Name: m.Name, Params: m.Params, Results: m.Results}
+}
+
+// errorMethod: without the first the type is no error, and package errors calls the others
+// through interface literals.
+func errorMethod(m facts.Signature) bool {
+	switch m.Name + m.Type {
+	case "Error" + "func()(string,)", "Is" + "func(error,)(bool,)", "As" + "func(any,)(bool,)", "Unwrap" + "func()(error,)", "Unwrap" + "func()([]error,)":
+		return true
+	}
+	return false
+}
+
+// findEscapes marks converted types and everything a converted value holds: encoding/json,
+// for one, looks for methods on the fields of what it gets.
+func (l *liveness) findEscapes() {
+	var stack []program.ID
+	mark := func(id program.ID) {
+		if id != program.None && !l.escaped[id] {
+			l.escaped[id] = true
+			stack = append(stack, id)
+		}
+	}
+	for _, pkg := range l.Sorted() {
+		for _, c := range pkg.Conversions {
+			test := pkg.TestSupport || c.File >= 0 && pkg.Files[c.File].Test
+			if !test || l.withTests {
+				mark(pkg.ID(c.Type))
+			}
+		}
+	}
+	for len(stack) > 0 {
+		s := l.Symbols[stack[len(stack)-1]]
+		stack = stack[:len(stack)-1]
+		if s.Type != nil {
+			for _, k := range s.Type.Reach {
+				mark(s.Pkg.ID(k))
+			}
+		}
+	}
+}
+
+// isMock tells whether a type stands in for another in tests, wherever it is declared.
+func isMock(name string) bool {
+	return strings.Contains(strings.ToLower(name), "noop") || slices.ContainsFunc(words(name), func(w string) bool {
+		return strings.HasPrefix(w, "mock") || strings.HasPrefix(w, "fake") ||
+			w == "stub" || w == "stubs" || w == "dummy" || w == "spy"
+	})
+}
+
+// words splits `newHTTPTest_util` into new, http, test and util.
+func words(name string) []string {
+	var out []string
+	start := 0
+	runes := []rune(name)
+	add := func(end int) {
+		if end > start {
+			out = append(out, strings.ToLower(string(runes[start:end])))
+		}
+	}
+	for i, r := range runes {
+		switch {
+		case !unicode.IsLetter(r):
+			add(i)
+			start = i + 1
+		case unicode.IsUpper(r) && i > 0 && (unicode.IsLower(runes[i-1]) || i+1 < len(runes) && unicode.IsLower(runes[i+1])):
+			add(i)
+			start = i
+		}
+	}
+	add(len(runes))
+	return out
+}
+
+// endsSomething tells whether a name says that the function shuts something down. Cancel and
+// release have to be the whole matter: CancelOrder and ReleaseNotes are ordinary work.
+func endsSomething(name string) bool {
+	all := words(name)
+	for i, w := range all {
+		pair := w
+		if i+1 < len(all) {
+			pair += all[i+1] // CleanUp, ShutDown
+		}
+		switch {
+		case slices.Contains([]string{"close", "stop", "shutdown", "cleanup", "teardown", "dispose", "flush"}, w),
+			slices.Contains([]string{"cleanup", "shutdown", "teardown"}, pair):
+			return true
+		case i == 0 && slices.Contains([]string{"cancel", "release", "destroy", "kill", "reset", "clean"}, w):
+			if len(all) == 1 || slices.Contains([]string{"all", "now", "lock", "locks", "resources"}, all[1]) {
+				return true
+			}
+		}
+	}
+	return false
+}

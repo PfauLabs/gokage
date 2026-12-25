@@ -1,0 +1,9 @@
+The test needs no variable of the environment.
+--- internal/shop/shop_test.go
+	if os.Getenv("SHOP") != "" {
+		t.Log(strings.ToUpper(os.Getenv("SHOP")))
+	}
++++
+	if strings.ToUpper("a") != "A" {
+		t.Fatal("odd")
+	}

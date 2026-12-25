@@ -1,0 +1,12 @@
+A function that takes any value may do everything with the map.
+--- internal/weather/weather.go
+	place, _ := answer["place"].(string)
++++
+	show(answer)
+	place, _ := answer["place"].(string)
+--- internal/weather/weather.go
+// Report says
++++
+func show(v any) { println(v != nil) }
+
+// Report says

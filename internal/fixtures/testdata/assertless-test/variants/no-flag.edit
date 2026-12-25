@@ -1,0 +1,7 @@
+Nobody has to ask for the numbers any more.
+--- internal/lines/lines_test.go
+	if !*numbers {
+		t.Skip("run it with -numbers")
+	}
++++
+

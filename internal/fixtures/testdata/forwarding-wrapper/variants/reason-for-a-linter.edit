@@ -1,0 +1,7 @@
+A comment for another linter gives the reason, too.
+--- main.go
+// cleanPath checks a path that the user gives.
++++
+// cleanPath checks a path that the user gives.
+//
+//nolint:wrapcheck // passthrough, the callers add the context

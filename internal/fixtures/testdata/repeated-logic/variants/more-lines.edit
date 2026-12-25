@@ -1,0 +1,17 @@
+Four lines are few, however much is in them. Seven are enough.
+--- internal/shop/silent.go
+	x := strings.TrimSpace(a) + strings.ToUpper(b) + strings.ToLower(c) + strings.Repeat("-", len(a)) + strings.Repeat("+", len(b)) + strings.TrimRight(".", c)
+	y := strings.TrimSpace(b) + strings.ToUpper(c) + strings.ToLower(a) + strings.Repeat("-", len(b)) + strings.Repeat("+", len(c)) + strings.TrimRight(".", a)
+	if x != y || strings.Contains(x, y) {
+		return false
+	}
+	return len(a) > 1
++++
+	x := strings.TrimSpace(a) + strings.ToUpper(b) + strings.ToLower(c) +
+		strings.Repeat("-", len(a)) + strings.Repeat("+", len(b)) + strings.TrimRight(".", c)
+	y := strings.TrimSpace(b) + strings.ToUpper(c) + strings.ToLower(a) +
+		strings.Repeat("-", len(b)) + strings.Repeat("+", len(c)) + strings.TrimRight(".", a)
+	if x != y || strings.Contains(x, y) {
+		return false
+	}
+	return len(a) > 1

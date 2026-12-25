@@ -1,0 +1,6 @@
+Closing is harmless for a library type. What a Close of the project does can be read.
+--- internal/store/store.go
+	s.dir = ""
+	return nil
++++
+	return s.save("last", s.dir)

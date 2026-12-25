@@ -1,0 +1,10 @@
+One letter says nothing about its meaning. Longer names do.
+--- internal/frame/frame.go
+	if larger(b, a) {
++++
+	limit, area := b, a
+	if larger(limit, area) {
+--- internal/frame/frame.go
+func larger(a, b int) bool { return a > b }
++++
+func larger(area, limit int) bool { return area > limit }

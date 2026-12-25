@@ -1,0 +1,13 @@
+A lone constant is reported. One of several is left alone, and so is one that counts with iota.
+--- internal/cart/limits.go
++++
+package cart
+
+const maxItems = 99
+
+const zero = iota
+
+const (
+	small = 1
+	large = 10
+)

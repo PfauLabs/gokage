@@ -1,0 +1,1 @@
++ warning[assertless-test]: `TestLibrary` checks nothing: only a panic can make it fail

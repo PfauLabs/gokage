@@ -1,0 +1,89 @@
+package load
+
+import (
+	"bytes"
+	"encoding/gob"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+const (
+	keepFor    = 14 * 24 * time.Hour
+	touchAfter = 24 * time.Hour
+)
+
+// cache keeps results under names that describe everything they depend on, so an entry is
+// never wrong, only unused. Losing one costs time and nothing else.
+type cache struct{ dir string }
+
+// openCache uses $GOKAGE_CACHE or the user's cache directory.
+func openCache() (*cache, error) {
+	dir := os.Getenv("GOKAGE_CACHE")
+	if dir == "" {
+		base, err := os.UserCacheDir()
+		if err != nil {
+			return nil, fmt.Errorf("no cache directory (set GOKAGE_CACHE): %w", err)
+		}
+		dir = filepath.Join(base, "gokage")
+	}
+	dir, err := filepath.Abs(dir)
+	if err != nil {
+		return nil, fmt.Errorf("cache directory: %w", err)
+	}
+	for i := range 256 {
+		if err := os.MkdirAll(filepath.Join(dir, fmt.Sprintf("%02x", i)), 0o777); err != nil {
+			return nil, fmt.Errorf("cache directory: %w", err)
+		}
+	}
+	return &cache{dir: dir}, nil
+}
+
+func (c *cache) file(key string) string { return filepath.Join(c.dir, key[:2], key) }
+
+// get reads an entry into v and tells whether there was one.
+func (c *cache) get(key string, v any) bool {
+	name := c.file(key)
+	data, err := os.ReadFile(name)
+	if err != nil || gob.NewDecoder(bytes.NewReader(data)).Decode(v) != nil {
+		return false
+	}
+	if info, err := os.Stat(name); err == nil && time.Since(info.ModTime()) > touchAfter {
+		now := time.Now()
+		_ = os.Chtimes(name, now, now) // an old date only makes the entry go earlier
+	}
+	return true
+}
+
+func (c *cache) put(key string, v any) error {
+	var buf bytes.Buffer
+	if err := gob.NewEncoder(&buf).Encode(v); err != nil {
+		return fmt.Errorf("encode cache entry: %w", err)
+	}
+	if err := writeFile(c.file(key), buf.Bytes()); err != nil {
+		return fmt.Errorf("write cache entry: %w", err)
+	}
+	return nil
+}
+
+// trim deletes entries that no run has used for a while. It looks at most once a day.
+func (c *cache) trim() error {
+	marker := filepath.Join(c.dir, "trimmed")
+	if info, err := os.Stat(marker); err == nil && time.Since(info.ModTime()) < touchAfter {
+		return nil
+	}
+	if err := os.WriteFile(marker, nil, 0o666); err != nil {
+		return fmt.Errorf("trim the cache: %w", err)
+	}
+	old, err := filepath.Glob(filepath.Join(c.dir, "[0-9a-f][0-9a-f]", "*"))
+	if err != nil {
+		return fmt.Errorf("trim the cache: %w", err)
+	}
+	for _, name := range old {
+		if info, err := os.Stat(name); err == nil && time.Since(info.ModTime()) > keepFor {
+			_ = os.Remove(name) // another run may have been faster
+		}
+	}
+	return nil
+}

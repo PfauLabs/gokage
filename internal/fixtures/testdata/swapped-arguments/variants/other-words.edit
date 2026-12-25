@@ -1,0 +1,11 @@
+Two names that differ in a number only are easy to swap on purpose.
+--- internal/frame/frame.go
+	size1, size2 := 1, 2
+	p.scale(size2, size1)
++++
+	factor, divisor := 1, 2
+	p.scale(divisor, factor)
+--- internal/frame/frame.go
+func (p *Picture) scale(size1, size2 int) { p.Width = p.Width * size1 / size2 }
++++
+func (p *Picture) scale(factor, divisor int) { p.Width = p.Width * factor / divisor }

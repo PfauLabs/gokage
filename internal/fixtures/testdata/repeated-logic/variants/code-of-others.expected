@@ -1,0 +1,4 @@
+- warning[repeated-logic]: `internal/shop.Blue`, `internal/shop.Green`, `internal/shop.Red` differ in 1 place only
+- warning[repeated-logic]: `internal/shop.Shorten`, `internal/shop.Title` differ in 1 place only
+- warning[repeated-logic]: `internal/shop.Store.Invoices`, `internal/shop.Store.Orders` differ in 1 place only
+- warning[write-only-field]: field `internal/shop.Store.Skipped` is set but never read

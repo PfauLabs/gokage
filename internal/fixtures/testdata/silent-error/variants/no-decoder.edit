@@ -1,0 +1,52 @@
+A file that is not there or a word that is no number is often an answer. Only data that does not
+decode counts, also when a function of the project decodes it.
+--- internal/index/kinds.go
++++
+package index
+
+import (
+	"errors"
+	"os"
+)
+
+func fromFile(name string) ([]byte, error) {
+	if name == "" {
+		return nil, errors.New("no name")
+	}
+	data, err := os.ReadFile(name)
+	if err != nil {
+		return nil, nil
+	}
+	return data, nil
+}
+
+func fromText(text string) (*entry, error) {
+	if text == "" {
+		return nil, errors.New("no text")
+	}
+	e, err := decode(text + "")
+	if err != nil {
+		return nil, nil
+	}
+	return e, nil
+}
+
+func fromLimits(text string) (*entry, error) {
+	if text == "" {
+		return nil, errors.New("no text")
+	}
+	e, err := pick(text + "")
+	if err != nil {
+		return nil, nil
+	}
+	return e, nil
+}
+
+func pick(text string) (*entry, error) { return decode(text) }
+
+func init() {
+	a, first := fromFile("a")
+	b, second := fromText("b")
+	c, third := fromLimits("c")
+	println(len(a), b == nil, c == nil, first == nil, second == nil, third == nil)
+}

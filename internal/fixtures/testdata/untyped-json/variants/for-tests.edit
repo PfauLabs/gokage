@@ -1,0 +1,5 @@
+Code for tests is not judged.
+--- internal/weather/weather.go
+// Package weather reads the answers of a weather station.
++++
+// Package weather reads the answers of a weather station, for tests only.

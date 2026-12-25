@@ -1,0 +1,19 @@
+The two ends belong together, whatever the function does with them.
+--- internal/mail/mail.go
+// Skip has a branch for a number that never comes.
+func Skip(c *Client, text string, lines int) {
+	if lines > 0 {
+		text = strings.Join(strings.Split(text, "\n")[lines:], "\n")
+	}
++++
+// Skip has a branch for a number that never comes.
+func Skip(c *Client, text string, minLines, maxLines int) {
+	if minLines > 0 {
+		text = strings.Join(strings.Split(text, "\n")[minLines:maxLines], "\n")
+	}
+--- main.go
+		mail.Skip(c, to, 0)
+		mail.Skip(c, "a\nb", 0)
++++
+		mail.Skip(c, to, 0, 1)
+		mail.Skip(c, "a\nb", 0, 2)

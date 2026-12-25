@@ -1,0 +1,1 @@
+- warning[forwarding-wrapper]: `internal/store.isHidden` does nothing but call `internal/names.IsHidden`

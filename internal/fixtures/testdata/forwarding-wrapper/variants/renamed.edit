@@ -1,0 +1,9 @@
+Another name says what the check is for.
+--- main.go
+	dir, err := cleanPath(os.Args[1])
++++
+	dir, err := userInput(os.Args[1])
+--- main.go
+func cleanPath(path string)
++++
+func userInput(path string)

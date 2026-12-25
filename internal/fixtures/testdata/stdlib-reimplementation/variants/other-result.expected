@@ -1,0 +1,1 @@
+- warning[stdlib-reimplementation]: `internal/stock.more` does what `max(a, b)` does

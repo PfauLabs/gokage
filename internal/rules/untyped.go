@@ -1,0 +1,143 @@
+package rules
+
+import (
+	"fmt"
+	"maps"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/PfauLabs/gokage/internal/diag"
+	"github.com/PfauLabs/gokage/internal/facts"
+	"github.com/PfauLabs/gokage/internal/program"
+	"github.com/PfauLabs/gokage/models"
+)
+
+// minKeys is the number of keys from which a struct is shorter than the assertions.
+const minKeys = 3
+
+// fieldName is a key that people would make the name of a field. Others, such as the name of a
+// package with its path, are entries of a map.
+var fieldName = regexp.MustCompile(`^[$@]?[A-Za-z_][A-Za-z0-9_-]*$`)
+
+// openMap is a variable as one function uses it.
+type openMap struct {
+	*facts.OpenMap
+	pkg *program.Package
+}
+
+type mapParam struct {
+	fn    program.ID
+	index int32
+}
+
+// mapUses knows where the maps of the program are used.
+type mapUses struct {
+	*context
+	params map[mapParam]openMap
+	// vars are the variables of packages.
+	vars map[program.ID][]openMap
+}
+
+// untypedJSON reports maps that a decoder fills and the code reads by fixed keys only.
+func untypedJSON(c *context) []*diag.Finding {
+	uses := &mapUses{context: c, params: map[mapParam]openMap{}, vars: map[program.ID][]openMap{}}
+	var decoded []openMap
+	for _, pkg := range c.Sorted() {
+		for i := range pkg.OpenMaps {
+			m := openMap{&pkg.OpenMaps[i], pkg}
+			if m.Param >= 0 {
+				uses.params[mapParam{pkg.ID(m.Func), m.Param}] = m
+			}
+			if m.Var != facts.None {
+				uses.vars[pkg.ID(m.Var)] = append(uses.vars[pkg.ID(m.Var)], m)
+			}
+			if models.Match(c.models.Decoding.Maps, m.Decoder) && maintained(pkg, m.Pos.File) {
+				decoded = append(decoded, m)
+			}
+		}
+	}
+	var out []*diag.Finding
+	done := map[program.ID]bool{}
+	for _, m := range decoded {
+		if m.Var != facts.None {
+			id := m.pkg.ID(m.Var)
+			if done[id] || c.IsPublic(c.Symbols[id]) {
+				continue
+			}
+			done[id] = true
+		}
+		if f := uses.fixedKeys(m); f != nil {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// fixedKeys follows a map to all places that read it. The finding is nil if one of them needs
+// a map, or finds values of several types under one key.
+func (u *mapUses) fixedKeys(m openMap) *diag.Finding {
+	types := map[string]string{}
+	var through []string
+	open := false
+	seen := map[*facts.OpenMap]bool{}
+	var follow func(m openMap)
+	follow = func(m openMap) {
+		if seen[m.OpenMap] {
+			return
+		}
+		seen[m.OpenMap] = true
+		open = open || m.Open
+		for _, k := range m.Keys {
+			known, ok := types[k.Path]
+			open = open || k.Type == "" || ok && known != k.Type
+			types[k.Path] = k.Type
+		}
+		if len(seen) > 1 && len(m.Keys) > 0 {
+			through = append(through, "`"+u.Display(m.pkg.ID(m.Func))+"`")
+		}
+		for _, into := range m.Into {
+			next, ok := u.params[mapParam{m.pkg.ID(into.Func), into.Param}]
+			open = open || !ok // it reads no key, or is no function we know
+			if ok {
+				follow(next)
+			}
+		}
+		if m.Var != facts.None {
+			for _, other := range u.vars[m.pkg.ID(m.Var)] {
+				follow(other)
+			}
+		}
+	}
+	follow(m)
+	var keys []string
+	for _, path := range slices.Sorted(maps.Keys(types)) {
+		parts := strings.Split(strings.ReplaceAll(path, "[]", ""), ".")
+		if !strings.HasSuffix(path, "[]") && !slices.ContainsFunc(parts, func(p string) bool { return !fieldName.MatchString(p) }) {
+			keys = append(keys, path)
+		}
+	}
+	if open || len(keys) < minKeys {
+		return nil
+	}
+	from := holder(m.pkg, m.Func)
+	f := &diag.Finding{
+		Key: fmt.Sprintf("%s %s %s", from, m.Name, strings.Join(keys, ",")), At: program.Place(m.pkg, m.Pos),
+		Message:  fmt.Sprintf("`%s` decodes into `%s`, and the code only reads %d fixed keys of it", u.Short(from), m.Name, len(keys)),
+		Evidence: []string{fmt.Sprintf("`%s` fills it", m.Decoder), "the keys are " + listed(quotedTexts(keys))},
+		Fix:      "decode into a struct with these fields, and drop the type assertions",
+		LegitIf:  "the data comes in several shapes, so that no struct fits all of them",
+	}
+	if len(through) > 0 {
+		f.Evidence = append(f.Evidence, "it is read in "+listed(sortedSet(through)))
+	}
+	return f
+}
+
+func quotedTexts(texts []string) []string {
+	out := slices.Clone(texts)
+	for i := range out {
+		out[i] = "`" + strings.ReplaceAll(out[i], "`", "'") + "`"
+	}
+	return out
+}

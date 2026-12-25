@@ -1,0 +1,79 @@
+Four lines in six packages are worth a package of their own.
+--- internal/ant/ant.go
++++
+// Package ant has a copy.
+package ant
+
+func short(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func init() { println(short("ant")) }
+--- internal/bee/bee.go
++++
+// Package bee has a copy.
+package bee
+
+func short(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func init() { println(short("bee")) }
+--- internal/cat/cat.go
++++
+// Package cat has a copy.
+package cat
+
+func short(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func init() { println(short("cat")) }
+--- internal/dog/dog.go
++++
+// Package dog has a copy.
+package dog
+
+func short(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func init() { println(short("dog")) }
+--- internal/elk/elk.go
++++
+// Package elk has a copy.
+package elk
+
+func short(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func init() { println(short("elk")) }
+--- internal/fox/fox.go
++++
+// Package fox has a copy.
+package fox
+
+func short(id string) string {
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func init() { println(short("fox")) }

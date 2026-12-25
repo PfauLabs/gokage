@@ -1,0 +1,1 @@
++ warning[repeated-logic]: `internal/shop.Terms`, `internal/shop.Words` repeat the same 13 lines

@@ -1,0 +1,100 @@
+# Libraries that read configuration files, environment variables and command lines.
+[config]
+decoders = [
+    "github.com/BurntSushi/toml.Decode*", "github.com/BurntSushi/toml.Unmarshal", "(*github.com/BurntSushi/toml.Decoder).Decode",
+    "github.com/pelletier/go-toml*.Unmarshal", "(*github.com/pelletier/go-toml*.Decoder).Decode",
+    "gopkg.in/yaml.v*.Unmarshal*", "(*gopkg.in/yaml.v*.Decoder).Decode",
+    "go.yaml.in/yaml/v*.Unmarshal*", "(*go.yaml.in/yaml/v*.Decoder).Decode",
+    "github.com/goccy/go-yaml.Unmarshal*", "(*github.com/goccy/go-yaml.Decoder).Decode",
+    "sigs.k8s.io/yaml.Unmarshal*",
+    "github.com/spf13/viper.Unmarshal*", "(*github.com/spf13/viper.Viper).Unmarshal*",
+    "github.com/knadh/koanf*.Unmarshal*",
+    "github.com/caarlos0/env*.Parse*", "github.com/kelseyhightower/envconfig.*Process", "github.com/sethvargo/go-envconfig.Process*",
+    "github.com/ilyakaznacheev/cleanenv.Read*",
+    "github.com/alecthomas/kong.Parse", "github.com/alecthomas/kong.New", "github.com/jessevdk/go-flags.*",
+    "github.com/hashicorp/hcl/v2/hclsimple.Decode*",
+]
+formats = [
+    "github.com/mitchellh/mapstructure.*Decode*", "github.com/go-viper/mapstructure/v2.*Decode*",
+    "github.com/json-iterator/go.Unmarshal", "github.com/goccy/go-json.Unmarshal",
+]
+# Those of the decoders that read a file, which may belong to another program. The others fill settings
+# of this one from its flags, its environment or what it has loaded.
+documents = [
+    "github.com/BurntSushi/toml.*", "(*github.com/BurntSushi/toml.*", "github.com/pelletier/go-toml*", "(*github.com/pelletier/go-toml*",
+    "gopkg.in/yaml.v*", "(*gopkg.in/yaml.v*", "go.yaml.in/yaml/v*", "(*go.yaml.in/yaml/v*", "sigs.k8s.io/yaml.*",
+    "github.com/goccy/go-yaml.*", "(*github.com/goccy/go-yaml.*", "github.com/hashicorp/hcl/v2/hclsimple.*",
+]
+# With these a decoder refuses keys that the type does not have.
+strict = [
+    "(*gopkg.in/yaml.v3.Decoder).KnownFields", "(*go.yaml.in/yaml/v*.Decoder).KnownFields", "gopkg.in/yaml.v2.UnmarshalStrict",
+    "(*gopkg.in/yaml.v2.Decoder).SetStrict", "sigs.k8s.io/yaml.UnmarshalStrict", "github.com/goccy/go-yaml.Strict",
+    "github.com/goccy/go-yaml.DisallowUnknownField", "(*github.com/pelletier/go-toml/v2.Decoder).DisallowUnknownFields",
+    "(*github.com/pelletier/go-toml.Decoder).Strict", "(*github.com/BurntSushi/toml.MetaData).Undecoded",
+    "(*encoding/json.Decoder).DisallowUnknownFields", "encoding/json/v2.RejectUnknownMembers",
+    "github.com/spf13/viper.UnmarshalExact", "(*github.com/spf13/viper.Viper).UnmarshalExact",
+]
+# These write a file with settings, and the program that reads it again has to do something with them.
+encoders = [
+    "github.com/BurntSushi/toml.Marshal", "(*github.com/BurntSushi/toml.Encoder).Encode",
+    "github.com/pelletier/go-toml*.Marshal", "(*github.com/pelletier/go-toml*.Encoder).Encode",
+    "gopkg.in/yaml.v*.Marshal", "(*gopkg.in/yaml.v*.Encoder).Encode", "go.yaml.in/yaml/v*.Marshal", "(*go.yaml.in/yaml/v*.Encoder).Encode",
+    "github.com/goccy/go-yaml.Marshal", "(*github.com/goccy/go-yaml.Encoder).Encode", "sigs.k8s.io/yaml.Marshal",
+]
+flags = [
+    "(*github.com/spf13/pflag.FlagSet).*Var*", "github.com/spf13/pflag.*Var*", "(*github.com/alecthomas/kingpin*.parserMixin).*Var",
+    "github.com/urfave/cli*Flag.Destination", "github.com/urfave/cli/v3.FlagBase.Destination",
+]
+# Functions that declare a flag and return a pointer to its value, and types that do so with a field
+# Name. Code may also ask for the value with one of lookups.
+named = [
+    "flag.Bool", "flag.Duration", "flag.Float64", "flag.Int*", "flag.String", "flag.Uint*", "(*flag.FlagSet).Bool", "(*flag.FlagSet).Duration",
+    "(*flag.FlagSet).Float64", "(*flag.FlagSet).Int*", "(*flag.FlagSet).String", "(*flag.FlagSet).Uint*", "github.com/spf13/pflag.Bool*",
+    "github.com/spf13/pflag.Bytes*", "github.com/spf13/pflag.Count*", "github.com/spf13/pflag.Duration*", "github.com/spf13/pflag.Float*",
+    "github.com/spf13/pflag.IP*", "github.com/spf13/pflag.Int*", "github.com/spf13/pflag.String*", "github.com/spf13/pflag.Time*",
+    "github.com/spf13/pflag.Uint*", "(*github.com/spf13/pflag.FlagSet).Bool*", "(*github.com/spf13/pflag.FlagSet).Bytes*",
+    "(*github.com/spf13/pflag.FlagSet).Count*", "(*github.com/spf13/pflag.FlagSet).Duration*", "(*github.com/spf13/pflag.FlagSet).Float*",
+    "(*github.com/spf13/pflag.FlagSet).IP*", "(*github.com/spf13/pflag.FlagSet).Int*", "(*github.com/spf13/pflag.FlagSet).String*",
+    "(*github.com/spf13/pflag.FlagSet).Time*", "(*github.com/spf13/pflag.FlagSet).Uint*", "(*github.com/alecthomas/kingpin*).Flag",
+    "github.com/alecthomas/kingpin*.Flag", "github.com/urfave/cli*Flag", "github.com/urfave/cli/v3.FlagBase",
+]
+lookups = [
+    "(*github.com/spf13/pflag.FlagSet).Get*", "(*github.com/spf13/pflag.FlagSet).Lookup", "(*github.com/spf13/pflag.FlagSet).Changed",
+    "github.com/spf13/pflag.Lookup", "github.com/spf13/pflag.Flag.Name", "(*github.com/spf13/cobra.Command).Flag", "(*flag.FlagSet).Lookup",
+    "flag.Lookup", "flag.Flag.Name",
+    # With these a flag has an effect that nobody has to read: it is refused beside another one.
+    "(*github.com/spf13/cobra.Command).MarkFlagsMutuallyExclusive", "(*github.com/spf13/cobra.Command).MarkFlagsOneRequired",
+    "(*github.com/urfave/cli*.Context).Bool*", "(*github.com/urfave/cli*.Context).Count", "(*github.com/urfave/cli*.Context).Duration*",
+    "(*github.com/urfave/cli*.Context).Float*", "(*github.com/urfave/cli*.Context).Generic*", "(*github.com/urfave/cli*.Context).Int*",
+    "(*github.com/urfave/cli*.Context).IsSet", "(*github.com/urfave/cli*.Context).Path", "(*github.com/urfave/cli*.Context).String*",
+    "(*github.com/urfave/cli*.Context).Timestamp", "(*github.com/urfave/cli*.Context).Uint*", "(*github.com/urfave/cli*.Context).Value",
+    "(*github.com/urfave/cli*.Context).Global*", "(*github.com/urfave/cli/v3.Command).Bool*", "(*github.com/urfave/cli/v3.Command).Count",
+    "(*github.com/urfave/cli/v3.Command).Duration*", "(*github.com/urfave/cli/v3.Command).Float*", "(*github.com/urfave/cli/v3.Command).Generic*",
+    "(*github.com/urfave/cli/v3.Command).Int*", "(*github.com/urfave/cli/v3.Command).IsSet", "(*github.com/urfave/cli/v3.Command).Path",
+    "(*github.com/urfave/cli/v3.Command).String*", "(*github.com/urfave/cli/v3.Command).Timestamp", "(*github.com/urfave/cli/v3.Command).Uint*",
+    "(*github.com/urfave/cli/v3.Command).Value",
+]
+# These bring all flags to code that finds them by other names.
+sweeps = [
+    "github.com/spf13/viper.BindPFlags", "(*github.com/spf13/viper.Viper).BindPFlags", "github.com/knadh/koanf/providers/*flag.Provider*",
+]
+values = ["flag.Flag.Value", "github.com/spf13/pflag.Flag.Value"]
+# The library itself looks at flags with these names.
+builtin = ["help", "h", "version"]
+# Methods that give the flags of one command, which no other command has.
+commands = ["(*github.com/spf13/cobra.Command).Flags", "(*github.com/spf13/cobra.Command).LocalFlags"]
+deprecations = ["(*github.com/spf13/pflag.FlagSet).MarkDeprecated"]
+settings = [
+    "github.com/spf13/viper.SetDefault", "(*github.com/spf13/viper.Viper).SetDefault",
+    "github.com/spf13/viper.BindEnv", "(*github.com/spf13/viper.Viper).BindEnv",
+    "github.com/spf13/viper.BindPFlag", "(*github.com/spf13/viper.Viper).BindPFlag",
+]
+setting_lookups = [
+    "github.com/spf13/viper.Get*", "(*github.com/spf13/viper.Viper).Get*", "github.com/spf13/viper.IsSet", "(*github.com/spf13/viper.Viper).IsSet",
+    "github.com/spf13/viper.Sub", "(*github.com/spf13/viper.Viper).Sub", "github.com/spf13/viper.UnmarshalKey", "(*github.com/spf13/viper.Viper).UnmarshalKey",
+    "github.com/spf13/viper.InConfig", "(*github.com/spf13/viper.Viper).InConfig",
+]
+setting_sweeps = [
+    "github.com/spf13/viper.Unmarshal", "github.com/spf13/viper.UnmarshalExact", "github.com/spf13/viper.AllSettings",
+    "(*github.com/spf13/viper.Viper).Unmarshal", "(*github.com/spf13/viper.Viper).UnmarshalExact", "(*github.com/spf13/viper.Viper).AllSettings",
+]

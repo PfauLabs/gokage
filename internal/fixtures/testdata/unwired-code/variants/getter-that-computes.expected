@@ -1,0 +1,1 @@
++ error[unwired-code]: `internal/cart.Desk.Customer` is only used by tests (1 test reference)

@@ -1,0 +1,5 @@
+Or behind it.
+--- internal/index/index.go
+	last, _ := decode(text + "}")
++++
+	last, _ := decode(text + "}") // text was fine above

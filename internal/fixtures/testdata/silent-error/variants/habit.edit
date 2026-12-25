@@ -1,0 +1,17 @@
+A file that drops the error of the same library function in three places has decided. Two are not
+enough.
+--- internal/store/habit.go
++++
+package store
+
+import "os"
+
+func notesOnTheSide(dir string) error {
+	_ = os.WriteFile(dir+"/a", nil, 0o644)
+	_ = os.WriteFile(dir+"/b", nil, 0o644)
+	_ = os.WriteFile(dir+"/c", nil, 0o644)
+	_ = os.Symlink(dir, "link")
+	return nil
+}
+
+func init() { println(notesOnTheSide("a") == nil) }

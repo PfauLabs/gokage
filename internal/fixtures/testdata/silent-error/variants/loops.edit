@@ -1,0 +1,118 @@
+A scanner of a file stops early as well, and so does an iterator of the project. Whoever gets the
+scanner may ask it, a caller may ask the one it has passed, and a literal without a result cannot
+tell. A loop with a limit of its own wants only a part. Next may also tell what kind of thing comes
+next, and then a loop ends for other reasons, too.
+--- internal/store/loops.go
++++
+package store
+
+import (
+	"bufio"
+	"errors"
+	"io"
+	"os"
+)
+
+func count(name string) (int, error) {
+	f, err := os.Open(name)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	n := 0
+	in := bufio.NewScanner(f)
+	for in.Scan() {
+		n++
+	}
+	head := bufio.NewScanner(f)
+	for n < 100 && head.Scan() {
+		n++
+	}
+	return n, nil
+}
+
+type walk struct{ left int }
+
+func newWalk() *walk { return &walk{3} }
+
+func (w *walk) Next() bool { w.left--; return w.left > 0 }
+
+func (w *walk) Err() error {
+	if w.left < -1 {
+		return errors.New("too far")
+	}
+	return nil
+}
+
+func steps() (int, error) {
+	n := 0
+	w := newWalk()
+	for w.Next() {
+		n++
+	}
+	return n, nil
+}
+
+func kinds() (int, error) {
+	n := 0
+	w := &kindly{}
+	for w.Next() == 1 {
+		n++
+	}
+	k := newKindly()
+	for k.Next() == 1 {
+		n++
+	}
+	return n, nil
+}
+
+type kindly struct{ left int }
+
+func newKindly() *kindly { return &kindly{3} }
+
+func (k *kindly) Next() int { k.left--; return k.left }
+
+func (k *kindly) Err() error { return nil }
+
+func shared(r io.Reader) (int, error) {
+	in := bufio.NewScanner(r)
+	for in.Scan() {
+	}
+	return ended(in), nil
+}
+
+func ended(in *bufio.Scanner) int {
+	if in.Err() != nil {
+		return 1
+	}
+	return 0
+}
+
+func passed(in *bufio.Scanner) (int, error) {
+	for in.Scan() {
+	}
+	return 0, nil
+}
+
+func copied(r io.Reader) error {
+	done := make(chan bool)
+	go func() {
+		in := bufio.NewScanner(r)
+		for in.Scan() {
+			println(in.Text())
+		}
+		close(done)
+	}()
+	<-done
+	return nil
+}
+
+func init() {
+	a, first := count("a")
+	b, second := steps()
+	c, third := shared(os.Stdin)
+	d, fourth := passed(bufio.NewScanner(os.Stdin))
+	e, fifth := kinds()
+	println(newKindly().Err() == nil, e, fifth == nil)
+	println(a, b, c, d, first == nil, second == nil, third == nil, fourth == nil, copied(os.Stdin) == nil, newWalk().Err() == nil)
+}

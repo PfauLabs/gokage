@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/index.followed` uses the nil that `internal/index.find` gives when it fails

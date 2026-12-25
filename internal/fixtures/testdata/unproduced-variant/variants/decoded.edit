@@ -1,0 +1,12 @@
+A file can hold any state.
+--- internal/job/job.go
+type Config struct{ Mode Mode }
++++
+type Config struct {
+	Mode  Mode
+	State State
+}
+--- internal/job/job.go
+	return c.Mode == Gentle
++++
+	return c.Mode == Gentle || c.State == Done

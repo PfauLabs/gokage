@@ -1,0 +1,1 @@
++ warning[repeated-logic]: `internal/shop.Costs`, `internal/shop.Counts` differ in 1 place only

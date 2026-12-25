@@ -1,0 +1,54 @@
+Without the directory the next write fails, and says so. Without the write nothing does, and a
+directory that nobody uses is missed by nobody. The failure of the last call is not looked at.
+--- internal/store/later.go
++++
+package store
+
+import (
+	"os"
+	"path/filepath"
+)
+
+func fill(dir, text string) error {
+	_ = os.Mkdir(dir, 0o755)
+	file := filepath.Join(dir, "a")
+	return os.WriteFile(file, []byte(text), 0o644)
+}
+
+func fillParent(file, text string) error {
+	parent := filepath.Dir(file)
+	os.MkdirAll(parent, 0o755)
+	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
+		return err
+	}
+	return nil
+}
+
+func rotate(log string) error {
+	_ = os.Rename(log, log+".old")
+	f, err := os.OpenFile(log, os.O_APPEND|os.O_CREATE, 0o644)
+	if err != nil {
+		return err
+	}
+	return f.Close()
+}
+
+func elsewhere(dir, other string) error {
+	_ = os.MkdirAll(dir, 0o755)
+	return os.WriteFile(other, nil, 0o644)
+}
+
+func unseen(dir string) error {
+	_ = os.Mkdir(dir+"/unseen", 0o755)
+	_, _ = os.Create(dir)
+	return nil
+}
+
+func replaced(file string) error {
+	_ = os.WriteFile(file, []byte("new"), 0o644)
+	return os.Rename(file, file+".new")
+}
+
+func init() {
+	println(fill("a", "b") == nil, fillParent("a", "b") == nil, rotate("a") == nil, elsewhere("a", "b") == nil, unseen("a") == nil, replaced("a") == nil)
+}

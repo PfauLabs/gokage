@@ -1,0 +1,17 @@
+An interface asks for the method.
+--- main.go
+// readAll delegates to paths.
++++
+type checker struct{}
+
+func (checker) hasRoot(path string) bool { return paths.HasRoot(path) }
+
+type rooted interface{ hasRoot(string) bool }
+
+// readAll delegates to paths.
+--- main.go
+	s := store.Open(dir)
++++
+	s := store.Open(dir)
+	var r rooted = checker{}
+	log.Print(r.hasRoot(dir), checker{}.hasRoot(dir))

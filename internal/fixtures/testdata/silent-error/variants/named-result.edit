@@ -1,0 +1,13 @@
+With named results a plain return can hand out an error that no return statement shows.
+--- internal/index/index.go
+func limits() (*entry, error) {
+	return &entry{Word: "limit"}, nil
+}
++++
+func limits() (limit *entry, err error) {
+	if len(os.Args) > 9 {
+		return nil, os.ErrInvalid
+	}
+	_, err = os.Stat("limits")
+	return
+}

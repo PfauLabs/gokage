@@ -1,0 +1,5 @@
+Package maps has Keys since Go 1.23. The helper returns nil for no items, as the call does.
+--- go.mod
+go 1.22
++++
+go 1.23

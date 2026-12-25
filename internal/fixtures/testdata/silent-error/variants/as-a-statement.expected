@@ -1,0 +1,1 @@
++ warning[silent-error]: `main.run` does not look at the error of `os.WriteFile`

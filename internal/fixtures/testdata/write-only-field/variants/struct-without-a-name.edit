@@ -1,0 +1,27 @@
+lookup gives the entry in a struct of the same shape, and its caller reads sum there. label is in
+a shape of its own.
+--- internal/server/cache.go
++++
+package server
+
+type cache struct {
+	sums  map[string]struct{ sum, size int }
+	names map[string]struct{ label, key string }
+}
+
+func (c *cache) lookup(name string) struct{ sum, size int } {
+	e, ok := c.sums[name]
+	if !ok {
+		e.sum, e.size = len(name), 1
+		c.sums[name] = e
+	}
+	n := c.names[name]
+	n.label, n.key = name, name
+	c.names[n.key] = n
+	return e
+}
+
+func init() {
+	c := cache{sums: map[string]struct{ sum, size int }{}, names: map[string]struct{ label, key string }{}}
+	println(c.lookup("a").sum + c.lookup("b").size)
+}

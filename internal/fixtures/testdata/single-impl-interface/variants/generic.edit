@@ -1,0 +1,28 @@
+Which types implement list[T] depends on T, and slice is one type for each argument. A plain type
+beside it is reported.
+--- internal/store/list.go
++++
+package store
+
+type list[T any] interface{ At(i int) T }
+
+type sized interface{ Size() int }
+
+type named interface{ Title() string }
+
+type slice[T any] []T
+
+func (s slice[T]) At(i int) T { return s[i] }
+func (s slice[T]) Size() int  { return len(s) }
+
+type book struct{}
+
+func (book) Title() string { return "book" }
+
+func first[T any](l list[T]) T { return l.At(0) }
+
+func count(s sized) int { return s.Size() }
+
+func title(n named) string { return n.Title() }
+
+func init() { println(first[int](slice[int]{1}), count(slice[int]{1}), title(book{})) }

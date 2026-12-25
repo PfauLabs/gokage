@@ -1,0 +1,5 @@
+The blocks call helpers that do not do the same.
+--- internal/mail/table.go
+strings.Repeat(" ", widths[i]-len(cell))
++++
+strings.Repeat(".", widths[i]-len(cell))

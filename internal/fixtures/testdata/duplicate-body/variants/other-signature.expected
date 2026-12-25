@@ -1,0 +1,1 @@
+- warning[duplicate-body]: `internal/csvout.footer`, `internal/csvout.trailer` have the same signature and body

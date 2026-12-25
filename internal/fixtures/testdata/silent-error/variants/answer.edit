@@ -1,0 +1,68 @@
+A constant or a struct beside the nil error is what somebody has chosen for the failure. A nil or
+an empty list is none, and looks like data without anything in it.
+--- internal/store/answers.go
++++
+package store
+
+import (
+	"encoding/json"
+	"errors"
+)
+
+type size struct{ n int }
+
+func isList(text []byte) (bool, error) {
+	if len(text) == 0 {
+		return false, errors.New("no text")
+	}
+	var out []string
+	err := json.Unmarshal(text, &out)
+	if err != nil {
+		return false, nil
+	}
+	return true, nil
+}
+
+func nameOf(text []byte) (string, error) {
+	if len(text) == 0 {
+		return "", errors.New("no text")
+	}
+	var out string
+	err := json.Unmarshal(text, &out)
+	if err != nil {
+		return "nobody", nil
+	}
+	return out, nil
+}
+
+func sizeOf(text []byte) (*size, error) {
+	if len(text) == 0 {
+		return nil, errors.New("no text")
+	}
+	var out int
+	err := json.Unmarshal(text, &out)
+	if err != nil {
+		return &size{}, nil
+	}
+	return &size{out}, nil
+}
+
+func listOf(text []byte) ([]string, error) {
+	if len(text) == 0 {
+		return nil, errors.New("no text")
+	}
+	var out []string
+	err := json.Unmarshal(text, &out)
+	if err != nil {
+		return []string{}, nil
+	}
+	return out, nil
+}
+
+func init() {
+	a, first := isList(nil)
+	b, second := nameOf(nil)
+	c, third := sizeOf(nil)
+	d, fourth := listOf(nil)
+	println(a, b, c.n, len(d), first == nil, second == nil, third == nil, fourth == nil)
+}

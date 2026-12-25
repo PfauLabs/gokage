@@ -1,0 +1,8 @@
+A comparison and a type assertion ask as well.
+--- main.go
+	if _, err := notes.Find("milk"); errors.Is(err, store.ErrMissing) {
++++
+	if err := notes.Rename("a", "b"); err == store.ErrMissing {
+		fmt.Println("no note a")
+	}
+	if _, err := notes.Find("milk"); errors.Is(err, store.ErrMissing) {

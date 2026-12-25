@@ -1,0 +1,8 @@
+The call in the initializer happens even if nobody reads the variable.
+--- internal/cart/seed.go
++++
+package cart
+
+var seeded = seed()
+
+func seed() bool { return New() != nil }

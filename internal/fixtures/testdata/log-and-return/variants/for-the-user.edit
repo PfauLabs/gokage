@@ -1,0 +1,12 @@
+What a command prints is for its user, and the log is for somebody else.
+--- main.go
+		log.Fatalf("notes: %v", err)
++++
+		fmt.Fprintln(os.Stderr, "notes:", err)
+		os.Exit(1)
+--- main.go
+	"log"
++++
+	"fmt"
+	"log"
+	"os"

@@ -1,0 +1,4 @@
+A template reads the field by its name.
+--- mail.tmpl
++++
+Tried {{.Retries}} times.

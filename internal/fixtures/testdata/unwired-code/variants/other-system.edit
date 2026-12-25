@@ -1,0 +1,6 @@
+A file for a system that this run does not check uses the function.
+--- internal/cart/size_plan9.go
++++
+package cart
+
+func init() { println(Size(New())) }

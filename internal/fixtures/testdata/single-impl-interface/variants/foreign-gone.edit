@@ -1,0 +1,10 @@
+Without the reader from the standard library, words is the only source.
+--- main.go
+, size(strings.NewReader("abc")))
++++
+)
+--- main.go
+	"strings"
+
++++
+

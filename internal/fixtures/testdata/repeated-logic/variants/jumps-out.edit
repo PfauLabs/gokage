@@ -1,0 +1,8 @@
+What is left is the inside of the loop, and a function cannot continue the loop of its caller.
+--- internal/shop/orders.go
+	for _, name := range orders {
+		name = strings.TrimSuffix(strings.TrimSpace(name), ".txt")
++++
+	for _, name := range orders {
+		fmt.Println(name)
+		name = strings.TrimSuffix(strings.TrimSpace(name), ".txt")

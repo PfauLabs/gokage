@@ -1,0 +1,19 @@
+warning[assertless-test]: `TestStrip` checks nothing: only a panic can make it fail
+  --> internal/lines/lines_test.go:16:6
+   |
+16 | func TestStrip(t *testing.T) {
+   |      ^^^^^^^^^
+   = evidence: it runs `internal/lines.Strip`, and nothing it calls can fail the test
+   = fix: in `TestStrip`, compare what the code gives with what it should give, and call `t.Errorf` if they differ; or delete the test
+   = legit if: it is enough that the code runs to the end (a comment in the test that says so, as in `must not panic`, silences the rule too); then add `//gokage:ignore assertless-test <reason>`
+
+warning[assertless-test]: `TestCount` checks nothing: only a panic can make it fail
+  --> internal/lines/lines_test.go:27:6
+   |
+27 | func TestCount(t *testing.T) {
+   |      ^^^^^^^^^
+   = evidence: nothing it calls can fail the test
+   = fix: in `TestCount`, compare what the code gives with what it should give, and call `t.Errorf` if they differ; or delete the test
+   = legit if: it is enough that the code runs to the end (a comment in the test that says so, as in `must not panic`, silences the rule too); then add `//gokage:ignore assertless-test <reason>`
+
+2 findings in 1 file

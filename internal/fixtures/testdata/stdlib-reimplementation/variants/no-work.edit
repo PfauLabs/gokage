@@ -1,0 +1,9 @@
+The library does the same work once, and the loop did it for each name.
+--- internal/shop/shop.go
+		if have == os.Getenv("SHOP") {
++++
+		if have == strings.ToLower(s.Name) {
+--- internal/shop/shop.go
+	"os"
+
++++

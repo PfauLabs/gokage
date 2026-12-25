@@ -1,0 +1,1 @@
++ warning[swapped-arguments]: `internal/frame.Picture.carry` gets `shop` for its parameter `room`, and `room` for `shop`

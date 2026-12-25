@@ -1,0 +1,15 @@
+putter keeps main apart from package store. storer and its type are in one package.
+--- main.go
+func size(s source) int { return s.Len() }
++++
+func size(s source) int { return s.Len() }
+
+type sheet struct{ names []string }
+
+func (s *sheet) Store(name string) { s.names = append(s.names, name) }
+
+type storer interface{ Store(name string) }
+
+func keep(s storer) { s.Store("a") }
+
+func init() { keep(&sheet{}) }

@@ -1,0 +1,4 @@
+The name says nothing about configuration, and no decoder refuses unknown keys any more.
+--- internal/profile/profile.go
+	d.KnownFields(true)
++++

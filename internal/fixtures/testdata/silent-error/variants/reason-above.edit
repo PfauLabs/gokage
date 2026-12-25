@@ -1,0 +1,6 @@
+The comment may stand above the statement that fails.
+--- internal/store/store.go
+	err = json.Unmarshal(data, &s.size)
++++
+	// Without a number there is no limit.
+	err = json.Unmarshal(data, &s.size)

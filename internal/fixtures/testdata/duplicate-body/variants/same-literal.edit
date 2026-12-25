@@ -1,0 +1,5 @@
+Without the other string, header is a third copy.
+--- internal/clip/clip.go
+	return str.Repeat("=", cells+len(rows))
++++
+	return str.Repeat("-", cells+len(rows))

@@ -1,0 +1,14 @@
+Whoever gets the value has to find out what it is.
+--- internal/weather/weather.go
+	place, _ := answer["place"].(string)
++++
+	place, _ := answer["place"].(string)
+	if len(place) > 80 {
+		return fmt.Sprint(whole(answer))
+	}
+--- internal/weather/weather.go
+// Report says
++++
+func whole(answer map[string]any) any { return answer["raw"] }
+
+// Report says

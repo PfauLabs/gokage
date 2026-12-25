@@ -1,0 +1,9 @@
+Lines for debugging do not count.
+--- internal/notes/notes.go
+slog.Error("read"
++++
+slog.Debug("read"
+--- internal/notes/notes.go
+slog.Warn("parse"
++++
+slog.Debug("parse"

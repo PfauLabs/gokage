@@ -1,0 +1,20 @@
+When only tests use the other constants as values, the states come from somewhere else.
+--- internal/job/job.go
+	j.state = Running
+	log.Print(j.name)
+	j.state = Done
++++
+	log.Print(j.name)
+--- internal/job/job_test.go
++++
+package job
+
+import "testing"
+
+func TestDescribe(t *testing.T) {
+	for state, want := range map[State]string{Running: "running", Done: "done"} {
+		if got := (&Job{state: state}).Describe(); got != want {
+			t.Errorf("got %s", got)
+		}
+	}
+}

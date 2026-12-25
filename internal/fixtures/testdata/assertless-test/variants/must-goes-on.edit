@@ -1,0 +1,5 @@
+A function called must that lets everything pass.
+--- internal/lines/lines_test.go
+		panic("not ok")
++++
+		println("not ok")

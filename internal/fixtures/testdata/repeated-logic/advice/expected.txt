@@ -1,0 +1,101 @@
+warning[repeated-logic]: `cmd/pack.options`, `cmd/send.options` differ in 1 place only
+  --> cmd/pack/main.go:18:6
+   |
+18 | func options(args []string) map[string]string {
+   |      ^^^^^^^
+   = evidence: here: `cmd/pack.options`
+   = evidence: cmd/send/main.go:28:6: `cmd/send.options` has `"what to send"` for `"what to pack"`
+   = fix: write the code once in a package that all of them can import, such as one below `example.com/advice/cmd/internal`, in a function that takes what differs (here `"what to pack"`), and call it from each of them
+   = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/box.Shorten`, `internal/ship.Title` differ in 1 place only
+  --> internal/box/box.go:10:6
+   |
+10 | func Shorten(text string, limit int) string {
+   |      ^^^^^^^
+   = evidence: here: `internal/box.Shorten`
+   = evidence: internal/ship/ship.go:13:6: `internal/ship.Title` has `40` for `limit`
+   = fix: write the code once in a package that all of them can import, such as one below `example.com/advice/internal`, in a function that takes what differs (here `limit`), and call it from each of them
+   = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/box.Label`, `internal/box.Stamp` differ in 1 place only
+  --> internal/box/box.go:26:6
+   |
+26 | func Label(text string) string {
+   |      ^^^^^
+   = evidence: here: `internal/box.Label`
+   = evidence: internal/box/box.go:40:6: `internal/box.Stamp` has `70` for `width`
+   = fix: write the code once, in a function that takes what differs (here `width`), and call it from each of them
+   = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/pier.Distance`, `internal/port.Distance` have the same code, and so do the helpers they call
+  --> internal/pier/pier.go:13:6
+   |
+13 | func Distance(a, b, c, d float64) float64 {
+   |      ^^^^^^^^
+   = evidence: here: `internal/pier.Distance`
+   = evidence: internal/port/port.go:11:6: `internal/port.Distance`
+   = fix: delete `internal/pier.Distance` and call `internal/port.Distance` instead (import `example.com/advice/internal/port`); do the same with the copies of `internal/pier.radiansOf`
+   = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/pier.List`, `internal/port.List` differ in 1 place only
+  --> internal/pier/pier.go:24:6
+   |
+24 | func List(run func(string) ([]string, error), limit int) ([]string, error) {
+   |      ^^^^
+   = evidence: here: `internal/pier.List`
+   = evidence: internal/port/port.go:22:6: `internal/port.List` has `"SELECT id, name, length, width, depth, owner, country FROM ports ORDER BY id"` for `"SELECT id, name, length, width, depth, owner, country FROM piers ORDER BY id"`
+   = fix: write the code once in `example.com/advice/internal/port`, which the others import already, in a function that takes what differs (here `"SELECT id, name, length, width, depth, owner, country FROM piers ORDER BY id"`), and call it from each of them
+   = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/ship.Count`, `internal/ship.Weigh` repeat the same 14 lines
+  --> internal/ship/ship.go:31:2
+   |
+31 |     lines := strings.Split(text, "\n")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: here: lines 31 to 44 of `internal/ship.Count`
+   = evidence: internal/ship/ship.go:51:2: lines 51 to 64 of `internal/ship.Weigh`
+   = fix: move the lines into a function that takes `text` and returns `total`, and call it from each place; its result has to say when the caller returns
+   = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/ship.Climb`, `internal/ship.Walk` repeat the same 19 lines
+  --> internal/ship/ship.go:96:2
+   |
+96 |     n := 0
+   |     ^^^^^^
+   = evidence: here: lines 96 to 114 of `internal/ship.Climb`
+   = evidence: internal/ship/ship.go:71:2: lines 71 to 89 of `internal/ship.Walk`
+   = fix: move the lines into a function that takes `text` and returns `n`, and call it from each place
+   = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/ship.Load`, `internal/ship.Read` repeat the same 15 lines
+   --> internal/ship/ship.go:148:2
+    |
+148 |     text := string(data)
+    |     ^^^^^^^^^^^^^^^^^^^^
+    = evidence: here: lines 148 to 162 of `internal/ship.Load`
+    = evidence: internal/ship/ship.go:124:2: lines 124 to 138 of `internal/ship.Read`
+    = fix: move the lines into a function that takes `data` and returns `text`, and call it from each place
+    = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/ship.Keep`, `internal/ship.Save` repeat the same 17 lines
+   --> internal/ship/ship.go:192:2
+    |
+192 |     if err != nil && len(text) > 3 {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = evidence: here: lines 192 to 208 of `internal/ship.Keep`
+    = evidence: internal/ship/ship.go:169:2: lines 169 to 185 of `internal/ship.Save`
+    = fix: move the lines into a function that takes `text`, `name`, and call it from each place
+    = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+warning[repeated-logic]: `internal/ship.Dock.Hold`, `internal/ship.Dock.Lock` repeat the same 14 lines
+   --> internal/ship/ship.go:238:2
+    |
+238 |     lines := strings.Split(text, "\n")
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = evidence: here: lines 238 to 251 of `internal/ship.Dock.Hold`
+    = evidence: internal/ship/ship.go:215:2: lines 215 to 228 of `internal/ship.Dock.Lock`
+    = fix: move the lines into a function that takes `text` and returns `total`, and call it from each place
+    = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
+
+10 findings in 4 files

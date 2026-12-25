@@ -1,0 +1,12 @@
+Without init, the test is about the library alone.
+--- internal/shop/kind.go
+	if err := mime.AddExtensionType(".tea", "text/tea"); err != nil {
+		panic(err)
+	}
++++
+
+--- internal/shop/kind.go
+import "mime"
+
++++
+

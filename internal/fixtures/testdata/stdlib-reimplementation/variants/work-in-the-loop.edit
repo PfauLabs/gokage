@@ -1,0 +1,5 @@
+The loop asks for the name each time, and the library would ask once.
+--- internal/shop/shop.go
+		if g == name {
++++
+		if g == os.Getenv(name) {

@@ -1,0 +1,23 @@
+error[unwired-code]: `main.Hosts` is never used
+  --> app/main.go:16:6
+   |
+16 | func Hosts() []string { return []string{"localhost"} }
+   |      ^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `main.Hosts`; or call it from production code
+   = legit if: `main.Hosts` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+error[unwired-code]: `wire.checksum` is never used
+  --> wire/wire.go:19:6
+   |
+19 | func checksum(data []byte) (sum byte) {
+   |      ^^^^^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `wire.checksum`; or call it from production code
+   = legit if: `wire.checksum` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+note: no code of this project uses 1 exported symbol of `example.com/chat/app`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+note: no code of this project uses 1 exported symbol of `example.com/chat/wire`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+
+2 findings in 2 files
+gokage: `gokage fix` can fix all of them by itself

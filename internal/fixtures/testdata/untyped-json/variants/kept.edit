@@ -1,0 +1,14 @@
+Somebody else gets the whole map, and may read any key.
+--- internal/weather/weather.go
+	place, _ := answer["place"].(string)
++++
+	last = answer
+	place, _ := answer["place"].(string)
+--- internal/weather/weather.go
+// Report says
++++
+var last map[string]any
+
+func init() { println(len(last)) }
+
+// Report says

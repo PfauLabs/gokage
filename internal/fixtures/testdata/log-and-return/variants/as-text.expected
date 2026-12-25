@@ -1,0 +1,1 @@
++ warning[log-and-return]: `internal/notes.List` logs the error of `os.ReadDir` and returns it, and `main.run` logs it again

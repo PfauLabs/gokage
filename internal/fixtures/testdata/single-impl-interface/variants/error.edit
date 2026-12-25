@@ -1,0 +1,26 @@
+A nil pointer in an error is not nil, so a type cannot take the place of an error interface.
+--- internal/store/full.go
++++
+package store
+
+type coded interface {
+	Error() string
+	Code() int
+}
+
+type level interface{ Level() int }
+
+type full struct{}
+
+func (full) Error() string { return "full" }
+func (full) Code() int     { return 507 }
+func (full) Level() int    { return 1 }
+
+func explain(c coded, l level) string {
+	if c.Code() > 500 && l.Level() > 0 {
+		return c.Error()
+	}
+	return ""
+}
+
+func init() { println(explain(full{}, full{})) }
