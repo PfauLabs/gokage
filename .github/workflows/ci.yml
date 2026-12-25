@@ -29,10 +29,19 @@ jobs:
 
       - run: just check
 
-  # The linters say the same on every system, so Windows runs only the tests and gokage.
+  # The linters say the same on every system, so Windows runs only the tests and gokage. About half
+  # of the fixtures have a runner of their own: what one leaves out by the pattern, the other runs.
   windows:
-    name: Tests (Windows)
+    name: Tests (Windows, ${{ matrix.part }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: fixtures s-z
+            run: just test -run=TestFixtures/^[s-z]
+          - part: the rest
+            run: just test -skip=TestFixtures/^[s-z] && just self
     steps:
       - uses: actions/checkout@v7
 
@@ -44,7 +53,7 @@ jobs:
         with:
           tool: just
 
-      - run: just test self
+      - run: ${{ matrix.run }}
         shell: bash
 
   archives:
