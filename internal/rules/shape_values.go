@@ -44,13 +44,9 @@ func writeOnlyField(c *context) []*diag.Finding {
 	return out
 }
 
-// wholeReads holds the types of which some code may read fields without naming them, see wholeTypes.
+// wholeReads holds the types of which some code may read fields without naming them, see
+// findWholeReads.
 type wholeReads struct{ compared, encoded map[program.ID]bool }
-
-func (c *context) findWholeReads() wholeReads {
-	compared, encoded := c.wholeTypes()
-	return wholeReads{compared, encoded}
-}
 
 // mayBeRead tells whether a field can have readers that the references do not show.
 func (c *context) mayBeRead(s *program.Symbol) bool {
@@ -208,18 +204,18 @@ func (c *context) unproduced(s *program.Symbol, checks []string, produced []prog
 	return f
 }
 
-// wholeTypes finds the types whose values something reads as a whole. The fields of the first
+// findWholeReads finds the types whose values something reads as a whole. The fields of the first
 // set take part in a comparison or in a map key, for all that is known. Those of the second
 // are at hand for code that prints or encodes values, which leaves unexported fields alone.
-func (c *context) wholeTypes() (compared, encoded map[program.ID]bool) {
+func (c *context) findWholeReads() wholeReads {
 	opened := c.openedInterfaces()
-	compared = c.spread(func(_ *program.Package, v facts.Conversion) bool {
+	compared := c.spread(func(_ *program.Package, v facts.Conversion) bool {
 		return (v.Empty || v.TypeArg) && !v.Behind && !c.carried(v)
 	}, true)
-	encoded = c.spread(func(pkg *program.Package, v facts.Conversion) bool {
+	encoded := c.spread(func(pkg *program.Package, v facts.Conversion) bool {
 		return (v.Empty || v.TypeArg) && !c.carried(v) || c.isOpened(pkg, v, opened)
 	}, false)
-	return compared, encoded
+	return wholeReads{compared, encoded}
 }
 
 // carried: the value only goes from one place to another.
@@ -243,38 +239,18 @@ func (c *context) isOpened(pkg *program.Package, v facts.Conversion, opened map[
 }
 
 // spread collects the types of the conversions that match, and all types that their values
-// can hold. A comparison stops at pointers.
+// can hold, see markHeld.
 func (c *context) spread(match func(*program.Package, facts.Conversion) bool, compared bool) map[program.ID]bool {
 	out := map[program.ID]bool{}
-	var stack []program.ID
-	mark := func(id program.ID) {
-		if id != program.None && !out[id] {
-			out[id] = true
-			stack = append(stack, id)
-		}
-	}
 	for _, pkg := range c.Sorted() {
 		if compared {
 			for _, k := range slices.Concat(pkg.Compared, pkg.TestCompared) {
-				mark(pkg.ID(k))
+				c.markHeld(pkg.ID(k), out, compared)
 			}
 		}
 		for _, v := range pkg.Conversions {
 			if match(pkg, v) {
-				mark(pkg.ID(v.Type))
-			}
-		}
-	}
-	for len(stack) > 0 {
-		s := c.Symbols[stack[len(stack)-1]]
-		stack = stack[:len(stack)-1]
-		if s.Type != nil {
-			parts := s.Type.Reach
-			if compared {
-				parts = s.Type.Holds
-			}
-			for _, k := range parts {
-				mark(s.Pkg.ID(k))
+				c.markHeld(pkg.ID(v.Type), out, compared)
 			}
 		}
 	}

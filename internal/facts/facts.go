@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 69
+const Version = 70
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -306,7 +306,6 @@ type Conversion struct {
 	Taker Key
 	Param int32
 	File  int32
-	Line  int32
 }
 
 // Body is the normalized code of a function.

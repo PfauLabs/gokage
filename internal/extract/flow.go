@@ -120,9 +120,9 @@ func (b *builder) conversion(mk *ssa.MakeInterface, from facts.Key, f *ssa.Funct
 			c.Foreign = typeName(named)
 		}
 	}
-	c.File, c.Line = b.where(mk.Pos())
+	c.File = b.where(mk.Pos())
 	if c.File < 0 { // an implicit conversion has no place of its own
-		c.File, c.Line = b.where(f.Pos())
+		c.File = b.where(f.Pos())
 	}
 	if b.convert(mk.X.Type(), c) == 0 && c.Interface != facts.None {
 		c.Type, c.Direct = facts.None, true
@@ -140,7 +140,7 @@ func (b *builder) assertion(a *ssa.TypeAssert, from facts.Key, f *ssa.Function) 
 	if named := namedOf(a.X.Type()); named != nil {
 		c.Interface = b.key(b.symbol(named.Obj()))
 	}
-	c.File, c.Line = b.where(f.Pos())
+	c.File = b.where(f.Pos())
 	b.convert(a.AssertedType, c)
 }
 
@@ -159,11 +159,11 @@ func (b *builder) convert(t types.Type, c facts.Conversion) int {
 	return len(b.out.Conversions) - before
 }
 
-func (b *builder) where(p token.Pos) (file, line int32) {
+func (b *builder) where(p token.Pos) (file int32) {
 	if s := b.files[b.Fset.File(p)]; p.IsValid() && s != nil {
-		return s.index, int32(s.line(p))
+		return s.index
 	}
-	return -1, 0
+	return -1
 }
 
 // receiver names the foreign function that gets v as an argument, directly or in the slice of
@@ -260,7 +260,7 @@ func (b *builder) typeArguments(n ast.Node, from facts.Key) {
 	if o := b.Info.Uses[id]; o != nil && o.Pkg() != nil && !b.Own(o.Pkg()) {
 		c.Into = o.Pkg().Path() + "." + o.Name()
 	}
-	c.File, c.Line = b.where(id.Pos())
+	c.File = b.where(id.Pos())
 	for arg := range inst.TypeArgs.Types() {
 		b.convert(arg, c)
 	}

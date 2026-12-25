@@ -121,6 +121,6 @@ func (b *builder) assumeConverted(f *ast.File, fn *ast.FuncDecl) {
 	from := b.key(b.symbol(b.Info.Defs[fn.Name]))
 	for _, k := range slices.Sorted(maps.Keys(found)) {
 		b.out.Conversions = append(b.out.Conversions, facts.Conversion{From: from, Type: k, Direct: true, Pointer: true,
-			Interface: facts.None, Taker: facts.None, File: s.index, Line: int32(s.line(fn.Pos()))})
+			Interface: facts.None, Taker: facts.None, File: s.index})
 	}
 }

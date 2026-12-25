@@ -33,7 +33,7 @@ func (p *procs) number(f *ssa.Function, from facts.Key, outer int32) {
 	i := int32(len(p.out.Procs))
 	p.index[f] = i
 	proc := facts.Proc{Func: from, Outer: outer, GivesUp: givesUp(f), Tests: takesHandle(f), Unseen: len(f.Blocks) == 0}
-	proc.File, proc.Line = p.where(f.Pos())
+	proc.File = p.where(f.Pos())
 	p.out.Procs = append(p.out.Procs, proc)
 	for _, inner := range f.AnonFuncs {
 		p.number(inner, from, i)
@@ -90,9 +90,9 @@ func calledName(c *ssa.CallCommon) string {
 }
 
 func (p *procs) place(site *facts.Site, pos token.Pos) {
-	site.File, site.Line = p.where(pos)
+	site.File = p.where(pos)
 	if s := p.files[p.Fset.File(pos)]; pos.IsValid() && s != nil {
-		_, site.Column = s.place(pos)
+		site.Line, site.Column = s.place(pos)
 	}
 }
 
@@ -121,7 +121,9 @@ func (p *procs) call(f *ssa.Function, instr ssa.CallInstruction, loop bool) {
 		if _, ok := arg.Type().Underlying().(*types.Signature); ok {
 			if from := p.sources(arg); len(from) > 0 {
 				site.Args = append(site.Args, facts.Argument{Index: int32(i), Targets: from})
-				p.passed(c, i, from)
+				if name := p.slotOf("param", c.StaticCallee(), i); name != "" {
+					p.flow(name, from)
+				}
 			}
 		}
 	}
@@ -134,15 +136,17 @@ func (p *procs) call(f *ssa.Function, instr ssa.CallInstruction, loop bool) {
 	p.out.Sites = append(p.out.Sites, site)
 }
 
-// passed writes down that function values reach the parameters of a function of ours.
-func (p *procs) passed(c *ssa.CallCommon, i int, from []facts.Target) {
-	callee := c.StaticCallee()
-	if callee == nil || callee.Object() == nil {
-		return
+// slotOf names the place that function values go through on their way into or out of a function
+// of ours: kind is "param" or "result". Other functions have none, "".
+func (p *procs) slotOf(kind string, f *ssa.Function, i int) string {
+	if f == nil {
+		return ""
 	}
-	if symbol := p.symbol(callee.Object()); symbol != "" {
-		p.flow(fmt.Sprintf("param %s %d", symbol, i), from)
+	symbol := p.symbol(f.Object())
+	if symbol == "" {
+		return ""
 	}
+	return fmt.Sprintf("%s %s %d", kind, symbol, i)
 }
 
 func (p *procs) flow(slot string, from []facts.Target) {
@@ -170,16 +174,11 @@ func (p *procs) stored(s *ssa.Store) {
 }
 
 func (p *procs) returned(f *ssa.Function, r *ssa.Return) {
-	symbol := ""
-	if f.Object() != nil {
-		symbol = p.symbol(f.Object())
-	}
-	if symbol == "" {
-		return
-	}
 	for i, v := range r.Results {
 		if _, ok := v.Type().Underlying().(*types.Signature); ok {
-			p.flow(fmt.Sprintf("result %s %d", symbol, i), p.sources(v))
+			if name := p.slotOf("result", f, i); name != "" {
+				p.flow(name, p.sources(v))
+			}
 		}
 	}
 }
@@ -239,24 +238,12 @@ func (p *procs) sources(v ssa.Value) []facts.Target {
 		case *ssa.FreeVar:
 			walk(p.bound[v])
 		case *ssa.Parameter:
-			if o := v.Parent().Object(); o != nil {
-				if symbol := p.symbol(o); symbol != "" {
-					slot(fmt.Sprintf("param %s %d", symbol, slices.Index(v.Parent().Params, v)))
-				}
-			}
+			slot(p.slotOf("param", v.Parent(), slices.Index(v.Parent().Params, v)))
 		case *ssa.Call:
-			if f := v.Call.StaticCallee(); f != nil && f.Object() != nil {
-				if symbol := p.symbol(f.Object()); symbol != "" {
-					slot("result " + symbol + " 0")
-				}
-			}
+			slot(p.slotOf("result", v.Call.StaticCallee(), 0))
 		case *ssa.Extract:
 			if call, ok := v.Tuple.(*ssa.Call); ok {
-				if f := call.Call.StaticCallee(); f != nil && f.Object() != nil {
-					if symbol := p.symbol(f.Object()); symbol != "" {
-						slot(fmt.Sprintf("result %s %d", symbol, v.Index))
-					}
-				}
+				slot(p.slotOf("result", call.Call.StaticCallee(), v.Index))
 			}
 		case *ssa.Field:
 			if st, ok := structOf(v.X.Type()); ok {

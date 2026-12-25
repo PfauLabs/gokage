@@ -145,7 +145,7 @@ func (c *context) twinReads(loaded map[program.ID]string) func(owner program.ID,
 // holds lists a type and all types that a value of it can hold.
 func (c *context) holds(id program.ID) map[program.ID]bool {
 	held := map[program.ID]bool{}
-	c.markHeld(id, held)
+	c.markHeld(id, held, false)
 	return held
 }
 
@@ -197,7 +197,7 @@ func (c *context) findConfigTypes() configTypes {
 			continue
 		}
 		for _, k := range pkg.Compared {
-			c.markHeld(pkg.ID(k), t.whole)
+			c.markHeld(pkg.ID(k), t.whole, false)
 		}
 		for _, v := range pkg.Conversions {
 			id := pkg.ID(v.Type)
@@ -222,9 +222,9 @@ func (c *context) findConfigTypes() configTypes {
 				}
 			case all(known.Formats):
 			case all(known.Encoders):
-				c.markHeld(id, t.written)
+				c.markHeld(id, t.written, false)
 			case (v.Empty || v.TypeArg) && !c.carried(v) || c.isOpened(pkg, v, opened):
-				c.markHeld(id, t.whole)
+				c.markHeld(id, t.whole, false)
 			}
 		}
 	}
@@ -274,15 +274,19 @@ func (c *context) receivers(pkg *program.Package, v facts.Conversion) []string {
 	return out
 }
 
-// markHeld marks a type and the types that its values can hold.
-func (c *context) markHeld(id program.ID, marked map[program.ID]bool) {
+// markHeld marks a type and the types that its values can hold. A comparison stops at pointers.
+func (c *context) markHeld(id program.ID, marked map[program.ID]bool, compared bool) {
 	if id == program.None || marked[id] {
 		return
 	}
 	marked[id] = true
 	if s := c.Symbols[id]; s.Type != nil {
-		for _, k := range s.Type.Reach {
-			c.markHeld(s.Pkg.ID(k), marked)
+		parts := s.Type.Reach
+		if compared {
+			parts = s.Type.Holds
+		}
+		for _, k := range parts {
+			c.markHeld(s.Pkg.ID(k), marked, compared)
 		}
 	}
 }
