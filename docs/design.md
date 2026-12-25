@@ -14,7 +14,7 @@ Claims are marked **[measured]** (a probe or a timed run), **[read]** (Go or too
 | Front end | `go/parser` and `go/types` from the standard library |
 | Loading | Our own loader over `go list`, whose answer is cached. The module is checked from source; dependencies too, without function bodies |
 | Phases | 1: extract facts per package. 2: merge them and run the rules. Only facts cross the border |
-| Cache | One facts file per package in the user cache directory, keyed by content |
+| Cache | One facts file per package in the user cache directory, keyed by its content and the declarations it imports |
 | Tests against production | By file name (`_test.go`), not by comparing builds |
 | Symbol identity | Name keys, `pkgpath.(Recv).Name` |
 | Data flow | SSA per package during extraction, dropped afterwards |
@@ -101,9 +101,9 @@ The case that matters most is the edit loop of a coding agent, and there `e` is 
 
 ### How it works
 
-1. **List.** `go list -deps -test -json` describes every package without compiling. Its answer is cached under a hash of the module files, the names of all files, and each Go file up to the end of its imports. An edit inside a function does not change that hash, so `go list` does not run. This takes `crush` from 0.8 s to 0.07 s when nothing changed **[measured]**.
+1. **List.** `go list -deps -test -json` describes every package without compiling. Its answer is cached under a hash of the module files, the names of all files, and each Go file up to the end of its imports. An edit inside a function does not change that hash, so `go list` does not run. This takes `crush` from 0.8 s to 0.07 s when nothing changed **[measured]**. An index in the cache keeps the hashes of each file with its size and the times of its last change, as `git` does, so only files that changed are opened.
 2. **Key.** See below. Packages whose key is in the cache are done; if all are, nothing is type-checked.
-3. **Dependencies.** From source without function bodies. Export data gives the same facts on `crush`, and with an empty build cache source is far cheaper: 2.8 s and 9 s of CPU against 21.6 s and 184 s **[measured]**. With a warm cache export data would save about 0.4 s and 200 MB; one way of loading is worth more than that, and the traps of export data below go away.
+3. **Dependencies.** From source without function bodies. A small scanner blanks the bodies before the parser sees them, and imports that only bodies need are not followed. Export data gives the same facts on `crush`, and with an empty build cache source is far cheaper: 2.8 s and 9 s of CPU against 21.6 s and 184 s **[measured]**. With a warm cache export data would save about 0.4 s and 200 MB; one way of loading is worth more than that, and the traps of export data below go away.
 4. **A dependency that imports the module** works for the same reason. Its export data would bring a second copy of the module's types, and valid code fails: `opentelemetry-go` builds, and the first prototype rejected it with type errors. From source there are none **[measured]**.
 5. **The module** is checked in import order, in parallel: once without bodies for its importers, and once with bodies and in-package tests for the facts. Syntax trees and SSA are dropped as soon as the facts are out.
 
@@ -114,12 +114,14 @@ The first version of this page hashed sources, imports and "path and version" of
 - the versions of gokage's facts, of its models and of Go (`GOVERSION`);
 - `GOOS`, `GOARCH`, `CGO_ENABLED`, `GOEXPERIMENT`, build tags, and the language version of the module;
 - the sources, embedded files and cgo inputs of the package;
-- the keys of everything it imports, dependencies included, so that a changed indirect dependency counts;
+- everything it imports, dependencies included, so that a changed indirect dependency counts: their sources without the function bodies;
 - the content of a dependency that is replaced by a local directory or vendored.
 
-The bytes that are hashed are the bytes that are parsed: an agent may save the file in between. Entries are written to a temporary file and renamed, and old ones are removed by size and age.
+If a file is saved between hashing and parsing, the run notices and stores nothing it extracts from then on. Entries are written to a temporary file and renamed, and old ones are removed by size and age.
 
-Known limit: an edit to a core package re-extracts everything that depends on it, even if its API did not change. That costs 0.3 s on `crush` today and more once extraction builds SSA. A hash of the API instead of the sources is the planned remedy if it hurts.
+An edit inside a function re-extracts one package, however many import it. In Prometheus that takes 0.17 s after an edit in `model/labels`, where re-extracting all importers took 1.5 s **[measured]**. An edit to a declaration, or to a comment outside of the bodies, still re-extracts them. Files edited at random in seven projects, 48 rounds in all, gave the same report with a warm cache as with an empty one **[measured]**.
+
+Known limit: the index trusts size and dates. On macOS and Linux the date of the last status change is one of them, and programs cannot set it. On Windows a file that was replaced by one of the same size and the same modification date goes unnoticed.
 
 ### Rejected
 

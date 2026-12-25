@@ -12,9 +12,9 @@ import (
 // liveness is the set of symbols that some code can reach.
 type liveness struct {
 	*context
-	// withTests: tests count as code that uses something.
-	withTests bool
-	live      []bool
+	// tests count as code that uses something.
+	tests bool
+	live  []bool
 	// escaped marks types whose values become interface values, directly or inside another
 	// value. Code that the graph does not show can call their methods.
 	escaped []bool
@@ -24,9 +24,9 @@ type liveness struct {
 }
 
 // newLiveness knows what interfaces ask for and which types become interface values, in tests
-// too if withTests is set.
-func (c *context) newLiveness(withTests bool) *liveness {
-	l := &liveness{context: c, withTests: withTests, live: make([]bool, len(c.Symbols)), escaped: make([]bool, len(c.Symbols)),
+// too if tests is set.
+func (c *context) newLiveness(tests bool) *liveness {
+	l := &liveness{context: c, tests: tests, escaped: make([]bool, len(c.Symbols)),
 		interfaces: map[string][][]facts.Signature{}}
 	add := func(methods []facts.Signature) {
 		for _, m := range methods {
@@ -51,7 +51,7 @@ func (c *context) newLiveness(withTests bool) *liveness {
 // type need not fit the interface as a whole: a rule that would have a signature changed keeps
 // away from names that mean something.
 func (c *context) askedMethods() []bool {
-	l := c.newLiveness(true)
+	l := c.withTests()
 	asked := make([]bool, len(c.Symbols))
 	for _, s := range c.Symbols {
 		if s.Type == nil {
@@ -66,19 +66,33 @@ func (c *context) askedMethods() []bool {
 	return asked
 }
 
-// reachable finds what production code uses, starting from extra symbols too.
-func (c *context) reachable(extra ...program.ID) []bool {
-	return c.newLiveness(false).spread(extra)
+// reachable finds what production code uses.
+func (c *context) reachable() []bool {
+	l := *c.inProduction()
+	l.live = make([]bool, len(c.Symbols))
+	l.addRoots()
+	return l.spread()
 }
 
 // reachableByTests finds what production code or tests use.
-func (c *context) reachableByTests() []bool { return c.newLiveness(true).spread(nil) }
-
-func (l *liveness) spread(extra []program.ID) []bool {
+func (c *context) reachableByTests() []bool {
+	l := *c.withTests()
+	l.live = make([]bool, len(c.Symbols))
 	l.addRoots()
+	return l.spread()
+}
+
+// reachableToo adds to what production code uses what some more symbols use.
+func (c *context) reachableToo(live []bool, extra []program.ID) []bool {
+	l := *c.inProduction()
+	l.live = slices.Clone(live)
 	for _, id := range extra {
 		l.mark(id)
 	}
+	return l.spread()
+}
+
+func (l *liveness) spread() []bool {
 	for len(l.queue) > 0 {
 		id := l.queue[len(l.queue)-1]
 		l.queue = l.queue[:len(l.queue)-1]
@@ -106,7 +120,7 @@ func (l *liveness) addRoots() {
 			continue
 		}
 		if s.Test {
-			if l.withTests {
+			if l.tests {
 				l.mark(s.ID)
 			}
 			continue
@@ -121,7 +135,7 @@ func (l *liveness) addRoots() {
 // counts tells whether a reference is a use. A type that only `x.(T)` and `case T:` name has
 // no values that could be found there.
 func (l *liveness) counts(r *program.Ref) bool {
-	if r.Access == facts.Assertion || r.Test && !l.withTests {
+	if r.Access == facts.Assertion || r.Test && !l.tests {
 		return false
 	}
 	return r.Access != facts.Tested || l.Symbols[r.To].Type == nil // an interface or an alias
@@ -188,9 +202,15 @@ func shapeOf(m facts.Signature) facts.MethodShape {
 // errorMethod: without the first the type is no error, and package errors calls the others
 // through interface literals.
 func errorMethod(m facts.Signature) bool {
-	switch m.Name + m.Type {
-	case "Error" + "func()(string,)", "Is" + "func(error,)(bool,)", "As" + "func(any,)(bool,)", "Unwrap" + "func()(error,)", "Unwrap" + "func()([]error,)":
-		return true
+	switch m.Name {
+	case "Error":
+		return m.Type == "func()(string,)"
+	case "Is":
+		return m.Type == "func(error,)(bool,)"
+	case "As":
+		return m.Type == "func(any,)(bool,)"
+	case "Unwrap":
+		return m.Type == "func()(error,)" || m.Type == "func()([]error,)"
 	}
 	return false
 }
@@ -208,7 +228,7 @@ func (l *liveness) findEscapes() {
 	for _, pkg := range l.Sorted() {
 		for _, c := range pkg.Conversions {
 			test := pkg.TestSupport || c.File >= 0 && pkg.Files[c.File].Test
-			if !test || l.withTests {
+			if !test || l.tests {
 				mark(pkg.ID(c.Type))
 			}
 		}

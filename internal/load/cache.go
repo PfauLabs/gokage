@@ -1,9 +1,9 @@
 package load
 
 import (
-	"bytes"
-	"encoding/gob"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"time"
@@ -32,21 +32,19 @@ func openCache() (*cache, error) {
 	if err != nil {
 		return nil, fmt.Errorf("cache directory: %w", err)
 	}
-	for i := range 256 {
-		if err := os.MkdirAll(filepath.Join(dir, fmt.Sprintf("%02x", i)), 0o777); err != nil {
-			return nil, fmt.Errorf("cache directory: %w", err)
-		}
+	if err := os.MkdirAll(dir, 0o777); err != nil {
+		return nil, fmt.Errorf("cache directory: %w", err)
 	}
 	return &cache{dir: dir}, nil
 }
 
 func (c *cache) file(key string) string { return filepath.Join(c.dir, key[:2], key) }
 
-// get reads an entry into v and tells whether there was one.
+// get reads an entry into what v points to, which must be zero, and tells whether there was one.
 func (c *cache) get(key string, v any) bool {
 	name := c.file(key)
 	data, err := os.ReadFile(name)
-	if err != nil || gob.NewDecoder(bytes.NewReader(data)).Decode(v) != nil {
+	if err != nil || unmarshal(data, v) != nil {
 		return false
 	}
 	if info, err := os.Stat(name); err == nil && time.Since(info.ModTime()) > touchAfter {
@@ -56,12 +54,16 @@ func (c *cache) get(key string, v any) bool {
 	return true
 }
 
+// put stores what v points to.
 func (c *cache) put(key string, v any) error {
-	var buf bytes.Buffer
-	if err := gob.NewEncoder(&buf).Encode(v); err != nil {
-		return fmt.Errorf("encode cache entry: %w", err)
+	data := marshal(v)
+	err := writeFile(c.file(key), data)
+	if errors.Is(err, fs.ErrNotExist) { // the first entry in its directory
+		if err = os.MkdirAll(filepath.Dir(c.file(key)), 0o777); err == nil {
+			err = writeFile(c.file(key), data)
+		}
 	}
-	if err := writeFile(c.file(key), buf.Bytes()); err != nil {
+	if err != nil {
 		return fmt.Errorf("write cache entry: %w", err)
 	}
 	return nil

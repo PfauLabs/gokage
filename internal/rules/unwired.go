@@ -26,7 +26,7 @@ func unwiredCode(c *context) []*diag.Finding {
 			helpers = append(helpers, s.ID)
 		}
 	}
-	live = c.reachable(helpers...)
+	live = c.reachableToo(live, helpers)
 	// What lists that stay need stays with them, and so do the methods without which a type
 	// would not fit an interface in a test or in `var _ I = T{}`.
 	for _, s := range c.Symbols {
@@ -38,7 +38,7 @@ func unwiredCode(c *context) []*diag.Finding {
 		helpers = append(helpers, id)
 	}
 	slices.Sort(helpers)
-	live = c.reachable(helpers...)
+	live = c.reachableToo(live, helpers)
 
 	dead := map[program.ID]bool{}
 	for _, s := range c.Symbols {

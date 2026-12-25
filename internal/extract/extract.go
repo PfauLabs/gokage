@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/PfauLabs/gokage/internal/facts"
@@ -35,6 +36,8 @@ type Input struct {
 	Own func(*types.Package) bool
 	// Imports resolves an import path as written.
 	Imports func(string) string
+	// Fields keeps the names of the fields of imported packages for the next extraction.
+	Fields *sync.Map
 }
 
 type builder struct {
@@ -44,6 +47,8 @@ type builder struct {
 	// foreign holds the index of each name in out.Foreign.
 	foreign map[string]int32
 	fields  map[*types.Package]map[*types.Var]string
+	// symbols remembers the answers of symbol.
+	symbols map[types.Object]string
 	files   map[*token.File]*source
 	// written finds a call by the place that the SSA form keeps: its opening parenthesis, or
 	// the word "go" or "defer".
@@ -80,6 +85,7 @@ func Package(in *Input) (*facts.Package, error) {
 		atoms:     map[string]int32{},
 		shapes:    map[uint64]int32{},
 		fields:    map[*types.Package]map[*types.Var]string{},
+		symbols:   map[types.Object]string{},
 		files:     map[*token.File]*source{},
 		written:   map[token.Pos]*ast.CallExpr{},
 		isMade:    map[facts.Key]bool{},
@@ -244,6 +250,15 @@ func intern[V comparable, I ~int32](index map[V]I, list *[]V, value V) I {
 // symbol names an object of the project the same way in every variant of its package. It is
 // empty for objects of other modules, for locals, `init` and `_`.
 func (b *builder) symbol(o types.Object) string {
+	name, ok := b.symbols[o]
+	if !ok {
+		name = b.nameOf(o)
+		b.symbols[o] = name
+	}
+	return name
+}
+
+func (b *builder) nameOf(o types.Object) string {
 	if o == nil || o.Pkg() == nil || o.Name() == "_" || !b.Own(o.Pkg()) {
 		return ""
 	}
@@ -290,6 +305,10 @@ func (b *builder) fieldsOf(pkg *types.Package) map[*types.Var]string {
 	if known, ok := b.fields[pkg]; ok {
 		return known
 	}
+	if known, ok := b.Fields.Load(pkg); ok {
+		b.fields[pkg] = known.(map[*types.Var]string)
+		return b.fields[pkg]
+	}
 	names := map[*types.Var]string{}
 	var walk func(prefix string, t types.Type)
 	walk = func(prefix string, t types.Type) {
@@ -317,6 +336,9 @@ func (b *builder) fieldsOf(pkg *types.Package) map[*types.Var]string {
 		}
 	}
 	b.fields[pkg] = names
+	if pkg != b.Types { // nobody else sees the types of this check
+		b.Fields.Store(pkg, names)
+	}
 	return names
 }
 

@@ -6,6 +6,10 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- gokage is faster and needs less memory, with the same findings. A run after an edit inside a function checks one package again, no matter how many import it. A run with nothing changed opens no source files.
+
 ### Fixed
 
 - Two runs at the same time no longer fail on Windows when both write the same cache entry.

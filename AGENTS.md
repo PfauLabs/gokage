@@ -13,7 +13,7 @@ Only `internal/load`, `internal/extract` and `internal/fix` may import `go/ast`,
 
 ## Rules for the code
 
-- **Raise `facts.Version`** with every change to what a fact means or how it is extracted. Otherwise old cache entries give wrong findings.
+- **Raise `facts.Version`** with every change to a type in `internal/facts`, to what a fact means or to how it is extracted. Cache entries do not describe their types, and old ones would give wrong findings.
 - **Same input, same bytes.** Sort whatever comes from a map before it is written or reported.
 - **Merge.** Facts about test files come from a check of their own at times. A new kind of fact with keys or indexes needs its lines in `internal/facts/merge.go`.
 - **Library knowledge goes into `models/*.toml`**, not into the rules.

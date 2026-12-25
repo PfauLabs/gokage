@@ -2,17 +2,19 @@ package load
 
 import (
 	"cmp"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
 	"go/parser"
 	"go/scanner"
 	"go/token"
 	"maps"
-	"os"
 	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
-	"sync"
+	"sync/atomic"
 
 	"github.com/PfauLabs/gokage/internal/facts"
 )
@@ -25,10 +27,81 @@ var (
 	moduleLine     = regexp.MustCompile(`(?m)^module\s+"?([^\s"]+)`)
 )
 
+// scanned is what a file that the facts do not cover says.
+type scanned struct {
+	// Names holds identifiers, Texts the string literals of one word in a Go file that is no test.
+	Names, Texts []string
+	// Package and Imports stand at the top of a Go file.
+	Package string
+	Imports []string
+}
+
+func isScanned(name string) bool {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".go", ".s", ".tmpl", ".gotmpl", ".tpl", ".gohtml", ".html", ".htm", ".txt", ".md", ".yaml", ".yml", ".json", ".xml", ".sh":
+		return true
+	}
+	return false
+}
+
+func scan(name string, src []byte) scanned {
+	var out scanned
+	found := map[string]bool{}
+	add := func(name string) { found[name] = true }
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".go":
+		goNames(src, add)
+		out.Package, out.Imports = header(src)
+		if !strings.HasSuffix(name, "_test.go") {
+			texts := map[string]bool{}
+			goTexts(src, func(text string) { texts[text] = true })
+			out.Texts = slices.Sorted(maps.Keys(texts))
+		}
+	case ".s":
+		asmNames(src, add)
+	default:
+		templateNames(src, add)
+	}
+	out.Names = slices.Sorted(maps.Keys(found))
+	return out
+}
+
 // unchecked reads the files that the facts do not cover: Go files of other build
 // configurations and of modules of their own, assembly and templates. It adds the names in
 // them to the program.
-func (p *project) unchecked(tree []*treeFile, analyzed map[string]bool, prog *facts.Program) {
+func (p *project) unchecked(tree []*treeFile, analyzed map[string]bool, prog *facts.Program) error {
+	var files []*treeFile
+	h := sha256.New()
+	fmt.Fprintf(h, "unchecked %d\n", facts.Version)
+	for _, f := range tree {
+		if !analyzed[f.path] && isScanned(f.path) && f.sum != [sha256.Size]byte{} { // else unreadable, and not analyzed by anybody
+			files = append(files, f)
+			fmt.Fprintf(h, "%s %x\n", filepath.Base(f.path), f.sum)
+		}
+	}
+	key := hex.EncodeToString(h.Sum(nil)[:16])
+	var known []scanned
+	if !p.store.get(key, &known) || len(known) != len(files) {
+		known = make([]scanned, len(files))
+		places := map[*treeFile]*scanned{}
+		for i, f := range files {
+			places[f] = &known[i]
+		}
+		var moved atomic.Bool
+		forEach(files, func(f *treeFile) {
+			src, known, err := p.read(f.path)
+			if err != nil || !known && sha256.Sum256(src) != f.sum {
+				moved.Store(true)
+			}
+			*places[f] = scan(f.path, src)
+		})
+		if !moved.Load() {
+			if err := p.store.put(key, &known); err != nil {
+				return err
+			}
+		}
+	}
+
 	declared := map[string]bool{}
 	for _, pkg := range prog.Packages {
 		for _, d := range pkg.Decls {
@@ -37,57 +110,28 @@ func (p *project) unchecked(tree []*treeFile, analyzed map[string]bool, prog *fa
 	}
 	importPath := p.importPaths(tree)
 	prog.Names, prog.TemplateNames, prog.UncheckedTexts = map[string]bool{}, map[string]bool{}, map[string]bool{}
-	var mu sync.Mutex
-	forEach(tree, func(f *treeFile) {
-		if analyzed[f.path] {
-			return
+	for i, f := range files {
+		s := &known[i]
+		for _, name := range s.Names {
+			prog.Names[name] = true
 		}
-		var collect func([]byte, func(string))
-		ext := strings.ToLower(filepath.Ext(f.path))
-		switch ext {
-		case ".go":
-			collect = goNames
-		case ".s":
-			collect = asmNames
-		case ".tmpl", ".gotmpl", ".tpl", ".gohtml", ".html", ".htm", ".txt", ".md", ".yaml", ".yml", ".json", ".xml", ".sh":
-			collect = templateNames
+		for _, text := range s.Texts {
+			prog.UncheckedTexts[text] = true
+		}
+		switch strings.ToLower(filepath.Ext(f.path)) {
+		case ".go", ".s":
+			names := slices.DeleteFunc(s.Names, func(name string) bool { return !declared[name] })
+			prog.Unchecked = append(prog.Unchecked, facts.UncheckedFile{Package: importPath(filepath.Dir(f.path)), Name: s.Package, Names: names, Imports: s.Imports})
 		default:
-			return
-		}
-		src, err := os.ReadFile(f.path)
-		if err != nil {
-			return // unreadable files were not analyzed by anybody
-		}
-		found := map[string]bool{}
-		collect(src, func(name string) { found[name] = true })
-		file := facts.UncheckedFile{Package: importPath(filepath.Dir(f.path))}
-		for name := range found {
-			if declared[name] {
-				file.Names = append(file.Names, name)
+			for _, name := range s.Names {
+				prog.TemplateNames[name] = true
 			}
 		}
-		slices.Sort(file.Names)
-		texts := map[string]bool{}
-		if ext == ".go" && !strings.HasSuffix(f.path, "_test.go") {
-			goTexts(src, func(text string) { texts[text] = true })
-		}
-		if ext == ".go" {
-			file.Name, file.Imports = header(src)
-		}
-		mu.Lock()
-		defer mu.Unlock()
-		maps.Copy(prog.Names, found)
-		maps.Copy(prog.UncheckedTexts, texts)
-		switch ext {
-		case ".go", ".s":
-			prog.Unchecked = append(prog.Unchecked, file)
-		default:
-			maps.Copy(prog.TemplateNames, found)
-		}
-	})
+	}
 	slices.SortFunc(prog.Unchecked, func(a, b facts.UncheckedFile) int {
 		return cmp.Or(cmp.Compare(a.Package, b.Package), cmp.Compare(a.Name, b.Name), slices.Compare(a.Names, b.Names), slices.Compare(a.Imports, b.Imports))
 	})
+	return nil
 }
 
 // importPaths gives the function that names the package in a directory, after the closest

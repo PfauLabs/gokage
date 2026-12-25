@@ -99,10 +99,22 @@ type project struct {
 	store *cache
 	// overlay never adds files, so directory listings do not need it.
 	overlay Overlay
+	// opened holds the Go files that were read to find out what changed, until the packages they
+	// belong to have been extracted.
+	opened sync.Map
 
 	pkgs []*listed
 	// keys names the content of each package, by ImportPath.
 	keys map[string]string
+}
+
+// read gives the content of a file.
+func (p *project) read(name string) (src []byte, known bool, err error) {
+	if text, ok := p.opened.Load(name); ok {
+		return text.([]byte), true, nil
+	}
+	src, err = p.overlay.read(name)
+	return src, false, err
 }
 
 func (p *project) load() (*Result, error) {
@@ -110,7 +122,11 @@ func (p *project) load() (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	readShapes(tree, p.overlay)
+	if readFiles(tree, p.readIndex(), p.overlay, &p.opened) && len(p.overlay) == 0 {
+		if err := p.writeIndex(tree); err != nil {
+			return nil, err
+		}
+	}
 	if err := p.list(tree); err != nil {
 		return nil, err
 	}
@@ -118,7 +134,7 @@ func (p *project) load() (*Result, error) {
 		return nil, &BuildError{Messages: msgs}
 	}
 	c := newChecker(p)
-	if err := c.readSources(); err != nil {
+	if err := c.readSources(tree); err != nil {
 		return nil, err
 	}
 	p.keys = c.packageKeys()
@@ -127,11 +143,11 @@ func (p *project) load() (*Result, error) {
 	if len(todo) == 0 {
 		return nil, fmt.Errorf("no Go packages in %s", p.root)
 	}
-	foreign, err := p.foreign(c)
-	if err != nil {
-		return nil, err
-	}
-	packages, err := c.extract(todo)
+	var packages []*facts.Package
+	foreign, err := p.foreign(c, func() (err error) {
+		packages, err = c.extract(todo)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -149,7 +165,9 @@ func (p *project) load() (*Result, error) {
 		}
 	}
 	prog := &facts.Program{Packages: packages, Modules: p.modules(), Foreign: foreign}
-	p.unchecked(tree, analyzed, prog)
+	if err := p.unchecked(tree, analyzed, prog); err != nil {
+		return nil, err
+	}
 	return &Result{
 		Config:       p.config(),
 		Program:      prog,
@@ -303,7 +321,7 @@ func outsideShape(dirs []string) (string, error) {
 			}
 		}
 	}
-	readShapes(files, nil)
+	readFiles(files, nil, nil, nil)
 	return shapeOf(sha256.New(), files), nil
 }
 
@@ -351,9 +369,9 @@ func (p *project) modules() []facts.Module {
 	return out
 }
 
-// foreign finds the interfaces in the sources of dependencies. The answer depends only on
-// which dependencies there are.
-func (p *project) foreign(c *checker) (map[facts.MethodShape][][]facts.MethodShape, error) {
+// foreign finds the interfaces in the sources of dependencies, while meanwhile runs and reads
+// some of them anyway. The answer depends only on which dependencies there are.
+func (p *project) foreign(c *checker, meanwhile func() error) (map[facts.MethodShape][][]facts.MethodShape, error) {
 	h := sha256.New()
 	var deps []*listed
 	for _, pkg := range p.pkgs {
@@ -364,18 +382,34 @@ func (p *project) foreign(c *checker) (map[facts.MethodShape][][]facts.MethodSha
 	}
 	key := hex.EncodeToString(h.Sum(nil)[:16])
 	var interfaces [][]facts.MethodShape
-	if !p.store.get(key, &interfaces) {
+	if p.store.get(key, &interfaces) {
+		if err := meanwhile(); err != nil {
+			return nil, err
+		}
+	} else {
 		var mu sync.Mutex
 		c.onForeign = func(methods []facts.MethodShape) {
 			mu.Lock()
 			interfaces = append(interfaces, methods)
 			mu.Unlock()
 		}
-		forEach(deps, func(pkg *listed) { c.declarations(pkg) })
-		c.onForeign = nil
+		if err := meanwhile(); err != nil {
+			return nil, err
+		}
+		forEach(deps, func(pkg *listed) {
+			d := c.decls[pkg.ImportPath]
+			if d.started.Load() {
+				c.declarations(pkg) // may still be at work
+			}
+			if !d.reported {
+				for _, name := range pkg.files() {
+					c.header(pkg, name)
+				}
+			}
+		})
 		slices.SortFunc(interfaces, compareShapes)
 		interfaces = slices.CompactFunc(interfaces, slices.Equal)
-		if err := p.store.put(key, interfaces); err != nil {
+		if err := p.store.put(key, &interfaces); err != nil {
 			return nil, err
 		}
 	}

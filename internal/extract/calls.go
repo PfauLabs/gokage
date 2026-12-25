@@ -56,8 +56,9 @@ func isNamed(t types.Type, pkg, name string) bool {
 
 // calls writes down what f does. All procs must have numbers.
 func (p *procs) calls(f *ssa.Function) {
+	loops := inLoops(f)
 	for _, block := range f.Blocks {
-		loop := reaches(block.Succs, block)
+		loop := loops[block.Index]
 		for _, instr := range block.Instrs {
 			switch instr := instr.(type) {
 			case ssa.CallInstruction:

@@ -3,6 +3,7 @@ package program
 import (
 	"go/token"
 	"slices"
+	"sync"
 
 	"github.com/PfauLabs/gokage/internal/facts"
 )
@@ -16,8 +17,9 @@ type unseen struct {
 	files map[string][]int
 	// imports holds what unchecked files import, by the package they are in.
 	imports map[string][]string
-	// reach caches the packages that a file can get values from.
+	// reach caches the packages that a file can get values from. Rules ask at the same time.
 	reach map[int]map[string]bool
+	mu    sync.Mutex
 }
 
 func newUnseen(f *facts.Program) *unseen {
@@ -67,6 +69,8 @@ func (p *Program) UsedUnseen(s *Symbol) bool {
 }
 
 func (p *Program) unseenReach(i int) map[string]bool {
+	p.unseen.mu.Lock()
+	defer p.unseen.mu.Unlock()
 	if known, ok := p.unseen.reach[i]; ok {
 		return known
 	}

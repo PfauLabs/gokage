@@ -30,6 +30,8 @@ type Program struct {
 	// and aliases, wherever they are declared.
 	exposed map[ID]bool
 	unseen  *unseen
+	// fresh are symbols to give out. Next to each other they are faster to go through.
+	fresh []Symbol
 }
 
 // Symbol is a declared name.
@@ -76,7 +78,7 @@ func (p *Package) ID(k facts.Key) ID {
 
 // Ref is a use of a symbol.
 type Ref struct {
-	facts.Ref
+	*facts.Ref
 	From, To ID
 	Pkg      *Package
 	// Test marks uses written in test code.
@@ -85,14 +87,20 @@ type Ref struct {
 
 // New links the facts.
 func New(f *facts.Program) *Program {
-	p := &Program{Program: f, ByName: map[string]ID{}, ByPath: map[string]*Package{}, unseen: newUnseen(f)}
+	p := &Program{Program: f, ByPath: map[string]*Package{}, unseen: newUnseen(f)}
 	for _, fp := range f.Packages {
 		p.ByPath[fp.Path] = &Package{Package: fp}
 	}
 	p.findTestSupport()
+	names := 0
+	for _, fp := range f.Packages {
+		names += len(fp.Decls)
+	}
+	p.ByName, p.Symbols = make(map[string]ID, names), make([]*Symbol, 0, names)
 	for _, fp := range f.Packages {
 		p.declare(p.ByPath[fp.Path])
 	}
+	p.reserve()
 	for _, fp := range f.Packages {
 		p.link(p.ByPath[fp.Path])
 		for _, name := range fp.Names {
@@ -107,7 +115,13 @@ func (p *Program) symbol(name string) *Symbol {
 	if !ok {
 		id = ID(len(p.Symbols))
 		p.ByName[name] = id
-		p.Symbols = append(p.Symbols, &Symbol{ID: id, Name: name, Parent: None})
+		if len(p.fresh) == 0 {
+			p.fresh = make([]Symbol, 1024)
+		}
+		s := &p.fresh[0]
+		p.fresh = p.fresh[1:]
+		s.ID, s.Name, s.Parent = id, name, None
+		p.Symbols = append(p.Symbols, s)
 	}
 	return p.Symbols[id]
 }
@@ -138,6 +152,32 @@ func (p *Program) declare(pkg *Package) {
 	}
 }
 
+// reserve makes room for the references of each symbol. There are millions of them in a large
+// project, and letting each list grow would copy them several times.
+func (p *Program) reserve() {
+	in, out := make([]int32, len(p.Symbols)), make([]int32, len(p.Symbols))
+	total := 0
+	for _, pkg := range p.ByPath {
+		total += len(pkg.Refs)
+		for i := range pkg.Refs {
+			in[pkg.ID(pkg.Refs[i].To)]++
+			if from := pkg.ID(pkg.Refs[i].From); from != None {
+				out[from]++
+			}
+		}
+	}
+	p.Refs = make([]Ref, 0, total)
+	room := make([]int32, 2*total)
+	take := func(n int32) []int32 {
+		part := room[:0:n]
+		room = room[n:]
+		return part
+	}
+	for i, s := range p.Symbols {
+		s.In, s.Out = take(in[i]), take(out[i])
+	}
+}
+
 func (p *Program) link(pkg *Package) {
 	for i := range pkg.Decls {
 		if s := p.Symbols[pkg.ID(pkg.Decls[i].Key)]; s.Parent != None {
@@ -145,7 +185,8 @@ func (p *Program) link(pkg *Package) {
 			parent.Children = append(parent.Children, s.ID)
 		}
 	}
-	for _, r := range pkg.Refs {
+	for i := range pkg.Refs {
+		r := &pkg.Refs[i]
 		n := int32(len(p.Refs))
 		ref := Ref{Ref: r, From: pkg.ID(r.From), To: pkg.ID(r.To), Pkg: pkg, Test: pkg.Files[r.File].Test || pkg.TestSupport}
 		p.Refs = append(p.Refs, ref)

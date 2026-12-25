@@ -23,10 +23,8 @@ func (b *builder) flow(sources []*source) (err error) {
 		}
 	}()
 	prog := ssa.NewProgram(b.Fset, ssa.BuilderMode(0))
-	for _, dep := range b.Types.Imports() {
-		prog.CreatePackage(dep, nil, nil, true)
-	}
 	files, info := b.withoutC()
+	b.createImports(prog, info)
 	pkg := prog.CreatePackage(b.Types, files, info, false)
 	pkg.Build()
 
@@ -68,6 +66,44 @@ func (b *builder) flow(sources []*source) (err error) {
 	}
 	p.errorFlow(sources, emitted)
 	return nil
+}
+
+// createImports makes the SSA packages that this one imports. Given no files, CreatePackage would
+// make a function for everything they declare. The builder only looks up what the code names, so
+// they get a file that declares just that.
+func (b *builder) createImports(prog *ssa.Program, info *types.Info) {
+	defs := &types.Info{Defs: map[*ast.Ident]types.Object{}}
+	files := map[*types.Package]*ast.File{}
+	for _, pkg := range b.Types.Imports() {
+		files[pkg] = &ast.File{}
+	}
+	seen := map[types.Object]bool{}
+	for _, o := range info.Uses {
+		file := files[o.Pkg()]
+		if file == nil || seen[o] {
+			continue
+		}
+		seen[o] = true
+		id := ast.NewIdent(o.Name())
+		switch o := o.(type) {
+		case *types.Func:
+			// Methods of generic types come as instances. Those of interfaces have no function.
+			if recv := o.Signature().Recv(); recv != nil && types.IsInterface(recv.Type()) || o.Origin() != o && seen[o.Origin()] {
+				continue
+			}
+			seen[o.Origin()] = true
+			defs.Defs[id] = o.Origin()
+			file.Decls = append(file.Decls, &ast.FuncDecl{Name: id})
+		case *types.Var:
+			if packageLevel(o) {
+				defs.Defs[id] = o
+				file.Decls = append(file.Decls, &ast.GenDecl{Tok: token.VAR, Specs: []ast.Spec{&ast.ValueSpec{Names: []*ast.Ident{id}}}})
+			}
+		}
+	}
+	for _, pkg := range b.Types.Imports() {
+		prog.CreatePackage(pkg, []*ast.File{files[pkg]}, defs, true)
+	}
 }
 
 // conversions covers a function and the closures in it.

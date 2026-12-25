@@ -1,6 +1,7 @@
 package load
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -11,7 +12,9 @@ import (
 	"go/types"
 	"maps"
 	"path/filepath"
+	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -28,18 +31,25 @@ type checker struct {
 	byPath map[string]*listed
 	decls  map[string]*declared
 	// sums holds the content of every file that can change between runs, as the cache keys
-	// describe it.
-	sums map[string][sha256.Size]byte
+	// describe it, and headers what importers see of it.
+	sums, headers map[string][sha256.Size]byte
 	// moved is set when a file is no longer what its sum says.
 	moved atomic.Bool
+	// busy has a place for each package that may be read or checked for its importers at a time.
+	busy chan struct{}
+	// fields is shared by all extractions.
+	fields sync.Map
 	// onForeign receives the interfaces in the sources of dependencies.
 	onForeign func([]facts.MethodShape)
 }
 
 // declared is a package as its importers see it: without function bodies.
 type declared struct {
-	once sync.Once
-	pkg  *types.Package
+	once    sync.Once
+	started atomic.Bool
+	pkg     *types.Package
+	// reported: onForeign has got the interfaces.
+	reported bool
 }
 
 func newChecker(p *project) *checker {
@@ -49,7 +59,8 @@ func newChecker(p *project) *checker {
 		sizes:  types.SizesFor("gc", p.env.GOARCH),
 		byPath: map[string]*listed{},
 		decls:  map[string]*declared{},
-		sums:   map[string][sha256.Size]byte{},
+		sums:   map[string][sha256.Size]byte{}, headers: map[string][sha256.Size]byte{},
+		busy: make(chan struct{}, runtime.GOMAXPROCS(0)),
 	}
 	for _, pkg := range p.pkgs {
 		c.byPath[pkg.ImportPath] = pkg
@@ -58,12 +69,22 @@ func newChecker(p *project) *checker {
 	return c
 }
 
-// readSources hashes the files of all packages that can change under their version.
-func (c *checker) readSources() error {
+// readSources finds the hashes of the files of all packages that can change under their version.
+// Those of the project are known; others come from the target of a replace or from cgo.
+func (c *checker) readSources(tree []*treeFile) error {
+	known := make(map[string]*treeFile, len(tree))
+	for _, f := range tree {
+		known[f.path] = f
+	}
 	names := map[string]bool{}
 	for _, pkg := range c.p.pkgs {
-		if !c.p.immutable(pkg) {
-			for _, name := range pkg.files() {
+		if c.p.immutable(pkg) {
+			continue
+		}
+		for _, name := range pkg.files() {
+			if f := known[name]; f != nil && f.sum != [sha256.Size]byte{} {
+				c.sums[name], c.headers[name] = f.sum, f.header
+			} else {
 				names[name] = true
 			}
 		}
@@ -72,34 +93,45 @@ func (c *checker) readSources() error {
 	var failed error
 	forEach(slices.Collect(maps.Keys(names)), func(name string) {
 		src, err := c.p.overlay.read(name)
-		sum := sha256.Sum256(src)
+		sum, header := sha256.Sum256(src), headerSum(src)
 		mu.Lock()
 		defer mu.Unlock()
 		if err != nil {
 			failed = errors.Join(failed, err)
 		}
-		c.sums[name] = sum
+		c.sums[name], c.headers[name] = sum, header
 	})
 	return failed
 }
 
-// packageKeys names each package by its settings, its sources and the keys of what it imports.
+// packageKeys names each package by its settings, its sources and what it sees of its imports.
+// That is their declarations, so an edit inside of a function leaves the importers alone.
 func (c *checker) packageKeys() map[string]string {
 	keys := make(map[string]string, len(c.p.pkgs))
+	seen := make(map[string]string, len(c.p.pkgs)) // by importers
 	settings := c.p.settings()
 	for _, pkg := range c.p.pkgs { // dependencies come first in the answer of go list
-		h := sha256.New()
-		fmt.Fprintf(h, "facts %d\n%s\n%s\n%s\n", facts.Version, settings, pkg.ImportPath, pkg.language())
-		if c.p.immutable(pkg) {
-			fmt.Fprintf(h, "%s\n", pkg.Dir) // names module and version
-		}
-		for _, name := range pkg.files() {
-			fmt.Fprintf(h, "%s %x\n", c.rel(name), c.sums[name])
-		}
+		var imports strings.Builder
 		for _, q := range pkg.Imports {
-			fmt.Fprintf(h, "import %s %s\n", q, keys[pkg.resolve(q)])
+			fmt.Fprintf(&imports, "import %s %s\n", q, seen[pkg.resolve(q)])
 		}
-		keys[pkg.ImportPath] = hex.EncodeToString(h.Sum(nil)[:16])
+		name := func(sums map[string][sha256.Size]byte) string {
+			h := sha256.New()
+			fmt.Fprintf(h, "facts %d\n%s\n%s\n%s\n", facts.Version, settings, pkg.ImportPath, pkg.language())
+			if c.p.immutable(pkg) {
+				fmt.Fprintf(h, "%s\n", pkg.Dir) // names module and version
+			}
+			for _, name := range pkg.files() {
+				fmt.Fprintf(h, "%s %x\n", c.rel(name), sums[name])
+			}
+			fmt.Fprint(h, imports.String())
+			return hex.EncodeToString(h.Sum(nil)[:16])
+		}
+		seen[pkg.ImportPath] = name(c.headers)
+		keys[pkg.ImportPath] = seen[pkg.ImportPath]
+		if !c.p.immutable(pkg) {
+			keys[pkg.ImportPath] = name(c.sums)
+		}
 	}
 	return keys
 }
@@ -120,16 +152,16 @@ func (c *checker) rel(name string) string {
 	return name
 }
 
-func (c *checker) parse(name string, mode parser.Mode) (*ast.File, []byte, error) {
-	src, err := c.p.overlay.read(name)
+// source reads a file and notices if it has changed since its hash was taken.
+func (c *checker) source(name string) ([]byte, error) {
+	src, known, err := c.p.read(name)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	if sum, ok := c.sums[name]; ok && sum != sha256.Sum256(src) {
+	if sum, ok := c.sums[name]; ok && !known && sum != sha256.Sum256(src) {
 		c.moved.Store(true)
 	}
-	file, err := parser.ParseFile(c.fset, name, src, mode|parser.SkipObjectResolution)
-	return file, src, err
+	return src, nil
 }
 
 // config makes the settings of one check. Imports of "C" are taken as they stand, so cgo
@@ -165,31 +197,68 @@ func (i importer) Import(path string) (*types.Package, error) {
 func (c *checker) declarations(pkg *listed) *types.Package {
 	d := c.decls[pkg.ImportPath]
 	d.once.Do(func() {
-		onForeign := c.onForeign
-		if pkg.own() {
-			onForeign = nil
-		}
+		c.busy <- struct{}{}
 		var files []*ast.File
+		var needed []*listed
 		for _, name := range pkg.files() {
-			file, _, _ := c.parse(name, 0)
+			file := c.header(pkg, name)
 			if file == nil {
 				continue // cannot be read
 			}
-			if onForeign != nil {
-				interfaceMethods(file, onForeign)
-			}
-			for _, decl := range file.Decls {
-				if fn, ok := decl.(*ast.FuncDecl); ok && fn.Body != nil {
-					fn.Body = &ast.BlockStmt{Lbrace: fn.Body.Lbrace, Rbrace: fn.Body.Rbrace}
+			trim(file, func(path string) string {
+				if dep := c.byPath[pkg.resolve(path)]; dep != nil {
+					return dep.Name
+				}
+				return ""
+			})
+			for _, spec := range file.Imports {
+				if path, err := strconv.Unquote(spec.Path.Value); err == nil && c.byPath[pkg.resolve(path)] != nil {
+					needed = append(needed, c.byPath[pkg.resolve(path)])
 				}
 			}
 			files = append(files, file)
 		}
+		<-c.busy
+		c.prepare(needed)
+		for _, dep := range needed {
+			c.declarations(dep) // else the check would wait for it while others want its turn
+		}
+		c.busy <- struct{}{}
+		defer func() { <-c.busy }()
 		conf := c.config(pkg, func(error) {})
 		conf.IgnoreFuncBodies = true
 		d.pkg, _ = conf.Check(pkg.path(), c.fset, files, nil)
 	})
 	return d.pkg
+}
+
+// prepare starts to check the packages that somebody is about to import, all at once.
+func (c *checker) prepare(pkgs []*listed) {
+	for _, pkg := range pkgs {
+		if c.decls[pkg.ImportPath].started.CompareAndSwap(false, true) {
+			go c.declarations(pkg)
+		}
+	}
+}
+
+// header parses a file for its importers. The interfaces in dependencies are reported on the
+// way, also those inside of functions.
+func (c *checker) header(pkg *listed, name string) *ast.File {
+	src, err := c.source(name)
+	if err != nil {
+		return nil
+	}
+	report := c.onForeign
+	if pkg.own() {
+		report = nil
+	}
+	src = withoutBodies(src, func(body []byte) bool { return report != nil && bytes.Contains(body, []byte("interface")) })
+	file, _ := parser.ParseFile(c.fset, name, src, parser.SkipObjectResolution)
+	if file != nil && report != nil {
+		interfaceMethods(file, report)
+		c.decls[pkg.ImportPath].reported = true
+	}
+	return file
 }
 
 func interfaceMethods(file *ast.File, report func([]facts.MethodShape)) {
@@ -224,6 +293,9 @@ func (c *checker) extract(units []*listed) ([]*facts.Package, error) {
 		f := new(facts.Package)
 		if !c.p.store.get(key, f) {
 			f, msgs, err = c.unit(pkg)
+			for _, name := range pkg.files() {
+				c.p.opened.Delete(name)
+			}
 			if err == nil && len(msgs) == 0 && !c.moved.Load() {
 				err = c.p.store.put(key, f)
 			}
@@ -247,7 +319,11 @@ func (c *checker) unit(pkg *listed) (*facts.Package, []string, error) {
 	sources := map[*ast.File][]byte{}
 	var msgs []string
 	for _, name := range pkg.files() {
-		file, src, err := c.parse(name, parser.ParseComments)
+		var file *ast.File
+		src, err := c.source(name)
+		if err == nil {
+			file, err = parser.ParseFile(c.fset, name, src, parser.ParseComments|parser.SkipObjectResolution)
+		}
 		if err != nil {
 			msgs = append(msgs, c.relative(err.Error()))
 			continue
@@ -258,6 +334,13 @@ func (c *checker) unit(pkg *listed) (*facts.Package, []string, error) {
 	if len(msgs) > 0 {
 		return nil, msgs, nil
 	}
+	var imports []*listed
+	for _, path := range pkg.Imports {
+		if dep := c.byPath[pkg.resolve(path)]; dep != nil && path != "unsafe" {
+			imports = append(imports, dep)
+		}
+	}
+	c.prepare(imports)
 	in := &extract.Input{
 		Fset:    c.fset,
 		Sources: sources,
@@ -265,6 +348,7 @@ func (c *checker) unit(pkg *listed) (*facts.Package, []string, error) {
 		Own:     func(p *types.Package) bool { return c.ownPath(p.Path()) },
 		Module:  pkg.Module.Path,
 		Imports: pkg.resolve,
+		Fields:  &c.fields,
 	}
 
 	// Tests can add methods to the types of the package and so change what its production
@@ -287,12 +371,11 @@ func (c *checker) unit(pkg *listed) (*facts.Package, []string, error) {
 	}
 	var parts []*facts.Package
 	for _, g := range groups {
-		info := &types.Info{
-			Types: map[ast.Expr]types.TypeAndValue{}, Defs: map[*ast.Ident]types.Object{},
-			Uses: map[*ast.Ident]types.Object{}, Selections: map[*ast.SelectorExpr]*types.Selection{},
-			Implicits: map[ast.Node]types.Object{}, Instances: map[*ast.Ident]types.Instance{},
-			Scopes: map[ast.Node]*types.Scope{}, FileVersions: map[*ast.File]string{},
+		size := 0
+		for _, f := range g.files {
+			size += len(sources[f])
 		}
+		info := newInfo(size)
 		skipped := map[token.Pos]bool{}
 		conf := c.config(pkg, func(err error) {
 			if te, ok := errors.AsType[types.Error](err); ok {
@@ -327,6 +410,20 @@ func (c *checker) unit(pkg *listed) (*facts.Package, []string, error) {
 		return facts.Merge(parts[0], parts[1]), nil, nil
 	}
 	return parts[0], nil, nil
+}
+
+// newInfo makes room for what the checker says about so many bytes of source. The shares hardly
+// differ between projects, and maps that have to grow cost about a tenth of a run.
+func newInfo(size int) *types.Info {
+	return &types.Info{
+		Types:      make(map[ast.Expr]types.TypeAndValue, size/15),
+		Uses:       make(map[*ast.Ident]types.Object, size/20),
+		Defs:       make(map[*ast.Ident]types.Object, size/110),
+		Selections: make(map[*ast.SelectorExpr]*types.Selection, size/130),
+		Scopes:     make(map[ast.Node]*types.Scope, size/150),
+		Implicits:  make(map[ast.Node]types.Object, size/500),
+		Instances:  map[*ast.Ident]types.Instance{}, FileVersions: map[*ast.File]string{},
+	}
 }
 
 // sameToUs finds the errors about constants that seem equal because their values come from C.
