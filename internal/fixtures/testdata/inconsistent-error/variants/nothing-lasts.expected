@@ -1,0 +1,1 @@
++ warning[inconsistent-error]: `main.run` drops the error of `internal/store.Store.Refresh`

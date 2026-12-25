@@ -1,0 +1,36 @@
+The same function returns the error of the first call and hides that of the second.
+--- internal/index/both.go
++++
+package index
+
+func both(a, b string) error {
+	first, err := parse(a)
+	if err != nil {
+		return err
+	}
+	second, err := parse(b)
+	if err != nil {
+		return nil
+	}
+	println(first, second)
+	return nil
+}
+
+func one(a string) error {
+	first, err := parse(a)
+	if err != nil {
+		return nil
+	}
+	println(first)
+	return nil
+}
+
+func parse(text string) (int, error) {
+	e, err := decode(text)
+	if err != nil {
+		return 0, err
+	}
+	return len(e.Word), nil
+}
+
+func init() { println(both("a", "b") == nil, one("a") == nil) }

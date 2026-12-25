@@ -1,3 +1,1 @@
-+ warning[silent-error]: `internal/store.elsewhere` drops the error of `os.MkdirAll`
 + warning[silent-error]: `internal/store.replaced` drops the error of `os.WriteFile`
-+ warning[silent-error]: `internal/store.unseen` drops the error of `os.Mkdir`

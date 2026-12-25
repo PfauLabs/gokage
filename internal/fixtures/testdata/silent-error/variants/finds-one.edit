@@ -1,0 +1,68 @@
+A scanner that looks for one line answers that there is none. Rows come from a server, and a loop
+that collects lines loses some. In a transaction the next call fails.
+--- internal/store/find.go
++++
+package store
+
+import (
+	"bufio"
+	"database/sql"
+	"io"
+	"strings"
+)
+
+func owner(r io.Reader) (string, error) {
+	in := bufio.NewScanner(r)
+	for in.Scan() {
+		if name, ok := strings.CutPrefix(in.Text(), "owner:"); ok {
+			return name, nil
+		}
+	}
+	return "", nil
+}
+
+func owners(r io.Reader) ([]string, error) {
+	var out []string
+	in := bufio.NewScanner(r)
+	for in.Scan() {
+		out = append(out, in.Text())
+	}
+	return out, nil
+}
+
+func ownerOf(db *sql.DB, note string) (string, error) {
+	rows, err := db.Query("SELECT note, owner FROM notes")
+	if err != nil {
+		return "", err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var name, by string
+		if err := rows.Scan(&name, &by); err != nil {
+			return "", err
+		}
+		if name == note {
+			return by, nil
+		}
+	}
+	return "", nil
+}
+
+func ownersIn(tx *sql.Tx) (n int, err error) {
+	rows, err := tx.Query("SELECT owner FROM notes")
+	if err != nil {
+		return 0, err
+	}
+	for rows.Next() {
+		n++
+	}
+	return n, nil
+}
+
+func init() {
+	println(ownersIn(nil))
+	a, first := owner(strings.NewReader("a"))
+	b, second := owners(nil)
+	c, third := ownerOf(nil, "a")
+	println(a, first == nil, len(b), second == nil, c, third == nil)
+}

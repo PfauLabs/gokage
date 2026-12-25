@@ -1,2 +1,1 @@
 - warning[silent-error]: `internal/index.Words` uses the nil that `internal/index.decode` gives when it fails
-- warning[silent-error]: `internal/store.titles` goes on without the row that `(*database/sql.Rows).Scan` cannot read

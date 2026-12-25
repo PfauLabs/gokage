@@ -40,6 +40,7 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.UnwiredCode:            unwiredCode,
 	rule.DuplicateBody:          duplicateBody,
 	rule.SilentError:            silentError,
+	rule.InconsistentError:      inconsistentError,
 	rule.ErrorSourceErasure:     errorSourceErasure,
 	rule.StringlyMatchedError:   stringlyMatchedError,
 	rule.LogAndReturn:           logAndReturn,

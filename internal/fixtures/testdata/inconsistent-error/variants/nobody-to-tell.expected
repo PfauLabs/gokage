@@ -1,0 +1,2 @@
++ warning[inconsistent-error]: `internal/store.edited` does not look at the error of `internal/store.Store.Drop`
++ warning[inconsistent-error]: `internal/store.edited` drops the error of `internal/store.Store.SaveDraft`

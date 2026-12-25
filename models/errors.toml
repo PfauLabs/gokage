@@ -25,6 +25,12 @@ decoders = [
     "github.com/mitchellh/mapstructure.*Decode*", "github.com/go-viper/mapstructure/v2.*Decode*",
     "github.com/json-iterator/go.Unmarshal", "github.com/goccy/go-json.Unmarshal", "github.com/fxamacker/cbor/v2.Unmarshal",
 ]
-rows = ["(*github.com/jmoiron/sqlx.Rows).*Scan", "(github.com/jackc/pgx/v5.Rows).Scan"]
+holders = [
+    "(*gorm.io/gorm.DB).Create*", "(*gorm.io/gorm.DB).Save", "(*gorm.io/gorm.DB).Delete", "(*gorm.io/gorm.DB).Update*",
+    "(*gorm.io/gorm.DB).Exec", "(*gorm.io/gorm.DB).Commit", "(*gorm.io/gorm.DB).FirstOrCreate",
+]
+lists = ["(*gorm.io/gorm.DB).Find"]
+counts = ["(*gorm.io/gorm.DB).Count", "(*gorm.io/gorm.DB).Pluck", "(*gorm.io/gorm.DB).Scan"]
+finishes = ["(*github.com/klauspost/compress/*.Writer).Close", "(*github.com/klauspost/compress/zstd.Encoder).Close"]
 ends = ["(github.com/jackc/pgx/v5.Rows).Err", "(*github.com/jlaffaye/ftp.Walker).Err"]
 single = ["(*github.com/jmoiron/sqlx.Row).*Scan", "(github.com/jackc/pgx/v5.Row).Scan"]

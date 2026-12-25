@@ -27,10 +27,20 @@ type Models struct {
 		Serious []string `toml:"serious"`
 		// Decoders read data in a format, and fail when it is damaged.
 		Decoders []string `toml:"decoders"`
-		// Rows functions read one row of the answer of a database.
-		Rows []string `toml:"rows"`
 		// Ends lists the Err methods of values whose loop method gives false after a failure.
 		Ends []string `toml:"ends"`
+		// Holders return a value that holds the error, which is lost when nobody reads the value.
+		Holders []string `toml:"holders"`
+		// Lists do the same for rows that the code works on, and Counts for a number or a few
+		// values, which often are only shown.
+		Lists  []string `toml:"lists"`
+		Counts []string `toml:"counts"`
+		// Seldom lists those of Ends that read files and pipes, which fail seldom.
+		Seldom []string `toml:"seldom"`
+		// Visible functions change something as well, but their failure mostly shows up soon.
+		Visible []string `toml:"visible"`
+		// Finishes lists those of Serious that write the end of something when it is closed.
+		Finishes []string `toml:"finishes"`
 		// Single functions read the only row of an answer, and fail when there is none.
 		Single []string `toml:"single"`
 		// Prepares lists those of Serious whose failure makes a later call with the same path or

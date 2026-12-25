@@ -1,0 +1,27 @@
+A directory or a command counts when the same function returns the error of another one. A command
+that ends or removes something may find nothing left.
+--- internal/store/commands.go
++++
+package store
+
+import (
+	"os"
+	"os/exec"
+)
+
+func commands(dir string) error {
+	if err := exec.Command("git", "init", dir).Run(); err != nil {
+		return err
+	}
+	_ = exec.Command("tmux", "kill-session", "-t", "notes").Run()
+	_ = exec.Command("git", "commit", "-m", "notes").Run()
+	return nil
+}
+
+func alone(dir string) error {
+	_ = os.MkdirAll(dir, 0o755)
+	_ = exec.Command("git", "commit", "-m", "notes").Run()
+	return nil
+}
+
+func init() { println(commands("a") == nil, alone("b") == nil) }

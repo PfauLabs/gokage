@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 76
+const Version = 77
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -423,8 +423,6 @@ const (
 	Skipped
 	// Unchecked: `f()` as a statement, with defer too.
 	Unchecked
-	// PassedOver: `if err != nil { continue }`.
-	PassedOver
 	// Unasked: `for rows.Next()` in a function that never calls rows.Err. Callee is Err, and
 	// NilUsed the variable.
 	Unasked
@@ -438,6 +436,13 @@ const (
 	Deferred
 	// Early: `defer f(err)` before err gets its value. NilUsed is the variable.
 	Early
+	// Unread: `db.Delete(&user)` as a statement, when the result holds the error.
+	Unread
+	// Replaced: `if err != nil { return tx.Rollback() }`. NilUsed is the variable.
+	Replaced
+	// Stale: a branch returns an error variable that is nil there. Code is the condition, and
+	// NilUsed the variable.
+	Stale
 )
 
 // SafeArg is a constant for a parameter, the receiver not counted: the function begins with
@@ -473,17 +478,35 @@ type Drop struct {
 	Answers bool
 	// Checked: the code tests the result that came with the error, as in `if v != nil`.
 	Checked bool
-	// Leaving: the code runs because something else has failed, or in a deferred function.
+	// Leaving: the code runs because something else has failed.
 	Leaving bool
+	// Late: the code runs in a deferred literal, and nobody makes the same call before that.
+	Late bool
+	// Restores: the call puts back what was there before, as in `os.Rename(backup, path)`. In code
+	// that leaves with an error, the place has been cleared just before.
+	Restores bool
+	// Kept: nothing is lost with the call, because the function also returns what it was to write,
+	// or because the transaction has only read.
+	Kept bool
+	// Nearby: the same function returns the error of another call of the same function.
+	Nearby bool
+	// Searches: a loop looks for one thing, and the function has a plain answer if there is none.
+	Searches bool
+	// Tested: a condition asks for the variable that the call fills.
+	Tested bool
+	// Told: the function says something when the call that gave the value of a loop fails.
+	Told bool
 	// Tells: another return of the same function gives an error.
 	Tells bool
 	// Claims: the function returns a text that says "not found", whatever the failure was.
 	Claims bool
 	// Hands: the function returns something that the call has got.
 	Hands bool
-	// Fixed: the call has arguments of type string, and all of them are constants.
+	// Fixed: the call takes texts, and none of them is Outer. For a function of the workspace: it has
+	// arguments, and all of them are nil.
 	Fixed bool
-	// Outer: a text that the call gets is a variable or a field, and so may come from outside.
+	// Outer: a text that the call gets may be anything: a parameter, a setting, or one that the
+	// function has put together.
 	Outer bool
 	// Inside: the value of a loop is asked for its error or handed on, but only inside of the loop.
 	Inside bool

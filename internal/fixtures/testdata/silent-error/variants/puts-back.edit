@@ -1,0 +1,45 @@
+Putting back what was there counts on the way out when the place has just been cleared, and in a
+function that returns no error. A comment helps only if it speaks of a failure.
+--- internal/store/restore.go
++++
+package store
+
+import "os"
+
+func update(path, next string) error {
+	backup := path + ".bak"
+	if err := os.Rename(path, backup); err != nil {
+		return err
+	}
+	if err := os.Chdir(next); err != nil {
+		_ = os.RemoveAll(path)
+		// Back to the old one.
+		_ = os.Rename(backup, path)
+		return err
+	}
+	if err := os.Rename(next, path); err != nil {
+		_ = os.Rename(backup, path)
+		return err
+	}
+	return nil
+}
+
+func undo(folder, path string) {
+	_ = os.Rename(folder, path)
+}
+
+func restore(stashed, path string) {
+	_ = os.Rename(stashed, path)
+}
+
+func explained(old, path string) {
+	// Best effort: the user is told about both places.
+	_ = os.Rename(old, path)
+}
+
+func init() {
+	println(update("a", "b") == nil)
+	undo("a", "b")
+	restore("a", "b")
+	explained("a", "b")
+}

@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/store.pack` drops the error of `(*archive/tar.Writer).Close`

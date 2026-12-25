@@ -12,7 +12,7 @@ import (
 
 // unasked finds loops such as `for rows.Next()` over a value that also has an Err method, in
 // functions that never call it. A loop that a failure has ended looks like one that is done.
-func (b *builder) unasked(s *source, from facts.Key, fn *ast.FuncDecl, loop *ast.ForStmt) {
+func (b *builder) unasked(s *source, from facts.Key, fn *ast.FuncDecl, loop *ast.ForStmt, searches bool) {
 	call := b.nextCall(loop.Cond)
 	if call == nil {
 		return
@@ -21,7 +21,7 @@ func (b *builder) unasked(s *source, from facts.Key, fn *ast.FuncDecl, loop *ast
 	id := sel.X.(*ast.Ident)
 	o, _ := b.Info.Uses[id].(*types.Var)
 	made := b.madeBy(fn, o)
-	if made == nil || b.onMemory(fn, made) {
+	if made == nil || b.onMemory(fn, made) || b.inTransaction(made) {
 		return
 	}
 	inside := false
@@ -32,7 +32,23 @@ func (b *builder) unasked(s *source, from facts.Key, fn *ast.FuncDecl, loop *ast
 	}
 	b.neverAsked(o, "Err", facts.Drop{Kind: facts.Unasked, From: from, Pos: b.span(loop.Cond.Pos(), loop.Cond.End()),
 		Code:      "for " + s.code(loop.Cond.Pos(), loop.Cond.End()),
-		Explained: s.explained(loop.Cond, loop.Cond) || s.namesErr(loop, id.Name), NilUsed: id.Name, Inside: inside})
+		Explained: s.explained(loop.Cond, loop.Cond) || s.namesErr(loop, id.Name), NilUsed: id.Name, Inside: inside,
+		Searches: searches, Told: b.told(fn, o, made)})
+}
+
+// inTransaction: `tx.Query()`. What ends the loop ends the transaction too, so that the next call or
+// the commit fails and says so.
+func (b *builder) inTransaction(made *ast.CallExpr) bool {
+	sel, ok := made.Fun.(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	t := b.Info.TypeOf(sel.X)
+	if p, ok := t.(*types.Pointer); ok {
+		t = p.Elem()
+	}
+	named, ok := t.(*types.Named)
+	return ok && named.Obj().Name() == "Tx"
 }
 
 // neverAsked writes a drop down if the variable has a method that would have given the error.
@@ -97,18 +113,7 @@ var output = regexp.MustCompile(`(?i)^((std)?(out|err)|errout)$`)
 // failsAfter: the statement after a loop returns an error, so that nobody takes the loop for
 // complete.
 func (b *builder) failsAfter(stack []ast.Node, loop *ast.ForStmt) bool {
-	var list []ast.Stmt
-	switch around := stack[len(stack)-1].(type) {
-	case *ast.BlockStmt:
-		list = around.List
-	case *ast.CaseClause:
-		list = around.Body
-	}
-	i := slices.Index(list, ast.Stmt(loop))
-	if i < 0 || i+1 == len(list) {
-		return false
-	}
-	ret, ok := list[i+1].(*ast.ReturnStmt)
+	ret, ok := after(stack, loop).(*ast.ReturnStmt)
 	return ok && b.returnsFailure(ret)
 }
 
@@ -156,6 +161,15 @@ func (b *builder) madeBy(fn *ast.FuncDecl, o *types.Var) *ast.CallExpr {
 	return made
 }
 
+func (b *builder) madeAt(fn *ast.FuncDecl, x ast.Expr) *ast.CallExpr {
+	id, ok := ast.Unparen(x).(*ast.Ident)
+	if !ok {
+		return nil
+	}
+	v, _ := b.Info.Uses[id].(*types.Var)
+	return b.madeBy(fn, v)
+}
+
 // mayAsk tells whether the function asks a value for its error, or gives it to somebody who may.
 // What stands in the part except does not count.
 func (b *builder) mayAsk(fn *ast.FuncDecl, o types.Object, method string, except *ast.BlockStmt) bool {
@@ -186,7 +200,8 @@ func (b *builder) mayAsk(fn *ast.FuncDecl, o types.Object, method string, except
 }
 
 // onMemory: a reader or writer that is made from a string or a buffer does not fail. A
-// bufio.Writer keeps the error for whoever flushes it.
+// bufio.Writer keeps the error for whoever flushes it. One may stand on another, as a gzip.Writer
+// on a base64 encoder.
 func (b *builder) onMemory(fn *ast.FuncDecl, made *ast.CallExpr) bool {
 	inMemory := func(x ast.Expr) bool {
 		t := b.Info.TypeOf(x)
@@ -195,6 +210,9 @@ func (b *builder) onMemory(fn *ast.FuncDecl, made *ast.CallExpr) bool {
 	}
 	return slices.ContainsFunc(made.Args, func(arg ast.Expr) bool {
 		if inMemory(arg) {
+			return true
+		}
+		if below := b.madeAt(fn, arg); below != nil && below.End() < made.Pos() && b.onMemory(fn, below) {
 			return true
 		}
 		id, ok := ast.Unparen(arg).(*ast.Ident)

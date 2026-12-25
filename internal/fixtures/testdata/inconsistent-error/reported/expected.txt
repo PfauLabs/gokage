@@ -1,0 +1,21 @@
+warning[silent-error]: `internal/store.Store.readLimit` reports success when `encoding/json.Unmarshal` fails
+  --> internal/store/store.go:39:2
+   |
+39 |     if err != nil {
+   |     ^^^^^^^^^^^^^^^
+   = evidence: `if err != nil { return nil }` does not use the error
+   = fix: in `internal/store.Store.readLimit`, return the error, or say in a comment why a failure of `encoding/json.Unmarshal` is fine
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+warning[inconsistent-error]: `main.run` drops the error of `internal/store.Store.Add`
+  --> main.go:21:2
+   |
+21 |     _ = s.Add("milk")
+   |     ^^^^^^^^^^^^^^^^^
+   = evidence: `_ = s.Add("milk")` assigns the error to `_`
+   = evidence: it can fail for a reason: `internal/store.Store.Add` -> `internal/store.Store.save` -> `net/http.Post`
+   = evidence: 2 other calls of it look at the error
+   = fix: in `main.run`, return or handle the error of `internal/store.Store.Add`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore inconsistent-error <reason>`
+
+2 findings in 2 files

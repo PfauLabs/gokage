@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/index.both` reports success when `internal/index.parse` fails

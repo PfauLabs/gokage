@@ -1,0 +1,2 @@
++ warning[silent-error]: `internal/store.restore` drops the error of `os.Rename`
++ warning[silent-error]: `internal/store.update` drops the error of `os.Rename`

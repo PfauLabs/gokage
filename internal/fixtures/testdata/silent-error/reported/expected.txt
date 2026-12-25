@@ -25,15 +25,6 @@ warning[silent-error]: `internal/store.titles` never asks whether a failure has 
    = fix: in `internal/store.titles`, return the error of `rows.Err()` after the loop
    = legit if: a part of the input is good enough; then add `//gokage:ignore silent-error <reason>`
 
-warning[silent-error]: `internal/store.titles` goes on without the row that `(*database/sql.Rows).Scan` cannot read
-  --> internal/store/rows.go:25:3
-   |
-25 |         if err := rows.Scan(&title); err != nil {
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = evidence: `if err := rows.Scan(&title); err != nil { continue }` leaves the row out of the result, and nobody learns about it
-   = fix: in `internal/store.titles`, return the error of `(*database/sql.Rows).Scan`
-   = legit if: a result without the row is good enough; then add `//gokage:ignore silent-error <reason>`
-
 warning[silent-error]: `internal/store.export` does not look at the error of `(*archive/zip.Writer).Close`
   --> internal/store/rows.go:88:2
    |
@@ -52,7 +43,7 @@ warning[silent-error]: `internal/store.Store.readLimit` reports success when `en
    = fix: in `internal/store.Store.readLimit`, return the error, or say in a comment why a failure of `encoding/json.Unmarshal` is fine
    = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
-warning[silent-error]: `main.run` drops the error of `internal/store.Store.Add`
+warning[inconsistent-error]: `main.run` drops the error of `internal/store.Store.Add`
   --> main.go:22:2
    |
 22 |     _ = s.Add("milk")
@@ -61,7 +52,7 @@ warning[silent-error]: `main.run` drops the error of `internal/store.Store.Add`
    = evidence: it can fail for a reason: `internal/store.Store.Add` -> `internal/store.Store.save` -> `net/http.Post`
    = evidence: 2 other calls of it look at the error
    = fix: in `main.run`, return or handle the error of `internal/store.Store.Add`, or say in a comment why it does not matter
-   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore inconsistent-error <reason>`
 
 warning[silent-error]: main.go does nothing when `os.MkdirAll` fails
   --> main.go:41:2
@@ -72,4 +63,4 @@ warning[silent-error]: main.go does nothing when `os.MkdirAll` fails
    = fix: in main.go, return or handle the error of `os.MkdirAll`, or say in a comment why it does not matter
    = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
-8 findings in 4 files
+7 findings in 4 files

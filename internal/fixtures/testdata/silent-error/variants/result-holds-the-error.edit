@@ -1,0 +1,73 @@
+With gorm the result holds the error, and as a statement nobody can read it. A list matters where
+the function returns an error, and a number where the code decides by it.
+--- internal/store/orm.go
++++
+package store
+
+import "gorm.io/gorm"
+
+type note struct{ Text string }
+
+func erase(db *gorm.DB, n *note) {
+	// Remove the old one.
+	db.Delete(n)
+}
+
+func eraseAll(db *gorm.DB) error {
+	var all []note
+	db.Find(&all)
+	for i := range all {
+		if err := db.Delete(&all[i]).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func shown(db *gorm.DB) ([]note, int64) {
+	var all []note
+	var n int64
+	db.Find(&all)
+	db.Count(&n)
+	return all, n
+}
+
+func isFirst(db *gorm.DB) bool {
+	var n int64
+	db.Count(&n)
+	return n == 0
+}
+
+func cached(db *gorm.DB, n *note) {
+	// Best effort: the next call writes it again.
+	db.Delete(n)
+}
+
+func init() {
+	db := &gorm.DB{}
+	erase(db, &note{Text: "a"})
+	cached(db, &note{})
+	all, n := shown(db)
+	println(eraseAll(db) == nil, len(all), n, isFirst(db))
+}
+--- vendor/modules.txt
++++
+# gorm.io/gorm v1.0.0
+## explicit; go 1.24
+gorm.io/gorm
+--- vendor/gorm.io/gorm/gorm.go
++++
+// Package gorm is somebody else's.
+package gorm
+
+type DB struct{ Error error }
+
+func (db *DB) Delete(value any) *DB { return db }
+func (db *DB) Find(value any) *DB   { return db }
+func (db *DB) Count(n *int64) *DB   { return db }
+--- go.mod
+go 1.24
++++
+go 1.24
+
+require gorm.io/gorm v1.0.0

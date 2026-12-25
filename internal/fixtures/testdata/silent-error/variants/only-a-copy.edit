@@ -1,0 +1,61 @@
+Nothing is lost with a cache, a note about a failure, a text that the function also returns, or a
+transaction that has only read. The last file and the last transaction are missed.
+--- internal/store/copies.go
++++
+package store
+
+import (
+	"database/sql"
+	"os"
+)
+
+type answer struct{ Text string }
+
+func copies(cachePath, failurePath, path, text string) (string, error) {
+	_ = os.WriteFile(cachePath, []byte(text), 0o644)
+	_ = os.WriteFile(failurePath, []byte("failed"), 0o644)
+	_ = os.WriteFile(path, []byte(text), 0o644)
+	return text, nil
+}
+
+func field(a *answer, path, text string) error {
+	_ = os.WriteFile(path, []byte(text), 0o644)
+	a.Text = text
+	return nil
+}
+
+func gone(path, text string) error {
+	_ = os.WriteFile(path, []byte(text), 0o644)
+	return nil
+}
+
+func count(db *sql.DB) (n int, err error) {
+	tx, err := db.Begin()
+	if err != nil {
+		return 0, err
+	}
+	if err := tx.QueryRow("SELECT count(*) FROM notes").Scan(&n); err != nil {
+		return 0, err
+	}
+	_ = tx.Commit()
+	return n, nil
+}
+
+func add(db *sql.DB) (n int, err error) {
+	tx, err := db.Begin()
+	if err != nil {
+		return 0, err
+	}
+	if err := tx.QueryRow("INSERT INTO notes DEFAULT VALUES RETURNING id").Scan(&n); err != nil {
+		return 0, err
+	}
+	_ = tx.Commit()
+	return n, nil
+}
+
+func init() {
+	a, err := copies("a", "b", "c", "d")
+	b, second := count(nil)
+	c, third := add(nil)
+	println(a, err == nil, field(&answer{}, "a", "b") == nil, gone("a", "b") == nil, b, second == nil, c, third == nil)
+}

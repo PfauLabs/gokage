@@ -187,7 +187,7 @@ func TestTwoBrokenFixesAmongMany(t *testing.T) {
 	f := files{
 		"broken1.go": shared,
 		"broken2.go": strings.NewReplacer("one", "three", "two", "four").Replace(shared),
-		"main.go":    "package main\n\nimport \"os\"\n\nfunc main() { two(); four(); println(run() == nil) }\n\nfunc run() error {\n\t_ = os.Mkdir(\"a\", 0o777)\n\treturn os.Remove(\"b\")\n}\n",
+		"main.go":    "package main\n\nimport \"os\"\n\nfunc main() { two(); four(); println(run() == nil) }\n\nfunc run() error {\n\t_ = os.Truncate(\"a\", 0)\n\treturn os.Remove(\"b\")\n}\n",
 		// Both heads use the last function, so it is a finding of its own when they are gone.
 		"later.go": "package main\n\nfunc head() int { return below() }\n\nfunc other() int { return below() * 2 }\n\nfunc below() int { return 1 }\n\nfunc init() {}\n",
 	}
@@ -220,7 +220,7 @@ func TestTwoBrokenFixesAmongMany(t *testing.T) {
 }
 
 func TestWhatNeedsAPersonIsCounted(t *testing.T) {
-	const source = "package main\n\nimport \"os\"\n\nfunc main() { println(run() == nil) }\n\nfunc run() error {\n\t_ = os.Mkdir(\"a\", 0o777)\n\treturn os.Remove(\"b\")\n}\n\nfunc checked() {}\n"
+	const source = "package main\n\nimport \"os\"\n\nfunc main() { println(run() == nil) }\n\nfunc run() error {\n\t_ = os.Truncate(\"a\", 0)\n\treturn os.Remove(\"b\")\n}\n\nfunc checked() {}\n"
 	dir := repository(t, files{
 		"main.go":      source,
 		"main_test.go": "package main\n\nimport \"testing\"\n\n// It must not panic.\nfunc TestIt(t *testing.T) { checked() }\n",

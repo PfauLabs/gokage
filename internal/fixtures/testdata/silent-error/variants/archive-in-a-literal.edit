@@ -1,0 +1,44 @@
+Closing an archive writes its end, in a deferred literal as well. On the way out with an error, or
+when the archive stands on a buffer, nothing is lost.
+--- internal/store/archive.go
++++
+package store
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"encoding/base64"
+	"io"
+)
+
+func pack(w io.Writer, text string) error {
+	out := tar.NewWriter(w)
+	defer func() { _ = out.Close() }()
+	return out.WriteHeader(&tar.Header{Name: text})
+}
+
+func packAll(w io.Writer, text string) error {
+	out := tar.NewWriter(w)
+	if err := out.WriteHeader(&tar.Header{Name: text}); err != nil {
+		_ = out.Close()
+		return err
+	}
+	return out.Close()
+}
+
+func inMemory(text []byte) (string, error) {
+	var buf bytes.Buffer
+	encoder := base64.NewEncoder(base64.StdEncoding, &buf)
+	out := gzip.NewWriter(encoder)
+	if _, err := out.Write(text); err != nil {
+		return "", err
+	}
+	out.Close()
+	return buf.String(), encoder.Close()
+}
+
+func init() {
+	text, err := inMemory(nil)
+	println(pack(nil, "a") == nil, packAll(nil, "a") == nil, text, err == nil)
+}

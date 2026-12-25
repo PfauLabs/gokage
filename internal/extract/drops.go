@@ -44,6 +44,7 @@ func (b *builder) drops(s *source) {
 			case *ast.ExprStmt:
 				b.unchecked(s, from, fn, n, n.X)
 				b.unflushed(s, from, fn, n, n.X)
+				b.unread(s, from, fn, n, n.X)
 			case *ast.DeferStmt:
 				if !b.checkedToo(fn, n.Call) {
 					b.unchecked(s, from, fn, n, n.Call)
@@ -55,25 +56,36 @@ func (b *builder) drops(s *source) {
 				b.unchecked(s, from, fn, n, n.Call)
 			case *ast.ForStmt:
 				if n.Cond != nil && !b.failsAfter(stack, n) {
-					b.unasked(s, from, fn, n)
+					b.unasked(s, from, fn, n, b.searches(stack, n))
 				}
+			case *ast.IfStmt:
+				b.replaced(s, from, n)
 			case *ast.BlockStmt:
 				b.ignored(s, from, fn, n.List, results[len(results)-1])
+				b.stale(s, from, n.List)
 			case *ast.CaseClause:
 				b.ignored(s, from, fn, n.Body, results[len(results)-1])
+				b.stale(s, from, n.Body)
 			case *ast.CommClause:
 				b.ignored(s, from, fn, n.Body, results[len(results)-1])
 			}
 			for i := range b.out.Drops[known:] {
 				d := &b.out.Drops[known+i]
 				d.CanReturn = slices.ContainsFunc(results, returnsError)
-				if d.Kind == facts.Unasked || d.Kind == facts.PassedOver || d.Kind == facts.Deferred { // the literal around it has the result
+				if d.Kind == facts.Unasked || d.Kind == facts.Deferred { // the literal around it has the result
 					d.CanReturn = returnsError(results[len(results)-1])
 				}
 				d.Explained = d.Explained || fn.Doc != nil && tolerant.MatchString(fn.Doc.Text()) || s.branchExplained(stack) ||
-					d.Kind == facts.PassedOver && skips.MatchString(fn.Doc.Text()) || d.Kind == facts.Ignored && damaged.MatchString(fn.Doc.Text()) ||
+					d.Kind == facts.Ignored && damaged.MatchString(fn.Doc.Text()) ||
 					d.Kind == facts.Ignored && b.visitsFiles(stack)
-				d.Leaving = b.leaving(stack)
+				var late bool
+				d.Leaving, late = b.leaving(stack)
+				d.Late = d.Late && late
+				d.Leaving = d.Leaving || late && !d.Late
+				if d.Restores && d.Leaving {
+					at, call := renaming(n)
+					d.Restores = call != nil && b.clearedBefore(stack, at, call)
+				}
 				d.Tells = b.tellsErrors(bodies[len(bodies)-1])
 			}
 			stack = append(stack, n)
@@ -93,8 +105,6 @@ var tolerant = regexp.MustCompile(`(?i)\b(ignor\w+|best[- ]effort|falls? back|fa
 
 // damaged: the doc comment knows that the data may not decode.
 var damaged = regexp.MustCompile(`(?i)\b(malformed|corrupt\w*|unparsable|undecodable|garbage|damaged)\b`)
-
-var skips = regexp.MustCompile(`(?i)\b(skipped|skips)\b`)
 
 // visitsFiles tells whether the innermost function is a callback of filepath.WalkDir, where
 // nil means to go on with the next file.
@@ -163,10 +173,13 @@ func (b *builder) blank(s *source, from facts.Key, fn *ast.FuncDecl, a *ast.Assi
 	d := &b.out.Drops[len(b.out.Drops)-1]
 	d.Checked, d.NilUsed, d.NilAt = checked, nilUsed, int32(nilAt)
 	d.Shown = b.shownLater(fn, a, call)
-	d.Outer = slices.ContainsFunc(call.Args, func(arg ast.Expr) bool {
-		tv := b.Info.Types[arg]
-		return argName(arg) != "" && tv.Value == nil && tv.Type != nil && isString(tv.Type)
-	})
+	d.Late = !b.checkedToo(fn, call)
+	b.around(s, d, fn, a, call)
+	d.Outer = slices.ContainsFunc(call.Args, func(arg ast.Expr) bool { return b.fromOutside(fn, arg) })
+	d.Fixed = b.takesText(call) && !d.Outer
+	if d.Func != facts.None { // with nothing to work on, it would fail in every run
+		d.Fixed = len(call.Args) > 0 && !slices.ContainsFunc(call.Args, func(arg ast.Expr) bool { return !b.Info.Types[arg].IsNil() })
+	}
 }
 
 // unchecked: `f()`, `defer f()` and `go f()`. Printing is left out.
@@ -186,7 +199,10 @@ func (b *builder) unchecked(s *source, from facts.Key, fn *ast.FuncDecl, at ast.
 		}
 	}
 	b.drop(s, kind, from, at, at, call)
-	b.out.Drops[len(b.out.Drops)-1].Shown = b.shownLater(fn, at, call)
+	d := &b.out.Drops[len(b.out.Drops)-1]
+	d.Shown = b.shownLater(fn, at, call)
+	d.Late = !b.checkedToo(fn, call)
+	b.around(s, d, fn, at, call)
 }
 
 // shownLater tells whether a later call gets the same path or file and is checked, as in
@@ -196,8 +212,15 @@ func (b *builder) shownLater(fn *ast.FuncDecl, at ast.Stmt, call *ast.CallExpr) 
 	name := func(n ast.Node) {
 		ast.Inspect(n, func(n ast.Node) bool {
 			if id, ok := n.(*ast.Ident); ok {
-				if v, ok := b.Info.Uses[id].(*types.Var); ok && (isString(v.Type()) || isNamed(v.Type(), "os", "File")) {
-					named[v] = true
+				switch v := b.Info.Uses[id].(type) {
+				case *types.Var:
+					if isString(v.Type()) || isNamed(v.Type(), "os", "File") {
+						named[v] = true
+					}
+				case *types.Const:
+					if isString(v.Type()) {
+						named[v] = true
+					}
 				}
 			}
 			return true
@@ -308,7 +331,9 @@ func (b *builder) checkedToo(fn ast.Node, deferred *ast.CallExpr) bool {
 		var rhs []ast.Expr
 		switch n := n.(type) {
 		case *ast.AssignStmt:
-			rhs = n.Rhs
+			if last, ok := n.Lhs[len(n.Lhs)-1].(*ast.Ident); !ok || last.Name != "_" {
+				rhs = n.Rhs
+			}
 		case *ast.ReturnStmt:
 			rhs = n.Results
 		}
@@ -338,27 +363,26 @@ func (b *builder) prints(call *ast.CallExpr) bool {
 }
 
 // leaving tells whether a statement runs because something else has failed: in a branch that
-// ends with an error or a panic, or in a deferred function.
-func (b *builder) leaving(stack []ast.Node) bool {
+// ends with an error or a panic, or late, in a deferred function.
+func (b *builder) leaving(stack []ast.Node) (failed, late bool) {
 	for i, n := range slices.Backward(stack) {
 		switch n := n.(type) {
 		case *ast.FuncLit:
 			if i > 1 {
-				_, deferred := stack[i-2].(*ast.DeferStmt)
-				return deferred
+				_, late = stack[i-2].(*ast.DeferStmt)
 			}
-			return false
+			return false, late
 		case *ast.IfStmt:
 			if i+1 < len(stack) && stack[i+1] == n.Body && (b.fails(n.Body.List) || b.asksForError(n.Cond)) {
-				return true
+				return true, false
 			}
 		case *ast.CaseClause:
 			if b.fails(n.Body) {
-				return true
+				return true, false
 			}
 		}
 	}
-	return false
+	return false, false
 }
 
 // asksForError finds `err != nil` and `errors.Is(err, ErrX)` in a condition, but not
@@ -431,26 +455,12 @@ func (b *builder) tellsErrors(body *ast.BlockStmt) bool {
 	return found
 }
 
-// fixedText: the call has arguments of type string, and all of them are constants.
-func (b *builder) fixedText(call *ast.CallExpr) bool {
-	found := false
-	for _, arg := range call.Args {
-		if tv := b.Info.Types[arg]; tv.Type != nil && isString(tv.Type) {
-			if found = true; tv.Value == nil {
-				return false
-			}
-		}
-	}
-	return found
-}
-
-// passesOver finds `{ continue }`.
-func passesOver(body *ast.BlockStmt) bool {
-	if len(body.List) != 1 {
-		return false
-	}
-	branch, ok := body.List[0].(*ast.BranchStmt)
-	return ok && branch.Tok == token.CONTINUE
+// takesText: the call has arguments of type string.
+func (b *builder) takesText(call *ast.CallExpr) bool {
+	return slices.ContainsFunc(call.Args, func(arg ast.Expr) bool {
+		tv := b.Info.Types[arg]
+		return tv.Type != nil && isString(tv.Type)
+	})
 }
 
 var absent = regexp.MustCompile(`(?i)\b(not found|no such|does not exist|doesn't exist)\b`)
@@ -468,6 +478,9 @@ func claims(body *ast.BlockStmt) bool {
 // variable not to be nil, before the variable gets another value.
 func (b *builder) pointsInto(fn ast.Node, o types.Object, after token.Pos) bool {
 	if o == nil {
+		return false
+	}
+	if isNamed(o.Type(), "os", "File") { // its methods give an error for nil
 		return false
 	}
 	switch o.Type().Underlying().(type) {
@@ -555,8 +568,7 @@ func (b *builder) ignored(s *source, from facts.Key, fn *ast.FuncDecl, list []as
 			continue
 		}
 		err := b.comparedToNil(branch.Cond)
-		over := passesOver(branch.Body)
-		if err == nil || !over && !b.succeeds(branch.Body, results) || b.uses(branch.Body, err) {
+		if err == nil || !b.succeeds(branch.Body, results) || b.uses(branch.Body, err) {
 			continue
 		}
 		var before ast.Stmt
@@ -568,10 +580,7 @@ func (b *builder) ignored(s *source, from facts.Key, fn *ast.FuncDecl, list []as
 		}
 		if call := b.assigned(before, err); call != nil {
 			kind := facts.Ignored
-			switch {
-			case over:
-				kind = facts.PassedOver
-			case len(branch.Body.List) == 0:
+			if len(branch.Body.List) == 0 {
 				kind = facts.Skipped
 			}
 			b.drop(s, kind, from, branch, before, call)
@@ -579,6 +588,7 @@ func (b *builder) ignored(s *source, from facts.Key, fn *ast.FuncDecl, list []as
 				d.Answers, d.Claims = b.answers(branch.Body), claims(branch.Body)
 				d.Hands = b.handsOver(branch.Body, call)
 				d.Shown = b.decodedAgain(fn, call)
+				d.Nearby = b.checkedNearby(fn, call)
 				d.Zero = len(branch.Body.List[0].(*ast.ReturnStmt).Results) > 1
 			}
 		}
@@ -723,7 +733,7 @@ func (b *builder) assigned(stmt ast.Stmt, err types.Object) *ast.CallExpr {
 // that loses it; often they are the same.
 func (b *builder) drop(s *source, kind facts.DropKind, from facts.Key, at, first ast.Stmt, call *ast.CallExpr) {
 	d := facts.Drop{Kind: kind, From: from, Pos: b.span(at.Pos(), at.End()), Code: s.code(at.Pos(), at.End()),
-		Func: facts.None, Explained: s.explained(first, at), Fixed: b.fixedText(call)}
+		Func: facts.None, Explained: s.explained(first, at)}
 	if fn := b.callee(call); fn != nil {
 		fn = fn.Origin()
 		d.Callee = fn.FullName()
@@ -741,6 +751,16 @@ func (b *builder) drop(s *source, kind facts.DropKind, from facts.Key, at, first
 
 // explained tells whether a comment stands above, in or beside the statements.
 func (s *source) explained(first, last ast.Node) bool {
+	return s.commented(first, last, func(string) bool { return true })
+}
+
+// excused does the same for an error that is lost by mistake more often than on purpose. The
+// comment has to speak of a failure: "remove the old ones" only says what the code does.
+func (s *source) excused(first, last ast.Node) bool {
+	return s.commented(first, last, func(text string) bool { return failure.MatchString(text) || tolerant.MatchString(text) })
+}
+
+func (s *source) commented(first, last ast.Node, says func(string) bool) bool {
 	from, to := s.line(first.Pos()), s.line(last.End())
 	for _, g := range s.ast.Comments {
 		start, end := s.line(g.Pos()), s.line(g.End())
@@ -749,7 +769,7 @@ func (s *source) explained(first, last ast.Node) bool {
 		}
 		if start <= to && end >= from-1 && !addressed.MatchString(g.List[0].Text) {
 			// A comment behind the line above belongs to that line.
-			if end >= from || s.alone(g) {
+			if (end >= from || s.alone(g)) && says(g.Text()) {
 				return true
 			}
 		}

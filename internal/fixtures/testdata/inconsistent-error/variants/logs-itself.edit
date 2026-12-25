@@ -1,0 +1,44 @@
+A function that logs its error has told somebody.
+--- internal/store/log.go
++++
+package store
+
+import (
+	"log"
+	"os"
+)
+
+func (s *Store) note(text string) error {
+	if err := os.WriteFile(s.dir, []byte(text), 0o644); err != nil {
+		log.Printf("note: %v", err)
+		return err
+	}
+	return nil
+}
+
+func (s *Store) quiet(text string) error { return os.WriteFile(s.dir, []byte(text), 0o644) }
+
+func (s *Store) one() error {
+	if err := s.note("a"); err != nil {
+		return err
+	}
+	return s.quiet("a")
+}
+
+func (s *Store) two() error {
+	if err := s.note("b"); err != nil {
+		return err
+	}
+	return s.quiet("b")
+}
+
+func (s *Store) three() error {
+	_ = s.note("c")
+	_ = s.quiet("c")
+	return nil
+}
+
+func init() {
+	s := &Store{}
+	println(s.one() == nil, s.two() == nil, s.three() == nil)
+}

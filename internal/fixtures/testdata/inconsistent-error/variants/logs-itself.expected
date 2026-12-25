@@ -1,0 +1,1 @@
++ warning[inconsistent-error]: `internal/store.Store.three` drops the error of `internal/store.Store.quiet`
