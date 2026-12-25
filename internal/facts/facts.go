@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 70
+const Version = 71
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -172,8 +172,6 @@ type Decl struct {
 	Same Key
 	// Zero marks constants that are the zero value of their type.
 	Zero bool
-	// Takes lists the workspace types among the parameters of a function.
-	Takes []Key
 	// Embedded marks an embedded field.
 	Embedded bool
 	// Bound marks code that is reached by name from outside Go: //export, //go:linkname, or a

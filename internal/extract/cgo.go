@@ -109,10 +109,8 @@ func (b *builder) assumeConverted(f *ast.File, fn *ast.FuncDecl) {
 	ast.Inspect(fn, func(n ast.Node) bool {
 		if e, ok := n.(ast.Expr); ok {
 			if t := b.Info.TypeOf(e); t != nil {
-				if named := namedOf(t); named != nil {
-					if k := b.key(b.symbol(named.Obj())); k != facts.None {
-						found[k] = true
-					}
+				if k := b.typeKey(namedOf(t)); k != facts.None {
+					found[k] = true
 				}
 			}
 		}

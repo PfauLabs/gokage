@@ -16,9 +16,6 @@ func (b *builder) refs(s *source) {
 		switch d := d.(type) {
 		case *ast.FuncDecl:
 			w := walker{b: b, s: s, from: b.key(b.symbol(b.Info.Defs[d.Name]))}
-			if d.Name.Name == "init" && d.Recv == nil {
-				w.from = facts.None
-			}
 			w.walk(d)
 		case *ast.GenDecl:
 			for _, spec := range d.Specs {
@@ -53,7 +50,7 @@ func (b *builder) blankDecl(s *source, d *ast.GenDecl, spec ast.Spec, refs []fac
 	if spec, ok := spec.(*ast.ValueSpec); ok && spec.Type != nil && len(spec.Values) == 1 {
 		iface, ok := b.Info.TypeOf(spec.Type).Underlying().(*types.Interface)
 		if value := namedOf(b.Info.TypeOf(spec.Values[0])); ok && value != nil {
-			v.Type = b.key(b.symbol(value.Obj()))
+			v.Type = b.typeKey(value)
 			for m := range iface.Methods() {
 				v.Methods = append(v.Methods, m.Name())
 			}
@@ -195,11 +192,11 @@ func (w *walker) walk(root ast.Node) {
 }
 
 func (w *walker) foreignCall(call *ast.CallExpr) {
-	fn := w.b.callee(call)
-	if fn == nil || fn.Pkg() == nil || w.b.Own(fn.Pkg()) {
+	name := w.b.foreignName(w.b.callee(call))
+	if name == "" {
 		return
 	}
-	i := w.b.foreignIndex(fn.Origin().FullName())
+	i := w.b.foreignIndex(name)
 	line, column := w.s.place(call.Pos())
 	w.b.out.Calls = append(w.b.out.Calls, facts.ForeignCall{From: w.from, Callee: i, File: w.s.index, Line: line, Column: column})
 }
@@ -470,11 +467,7 @@ func (w *walker) argumentOf(e ast.Expr, i int) string {
 	if !ok || call.Fun == e {
 		return ""
 	}
-	fn := w.b.callee(call)
-	if fn == nil || fn.Pkg() == nil || w.b.Own(fn.Pkg()) {
-		return ""
-	}
-	return fn.Origin().FullName()
+	return w.b.foreignName(w.b.callee(call))
 }
 
 // fieldOfLibrary names the field that a value in a literal is for, if a library declares it.
@@ -549,8 +542,7 @@ func (w *walker) serves(id *ast.Ident) facts.Key {
 			self = p.(ast.Expr)
 		case *ast.CallExpr:
 			if !w.b.Info.Types[p.Fun].IsType() {
-				fn := w.b.callee(p)
-				if p.Fun == self || !w.b.Info.Types[p.Fun].IsBuiltin() && (fn == nil || fn.Pkg() == nil || w.b.Own(fn.Pkg())) {
+				if p.Fun == self || !w.b.Info.Types[p.Fun].IsBuiltin() && w.b.foreignName(w.b.callee(p)) == "" {
 					return facts.None
 				}
 				plain = false
@@ -691,7 +683,7 @@ func (b *builder) made(t types.Type) {
 		if _, ok := named.Underlying().(*types.Basic); !ok {
 			return
 		}
-		if k := b.key(b.symbol(named.Obj())); k != facts.None && !b.isMade[k] {
+		if k := b.typeKey(named); k != facts.None && !b.isMade[k] {
 			b.isMade[k] = true
 			b.out.Made = append(b.out.Made, k)
 		}
@@ -702,10 +694,8 @@ func (b *builder) compared(t types.Type) { b.out.Compared = append(b.out.Compare
 
 // structKey is the key of the declared type behind t, if the project has it.
 func (b *builder) structKey(t types.Type) []facts.Key {
-	if named := namedOf(t); named != nil {
-		if k := b.key(b.symbol(named.Obj())); k != facts.None {
-			return []facts.Key{k}
-		}
+	if k := b.typeKey(namedOf(t)); k != facts.None {
+		return []facts.Key{k}
 	}
 	return nil
 }

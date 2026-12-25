@@ -1,5 +1,8 @@
 package facts
 
+// Failing are the methods that a test fails with.
+var Failing = map[string]bool{"Error": true, "Errorf": true, "Fatal": true, "Fatalf": true, "Fail": true, "FailNow": true}
+
 // Test is a function that `go test` runs as a test.
 type Test struct {
 	Func Key

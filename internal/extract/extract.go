@@ -222,6 +222,14 @@ func (b *builder) key(symbol string) facts.Key {
 	return intern(b.keys, &b.out.Keys, symbol)
 }
 
+// typeKey is the key of a declared type, None for no type and for one of another module.
+func (b *builder) typeKey(t *types.Named) facts.Key {
+	if t == nil {
+		return facts.None
+	}
+	return b.key(b.symbol(t.Obj()))
+}
+
 // intern gives a value its place in a list that holds each value once.
 func intern[V comparable, I ~int32](index map[V]I, list *[]V, value V) I {
 	i, ok := index[value]

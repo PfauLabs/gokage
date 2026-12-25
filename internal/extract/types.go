@@ -42,10 +42,8 @@ func (b *builder) typeFacts(o *types.TypeName) {
 			f.Methods = append(f.Methods, b.signature(m))
 		}
 		for t := range it.EmbeddedTypes() {
-			if named := namedOf(t); named != nil {
-				if e := b.key(b.symbol(named.Obj())); e != facts.None {
-					f.Embeds = append(f.Embeds, e)
-				}
+			if e := b.typeKey(namedOf(t)); e != facts.None {
+				f.Embeds = append(f.Embeds, e)
 			}
 		}
 		b.out.Interfaces = append(b.out.Interfaces, f)
@@ -58,10 +56,10 @@ func (b *builder) typeFacts(o *types.TypeName) {
 			f.Methods = append(f.Methods, b.signature(m))
 		}
 	}
-	b.reach(o.Type().Underlying(), func(named *types.Named) { f.Reach = append(f.Reach, b.key(b.symbol(named.Obj()))) })
+	b.reach(o.Type().Underlying(), func(named *types.Named) { f.Reach = append(f.Reach, b.typeKey(named)) })
 	slices.Sort(f.Reach)
 	f.Reach = slices.Compact(f.Reach)
-	b.holds(o.Type().Underlying(), func(named *types.Named) { f.Holds = append(f.Holds, b.key(b.symbol(named.Obj()))) })
+	b.holds(o.Type().Underlying(), func(named *types.Named) { f.Holds = append(f.Holds, b.typeKey(named)) })
 	slices.Sort(f.Holds)
 	f.Holds = slices.Compact(f.Holds)
 	b.out.Types = append(b.out.Types, f)
@@ -165,7 +163,7 @@ func (b *builder) exposes(t types.Type) []facts.Key {
 			walk(t.Key())
 			walk(t.Elem())
 		case *types.Named:
-			if k := b.key(b.symbol(t.Obj())); k != facts.None {
+			if k := b.typeKey(t); k != facts.None {
 				found[k] = true
 			}
 			for arg := range t.TypeArgs().Types() {

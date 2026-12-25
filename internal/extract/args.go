@@ -206,7 +206,7 @@ func (b *builder) narrowing(from, to types.Type) {
 	if named == nil || !ok || target.NumMethods() == 0 {
 		return
 	}
-	k := b.key(b.symbol(named.Obj()))
+	k := b.typeKey(named)
 	if k == facts.None || !types.IsInterface(from) {
 		return
 	}

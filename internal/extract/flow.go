@@ -37,7 +37,7 @@ func (b *builder) flow(sources []*source) (err error) {
 		decls[b.out.Decls[i].Key] = &b.out.Decls[i]
 	}
 	add := func(f *ssa.Function, from facts.Key) {
-		if d := decls[from]; d != nil && from != facts.None {
+		if d := decls[from]; d != nil {
 			b.paramUses(f, d)
 		}
 		b.conversions(f, from)
@@ -46,19 +46,15 @@ func (b *builder) flow(sources []*source) (err error) {
 	}
 	for _, s := range sources {
 		for _, d := range s.ast.Decls {
-			fn, ok := d.(*ast.FuncDecl)
-			if !ok {
-				continue
+			from := facts.None
+			if fn, ok := d.(*ast.FuncDecl); ok {
+				o := b.Info.Defs[fn.Name].(*types.Func)
+				from = b.key(b.symbol(o))
+				if f := prog.FuncValue(o); f != nil {
+					add(f, from)
+				}
 			}
-			o, ok := b.Info.Defs[fn.Name].(*types.Func)
-			if !ok {
-				continue
-			}
-			from := b.key(b.symbol(o))
-			if f := prog.FuncValue(o); f != nil {
-				add(f, from)
-			}
-			ast.Inspect(fn, func(n ast.Node) bool {
+			ast.Inspect(d, func(n ast.Node) bool {
 				b.typeArguments(n, from)
 				return true
 			})
@@ -71,16 +67,6 @@ func (b *builder) flow(sources []*source) (err error) {
 		p.calls(f)
 	}
 	p.errorFlow(sources, emitted)
-	for _, s := range sources {
-		for _, d := range s.ast.Decls {
-			if d, ok := d.(*ast.GenDecl); ok {
-				ast.Inspect(d, func(n ast.Node) bool {
-					b.typeArguments(n, facts.None)
-					return true
-				})
-			}
-		}
-	}
 	return nil
 }
 
@@ -115,7 +101,7 @@ func (b *builder) conversion(mk *ssa.MakeInterface, from facts.Key, f *ssa.Funct
 		c.Empty = it.NumMethods() == 0
 	}
 	if named := namedOf(mk.Type()); named != nil {
-		c.Interface = b.key(b.symbol(named.Obj()))
+		c.Interface = b.typeKey(named)
 		if c.Interface == facts.None && named.Obj().Pkg() != nil {
 			c.Foreign = typeName(named)
 		}
@@ -136,10 +122,7 @@ func (b *builder) assertion(a *ssa.TypeAssert, from facts.Key, f *ssa.Function) 
 	if !ok || iface.NumMethods() == 0 || types.IsInterface(a.AssertedType) {
 		return
 	}
-	c := facts.Conversion{From: from, Interface: facts.None, Taker: facts.None}
-	if named := namedOf(a.X.Type()); named != nil {
-		c.Interface = b.key(b.symbol(named.Obj()))
-	}
+	c := facts.Conversion{From: from, Interface: b.typeKey(namedOf(a.X.Type())), Taker: facts.None}
 	c.File = b.where(f.Pos())
 	b.convert(a.AssertedType, c)
 }
@@ -153,7 +136,7 @@ func (b *builder) convert(t types.Type, c facts.Conversion) int {
 	held := map[*types.Named]bool{}
 	b.holds(t, func(named *types.Named) { held[named] = true })
 	b.reach(t, func(named *types.Named) {
-		c.Type, c.Direct, c.Behind = b.key(b.symbol(named.Obj())), named == top, !held[named]
+		c.Type, c.Direct, c.Behind = b.typeKey(named), named == top, !held[named]
 		b.out.Conversions = append(b.out.Conversions, c)
 	})
 	return len(b.out.Conversions) - before
@@ -238,6 +221,11 @@ func (b *builder) foreignCallee(call *ssa.CallCommon) string {
 	} else if f := call.StaticCallee(); f != nil {
 		fn, _ = f.Object().(*types.Func)
 	}
+	return b.foreignName(fn)
+}
+
+// foreignName is the full name of a function that is not from the project, or "".
+func (b *builder) foreignName(fn *types.Func) string {
 	if fn == nil || fn.Pkg() == nil || b.Own(fn.Pkg()) {
 		return ""
 	}

@@ -36,12 +36,6 @@ func (b *builder) tests(s *source) {
 			t.Survives = b.saysSurvives(s, fn)
 		}
 		t.Idle = true
-		skips := false
-		for _, stmt := range fn.Body.List {
-			if call, ok := stmt.(*ast.ExprStmt); ok {
-				skips = skips || b.isSkip(call.X)
-			}
-		}
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
 			switch n := n.(type) {
 			case *ast.GoStmt, *ast.SelectStmt:
@@ -65,7 +59,7 @@ func (b *builder) tests(s *source) {
 			}
 			return true
 		})
-		t.Idle = t.Idle || skips
+		t.Idle = t.Idle || b.skips(fn.Body.List)
 		b.out.Tests = append(b.out.Tests, t)
 	}
 }
@@ -81,10 +75,7 @@ func (b *builder) asksFlag(branch *ast.IfStmt) bool {
 		return false
 	}
 	id, ok := flag.X.(*ast.Ident)
-	return ok && packageLevel(b.Info.Uses[id]) && slices.ContainsFunc(branch.Body.List, func(stmt ast.Stmt) bool {
-		call, ok := stmt.(*ast.ExprStmt)
-		return ok && b.isSkip(call.X)
-	})
+	return ok && packageLevel(b.Info.Uses[id]) && b.skips(branch.Body.List)
 }
 
 // failsItself tells whether a test calls t.Error, t.Fatal or the like itself.
@@ -95,7 +86,7 @@ func (b *builder) failsItself(body *ast.BlockStmt) bool {
 			return false
 		}
 		sel, ok := call.Fun.(*ast.SelectorExpr)
-		return ok && failing[sel.Sel.Name] && isTestHandle(b.Info.TypeOf(sel.X))
+		return ok && facts.Failing[sel.Sel.Name] && isTestHandle(b.Info.TypeOf(sel.X))
 	})
 }
 
@@ -112,14 +103,20 @@ func (b *builder) saysSurvives(s *source, fn *ast.FuncDecl) bool {
 		})
 }
 
-// isSkip: `t.Skip("...")`.
-func (b *builder) isSkip(e ast.Expr) bool {
-	call, ok := e.(*ast.CallExpr)
-	if !ok {
-		return false
-	}
-	fn := b.callee(call)
-	return fn != nil && strings.HasPrefix(fn.FullName(), "(*testing.common).Skip")
+// skips tells whether one of the statements is `t.Skip("...")`.
+func (b *builder) skips(list []ast.Stmt) bool {
+	return slices.ContainsFunc(list, func(stmt ast.Stmt) bool {
+		x, ok := stmt.(*ast.ExprStmt)
+		if !ok {
+			return false
+		}
+		call, ok := x.X.(*ast.CallExpr)
+		if !ok {
+			return false
+		}
+		fn := b.callee(call)
+		return fn != nil && strings.HasPrefix(fn.FullName(), "(*testing.common).Skip")
+	})
 }
 
 // spaced puts a space before each capital letter that starts a word, so that a pattern finds
@@ -133,9 +130,6 @@ var (
 	acronym = regexp.MustCompile(`([A-Z])([A-Z][a-z])`)
 )
 
-// failing are the methods that a test fails with.
-var failing = map[string]bool{"Error": true, "Errorf": true, "Fatal": true, "Fatalf": true, "Fail": true, "FailNow": true}
-
 // isTestHandle tells whether a value can make a test fail: *testing.T, or an interface that
 // stands for it.
 func isTestHandle(t types.Type) bool {
@@ -147,7 +141,7 @@ func isTestHandle(t types.Type) bool {
 		return false
 	}
 	for m := range it.Methods() {
-		if sig := m.Signature(); failing[m.Name()] && sig.Results().Len() == 0 {
+		if sig := m.Signature(); facts.Failing[m.Name()] && sig.Results().Len() == 0 {
 			return true
 		}
 	}

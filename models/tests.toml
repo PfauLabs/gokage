@@ -4,7 +4,7 @@
 neutral = [
     "(*testing.common).Attr", "(*testing.common).ArtifactDir", "(*testing.common).Chdir", "(*testing.common).Cleanup", "(*testing.common).Context", "(*testing.common).Helper",
     "(*testing.common).Log*", "(*testing.common).Name", "(*testing.common).Output", "(*testing.common).Setenv", "(*testing.common).Skip*", "(*testing.common).TempDir",
-    "(*testing.T).Chdir", "(*testing.T).Context", "(*testing.T).Deadline", "(*testing.T).Parallel", "(*testing.T).Run", "(*testing.T).Setenv",
+    "(*testing.T).Chdir", "(*testing.T).Deadline", "(*testing.T).Parallel", "(*testing.T).Run", "(*testing.T).Setenv",
     "(testing.TB).Attr", "(testing.TB).ArtifactDir", "(testing.TB).Chdir", "(testing.TB).Cleanup", "(testing.TB).Context", "(testing.TB).Helper",
     "(testing.TB).Log*", "(testing.TB).Name", "(testing.TB).Output", "(testing.TB).Setenv", "(testing.TB).Skip*", "(testing.TB).TempDir",
     "testing/synctest.Test", "testing/cryptotest.SetGlobalRandom",

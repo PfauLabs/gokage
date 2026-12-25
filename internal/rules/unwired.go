@@ -326,8 +326,6 @@ func (c *context) unwired(s *program.Symbol, rest []program.ID) *diag.Finding {
 			}
 		}
 	}
-	blanks := c.blanks(all)
-	constants := c.constantsOf(all)
 	expected := c.expected(all)
 	also := ""
 	if len(rest) > 0 {
@@ -347,6 +345,7 @@ func (c *context) unwired(s *program.Symbol, rest []program.ID) *diag.Finding {
 			f.Fix = fmt.Sprintf("delete %s, or move it into a _test.go file if the tests need it; or call it from production code", name)
 		}
 	} else {
+		blanks, constants := c.blanks(all), c.constantsOf(all)
 		f.Message = name + " is never used"
 		why := "no code of the project uses it, tests included"
 		if len(expected) > 0 {
@@ -360,13 +359,12 @@ func (c *context) unwired(s *program.Symbol, rest []program.ID) *diag.Finding {
 		if s.Decl.Runs {
 			f.Evidence = append(f.Evidence, "its value comes from a call that may do more than that")
 			f.Fix = fmt.Sprintf("delete %s if its initializer has no other effect; else move the call to where its effect belongs, or write `var _ =` instead of the name", name)
-		} else if len(expected) == 0 {
+		} else if len(expected) == 0 && len(constants) == 0 { // a list of constants is for a person to take apart
 			f.Edits = c.deletion(all, blanks)
 		}
 		if len(constants) > 0 {
 			f.Evidence = append(f.Evidence, "only its own constants name it: "+listed(c.quoted(constants)))
 			f.Fix = fmt.Sprintf("delete %s with its constants%s; or call it from production code", name, also)
-			f.Edits = nil // a list of constants is for a person to take apart
 		}
 	}
 	if len(expected) > 0 {

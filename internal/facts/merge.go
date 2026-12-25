@@ -47,7 +47,6 @@ func Merge(prod, test *Package) *Package {
 		key(&d.Parent)
 		key(&d.Same)
 		keys(d.Exposes)
-		keys(d.Takes)
 		d.Pos.File += files
 		prod.Decls = append(prod.Decls, d)
 	}

@@ -111,9 +111,6 @@ func (c *context) isMust(id program.ID) bool {
 	return slices.Contains(words(s.Decl.Name), "must") || s.Pkg.Name == "must"
 }
 
-// failing are the methods that a test fails with.
-var failing = map[string]bool{"Error": true, "Errorf": true, "Fatal": true, "Fatalf": true, "Fail": true, "FailNow": true}
-
 // canFail tells whether a call may end the test: it gets the test and does not belong to the
 // functions that are known to do no harm, or nobody knows where it goes.
 func (c *context) canFail(proc *program.Proc, s *program.Site) bool {
@@ -133,7 +130,7 @@ func (c *context) canFail(proc *program.Proc, s *program.Site) bool {
 		return false
 	}
 	if len(s.Targets) == 1 && s.Targets[0].Method != 0 { // an interface of the project that stands for *testing.T
-		return failing[c.Symbols[proc.Pkg.ID(s.Targets[0].Method-1)].Decl.Name] || len(s.Calls) == 0 && len(s.Values) > 0
+		return facts.Failing[c.Symbols[proc.Pkg.ID(s.Targets[0].Method-1)].Decl.Name] || len(s.Calls) == 0 && len(s.Values) > 0
 	}
 	return len(s.Foreign) == 0 && len(s.Calls) == 0 ||
 		slices.ContainsFunc(s.Foreign, func(name string) bool { return !models.Match(c.models.Tests.Neutral, name) })
@@ -174,8 +171,8 @@ func mockOnlyTest(c *context) []*diag.Finding {
 	return out
 }
 
-// mockOnly maps the tests that mock-only-test reports to what they use.
-func (c *context) mockOnly() map[program.ID]testReach {
+// findMockOnly maps the tests that mock-only-test reports to what they use.
+func (c *context) findMockOnly() map[program.ID]testReach {
 	imported := map[string]bool{} // by production code
 	for _, pkg := range c.ByPath {
 		if !pkg.TestSupport {

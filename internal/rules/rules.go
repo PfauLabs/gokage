@@ -30,6 +30,7 @@ type context struct {
 	// foreignCalls lists the functions outside the project that each function calls.
 	foreignCalls func() map[program.ID][]string
 	whole        func() wholeReads
+	mockOnly     func() map[program.ID]testReach
 }
 
 // checks maps each rule to its code. A test makes sure that none is missing.
@@ -65,6 +66,7 @@ func Run(p *program.Program, m *models.Models, selected []*rule.Rule) []*diag.Fi
 	ctx.siblings = sync.OnceValue(ctx.countSiblings)
 	ctx.foreignCalls = sync.OnceValue(ctx.callsOutside)
 	ctx.whole = sync.OnceValue(ctx.findWholeReads)
+	ctx.mockOnly = sync.OnceValue(ctx.findMockOnly)
 	ctx.passedOn = sync.OnceValue(ctx.forwarded)
 	ctx.duplicates = sync.OnceValue(ctx.findDuplicates)
 	var out []*diag.Finding
@@ -77,16 +79,20 @@ func Run(p *program.Program, m *models.Models, selected []*rule.Rule) []*diag.Fi
 	return out
 }
 
-const shownNames = 7
+// listed joins names for a sentence.
+func listed(names []string) string { return firstOf(names, 7) }
 
-// listed joins names for a sentence and counts those that do not fit.
-func listed(names []string) string {
+// firstPlaces joins places, which are longer.
+func firstPlaces(places []string) string { return firstOf(places, 3) }
+
+// firstOf joins up to so many items and counts those that do not fit.
+func firstOf(items []string, most int) string {
 	more := ""
-	if len(names) > shownNames {
-		more = fmt.Sprintf(" and %d more", len(names)-shownNames)
-		names = names[:shownNames]
+	if len(items) > most {
+		more = fmt.Sprintf(" and %d more", len(items)-most)
+		items = items[:most]
 	}
-	return strings.Join(names, ", ") + more
+	return strings.Join(items, ", ") + more
 }
 
 func (c *context) quoted(ids []program.ID) []string {
@@ -103,17 +109,8 @@ func refPlace(r *program.Ref) string {
 	return fmt.Sprintf("%s:%d:%d", r.Pkg.Files[r.File].Path, r.Line, r.Column)
 }
 
-// firstPlaces joins places and counts those that do not fit.
-func firstPlaces(places []string) string {
-	const shown = 3
-	if len(places) <= shown {
-		return strings.Join(places, ", ")
-	}
-	return fmt.Sprintf("%s and %d more", strings.Join(places[:shown], ", "), len(places)-shown)
-}
-
 // declPlace is where a symbol is declared, as "file:line:column".
 func (c *context) declPlace(id program.ID) string {
-	at := c.At(id)
-	return fmt.Sprintf("%s:%d:%d", at.File, at.Line, at.Column)
+	s := c.Symbols[id]
+	return posPlace(s.Pkg, s.Decl.Pos)
 }
