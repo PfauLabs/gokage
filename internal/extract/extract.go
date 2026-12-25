@@ -301,15 +301,7 @@ func (b *builder) fieldsOf(pkg *types.Package) map[*types.Var]string {
 					walk(names[f], f.Type())
 				}
 			}
-		case *types.Pointer:
-			walk(prefix, t.Elem())
-		case *types.Slice:
-			walk(prefix, t.Elem())
-		case *types.Array:
-			walk(prefix, t.Elem())
-		case *types.Map:
-			walk(prefix, t.Elem())
-		case *types.Chan:
+		case container:
 			walk(prefix, t.Elem())
 		}
 	}

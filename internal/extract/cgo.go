@@ -60,15 +60,9 @@ func isUnknown(t types.Type) bool {
 	switch t := types.Unalias(t).(type) {
 	case *types.Basic:
 		return t.Kind() == types.Invalid
-	case *types.Pointer:
-		return isUnknown(t.Elem())
-	case *types.Slice:
-		return isUnknown(t.Elem())
-	case *types.Array:
-		return isUnknown(t.Elem())
 	case *types.Map:
 		return isUnknown(t.Key()) || isUnknown(t.Elem())
-	case *types.Chan:
+	case container:
 		return isUnknown(t.Elem())
 	case *types.Tuple:
 		for v := range t.Variables() {

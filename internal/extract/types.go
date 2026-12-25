@@ -11,6 +11,9 @@ import (
 	"github.com/PfauLabs/gokage/internal/facts"
 )
 
+// container is a type made of another one: a pointer, slice, array, map or channel.
+type container interface{ Elem() types.Type }
+
 // types writes down the types that the files declare, with their method sets.
 func (b *builder) types(sources []*source) {
 	for _, s := range sources {
@@ -151,16 +154,10 @@ func (b *builder) exposes(t types.Type) []facts.Key {
 					walk(f.Type())
 				}
 			}
-		case *types.Pointer:
-			walk(t.Elem())
-		case *types.Slice:
-			walk(t.Elem())
-		case *types.Array:
-			walk(t.Elem())
-		case *types.Chan:
-			walk(t.Elem())
 		case *types.Map:
 			walk(t.Key())
+			walk(t.Elem())
+		case container:
 			walk(t.Elem())
 		case *types.Named:
 			if k := b.typeKey(t); k != facts.None {
