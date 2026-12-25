@@ -87,6 +87,9 @@ func TestRunsSideBySide(t *testing.T) {
 		})
 	}
 	wg.Wait()
+	if left, err := filepath.Glob(filepath.Join(os.Getenv("GOKAGE_CACHE"), "work-*")); err != nil || len(left) > 0 {
+		t.Errorf("the copies of go.work are still there: %v, %v", left, err)
+	}
 }
 
 func TestCacheNoticesAnEdit(t *testing.T) {

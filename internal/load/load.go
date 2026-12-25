@@ -264,7 +264,13 @@ func (p *project) list(tree []*treeFile) error {
 	if p.env.inWorkspace() {
 		pattern = "work"
 		if !vendored { // with a vendor directory the go command has no sums to add
-			dir := filepath.Join(p.store.dir, "work-"+key)
+			// Each run has its own: on Windows, writing a file that the go command of another run
+			// has open fails, or stops that command.
+			dir, err := os.MkdirTemp(p.store.dir, "work-")
+			if err != nil {
+				return fmt.Errorf("copy go.work: %w", err)
+			}
+			defer os.RemoveAll(dir)
 			shadow, err := shadowWork(t, p.env.GOWORK, dir)
 			if err != nil {
 				return err

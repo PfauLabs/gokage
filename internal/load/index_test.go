@@ -42,6 +42,11 @@ func readOne(t *testing.T, name string, known index, overlay Overlay) *treeFile 
 func TestIndex(t *testing.T) {
 	dir := testproject.New(t, testproject.Files{"a.go": "package m\n\nvar A = 1\n"})
 	name := filepath.Join(dir, "a.go")
+	// Two writes in a row can get the same time on Windows. The index leaves out new files for that.
+	old := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(name, old, old); err != nil {
+		t.Fatal(err)
+	}
 	known := indexOf(t, dir)
 	if f := readOne(t, name, known, nil); f.sum != marked {
 		t.Error("a file that stayed the same was opened")
