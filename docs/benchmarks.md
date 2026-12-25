@@ -96,11 +96,11 @@ Measured on 2026-12-25 on an Apple M5 Pro with 18 cores and 48 GB, macOS, Go 1.2
 
 | Project | KLOC | Empty cache | Cached | Memory, empty cache | Memory, cached |
 |---|---:|---|---|---:|---:|
-| miniflux | 40 | 0.6 to 0.7 s | 0.1 s | 0.3 GB | 0.1 GB |
-| etcd | 109 | 0.9 to 1.0 s | 0.2 s | 0.6 GB | 0.1 GB |
-| gh | 128 | 1.1 s | 0.2 s | 0.6 GB | 0.2 GB |
-| Prometheus | 170 | 1.9 to 2.0 s | 0.2 s | 1.7 GB | 0.2 GB |
-| Kubernetes | 2184 | 11.4 to 11.9 s | 2.7 to 3.5 s | 4.1 GB | 2.1 GB |
+| miniflux | 40 | 0.5 to 0.6 s | 0.05 s | 0.4 GB | 0.05 GB |
+| etcd | 109 | 0.7 s | 0.1 s | 0.6 GB | 0.1 GB |
+| gh | 128 | 0.9 to 1.1 s | 0.1 s | 0.5 GB | 0.1 GB |
+| Prometheus | 170 | 1.7 to 1.9 s | 0.1 to 0.2 s | 1.5 GB | 0.2 GB |
+| Kubernetes | 2184 | 6.4 to 7.3 s | 0.9 to 1.0 s | 3.2 GB | 1.3 GB |
 
 "Empty cache" is the cache of gokage. The dependencies were downloaded, and the caches of the `go` command were filled. Memory is the largest resident size of the gokage process; the `go` command it starts is not in it.
 

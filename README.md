@@ -196,11 +196,11 @@ Median of three runs in seconds on an Apple M5 Pro that was busy with other work
 
 | Project | Lines of Go | Empty cache | Cached | Peak memory |
 |---|---:|---:|---:|---:|
-| miniflux | 40,000 | 0.6 | 0.1 | 0.3 GB |
-| etcd | 109,000 | 0.9 | 0.2 | 0.6 GB |
-| gh | 128,000 | 1.1 | 0.2 | 0.6 GB |
-| Prometheus | 170,000 | 2.0 | 0.2 | 1.7 GB |
-| Kubernetes | 2,184,000 | 11.6 | 2.8 | 4.1 GB |
+| miniflux | 40,000 | 0.5 | 0.05 | 0.4 GB |
+| etcd | 109,000 | 0.7 | 0.1 | 0.6 GB |
+| gh | 128,000 | 0.9 | 0.1 | 0.5 GB |
+| Prometheus | 170,000 | 1.8 | 0.1 | 1.5 GB |
+| Kubernetes | 2,184,000 | 7.0 | 0.9 | 3.2 GB |
 
 ### Precision
 
