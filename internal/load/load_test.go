@@ -3,12 +3,14 @@ package load_test
 import (
 	"archive/zip"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/PfauLabs/gokage/internal/facts"
@@ -67,6 +69,24 @@ func TestCacheGivesTheSameFacts(t *testing.T) {
 	if again := mustLoad(t, dir); !reflect.DeepEqual(first, again) {
 		t.Errorf("the second run gives other facts:\n%+v\ninstead of\n%+v", again, first)
 	}
+}
+
+// Several runs may want to write the same entries at the same time.
+func TestRunsSideBySide(t *testing.T) {
+	f := files{"go.work": "go 1.24\n\nuse ./m\n", "m/go.mod": "module example.com/m\n\ngo 1.24\n"}
+	for i := range 20 {
+		f[fmt.Sprintf("m/p%d/p.go", i)] = fmt.Sprintf("package p%d\n\nfunc F() int { return %d }\n", i, i)
+	}
+	dir := testproject.New(t, f)
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			if _, err := loadDir(dir, nil, nil); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	wg.Wait()
 }
 
 func TestCacheNoticesAnEdit(t *testing.T) {

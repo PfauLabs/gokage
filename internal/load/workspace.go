@@ -72,7 +72,9 @@ func shadowWork(t *tool, work, dir string) (string, error) {
 	return shadow, nil
 }
 
-// writeFile replaces name in one step, so that another run never reads half a file.
+// writeFile replaces name in one step, so that another run never reads half a file. Windows
+// refuses that while another run has the file open. Then the file stays: the names in the cache
+// say what a file holds, so the other run has written the same.
 func writeFile(name string, data []byte) error {
 	tmp, err := os.CreateTemp(filepath.Dir(name), "tmp-*")
 	if err != nil {
@@ -84,6 +86,9 @@ func writeFile(name string, data []byte) error {
 		err = os.Rename(tmp.Name(), name)
 	}
 	if err != nil {
+		if _, missing := os.Stat(name); missing == nil {
+			err = nil
+		}
 		return errors.Join(err, os.Remove(tmp.Name()))
 	}
 	return nil
