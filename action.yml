@@ -1,4 +1,4 @@
-name: gokage
+name: gokage-lint
 description: "Go linter for whole modules: finds AI slop that no single package shows, with annotations on the pull request"
 author: Pfau Labs
 branding:
