@@ -32,6 +32,8 @@ type checker struct {
 	sums map[string][sha256.Size]byte
 	// moved is set when a file is no longer what its sum says.
 	moved atomic.Bool
+	// fields is shared by all extractions.
+	fields sync.Map
 	// onForeign receives the interfaces in the sources of dependencies.
 	onForeign func([]facts.MethodShape)
 }
@@ -131,11 +133,11 @@ func (c *checker) rel(name string) string {
 }
 
 func (c *checker) parse(name string, mode parser.Mode) (*ast.File, []byte, error) {
-	src, err := c.p.overlay.read(name)
+	src, known, err := c.p.read(name)
 	if err != nil {
 		return nil, nil, err
 	}
-	if sum, ok := c.sums[name]; ok && sum != sha256.Sum256(src) {
+	if sum, ok := c.sums[name]; ok && !known && sum != sha256.Sum256(src) {
 		c.moved.Store(true)
 	}
 	file, err := parser.ParseFile(c.fset, name, src, mode|parser.SkipObjectResolution)
@@ -234,6 +236,9 @@ func (c *checker) extract(units []*listed) ([]*facts.Package, error) {
 		f := new(facts.Package)
 		if !c.p.store.get(key, f) {
 			f, msgs, err = c.unit(pkg)
+			for _, name := range pkg.files() {
+				c.p.opened.Delete(name)
+			}
 			if err == nil && len(msgs) == 0 && !c.moved.Load() {
 				err = c.p.store.put(key, f)
 			}
@@ -275,6 +280,7 @@ func (c *checker) unit(pkg *listed) (*facts.Package, []string, error) {
 		Own:     func(p *types.Package) bool { return c.ownPath(p.Path()) },
 		Module:  pkg.Module.Path,
 		Imports: pkg.resolve,
+		Fields:  &c.fields,
 	}
 
 	// Tests can add methods to the types of the package and so change what its production
@@ -297,12 +303,11 @@ func (c *checker) unit(pkg *listed) (*facts.Package, []string, error) {
 	}
 	var parts []*facts.Package
 	for _, g := range groups {
-		info := &types.Info{
-			Types: map[ast.Expr]types.TypeAndValue{}, Defs: map[*ast.Ident]types.Object{},
-			Uses: map[*ast.Ident]types.Object{}, Selections: map[*ast.SelectorExpr]*types.Selection{},
-			Implicits: map[ast.Node]types.Object{}, Instances: map[*ast.Ident]types.Instance{},
-			Scopes: map[ast.Node]*types.Scope{}, FileVersions: map[*ast.File]string{},
+		size := 0
+		for _, f := range g.files {
+			size += len(sources[f])
 		}
+		info := newInfo(size)
 		skipped := map[token.Pos]bool{}
 		conf := c.config(pkg, func(err error) {
 			if te, ok := errors.AsType[types.Error](err); ok {
@@ -337,6 +342,20 @@ func (c *checker) unit(pkg *listed) (*facts.Package, []string, error) {
 		return facts.Merge(parts[0], parts[1]), nil, nil
 	}
 	return parts[0], nil, nil
+}
+
+// newInfo makes room for what the checker says about so many bytes of source. The shares hardly
+// differ between projects, and maps that have to grow cost about a tenth of a run.
+func newInfo(size int) *types.Info {
+	return &types.Info{
+		Types:      make(map[ast.Expr]types.TypeAndValue, size/15),
+		Uses:       make(map[*ast.Ident]types.Object, size/20),
+		Defs:       make(map[*ast.Ident]types.Object, size/110),
+		Selections: make(map[*ast.SelectorExpr]*types.Selection, size/130),
+		Scopes:     make(map[ast.Node]*types.Scope, size/150),
+		Implicits:  make(map[ast.Node]types.Object, size/500),
+		Instances:  map[*ast.Ident]types.Instance{}, FileVersions: map[*ast.File]string{},
+	}
 }
 
 // sameToUs finds the errors about constants that seem equal because their values come from C.

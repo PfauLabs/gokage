@@ -89,8 +89,8 @@ func (p *project) unchecked(tree []*treeFile, analyzed map[string]bool, prog *fa
 		}
 		var moved atomic.Bool
 		forEach(files, func(f *treeFile) {
-			src, err := p.overlay.read(f.path)
-			if err != nil || sha256.Sum256(src) != f.sum {
+			src, known, err := p.read(f.path)
+			if err != nil || !known && sha256.Sum256(src) != f.sum {
 				moved.Store(true)
 			}
 			*places[f] = scan(f.path, src)

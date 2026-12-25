@@ -55,7 +55,7 @@ func errorsOf(call *ssa.Call) []ssa.Value {
 
 // reaches tells whether control can get from one of the blocks to another.
 func reaches(from []*ssa.BasicBlock, to *ssa.BasicBlock) bool {
-	seen := map[*ssa.BasicBlock]bool{}
+	seen := make([]bool, len(to.Parent().Blocks))
 	stack := slices.Clone(from)
 	for len(stack) > 0 {
 		b := stack[len(stack)-1]
@@ -63,10 +63,55 @@ func reaches(from []*ssa.BasicBlock, to *ssa.BasicBlock) bool {
 		if b == to {
 			return true
 		}
-		if !seen[b] {
-			seen[b] = true
+		if !seen[b.Index] {
+			seen[b.Index] = true
 			stack = append(stack, b.Succs...)
 		}
 	}
 	return false
+}
+
+// inLoops tells for each block of a function whether control can come back to it. Blocks that
+// reach each other are a component of the graph, which Tarjan's algorithm finds in one pass.
+func inLoops(f *ssa.Function) []bool {
+	loops := make([]bool, len(f.Blocks))
+	order, low := make([]int, len(f.Blocks)), make([]int, len(f.Blocks)) // from 1; 0 is not visited
+	open := make([]bool, len(f.Blocks))
+	var stack []*ssa.BasicBlock
+	visited := 0
+	var visit func(b *ssa.BasicBlock)
+	visit = func(b *ssa.BasicBlock) {
+		visited++
+		order[b.Index], low[b.Index], open[b.Index] = visited, visited, true
+		stack = append(stack, b)
+		for _, next := range b.Succs {
+			switch {
+			case next == b:
+				loops[b.Index] = true
+			case order[next.Index] == 0:
+				visit(next)
+				low[b.Index] = min(low[b.Index], low[next.Index])
+			case open[next.Index]:
+				low[b.Index] = min(low[b.Index], order[next.Index])
+			}
+		}
+		if low[b.Index] != order[b.Index] {
+			return
+		}
+		at := len(stack) - 1
+		for stack[at] != b {
+			at--
+		}
+		for _, member := range stack[at:] {
+			open[member.Index] = false
+			loops[member.Index] = loops[member.Index] || len(stack)-at > 1
+		}
+		stack = stack[:at]
+	}
+	for _, b := range f.Blocks {
+		if order[b.Index] == 0 {
+			visit(b)
+		}
+	}
+	return loops
 }

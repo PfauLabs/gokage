@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/PfauLabs/gokage/internal/facts"
@@ -35,6 +36,8 @@ type Input struct {
 	Own func(*types.Package) bool
 	// Imports resolves an import path as written.
 	Imports func(string) string
+	// Fields keeps the names of the fields of imported packages for the next extraction.
+	Fields *sync.Map
 }
 
 type builder struct {
@@ -302,6 +305,10 @@ func (b *builder) fieldsOf(pkg *types.Package) map[*types.Var]string {
 	if known, ok := b.fields[pkg]; ok {
 		return known
 	}
+	if known, ok := b.Fields.Load(pkg); ok {
+		b.fields[pkg] = known.(map[*types.Var]string)
+		return b.fields[pkg]
+	}
 	names := map[*types.Var]string{}
 	var walk func(prefix string, t types.Type)
 	walk = func(prefix string, t types.Type) {
@@ -329,6 +336,9 @@ func (b *builder) fieldsOf(pkg *types.Package) map[*types.Var]string {
 		}
 	}
 	b.fields[pkg] = names
+	if pkg != b.Types { // nobody else sees the types of this check
+		b.Fields.Store(pkg, names)
+	}
 	return names
 }
 

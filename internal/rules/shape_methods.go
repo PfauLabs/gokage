@@ -132,7 +132,7 @@ func (c *context) neededMethods(declared map[string]int) map[program.ID]bool {
 			}
 		}
 	}
-	l := c.newLiveness(true)
+	l := c.withTests()
 	for _, s := range c.Symbols {
 		if s.Type == nil {
 			continue

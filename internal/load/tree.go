@@ -4,14 +4,16 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"hash"
-	"io/fs"
+	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -31,26 +33,33 @@ type treeFile struct {
 // it, the sum everything. Both are zero for files that only have to exist.
 type digest struct{ shape, sum [sha256.Size]byte }
 
-// walk lists the files below dir that can matter to the go command, in lexical order.
+// walk lists the files below dir that can matter to the go command, in order of their paths.
 func walk(dir string) ([]*treeFile, error) {
+	var mu sync.Mutex
 	var files []*treeFile
-	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		name := d.Name()
-		if !d.IsDir() {
-			files = append(files, &treeFile{path: path})
-			return nil
-		}
-		if path != dir && (name[0] == '.' || name[0] == '_' || name == "testdata" || name == "node_modules") {
-			return filepath.SkipDir
-		}
-		return nil
-	})
-	if err != nil {
-		return nil, fmt.Errorf("read the project: %w", err)
+	var failed error
+	for level := []string{dir}; len(level) > 0; {
+		var below []string
+		forEach(level, func(at string) {
+			entries, err := os.ReadDir(at)
+			mu.Lock()
+			defer mu.Unlock()
+			failed = errors.Join(failed, err)
+			for _, d := range entries {
+				name := d.Name()
+				if !d.IsDir() {
+					files = append(files, &treeFile{path: filepath.Join(at, name)})
+				} else if name[0] != '.' && name[0] != '_' && name != "testdata" && name != "node_modules" {
+					below = append(below, filepath.Join(at, name))
+				}
+			}
+		})
+		level = below
 	}
+	if failed != nil {
+		return nil, fmt.Errorf("read the project: %w", failed)
+	}
+	slices.SortFunc(files, func(a, b *treeFile) int { return strings.Compare(a.path, b.path) })
 	return files, nil
 }
 
@@ -58,7 +67,8 @@ var embedDirective = []byte("//go:embed ")
 
 // readFiles fills in the digests. It opens only the files that are not in the index as they are,
 // and tells whether the index lacks any.
-func readFiles(files []*treeFile, known index, overlay Overlay) (lacking bool) {
+// It keeps the Go files that it opens, if there is a place for them.
+func readFiles(files []*treeFile, known index, overlay Overlay, opened *sync.Map) (lacking bool) {
 	now := time.Now()
 	var news atomic.Bool
 	forEach(files, func(f *treeFile) {
@@ -79,6 +89,9 @@ func readFiles(files []*treeFile, known index, overlay Overlay) (lacking bool) {
 			return // the go command reports unreadable files
 		}
 		f.digest = digestOf(name, src)
+		if opened != nil && strings.HasSuffix(name, ".go") {
+			opened.Store(f.path, src)
+		}
 		if f.settled {
 			news.Store(true)
 		}

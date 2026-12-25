@@ -99,10 +99,22 @@ type project struct {
 	store *cache
 	// overlay never adds files, so directory listings do not need it.
 	overlay Overlay
+	// opened holds the Go files that were read to find out what changed, until the packages they
+	// belong to have been extracted.
+	opened sync.Map
 
 	pkgs []*listed
 	// keys names the content of each package, by ImportPath.
 	keys map[string]string
+}
+
+// read gives the content of a file.
+func (p *project) read(name string) (src []byte, known bool, err error) {
+	if text, ok := p.opened.Load(name); ok {
+		return text.([]byte), true, nil
+	}
+	src, err = p.overlay.read(name)
+	return src, false, err
 }
 
 func (p *project) load() (*Result, error) {
@@ -110,7 +122,7 @@ func (p *project) load() (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	if readFiles(tree, p.readIndex(), p.overlay) && len(p.overlay) == 0 {
+	if readFiles(tree, p.readIndex(), p.overlay, &p.opened) && len(p.overlay) == 0 {
 		if err := p.writeIndex(tree); err != nil {
 			return nil, err
 		}
@@ -309,7 +321,7 @@ func outsideShape(dirs []string) (string, error) {
 			}
 		}
 	}
-	readFiles(files, nil, nil)
+	readFiles(files, nil, nil, nil)
 	return shapeOf(sha256.New(), files), nil
 }
 

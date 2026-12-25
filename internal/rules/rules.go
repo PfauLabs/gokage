@@ -24,9 +24,11 @@ type context struct {
 	duplicates func() [][]program.ID
 	// live marks what production code uses, asked the methods whose shape an interface fixes.
 	live, asked func() []bool
-	calls       func() map[program.ID][]call
-	siblings    func() map[sibling]int
-	passedOn    func() map[param][]param
+	// inProduction and withTests know what code can reach, before it has started to look.
+	inProduction, withTests func() *liveness
+	calls                   func() map[program.ID][]call
+	siblings                func() map[sibling]int
+	passedOn                func() map[param][]param
 	// foreignCalls lists the functions outside the project that each function calls.
 	foreignCalls func() map[program.ID][]string
 	whole        func() wholeReads
@@ -60,7 +62,9 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 func Run(p *program.Program, m *models.Models, selected []*rule.Rule) []*diag.Finding {
 	ctx := &context{Program: p, models: m, graph: sync.OnceValue(p.Graph)}
 	ctx.errors = sync.OnceValue(func() *errorFlow { return newErrorFlow(ctx) })
-	ctx.live = sync.OnceValue(func() []bool { return ctx.reachable() })
+	ctx.inProduction = sync.OnceValue(func() *liveness { return ctx.newLiveness(false) })
+	ctx.withTests = sync.OnceValue(func() *liveness { return ctx.newLiveness(true) })
+	ctx.live = sync.OnceValue(ctx.reachable)
 	ctx.asked = sync.OnceValue(ctx.askedMethods)
 	ctx.calls = sync.OnceValue(ctx.directCalls)
 	ctx.siblings = sync.OnceValue(ctx.countSiblings)

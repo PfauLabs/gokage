@@ -34,6 +34,9 @@ type encoder struct {
 	known   map[string]uint64
 }
 
+// encoders are used again, so that their buffers do not have to grow for each entry.
+var encoders = sync.Pool{New: func() any { return &encoder{known: map[string]uint64{}} }}
+
 type decoder struct {
 	values  []byte
 	strings string
@@ -45,7 +48,10 @@ var errBroken = errors.New("broken cache entry")
 
 // marshal turns what v points to into an entry.
 func marshal(v any) []byte {
-	e := &encoder{known: map[string]uint64{}}
+	e := encoders.Get().(*encoder)
+	defer encoders.Put(e)
+	e.values, e.strings = e.values[:0], e.strings[:0]
+	clear(e.known)
 	value := reflect.ValueOf(v).Elem()
 	codecOf(value.Type()).encode(e, value)
 	out := binary.AppendUvarint(make([]byte, 0, binary.MaxVarintLen64+len(e.values)+len(e.strings)), uint64(len(e.values)))
