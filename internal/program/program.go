@@ -334,13 +334,17 @@ func (p *Program) imported(from ...string) map[string]bool {
 	return seen
 }
 
-// CommonDir is the closest directory above all the packages.
-func CommonDir(paths []string) string {
+// SharedDir is a directory for a package that all the given ones can import and nobody else: the
+// closest one above them, or its internal directory.
+func SharedDir(paths []string) string {
 	dir := paths[0]
 	for _, other := range paths[1:] {
 		for dir != "." && other != dir && !strings.HasPrefix(other, dir+"/") {
 			dir = path.Dir(dir)
 		}
+	}
+	if !Internal(dir) {
+		dir = path.Join(dir, "internal")
 	}
 	return dir
 }

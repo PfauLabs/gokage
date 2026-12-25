@@ -97,13 +97,7 @@ func (p *procs) place(site *facts.Site, pos token.Pos) {
 }
 
 func (b *builder) foreignIndex(name string) int32 {
-	i, ok := b.foreign[name]
-	if !ok {
-		i = int32(len(b.out.Foreign))
-		b.foreign[name] = i
-		b.out.Foreign = append(b.out.Foreign, name)
-	}
-	return i
+	return intern(b.foreign, &b.out.Foreign, name)
 }
 
 func (p *procs) call(f *ssa.Function, instr ssa.CallInstruction, loop bool) {
@@ -156,13 +150,7 @@ func (p *procs) flow(slot string, from []facts.Target) {
 }
 
 func (p *procs) slot(name string) int32 {
-	i, ok := p.slots[name]
-	if !ok {
-		i = int32(len(p.out.Slots))
-		p.slots[name] = i
-		p.out.Slots = append(p.out.Slots, name)
-	}
-	return i
+	return intern(p.slots, &p.out.Slots, name)
 }
 
 func (p *procs) stored(s *ssa.Store) {

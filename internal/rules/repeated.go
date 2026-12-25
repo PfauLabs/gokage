@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"maps"
-	"path"
 	"slices"
 	"strings"
 
@@ -356,12 +355,13 @@ func (r *repeats) similar(group []*variant) *diag.Finding {
 		line := r.declPlace(v.ID) + ": `" + r.Display(v.ID) + "`"
 		var changes []string
 		for _, h := range v.holes {
-			change := r.show(h.atoms[1]) + " for " + r.show(h.atoms[0])
-			if r.show(h.atoms[1]) == r.show(h.atoms[0]) {
-				change = "another text that begins with " + r.show(h.atoms[0])
+			was, now := r.show(h.atoms[0]), r.show(h.atoms[1])
+			change := now + " for " + was
+			if now == was {
+				change = "another text that begins with " + was
 			}
 			changes = append(changes, change)
-			places = append(places, r.show(h.atoms[0]))
+			places = append(places, was)
 		}
 		for _, pair := range v.helpers {
 			helpers = append(helpers, "`"+r.Display(pair[0])+"`")
@@ -438,11 +438,7 @@ func (r *repeats) where(paths []string) string {
 			return fmt.Sprintf(" in `%s`, which the others import already,", home)
 		}
 	}
-	dir := program.CommonDir(paths)
-	if !program.Internal(dir) {
-		dir = path.Join(dir, "internal")
-	}
-	return fmt.Sprintf(" in a package that all of them can import, such as one below `%s`,", dir)
+	return fmt.Sprintf(" in a package that all of them can import, such as one below `%s`,", program.SharedDir(paths))
 }
 
 func (r *repeats) take(id program.ID, s span) { r.taken[id] = append(r.taken[id], s) }

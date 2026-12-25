@@ -79,23 +79,11 @@ func (b *builder) code(s *source, fn *ast.FuncDecl, body *facts.Body) {
 }
 
 func (b *builder) shape(sum uint64) int32 {
-	i, ok := b.shapes[sum]
-	if !ok {
-		i = int32(len(b.out.Shapes))
-		b.shapes[sum] = i
-		b.out.Shapes = append(b.out.Shapes, sum)
-	}
-	return i
+	return intern(b.shapes, &b.out.Shapes, sum)
 }
 
 func (b *builder) atom(name string) int32 {
-	i, ok := b.atoms[name]
-	if !ok {
-		i = int32(len(b.out.Atoms))
-		b.atoms[name] = i
-		b.out.Atoms = append(b.out.Atoms, name)
-	}
-	return i
+	return intern(b.atoms, &b.out.Atoms, name)
 }
 
 func (c *coder) block(list []ast.Stmt) {

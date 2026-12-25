@@ -293,11 +293,7 @@ func (c *context) oneCopy(class []program.ID, home program.ID) string {
 		if slices.ContainsFunc(class, func(id program.ID) bool { return c.Symbols[id].Pkg.Module != c.Symbols[class[0]].Pkg.Module }) {
 			return "move one copy into a module that the modules of all of them can require, and call it from each place"
 		}
-		dir := program.CommonDir(paths)
-		if !strings.Contains(path.Base(dir), "internal") {
-			dir = path.Join(dir, "internal")
-		}
-		return fmt.Sprintf("move one copy into a package that all of them can import, such as one below `%s`, and call it from each place", dir)
+		return fmt.Sprintf("move one copy into a package that all of them can import, such as one below `%s`, and call it from each place", program.SharedDir(paths))
 	}
 	s := c.Symbols[home]
 	var others []program.ID

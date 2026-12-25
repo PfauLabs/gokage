@@ -219,13 +219,18 @@ func (b *builder) key(symbol string) facts.Key {
 	if symbol == "" {
 		return facts.None
 	}
-	k, ok := b.keys[symbol]
+	return intern(b.keys, &b.out.Keys, symbol)
+}
+
+// intern gives a value its place in a list that holds each value once.
+func intern[V comparable, I ~int32](index map[V]I, list *[]V, value V) I {
+	i, ok := index[value]
 	if !ok {
-		k = facts.Key(len(b.out.Keys))
-		b.keys[symbol] = k
-		b.out.Keys = append(b.out.Keys, symbol)
+		i = I(len(*list))
+		index[value] = i
+		*list = append(*list, value)
 	}
-	return k
+	return i
 }
 
 // symbol names an object of the project the same way in every variant of its package. It is
