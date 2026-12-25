@@ -381,7 +381,7 @@ func (p *project) foreign(c *checker) (map[facts.MethodShape][][]facts.MethodSha
 		c.onForeign = nil
 		slices.SortFunc(interfaces, compareShapes)
 		interfaces = slices.CompactFunc(interfaces, slices.Equal)
-		if err := p.store.put(key, interfaces); err != nil {
+		if err := p.store.put(key, &interfaces); err != nil {
 			return nil, err
 		}
 	}

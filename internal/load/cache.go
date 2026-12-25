@@ -1,8 +1,6 @@
 package load
 
 import (
-	"bytes"
-	"encoding/gob"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -42,11 +40,11 @@ func openCache() (*cache, error) {
 
 func (c *cache) file(key string) string { return filepath.Join(c.dir, key[:2], key) }
 
-// get reads an entry into v and tells whether there was one.
+// get reads an entry into what v points to, which must be zero, and tells whether there was one.
 func (c *cache) get(key string, v any) bool {
 	name := c.file(key)
 	data, err := os.ReadFile(name)
-	if err != nil || gob.NewDecoder(bytes.NewReader(data)).Decode(v) != nil {
+	if err != nil || unmarshal(data, v) != nil {
 		return false
 	}
 	if info, err := os.Stat(name); err == nil && time.Since(info.ModTime()) > touchAfter {
@@ -56,15 +54,13 @@ func (c *cache) get(key string, v any) bool {
 	return true
 }
 
+// put stores what v points to.
 func (c *cache) put(key string, v any) error {
-	var buf bytes.Buffer
-	if err := gob.NewEncoder(&buf).Encode(v); err != nil {
-		return fmt.Errorf("encode cache entry: %w", err)
-	}
-	err := writeFile(c.file(key), buf.Bytes())
+	data := marshal(v)
+	err := writeFile(c.file(key), data)
 	if errors.Is(err, fs.ErrNotExist) { // the first entry in its directory
 		if err = os.MkdirAll(filepath.Dir(c.file(key)), 0o777); err == nil {
-			err = writeFile(c.file(key), buf.Bytes())
+			err = writeFile(c.file(key), data)
 		}
 	}
 	if err != nil {

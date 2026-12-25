@@ -96,7 +96,7 @@ func (p *project) unchecked(tree []*treeFile, analyzed map[string]bool, prog *fa
 			*places[f] = scan(f.path, src)
 		})
 		if !moved.Load() {
-			if err := p.store.put(key, known); err != nil {
+			if err := p.store.put(key, &known); err != nil {
 				return err
 			}
 		}
