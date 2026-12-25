@@ -143,11 +143,11 @@ func (p *project) load() (*Result, error) {
 	if len(todo) == 0 {
 		return nil, fmt.Errorf("no Go packages in %s", p.root)
 	}
-	foreign, err := p.foreign(c)
-	if err != nil {
-		return nil, err
-	}
-	packages, err := c.extract(todo)
+	var packages []*facts.Package
+	foreign, err := p.foreign(c, func() (err error) {
+		packages, err = c.extract(todo)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -369,9 +369,9 @@ func (p *project) modules() []facts.Module {
 	return out
 }
 
-// foreign finds the interfaces in the sources of dependencies. The answer depends only on
-// which dependencies there are.
-func (p *project) foreign(c *checker) (map[facts.MethodShape][][]facts.MethodShape, error) {
+// foreign finds the interfaces in the sources of dependencies, while meanwhile runs and reads
+// some of them anyway. The answer depends only on which dependencies there are.
+func (p *project) foreign(c *checker, meanwhile func() error) (map[facts.MethodShape][][]facts.MethodShape, error) {
 	h := sha256.New()
 	var deps []*listed
 	for _, pkg := range p.pkgs {
@@ -382,15 +382,31 @@ func (p *project) foreign(c *checker) (map[facts.MethodShape][][]facts.MethodSha
 	}
 	key := hex.EncodeToString(h.Sum(nil)[:16])
 	var interfaces [][]facts.MethodShape
-	if !p.store.get(key, &interfaces) {
+	if p.store.get(key, &interfaces) {
+		if err := meanwhile(); err != nil {
+			return nil, err
+		}
+	} else {
 		var mu sync.Mutex
 		c.onForeign = func(methods []facts.MethodShape) {
 			mu.Lock()
 			interfaces = append(interfaces, methods)
 			mu.Unlock()
 		}
-		forEach(deps, func(pkg *listed) { c.declarations(pkg) })
-		c.onForeign = nil
+		if err := meanwhile(); err != nil {
+			return nil, err
+		}
+		forEach(deps, func(pkg *listed) {
+			d := c.decls[pkg.ImportPath]
+			if d.started.Load() {
+				c.declarations(pkg) // may still be at work
+			}
+			if !d.reported {
+				for _, name := range pkg.files() {
+					c.header(pkg, name)
+				}
+			}
+		})
 		slices.SortFunc(interfaces, compareShapes)
 		interfaces = slices.CompactFunc(interfaces, slices.Equal)
 		if err := p.store.put(key, &interfaces); err != nil {
