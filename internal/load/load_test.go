@@ -105,6 +105,41 @@ func TestCacheNoticesAnEdit(t *testing.T) {
 	}
 }
 
+// TestCacheKeepsImporters edits the body of a function that another package calls. Its facts do
+// not depend on that, and neither may a change of what it returns go unnoticed.
+func TestCacheKeepsImporters(t *testing.T) {
+	dir := testproject.New(t, files{
+		"go.mod": "module example.com/m\n\ngo 1.24\n",
+		"a.go":   "package m\n\nimport \"example.com/m/b\"\n\nvar A = b.B()\n",
+		"b/b.go": "package b\n\nfunc B() int { return 1 }\n",
+	})
+	mustLoad(t, dir)
+	before := entries(t)
+	testproject.Write(t, dir, files{"b/b.go": "package b\n\nfunc B() int {\n\tprintln()\n\treturn 2\n}\n"})
+	fresh := mustLoad(t, dir)
+	if n := entries(t) - before; n != 1 {
+		t.Errorf("%d new entries after an edit in one body, want 1 for its package", n)
+	}
+	t.Setenv("GOKAGE_CACHE", t.TempDir())
+	if again := mustLoad(t, dir); !reflect.DeepEqual(fresh, again) {
+		t.Errorf("without the cache the facts are\n%+v\ninstead of\n%+v", again, fresh)
+	}
+	testproject.Write(t, dir, files{"b/b.go": "package b\n\nfunc B() string { return \"\" }\n"})
+	if got := typeOf(mustLoad(t, dir), "example.com/m.A"); got != "string" {
+		t.Errorf("after a change of the result A is %q", got)
+	}
+}
+
+// entries counts the entries in the cache.
+func entries(t *testing.T) int {
+	t.Helper()
+	all, err := filepath.Glob(filepath.Join(os.Getenv("GOKAGE_CACHE"), "??", "*"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return len(all)
+}
+
 func TestCacheNoticesALocalReplacement(t *testing.T) {
 	dir := testproject.New(t, files{
 		"app/go.mod": "module example.com/app\n\ngo 1.24\n\nrequire example.com/dep v1.0.0\n\nreplace example.com/dep => ../dep\n",

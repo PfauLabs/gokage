@@ -10,6 +10,7 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
+	"io"
 	"maps"
 	"path/filepath"
 	"runtime"
@@ -31,8 +32,8 @@ type checker struct {
 	byPath map[string]*listed
 	decls  map[string]*declared
 	// sums holds the content of every file that can change between runs, as the cache keys
-	// describe it.
-	sums map[string][sha256.Size]byte
+	// describe it, and headers what importers see of it.
+	sums, headers map[string][sha256.Size]byte
 	// moved is set when a file is no longer what its sum says.
 	moved atomic.Bool
 	// busy has a place for each package that may be read or checked for its importers at a time.
@@ -59,8 +60,8 @@ func newChecker(p *project) *checker {
 		sizes:  types.SizesFor("gc", p.env.GOARCH),
 		byPath: map[string]*listed{},
 		decls:  map[string]*declared{},
-		sums:   map[string][sha256.Size]byte{},
-		busy:   make(chan struct{}, runtime.GOMAXPROCS(0)),
+		sums:   map[string][sha256.Size]byte{}, headers: map[string][sha256.Size]byte{},
+		busy: make(chan struct{}, runtime.GOMAXPROCS(0)),
 	}
 	for _, pkg := range p.pkgs {
 		c.byPath[pkg.ImportPath] = pkg
@@ -83,7 +84,7 @@ func (c *checker) readSources(tree []*treeFile) error {
 		}
 		for _, name := range pkg.files() {
 			if f := known[name]; f != nil && f.sum != [sha256.Size]byte{} {
-				c.sums[name] = f.sum
+				c.sums[name], c.headers[name] = f.sum, f.header
 			} else {
 				names[name] = true
 			}
@@ -93,34 +94,45 @@ func (c *checker) readSources(tree []*treeFile) error {
 	var failed error
 	forEach(slices.Collect(maps.Keys(names)), func(name string) {
 		src, err := c.p.overlay.read(name)
-		sum := sha256.Sum256(src)
+		sum, header := sha256.Sum256(src), headerSum(src)
 		mu.Lock()
 		defer mu.Unlock()
 		if err != nil {
 			failed = errors.Join(failed, err)
 		}
-		c.sums[name] = sum
+		c.sums[name], c.headers[name] = sum, header
 	})
 	return failed
 }
 
-// packageKeys names each package by its settings, its sources and the keys of what it imports.
+// packageKeys names each package by its settings, its sources and what it sees of its imports.
+// That is their declarations, so an edit inside of a function leaves the importers alone.
 func (c *checker) packageKeys() map[string]string {
 	keys := make(map[string]string, len(c.p.pkgs))
+	seen := make(map[string]string, len(c.p.pkgs)) // by importers
 	settings := c.p.settings()
 	for _, pkg := range c.p.pkgs { // dependencies come first in the answer of go list
-		h := sha256.New()
-		fmt.Fprintf(h, "facts %d\n%s\n%s\n%s\n", facts.Version, settings, pkg.ImportPath, pkg.language())
-		if c.p.immutable(pkg) {
-			fmt.Fprintf(h, "%s\n", pkg.Dir) // names module and version
-		}
-		for _, name := range pkg.files() {
-			fmt.Fprintf(h, "%s %x\n", c.rel(name), c.sums[name])
-		}
+		var imports strings.Builder
 		for _, q := range pkg.Imports {
-			fmt.Fprintf(h, "import %s %s\n", q, keys[pkg.resolve(q)])
+			fmt.Fprintf(&imports, "import %s %s\n", q, seen[pkg.resolve(q)])
 		}
-		keys[pkg.ImportPath] = hex.EncodeToString(h.Sum(nil)[:16])
+		name := func(sums map[string][sha256.Size]byte) string {
+			h := sha256.New()
+			fmt.Fprintf(h, "facts %d\n%s\n%s\n%s\n", facts.Version, settings, pkg.ImportPath, pkg.language())
+			if c.p.immutable(pkg) {
+				fmt.Fprintf(h, "%s\n", pkg.Dir) // names module and version
+			}
+			for _, name := range pkg.files() {
+				fmt.Fprintf(h, "%s %x\n", c.rel(name), sums[name])
+			}
+			io.WriteString(h, imports.String())
+			return hex.EncodeToString(h.Sum(nil)[:16])
+		}
+		seen[pkg.ImportPath] = name(c.headers)
+		keys[pkg.ImportPath] = seen[pkg.ImportPath]
+		if !c.p.immutable(pkg) {
+			keys[pkg.ImportPath] = name(c.sums)
+		}
 	}
 	return keys
 }

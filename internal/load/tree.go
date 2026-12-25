@@ -30,8 +30,9 @@ type treeFile struct {
 }
 
 // digest is what is known about the content of a file. The shape covers what `go list` reads of
-// it, the sum everything. Both are zero for files that only have to exist.
-type digest struct{ shape, sum [sha256.Size]byte }
+// it, the header what importers of the package see, and the sum everything. All are zero for files
+// that only have to exist.
+type digest struct{ shape, header, sum [sha256.Size]byte }
 
 // walk lists the files below dir that can matter to the go command, in order of their paths.
 func walk(dir string) ([]*treeFile, error) {
@@ -115,6 +116,7 @@ func digestOf(name string, src []byte) digest {
 	case !strings.HasSuffix(name, ".go"):
 		return d
 	}
+	d.header = headerSum(src)
 	h := sha256.New()
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, "", src, parser.ImportsOnly|parser.ParseComments)

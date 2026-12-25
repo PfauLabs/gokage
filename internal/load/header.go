@@ -2,6 +2,7 @@ package load
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"go/ast"
 	"go/token"
 	"slices"
@@ -10,9 +11,45 @@ import (
 
 // withoutBodies replaces the bodies of the functions that a file declares with space, apart from
 // those that keep wants. Importers do not look at them, and parsing them takes most of the time.
-// All places stay the same. A file that it does not understand comes back as it is.
+// All places stay the same.
 func withoutBodies(src []byte, keep func(body []byte) bool) []byte {
 	out := src
+	for _, b := range bodiesOf(src) {
+		if keep(src[b.from:b.to]) {
+			continue
+		}
+		if &out[0] == &src[0] {
+			out = slices.Clone(src)
+		}
+		for i, c := range out[b.from:b.to] {
+			if c != '\n' {
+				out[b.from+i] = ' '
+			}
+		}
+	}
+	return out
+}
+
+// headerSum is the hash of a file without the bodies. While it stays the same, importers of the
+// package see the same.
+func headerSum(src []byte) (sum [sha256.Size]byte) {
+	h := sha256.New()
+	at := 0
+	for _, b := range bodiesOf(src) {
+		h.Write(src[at:b.from])
+		at = b.to
+	}
+	h.Write(src[at:])
+	h.Sum(sum[:0])
+	return sum
+}
+
+type span struct{ from, to int }
+
+// bodiesOf finds what stands between the braces of the functions that a file declares. It finds
+// nothing in a file that it does not understand.
+func bodiesOf(src []byte) []span {
+	var out []span
 	s := goScanner{src: src}
 	first := true // nothing but space and comments since the last declaration
 	for s.at < len(src) {
@@ -21,20 +58,8 @@ func withoutBodies(src []byte, keep func(body []byte) bool) []byte {
 		first = s.depth == 0 && (word == "\n" || word == ";" || word == "" && first)
 		switch {
 		case word == "func" && begins:
-			from, to := s.body()
-			if s.broken {
-				return src
-			}
-			if from == to || keep(src[from:to]) {
-				continue
-			}
-			if &out[0] == &src[0] {
-				out = slices.Clone(src)
-			}
-			for i, c := range out[from:to] {
-				if c != '\n' {
-					out[from+i] = ' '
-				}
+			if from, to := s.body(); from < to {
+				out = append(out, span{from, to})
 			}
 		case word == "(" || word == "[" || word == "{":
 			s.depth++
@@ -42,7 +67,7 @@ func withoutBodies(src []byte, keep func(body []byte) bool) []byte {
 			s.depth--
 		}
 		if s.broken || s.depth < 0 {
-			return src
+			return nil
 		}
 	}
 	return out

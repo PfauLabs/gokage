@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 73
+const Version = 74
 
 // Key is an index into Package.Keys, or None.
 type Key int32

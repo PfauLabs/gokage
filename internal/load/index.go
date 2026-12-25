@@ -43,7 +43,7 @@ type indexEntry struct {
 	Files []byte
 }
 
-const indexedSize = 3*8 + 2*sha256.Size
+const indexedSize = 3*8 + 3*sha256.Size
 
 func (p *project) indexKey() string {
 	sum := sha256.Sum256(fmt.Appendf(nil, "index %d\n%s", facts.Version, p.root))
@@ -66,7 +66,8 @@ func (p *project) readIndex() index {
 		f.written = int64(binary.LittleEndian.Uint64(files[8:]))
 		f.changed = int64(binary.LittleEndian.Uint64(files[16:]))
 		copy(f.shape[:], files[24:])
-		copy(f.sum[:], files[24+sha256.Size:])
+		copy(f.header[:], files[24+sha256.Size:])
+		copy(f.sum[:], files[24+2*sha256.Size:])
 		out[filepath.Join(p.root, path)] = f
 		files = files[indexedSize:]
 	}
@@ -88,7 +89,9 @@ func (p *project) writeIndex(tree []*treeFile) error {
 		for _, n := range []int64{f.stamp.size, f.stamp.written, f.stamp.changed} {
 			files = binary.LittleEndian.AppendUint64(files, uint64(n))
 		}
-		files = append(append(files, f.shape[:]...), f.sum[:]...)
+		for _, sum := range [][sha256.Size]byte{f.shape, f.header, f.sum} {
+			files = append(files, sum[:]...)
+		}
 	}
 	return p.store.put(p.indexKey(), &indexEntry{paths.String(), files})
 }
