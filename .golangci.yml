@@ -17,7 +17,6 @@ linters:
     - revive
     - unconvert
     - unparam
-    - unused
     - usestdlibvars
     - wastedassign
   settings:
@@ -67,7 +66,6 @@ formatters:
   exclusions:
     paths:
       - testdata/
-      - scripts/corpus/work/
 
 issues:
   max-issues-per-linter: 0

@@ -44,7 +44,7 @@ jobs:
   # macOS is missing on purpose: its runners queue for hours. The build checks the signature
   # of the darwin/arm64 binary instead.
   smoke:
-    name: Smoke test (${{ matrix.platform }})
+    name: Smoke test (${{ matrix.archive }})
     needs: build
     runs-on: ${{ matrix.os }}
     strategy:
@@ -52,13 +52,10 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            platform: linux-amd64
             archive: linux-amd64.tar.gz
           - os: ubuntu-24.04-arm
-            platform: linux-arm64
             archive: linux-arm64.tar.gz
           - os: windows-latest
-            platform: windows-amd64
             archive: windows-amd64.zip
     env:
       ARCHIVE: dist/gokage-${{ inputs.version }}-${{ matrix.archive }}

@@ -10,11 +10,7 @@ default:
     @just --list
 
 # Everything CI checks: formatting, the linters, the tests, and gokage checking itself
-check: fmt vet staticcheck lint test race self
-
-# Formatting matches gofmt
-fmt:
-    go run {{ golangci }} fmt --diff
+check: vet staticcheck lint test race self
 
 vet:
     go vet ./...
@@ -22,7 +18,7 @@ vet:
 staticcheck:
     go run {{ staticcheck }} ./...
 
-# golangci-lint with the linters of .golangci.yml
+# golangci-lint with the linters of .golangci.yml, and gofmt
 lint:
     go run {{ golangci }} run
 

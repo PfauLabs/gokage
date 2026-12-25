@@ -2,11 +2,11 @@
 #
 # Prints the release notes of a version: its section of the changelog and its link.
 #
-#   release-notes.sh 0.1.0 [CHANGELOG.md]
+#   release-notes.sh 0.1.0
 set -euo pipefail
 
-version=${1:?usage: release-notes.sh <version> [file]}
-file=${2:-CHANGELOG.md}
+version=${1:?usage: release-notes.sh <version>}
+file=CHANGELOG.md
 
 # index() instead of a pattern, because the version contains dots.
 body=$(awk -v heading="## [$version]" -v link="[$version]: " '
