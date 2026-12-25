@@ -105,7 +105,7 @@ func logAndReturn(c *context) []*diag.Finding {
 func (e *errorFlow) reloggedFinding(at *relogged) *diag.Finding {
 	slices.SortFunc(at.inner, func(a, b *facts.Failure) int { return cmp.Compare(a.Pos.Line, b.Pos.Line) })
 	key, name := e.holder(at.proc)
-	callee, _ := e.source(at.proc, at.inner[0].From)
+	callee := e.source(at.proc, at.inner[0].From)
 	caller := e.ProcName(e.graph, at.outer[0].Caller)
 	var inner, outer []string
 	for _, fail := range at.inner {

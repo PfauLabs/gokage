@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 68
+const Version = 72
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -116,8 +116,8 @@ type Comment struct {
 	Text         string
 	// Alone: no code stands before the comment on its line.
 	Alone bool
-	// From and To are the lines the comment speaks for: a whole declaration when it belongs to
-	// a doc comment, else one line of code.
+	// From and To are the lines that a comment alone on its line speaks for: a whole declaration
+	// when it belongs to a doc comment, else the next line of code, or the line after the last one.
 	From, To int
 }
 
@@ -172,8 +172,6 @@ type Decl struct {
 	Same Key
 	// Zero marks constants that are the zero value of their type.
 	Zero bool
-	// Takes lists the workspace types among the parameters of a function.
-	Takes []Key
 	// Embedded marks an embedded field.
 	Embedded bool
 	// Bound marks code that is reached by name from outside Go: //export, //go:linkname, or a
@@ -306,7 +304,6 @@ type Conversion struct {
 	Taker Key
 	Param int32
 	File  int32
-	Line  int32
 }
 
 // Body is the normalized code of a function.
@@ -424,8 +421,6 @@ type Drop struct {
 	Callee string
 	// Func is the callee when the workspace declares it.
 	Func Key
-	// Error is the static type of the error, "error" most of the time.
-	Error string
 	// Explained: a comment at the statement says something.
 	Explained bool
 	// CanReturn: a function around the statement returns an error, so it could return this one.

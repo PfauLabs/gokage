@@ -22,11 +22,9 @@ func (b *builder) drops(s *source) {
 			s.docs[fn.Doc] = true
 		}
 		from := b.key(b.symbol(b.Info.Defs[fn.Name]))
-		var results []*types.Tuple // of the functions around the current node
-		var bodies []*ast.BlockStmt
-		if o, ok := b.Info.Defs[fn.Name].(*types.Func); ok {
-			results, bodies = append(results, o.Signature().Results()), append(bodies, fn.Body)
-		}
+		// Of the functions around the current node.
+		results := []*types.Tuple{b.Info.Defs[fn.Name].(*types.Func).Signature().Results()}
+		bodies := []*ast.BlockStmt{fn.Body}
 		var stack []ast.Node
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
 			if n == nil {
@@ -159,7 +157,7 @@ func (b *builder) blank(s *source, from facts.Key, fn *ast.FuncDecl, a *ast.Assi
 			nilUsed, nilAt = id.Name, i
 		}
 	}
-	b.drop(s, kind, from, a, a, call, t)
+	b.drop(s, kind, from, a, a, call)
 	d := &b.out.Drops[len(b.out.Drops)-1]
 	d.Checked, d.NilUsed, d.NilAt = checked, nilUsed, int32(nilAt)
 	d.Shown = b.shownLater(fn, a, call)
@@ -181,7 +179,7 @@ func (b *builder) unchecked(s *source, from facts.Key, fn *ast.FuncDecl, at ast.
 			return
 		}
 	}
-	b.drop(s, kind, from, at, at, call, errorType)
+	b.drop(s, kind, from, at, at, call)
 	b.out.Drops[len(b.out.Drops)-1].Shown = b.shownLater(fn, at, call)
 }
 
@@ -214,13 +212,10 @@ func (b *builder) shownLater(fn *ast.FuncDecl, at ast.Stmt, call *ast.CallExpr) 
 		return true
 	})
 	mentions := func(n ast.Node) bool {
-		found := false
-		ast.Inspect(n, func(n ast.Node) bool {
+		return contains(n, func(n ast.Node) bool {
 			id, ok := n.(*ast.Ident)
-			found = found || ok && named[b.Info.Uses[id]]
-			return !found
+			return ok && named[b.Info.Uses[id]]
 		})
-		return found
 	}
 	found := false
 	ast.Inspect(fn, func(n ast.Node) bool {
@@ -457,13 +452,10 @@ var absent = regexp.MustCompile(`(?i)\b(not found|no such|does not exist|doesn't
 // claims tells whether the block returns a text that says what is wrong without a look at the
 // error.
 func claims(body *ast.BlockStmt) bool {
-	found := false
-	ast.Inspect(body, func(n ast.Node) bool {
+	return contains(body, func(n ast.Node) bool {
 		lit, ok := n.(*ast.BasicLit)
-		found = found || ok && lit.Kind == token.STRING && absent.MatchString(lit.Value)
-		return !found
+		return ok && lit.Kind == token.STRING && absent.MatchString(lit.Value)
 	})
-	return found
 }
 
 // pointsInto tells whether code after a place needs the pointer, interface or function in a
@@ -576,7 +568,7 @@ func (b *builder) ignored(s *source, from facts.Key, fn *ast.FuncDecl, list []as
 			case len(branch.Body.List) == 0:
 				kind = facts.Skipped
 			}
-			b.drop(s, kind, from, branch, before, call, err.Type())
+			b.drop(s, kind, from, branch, before, call)
 			if d := &b.out.Drops[len(b.out.Drops)-1]; kind == facts.Ignored {
 				d.Answers, d.Claims = b.answers(branch.Body), claims(branch.Body)
 				d.Hands = b.handsOver(branch.Body, call)
@@ -636,19 +628,16 @@ func (b *builder) isVar(x ast.Expr, v types.Object) bool {
 
 // checksDecoder tells whether a function gives a variable to the decoder and keeps the error.
 func (b *builder) checksDecoder(fn *ast.FuncDecl, decoder *types.Func, data *types.Var) bool {
-	found := false
-	ast.Inspect(fn.Body, func(n ast.Node) bool {
+	return contains(fn.Body, func(n ast.Node) bool {
 		a, ok := n.(*ast.AssignStmt)
 		if !ok || len(a.Rhs) != 1 {
-			return !found
+			return false
 		}
 		call, ok := ast.Unparen(a.Rhs[0]).(*ast.CallExpr)
 		last, named := a.Lhs[len(a.Lhs)-1].(*ast.Ident)
-		found = found || ok && named && last.Name != "_" && b.callee(call) == decoder &&
+		return ok && named && last.Name != "_" && b.callee(call) == decoder &&
 			slices.ContainsFunc(call.Args, func(arg ast.Expr) bool { return b.isVar(arg, data) })
-		return !found
 	})
-	return found
 }
 
 // comparedToNil gives the error variable of `err != nil`.
@@ -674,11 +663,8 @@ func (b *builder) succeeds(body *ast.BlockStmt, results *types.Tuple) bool {
 		return true
 	}
 	ret, ok := body.List[0].(*ast.ReturnStmt)
-	if !ok || len(body.List) != 1 || results.Len() == 0 || len(ret.Results) != results.Len() {
-		return false
-	}
-	last := results.Len() - 1
-	return types.Identical(results.At(last).Type(), errorType) && b.Info.Types[ret.Results[last]].IsNil()
+	return ok && len(body.List) == 1 && returnsError(results) && len(ret.Results) == results.Len() &&
+		b.Info.Types[ret.Results[len(ret.Results)-1]].IsNil()
 }
 
 // answers finds a value that somebody chose for the failure: `return false, nil`, `return 0, nil`
@@ -707,14 +693,10 @@ func (b *builder) handsOver(body *ast.BlockStmt, call *ast.CallExpr) bool {
 }
 
 func (b *builder) uses(n ast.Node, o types.Object) bool {
-	found := false
-	ast.Inspect(n, func(n ast.Node) bool {
-		if id, ok := n.(*ast.Ident); ok && b.Info.Uses[id] == o {
-			found = true
-		}
-		return !found
+	return contains(n, func(n ast.Node) bool {
+		id, ok := n.(*ast.Ident)
+		return ok && b.Info.Uses[id] == o
 	})
-	return found
 }
 
 // assigned gives the call whose error the statement stores in err.
@@ -733,9 +715,9 @@ func (b *builder) assigned(stmt ast.Stmt, err types.Object) *ast.CallExpr {
 
 // drop writes one lost error down. first is the statement that makes the error, at the one
 // that loses it; often they are the same.
-func (b *builder) drop(s *source, kind facts.DropKind, from facts.Key, at, first ast.Stmt, call *ast.CallExpr, t types.Type) {
+func (b *builder) drop(s *source, kind facts.DropKind, from facts.Key, at, first ast.Stmt, call *ast.CallExpr) {
 	d := facts.Drop{Kind: kind, From: from, Pos: b.span(at.Pos(), at.End()), Code: s.code(at.Pos(), at.End()),
-		Func: facts.None, Error: canon(t), Explained: s.explained(first, at), Fixed: b.fixedText(call)}
+		Func: facts.None, Explained: s.explained(first, at), Fixed: b.fixedText(call)}
 	if fn := b.callee(call); fn != nil {
 		fn = fn.Origin()
 		d.Callee = fn.FullName()

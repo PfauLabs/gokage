@@ -10,11 +10,7 @@ default:
     @just --list
 
 # Everything CI checks: formatting, the linters, the tests, and gokage checking itself
-check: fmt vet staticcheck lint test race self
-
-# Formatting matches gofmt
-fmt:
-    go run {{ golangci }} fmt --diff
+check: vet staticcheck lint test race self
 
 vet:
     go vet ./...
@@ -22,13 +18,14 @@ vet:
 staticcheck:
     go run {{ staticcheck }} ./...
 
-# golangci-lint with the linters of .golangci.yml
+# golangci-lint with the linters of .golangci.yml, and gofmt
 lint:
     go run {{ golangci }} run
 
-# Unit and fixture tests
+# Unit and fixture tests. The fixtures take over six minutes on the Windows runner, close to the
+# ten that go allows a package
 test:
-    go test ./...
+    go test -timeout 20m ./...
 
 # The race detector on what runs in parallel: loading, extraction and fixing. All fixtures
 # would take minutes and go through the same code

@@ -6,6 +6,12 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Two runs at the same time no longer fail on Windows when both write the same cache entry.
+- `duplicate-body` suggests a directory such as `internal/ui` for shared code, where it used to say `internal/ui/internal`.
+- An error in the `[models]` table names the line of `gokage.toml`.
+
 ## [0.1.0-rc.1] - 2026-12-25
 
 ### Added

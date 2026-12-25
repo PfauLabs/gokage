@@ -3,52 +3,35 @@ package load_test
 import (
 	"archive/zip"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/PfauLabs/gokage/internal/facts"
 	"github.com/PfauLabs/gokage/internal/load"
+	"github.com/PfauLabs/gokage/internal/testproject"
 )
 
 // files are the contents of a project by slash path.
-type files map[string]string
+type files = testproject.Files
 
-// project writes the files into a new directory. The runs of one test share a cache that is
-// empty at first, and nothing of the user's settings reaches them.
-func project(t *testing.T, f files) string {
-	t.Helper()
-	for name, value := range map[string]string{"GOKAGE_CACHE": t.TempDir(), "GOFLAGS": "", "GOWORK": "", "GOPROXY": "off"} {
-		t.Setenv(name, value)
-	}
-	dir, err := filepath.EvalSymlinks(t.TempDir())
+func loadDir(dir string, tags []string, overlay load.Overlay) (*load.Result, error) {
+	p, err := load.Open(dir)
 	if err != nil {
-		t.Fatal(err)
+		return nil, err
 	}
-	write(t, dir, f)
-	return dir
-}
-
-func write(t *testing.T, dir string, f files) {
-	t.Helper()
-	for name, text := range f {
-		path := filepath.Join(dir, filepath.FromSlash(name))
-		if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(path, []byte(text), 0o666); err != nil {
-			t.Fatal(err)
-		}
-	}
+	return p.Load(tags, overlay)
 }
 
 func mustLoad(t *testing.T, dir string, tags ...string) *facts.Program {
 	t.Helper()
-	res, err := load.Load(dir, tags, nil)
+	res, err := loadDir(dir, tags, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,26 +50,15 @@ func typeOf(p *facts.Program, symbol string) string {
 	return ""
 }
 
+// TestCacheGivesTheSameFacts deletes the build cache in between: the go command deletes old
+// files there by itself.
 func TestCacheGivesTheSameFacts(t *testing.T) {
-	dir := project(t, files{
+	dir := testproject.New(t, files{
 		"go.mod":      "module example.com/m\n\ngo 1.24\n",
 		"a.go":        "package m\n\nimport \"example.com/m/b\"\n\nfunc A() int { return b.B() }\n",
 		"a_test.go":   "package m\n\nimport \"testing\"\n\nfunc TestA(t *testing.T) { A() }\n",
 		"b/b.go":      "package b\n\nfunc B() int { return 1 }\n",
 		"b/x_test.go": "package b_test\n",
-	})
-	first := mustLoad(t, dir)
-	if again := mustLoad(t, dir); !reflect.DeepEqual(first, again) {
-		t.Errorf("the second run gives other facts:\n%+v\ninstead of\n%+v", again, first)
-	}
-}
-
-// The go command deletes old files of its build cache by itself.
-func TestBuildCacheIsCleaned(t *testing.T) {
-	dir := project(t, files{
-		"go.mod":    "module example.com/m\n\ngo 1.24\n",
-		"a.go":      "package m\n\nfunc A() {}\n",
-		"a_test.go": "package m\n\nimport \"testing\"\n\nfunc TestA(t *testing.T) { A() }\n",
 	})
 	buildCache := t.TempDir()
 	t.Setenv("GOCACHE", buildCache)
@@ -95,12 +67,30 @@ func TestBuildCacheIsCleaned(t *testing.T) {
 		t.Fatal(err)
 	}
 	if again := mustLoad(t, dir); !reflect.DeepEqual(first, again) {
-		t.Errorf("without the build cache the facts are\n%+v\ninstead of\n%+v", again, first)
+		t.Errorf("the second run gives other facts:\n%+v\ninstead of\n%+v", again, first)
 	}
 }
 
+// Several runs may want to write the same entries at the same time.
+func TestRunsSideBySide(t *testing.T) {
+	f := files{"go.work": "go 1.24\n\nuse ./m\n", "m/go.mod": "module example.com/m\n\ngo 1.24\n"}
+	for i := range 20 {
+		f[fmt.Sprintf("m/p%d/p.go", i)] = fmt.Sprintf("package p%d\n\nfunc F() int { return %d }\n", i, i)
+	}
+	dir := testproject.New(t, f)
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			if _, err := loadDir(dir, nil, nil); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	wg.Wait()
+}
+
 func TestCacheNoticesAnEdit(t *testing.T) {
-	dir := project(t, files{
+	dir := testproject.New(t, files{
 		"go.mod": "module example.com/m\n\ngo 1.24\n",
 		"a.go":   "package m\n\nimport \"example.com/m/b\"\n\nfunc A() b.T { return b.B() }\n",
 		"b/b.go": "package b\n\ntype T = int\n\nfunc B() T { return 0 }\n",
@@ -109,14 +99,14 @@ func TestCacheNoticesAnEdit(t *testing.T) {
 		t.Fatalf("A is %q", got)
 	}
 	// The package of A has not changed itself.
-	write(t, dir, files{"b/b.go": "package b\n\ntype T = uint\n\nfunc B() T { return 0 }\n"})
+	testproject.Write(t, dir, files{"b/b.go": "package b\n\ntype T = uint\n\nfunc B() T { return 0 }\n"})
 	if got := typeOf(mustLoad(t, dir), "example.com/m.A"); got != "func()(uint,)" {
 		t.Errorf("after the edit A is %q", got)
 	}
 }
 
 func TestCacheNoticesALocalReplacement(t *testing.T) {
-	dir := project(t, files{
+	dir := testproject.New(t, files{
 		"app/go.mod": "module example.com/app\n\ngo 1.24\n\nrequire example.com/dep v1.0.0\n\nreplace example.com/dep => ../dep\n",
 		"app/app.go": "package app\n\nimport \"example.com/dep\"\n\nfunc Get() dep.T { return dep.Zero }\n",
 		"dep/go.mod": "module example.com/dep\n\ngo 1.24\n",
@@ -130,7 +120,7 @@ func TestCacheNoticesALocalReplacement(t *testing.T) {
 	if got := typeOf(before, "example.com/app.Get"); got != "func()(int,)" || before.Foreign[pinger] != nil {
 		t.Fatalf("Get is %q, Ping is known: %t", got, before.Foreign[pinger] != nil)
 	}
-	write(t, dir, files{"dep/inner/inner.go": "package inner\n\ntype T = string\n\ntype pinger interface{ Ping(int) error }\n"})
+	testproject.Write(t, dir, files{"dep/inner/inner.go": "package inner\n\ntype T = string\n\ntype pinger interface{ Ping(int) error }\n"})
 	after := mustLoad(t, app)
 	if got := typeOf(after, "example.com/app.Get"); got != "func()(string,)" {
 		t.Errorf("after the change Get is %q", got)
@@ -140,7 +130,7 @@ func TestCacheNoticesALocalReplacement(t *testing.T) {
 	}
 
 	// A new file changes the answer of `go list`, not only the content of known files.
-	write(t, dir, files{
+	testproject.Write(t, dir, files{
 		"dep/inner/inner.go": "package inner\n\ntype T = other\n",
 		"dep/inner/other.go": "package inner\n\ntype other = bool\n",
 	})
@@ -150,13 +140,13 @@ func TestCacheNoticesALocalReplacement(t *testing.T) {
 }
 
 func TestCacheNoticesTheLanguageVersion(t *testing.T) {
-	dir := project(t, files{
+	dir := testproject.New(t, files{
 		"go.mod": "module example.com/m\n\ngo 1.22\n",
 		"a.go":   "package m\n\nfunc A() {\n\tfor range 3 {\n\t}\n}\n",
 	})
 	mustLoad(t, dir)
-	write(t, dir, files{"go.mod": "module example.com/m\n\ngo 1.21\n"})
-	_, err := load.Load(dir, nil, nil)
+	testproject.Write(t, dir, files{"go.mod": "module example.com/m\n\ngo 1.21\n"})
+	_, err := loadDir(dir, nil, nil)
 	var broken *load.BuildError
 	if !errors.As(err, &broken) || !strings.Contains(err.Error(), "go1.22") {
 		t.Errorf("Go 1.21 has no range over integers, but the error is %v", err)
@@ -164,7 +154,7 @@ func TestCacheNoticesTheLanguageVersion(t *testing.T) {
 }
 
 func TestCacheNoticesTags(t *testing.T) {
-	dir := project(t, files{
+	dir := testproject.New(t, files{
 		"go.mod":  "module example.com/m\n\ngo 1.24\n",
 		"on.go":   "//go:build fast\n\npackage m\n\nfunc Speed() uint { return 2 }\n",
 		"off.go":  "//go:build !fast\n\npackage m\n\nfunc Speed() int { return 1 }\n",
@@ -181,7 +171,7 @@ func TestCacheNoticesTags(t *testing.T) {
 				typeOf(fast, "example.com/m.OnlySlow"), fast.Names["OnlySlow"], plain.Names["OnlySlow"])
 		}
 	}
-	res, err := load.Load(dir, []string{"fast"}, nil)
+	res, err := loadDir(dir, []string{"fast"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -191,11 +181,11 @@ func TestCacheNoticesTags(t *testing.T) {
 }
 
 func TestOverlay(t *testing.T) {
-	dir := project(t, files{
+	dir := testproject.New(t, files{
 		"go.mod": "module example.com/m\n\ngo 1.24\n",
 		"a.go":   "package m\n\nfunc A() int { return 1 }\n",
 	})
-	res, err := load.Load(dir, nil, load.Overlay{filepath.Join(dir, "a.go"): []byte("package m\n\nfunc A() string { return \"\" }\n")})
+	res, err := loadDir(dir, nil, load.Overlay{filepath.Join(dir, "a.go"): []byte("package m\n\nfunc A() string { return \"\" }\n")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -227,9 +217,9 @@ func TestBuildErrors(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.f["go.mod"] = mod
-			dir := project(t, tt.f)
+			dir := testproject.New(t, tt.f)
 			for range 2 { // a failure must not get into the cache as an answer
-				_, err := load.Load(dir, nil, nil)
+				_, err := loadDir(dir, nil, nil)
 				var broken *load.BuildError
 				if !errors.As(err, &broken) {
 					t.Fatalf("no BuildError: %v", err)
@@ -245,7 +235,7 @@ func TestBuildErrors(t *testing.T) {
 // TestCgo has C functions called in a body and in the initializer of a variable. What stands
 // around the calls is still there, and what the functions use is still used.
 func TestCgo(t *testing.T) {
-	dir := project(t, files{
+	dir := testproject.New(t, files{
 		"go.mod": "module example.com/m\n\ngo 1.24\n",
 		"c.go": `package m
 
@@ -331,7 +321,7 @@ func helper(n int) int { return n + int(start) }
 
 // TestInterfaceAlias has methods that belong to no declared type.
 func TestInterfaceAlias(t *testing.T) {
-	p := mustLoad(t, project(t, files{
+	p := mustLoad(t, testproject.New(t, files{
 		"go.mod": "module example.com/m\n\ngo 1.24\n",
 		"a.go":   "package m\n\ntype Writer = interface{ Write(n int) }\n\nfunc Use(w Writer) { w.Write(1) }\n",
 	}))
@@ -343,19 +333,16 @@ func TestInterfaceAlias(t *testing.T) {
 }
 
 func TestOutsideOfAModule(t *testing.T) {
-	dir := project(t, files{"a.go": "package a\n"})
+	dir := testproject.New(t, files{"a.go": "package a\n"})
 	want := dir + " is not inside a Go module or workspace"
-	if _, err := load.Load(dir, nil, nil); err == nil || err.Error() != want {
-		t.Errorf("Load says %v, want %s", err, want)
-	}
-	if _, err := load.Root(dir); err == nil || err.Error() != want {
-		t.Errorf("Root says %v, want %s", err, want)
+	if _, err := load.Open(dir); err == nil || err.Error() != want {
+		t.Errorf("got %v, want %s", err, want)
 	}
 }
 
 func TestModuleWithoutPackages(t *testing.T) {
-	dir := project(t, files{"go.mod": "module example.com/m\n\ngo 1.24\n"})
-	if _, err := load.Load(dir, nil, nil); err == nil || !strings.Contains(err.Error(), "no Go packages in "+dir) {
+	dir := testproject.New(t, files{"go.mod": "module example.com/m\n\ngo 1.24\n"})
+	if _, err := loadDir(dir, nil, nil); err == nil || !strings.Contains(err.Error(), "no Go packages in "+dir) {
 		t.Errorf("got %v", err)
 	}
 }
@@ -363,7 +350,7 @@ func TestModuleWithoutPackages(t *testing.T) {
 // TestTreeStaysAsItIs uses a workspace in which `go list` writes go.work.sum: one module needs
 // a newer version of a dependency than the other, and neither has its sum.
 func TestTreeStaysAsItIs(t *testing.T) {
-	dir := project(t, files{
+	dir := testproject.New(t, files{
 		"go.work":    "go 1.24\n\nuse (\n\t./app\n\t./lib\n)\n",
 		"app/go.mod": "module example.com/app\n\ngo 1.24\n\nrequire example.com/dep v1.0.0\n",
 		"app/app.go": "package app\n\nimport \"example.com/dep\"\n\nfunc A() int { return dep.N }\n",
@@ -402,7 +389,7 @@ func publish(t *testing.T, proxy, module, version, requires, source string) {
 	t.Helper()
 	mod := "module " + module + "\n\ngo 1.24\n" + requires
 	at := module + "/@v/"
-	write(t, proxy, files{at + version + ".mod": mod, at + version + ".info": `{"Version":"` + version + `"}`})
+	testproject.Write(t, proxy, files{at + version + ".mod": mod, at + version + ".info": `{"Version":"` + version + `"}`})
 	list, err := os.OpenFile(filepath.Join(proxy, filepath.FromSlash(at+"list")), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o666)
 	if err != nil {
 		t.Fatal(err)

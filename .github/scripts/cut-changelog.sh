@@ -2,14 +2,14 @@
 #
 # Turns the [Unreleased] section of a Keep a Changelog file into a released version.
 #
-#   cut-changelog.sh 0.1.0 2026-12-25 [CHANGELOG.md]
+#   cut-changelog.sh 0.1.0 2026-12-25
 #
 # A file that already has the section is left alone, so a failed release can be run again.
 set -euo pipefail
 
-version=${1:?usage: cut-changelog.sh <version> <date> [file]}
-date=${2:?usage: cut-changelog.sh <version> <date> [file]}
-file=${3:-CHANGELOG.md}
+version=${1:?usage: cut-changelog.sh <version> <date>}
+date=${2:?usage: cut-changelog.sh <version> <date>}
+file=CHANGELOG.md
 repo=https://github.com/${GITHUB_REPOSITORY:-PfauLabs/gokage}
 
 fail() {

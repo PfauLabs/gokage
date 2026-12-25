@@ -1,8 +1,8 @@
 package load
 
 import (
-	"bufio"
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -47,16 +47,9 @@ func (t *tool) output(args ...string) ([]byte, error) {
 		return nil, errors.New("gokage needs the `go` command, and there is none on PATH; install Go from https://go.dev/dl/")
 	}
 	if err != nil {
-		return nil, fmt.Errorf("go %s: %s", args[0], strings.TrimSpace(cmpOr(stderr.String(), err.Error())))
+		return nil, fmt.Errorf("go %s: %s", args[0], cmp.Or(strings.TrimSpace(stderr.String()), err.Error()))
 	}
 	return out, nil
-}
-
-func cmpOr(a, b string) string {
-	if strings.TrimSpace(a) == "" {
-		return b
-	}
-	return a
 }
 
 func readEnv(t *tool) (goEnv, error) {
@@ -86,53 +79,40 @@ func checkVersion(goVersion string) error {
 
 // listed is a package as `go list` describes it.
 type listed struct {
-	ImportPath, Name, Dir, ForTest    string
-	Standard, DepOnly                 bool
-	GoFiles, CgoFiles, SFiles, HFiles []string
-	IgnoredGoFiles, IgnoredOtherFiles []string
-	Imports                           []string
-	ImportMap                         map[string]string
-	Module                            *listedModule
-	Error                             *listedError
-	DepsErrors                        []*listedError
+	ImportPath, Name, Dir, ForTest string
+	Standard                       bool
+	GoFiles, CgoFiles              []string
+	Imports                        []string
+	ImportMap                      map[string]string
+	Module                         *listedModule
+	Error                          *listedError
+	DepsErrors                     []*listedError
 }
 
 type listedModule struct {
-	Path, Version, GoVersion, Dir string
-	Main                          bool
-	Replace                       *listedModule
+	Path, GoVersion, Dir string
+	Main                 bool
 }
 
-type listedError struct {
-	Pos, Err    string
-	ImportStack []string
-}
+type listedError struct{ Pos, Err string }
 
-const listFields = "ImportPath,Name,Dir,ForTest,Standard,DepOnly,GoFiles,CgoFiles,SFiles,HFiles," +
-	"IgnoredGoFiles,IgnoredOtherFiles,Imports,ImportMap,Module,Error,DepsErrors"
+const listFields = "ImportPath,Name,Dir,ForTest,Standard,GoFiles,CgoFiles,Imports,ImportMap,Module,Error,DepsErrors"
 
 // list describes the packages of the main modules, their tests and all they import.
 // Nothing is compiled.
 func (t *tool) list(pattern string) ([]*listed, error) {
-	cmd := t.command(slices.Concat([]string{"list", "-e", "-deps", "-test", "-json=" + listFields}, t.flags, []string{pattern})...)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	out, err := cmd.StdoutPipe()
+	out, err := t.output(slices.Concat([]string{"list", "-e", "-deps", "-test", "-json=" + listFields}, t.flags, []string{pattern})...)
 	if err != nil {
-		return nil, fmt.Errorf("go list: %w", err)
-	}
-	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("go list: %w", err)
+		return nil, err
 	}
 	var pkgs []*listed
-	dec := json.NewDecoder(bufio.NewReaderSize(out, 1<<20))
+	dec := json.NewDecoder(bytes.NewReader(out))
 	for {
 		p := new(listed)
 		if err := dec.Decode(p); errors.Is(err, io.EOF) {
 			break
 		} else if err != nil {
-			_ = cmd.Wait() // the broken output is the error to report
-			return nil, fmt.Errorf("go list: %w: %s", err, stderr.String())
+			return nil, fmt.Errorf("go list: %w", err)
 		}
 		if len(p.GoFiles) == 1 && filepath.IsAbs(p.GoFiles[0]) && strings.HasSuffix(p.ImportPath, ".test") {
 			// The main function of a test binary. It is in the build cache, which loses files at any
@@ -140,9 +120,6 @@ func (t *tool) list(pattern string) ([]*listed, error) {
 			p.GoFiles = nil
 		}
 		pkgs = append(pkgs, p)
-	}
-	if err := cmd.Wait(); err != nil {
-		return nil, fmt.Errorf("go list: %s", strings.TrimSpace(cmpOr(stderr.String(), err.Error())))
 	}
 	return pkgs, nil
 }

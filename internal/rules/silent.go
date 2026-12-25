@@ -20,33 +20,35 @@ func silentError(c *context) []*diag.Finding {
 		if pkg.TestSupport {
 			continue
 		}
-		seen, habit := map[string]int{}, habits(pkg)
+		habit := habits(pkg)
 		for i := range pkg.Drops {
 			d := &pkg.Drops[i]
 			own := pkg.ID(d.Func) != program.None && (d.Kind == facts.Blank || d.Kind == facts.Unchecked)
 			// A function that returns no error has nowhere to send this one.
 			if pkg.Files[d.Pos.File].Copied || !d.CanReturn && d.Kind != facts.Skipped && !own ||
-				habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] {
+				habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] >= habitual {
 				continue
 			}
 			why, ok := serious.matters(pkg, d)
 			if own {
 				why, ok = serious.ownMatters(pkg, d)
 			}
-			if !ok || d.Kind == facts.Partial && custom[d.Callee] || d.Explained || d.Checked || c.cannotFail(pkg, d) {
+			if !ok || d.Kind == facts.Partial && custom[d.Callee] >= habitual || d.Explained || d.Checked || c.cannotFail(pkg, d) {
 				continue
 			}
-			f := c.dropped(pkg, d, seen)
+			f := c.dropped(pkg, d)
 			f.Evidence = append(f.Evidence, why...)
 			out = append(out, f)
 		}
 	}
-	return out
+	return numbered(out)
 }
 
-// customDrops names the functions whose error the project leaves out in three places or more
-// while it uses the value. That is a decision, whether good or not.
-func (c *context) customDrops() map[string]bool {
+// habitual is how often the same error is dropped when that is a decision, whether good or not.
+const habitual = 3
+
+// customDrops counts by function how often the project leaves out its error and uses the value.
+func (c *context) customDrops() map[string]int {
 	count := map[string]int{}
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.Drops {
@@ -55,11 +57,7 @@ func (c *context) customDrops() map[string]bool {
 			}
 		}
 	}
-	out := map[string]bool{}
-	for callee, n := range count {
-		out[callee] = n >= 3
-	}
-	return out
+	return count
 }
 
 // seriousCalls knows which functions of the project end in one whose failure matters.
@@ -257,7 +255,7 @@ func (c *context) cannotFail(pkg *program.Package, d *facts.Drop) bool {
 	return ok && c.errors().neverFails(proc)
 }
 
-func (c *context) dropped(pkg *program.Package, d *facts.Drop, seen map[string]int) *diag.Finding {
+func (c *context) dropped(pkg *program.Package, d *facts.Drop) *diag.Finding {
 	where := pkg.Files[d.Pos.File].Path
 	holder := where
 	if id := pkg.ID(d.From); id != program.None {
@@ -272,17 +270,16 @@ func (c *context) dropped(pkg *program.Package, d *facts.Drop, seen map[string]i
 	} else {
 		callee = "`" + callee + "`"
 	}
-	// Two drops of one callee in one function are told apart by their order.
-	key := fmt.Sprintf("%s: %s", holder, cutText(d.Callee, 200))
-	seen[key]++
-	if n := seen[key]; n > 1 {
-		key = fmt.Sprintf("%s #%d", key, n)
+	code := cutText(d.Code, 80)
+	f := &diag.Finding{
+		Key: fmt.Sprintf("%s: %s", holder, cutText(d.Callee, 200)), At: program.Place(pkg, d.Pos),
+		Fix:     fmt.Sprintf("in %s, return or handle the error of %s, or say in a comment why it does not matter", where, callee),
+		LegitIf: "the error cannot happen or does not matter here",
 	}
-	f := &diag.Finding{Key: key, At: program.Place(pkg, d.Pos)}
 	switch d.Kind {
 	case facts.Ignored:
 		f.Message = fmt.Sprintf("%s reports success when %s fails", where, callee)
-		f.Evidence = []string{fmt.Sprintf("`%s` does not use the error", cutText(d.Code, 80))}
+		f.Evidence = []string{fmt.Sprintf("`%s` does not use the error", code)}
 		f.Fix = fmt.Sprintf("in %s, return the error, or say in a comment why a failure of %s is fine", where, callee)
 		if d.Claims {
 			f.Message = fmt.Sprintf("%s says that something was not found, whatever the error of %s is", where, callee)
@@ -290,39 +287,33 @@ func (c *context) dropped(pkg *program.Package, d *facts.Drop, seen map[string]i
 		}
 	case facts.PassedOver:
 		f.Message = fmt.Sprintf("%s goes on without the row that %s cannot read", where, callee)
-		f.Evidence = []string{fmt.Sprintf("`%s` leaves the row out of the result, and nobody learns about it", cutText(d.Code, 80))}
+		f.Evidence = []string{fmt.Sprintf("`%s` leaves the row out of the result, and nobody learns about it", code)}
 		f.Fix = fmt.Sprintf("in %s, return the error of %s", where, callee)
 		f.LegitIf = "a result without the row is good enough"
 	case facts.Unasked:
 		f.Message = fmt.Sprintf("%s never asks whether a failure has ended its loop", where)
-		f.Evidence = []string{fmt.Sprintf("`%s` also stops when reading fails, and nothing calls `%s.Err()`", cutText(d.Code, 80), d.NilUsed)}
+		f.Evidence = []string{fmt.Sprintf("`%s` also stops when reading fails, and nothing calls `%s.Err()`", code, d.NilUsed)}
 		f.Fix = fmt.Sprintf("in %s, return the error of `%s.Err()` after the loop", where, d.NilUsed)
 		f.LegitIf = "a part of the input is good enough"
 	case facts.Unflushed:
 		f.Message = fmt.Sprintf("%s never asks whether `%s` could write everything", where, d.NilUsed)
-		f.Evidence = []string{fmt.Sprintf("`%s` returns nothing, and nothing calls `%s.Error()`", cutText(d.Code, 80), d.NilUsed)}
+		f.Evidence = []string{fmt.Sprintf("`%s` returns nothing, and nothing calls `%s.Error()`", code, d.NilUsed)}
 		f.Fix = fmt.Sprintf("in %s, return the error of `%s.Error()` after `%s.Flush()`", where, d.NilUsed, d.NilUsed)
 		f.LegitIf = "a part of the output is good enough"
 	case facts.Unchecked:
 		f.Message = fmt.Sprintf("%s does not look at the error of %s", where, callee)
-		f.Evidence = []string{fmt.Sprintf("`%s` leaves the result of the call unused", cutText(d.Code, 80))}
-		f.Fix = fmt.Sprintf("in %s, return or handle the error of %s, or say in a comment why it does not matter", where, callee)
+		f.Evidence = []string{fmt.Sprintf("`%s` leaves the result of the call unused", code)}
 	case facts.Skipped:
 		f.Message = fmt.Sprintf("%s does nothing when %s fails", where, callee)
-		f.Evidence = []string{fmt.Sprintf("`%s` has an empty body", cutText(d.Code, 80))}
-		f.Fix = fmt.Sprintf("in %s, return or handle the error of %s, or say in a comment why it does not matter", where, callee)
+		f.Evidence = []string{fmt.Sprintf("`%s` has an empty body", code)}
 	case facts.Partial:
 		f.Message = fmt.Sprintf("%s uses the nil that %s gives when it fails", where, callee)
-		f.Evidence = []string{fmt.Sprintf("`%s` assigns the error to `_`, and the code goes on to use `%s`", cutText(d.Code, 80), d.NilUsed)}
+		f.Evidence = []string{fmt.Sprintf("`%s` assigns the error to `_`, and the code goes on to use `%s`", code, d.NilUsed)}
 		f.Fix = fmt.Sprintf("in %s, return or handle the error of %s before `%s` is used", where, callee, d.NilUsed)
 		f.LegitIf = "the call cannot fail here"
 	default:
 		f.Message = fmt.Sprintf("%s drops the error of %s", where, callee)
-		f.Evidence = []string{fmt.Sprintf("`%s` assigns the error to `_`", cutText(d.Code, 80))}
-		f.Fix = fmt.Sprintf("in %s, return or handle the error of %s, or say in a comment why it does not matter", where, callee)
-	}
-	if f.LegitIf == "" {
-		f.LegitIf = "the error cannot happen or does not matter here"
+		f.Evidence = []string{fmt.Sprintf("`%s` assigns the error to `_`", code)}
 	}
 	return f
 }

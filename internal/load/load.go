@@ -20,8 +20,6 @@ import (
 
 // Result is a loaded project.
 type Result struct {
-	// Root is the absolute directory of the module or workspace.
-	Root string
 	// Config names the build configuration that was loaded.
 	Config  string
 	Program *facts.Program
@@ -53,46 +51,41 @@ func (e *BuildError) Error() string {
 	return "the project does not compile, so its facts would be incomplete:\n  " + strings.Join(list, "\n  ") + more
 }
 
-// Root finds the directory that a run over dir covers: its workspace or else its module.
-func Root(dir string) (string, error) {
-	env, err := readEnv(&tool{dir: dir})
-	if err != nil {
-		return "", err
-	}
-	return env.root(dir)
+// Project is a module or workspace with the settings that the go command has there.
+type Project struct {
+	// Root is the absolute directory of the module or workspace.
+	Root string
+	env  goEnv
 }
 
-func (env goEnv) root(dir string) (string, error) {
+// Open finds the workspace around dir, or else its module.
+func Open(dir string) (*Project, error) {
+	env, err := readEnv(&tool{dir: dir})
+	if err != nil {
+		return nil, err
+	}
 	if env.inWorkspace() {
-		return filepath.Dir(env.GOWORK), nil
+		return &Project{filepath.Dir(env.GOWORK), env}, nil
 	}
 	if !strings.HasSuffix(env.GOMOD, "go.mod") {
-		return "", fmt.Errorf("%s is not inside a Go module or workspace", dir)
+		return nil, fmt.Errorf("%s is not inside a Go module or workspace", dir)
 	}
-	return filepath.Dir(env.GOMOD), nil
+	return &Project{filepath.Dir(env.GOMOD), env}, nil
 }
 
 func (env goEnv) inWorkspace() bool { return env.GOWORK != "" && env.GOWORK != "off" }
 
-// Load loads the module or workspace that dir belongs to, with the given build tags.
-func Load(dir string, tags []string, overlay Overlay) (*Result, error) {
-	env, err := readEnv(&tool{dir: dir})
-	if err != nil {
-		return nil, err
-	}
-	if err := checkVersion(env.GOVERSION); err != nil {
-		return nil, err
-	}
-	root, err := env.root(dir)
-	if err != nil {
+// Load loads the project with the given build tags.
+func (p *Project) Load(tags []string, overlay Overlay) (*Result, error) {
+	if err := checkVersion(p.env.GOVERSION); err != nil {
 		return nil, err
 	}
 	store, err := openCache()
 	if err != nil {
 		return nil, err
 	}
-	p := &project{env: env, root: root, tags: tags, store: store, overlay: overlay}
-	res, err := p.load()
+	l := &project{env: p.env, root: p.Root, tags: tags, store: store, overlay: overlay}
+	res, err := l.load()
 	if err != nil {
 		return nil, err
 	}
@@ -134,18 +127,12 @@ func (p *project) load() (*Result, error) {
 	if len(todo) == 0 {
 		return nil, fmt.Errorf("no Go packages in %s", p.root)
 	}
-	packages := make([]*facts.Package, len(todo))
-	forEach(indexes(todo), func(i int) {
-		var f facts.Package
-		if p.store.get(p.keys[todo[i].ImportPath], &f) {
-			packages[i] = &f
-		}
-	})
 	foreign, err := p.foreign(c)
 	if err != nil {
 		return nil, err
 	}
-	if err := c.extract(todo, packages); err != nil {
+	packages, err := c.extract(todo)
+	if err != nil {
 		return nil, err
 	}
 	slices.SortFunc(packages, func(a, b *facts.Package) int { return cmp.Compare(a.Path, b.Path) })
@@ -164,7 +151,6 @@ func (p *project) load() (*Result, error) {
 	prog := &facts.Program{Packages: packages, Modules: p.modules(), Foreign: foreign}
 	p.unchecked(tree, analyzed, prog)
 	return &Result{
-		Root:         p.root,
 		Config:       p.config(),
 		Program:      prog,
 		PackageNames: packageNames,
@@ -204,14 +190,6 @@ func (p *project) markCopied(tree []*treeFile, packages []*facts.Package) {
 			}
 		}
 	}
-}
-
-func indexes[T any](s []T) []int {
-	out := make([]int, len(s))
-	for i := range s {
-		out[i] = i
-	}
-	return out
 }
 
 // config is the build configuration in words.
@@ -416,27 +394,19 @@ func compareShapes(a, b []facts.MethodShape) int {
 	})
 }
 
-// Compile runs `go build` and `go vet` on the project around dir, with a file for the
-// -overlay flag of the go command. Of vet, only errors of the compiler matter.
-func Compile(dir string, tags []string, overlay string) error {
-	env, err := readEnv(&tool{dir: dir})
-	if err != nil {
-		return err
-	}
-	root, err := env.root(dir)
-	if err != nil {
-		return err
-	}
+// Compile runs `go build` and `go vet` on the project, with a file for the -overlay flag of the
+// go command. Of vet, only errors of the compiler matter.
+func (p *Project) Compile(tags []string, overlay string) error {
 	pattern := "./..."
-	if env.inWorkspace() {
+	if p.env.inWorkspace() {
 		pattern = "work"
 	}
 	flags := []string{"-overlay=" + overlay, "-tags=" + strings.Join(tags, ",")}
-	t := &tool{dir: root}
+	t := &tool{dir: p.Root}
 	if _, err := t.output(slices.Concat([]string{"build", "-o", os.DevNull}, flags, []string{pattern})...); err != nil {
 		return err
 	}
 	// Vet compiles the tests too. With only one cheap check on, it fails for nothing else.
-	_, err = t.output(slices.Concat([]string{"vet", "-buildtag"}, flags, []string{pattern})...)
+	_, err := t.output(slices.Concat([]string{"vet", "-buildtag"}, flags, []string{pattern})...)
 	return err
 }

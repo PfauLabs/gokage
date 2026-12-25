@@ -16,22 +16,16 @@ import (
 	"unicode/utf8"
 
 	"github.com/PfauLabs/gokage/internal/diag"
+	"github.com/PfauLabs/gokage/internal/facts"
 	"github.com/PfauLabs/gokage/internal/rule"
 )
 
-// Comment is one `//` or `/*` comment of a file, as the parser found it.
+// Comment is one `//` or `/*` comment of a file, as the parser found it. If it is not alone on its
+// line, it covers just that line.
 type Comment struct {
 	// File is relative to the root, with forward slashes, as in diag.Location.
 	File string
-	// Line and Column are where the comment starts; columns count characters.
-	Line, Column int
-	// Text is the comment with its `//` or `/*`.
-	Text string
-	// Alone is set when no code comes before the comment on its line. Such a comment covers
-	// the lines From to To: the declaration whose doc comment it belongs to, or else the next
-	// line of code. Both are 0 when no code follows. Any other comment covers its own line.
-	Alone    bool
-	From, To int
+	facts.Comment
 }
 
 // directive is a comment that silences findings.

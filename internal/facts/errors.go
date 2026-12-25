@@ -116,8 +116,6 @@ type ErrorAsk struct {
 type Failure struct {
 	Proc int32
 	Pos  Pos
-	// Code is the condition on one line.
-	Code string
 	From []Origin
 	// Calls indexes Package.Sites: the calls in the branch that get the error.
 	Calls []int32
@@ -129,10 +127,11 @@ type Failure struct {
 
 // Erasure is a call that makes an error from the text of another.
 type Erasure struct {
-	Proc int32
-	Pos  Pos
-	// How is the call as it is written, such as "fmt.Errorf with %v".
-	How string
+	Pos Pos
+	// Call is the function as it is written, such as "fmt.Errorf".
+	Call string
+	// Verb is the "v" of %v, or "" for a function without a format.
+	Verb string
 	// Chosen: the same call wraps another error with %w, so it was no oversight.
 	Chosen    bool
 	Explained bool

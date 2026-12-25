@@ -2,13 +2,12 @@ package report
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/PfauLabs/gokage/internal/diag"
 	"github.com/PfauLabs/gokage/internal/rule"
+	"github.com/PfauLabs/gokage/internal/testproject"
 )
 
 func finding(r *rule.Rule, at diag.Location) *diag.Finding {
@@ -27,20 +26,9 @@ func render(t *testing.T, r *diag.Report, color bool) string {
 	return out.String()
 }
 
-func write(t *testing.T, root, name, text string) {
-	t.Helper()
-	path := filepath.Join(root, filepath.FromSlash(name))
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
-		t.Fatal(err)
-	}
-}
-
 func TestText(t *testing.T) {
 	root := t.TempDir()
-	write(t, root, "a/a.go", "package a\r\n\r\nfunc f() {\r\n\tg(\"é\", x)\r\n}\r\n")
+	testproject.Write(t, root, testproject.Files{"a/a.go": "package a\r\n\r\nfunc f() {\r\n\tg(\"é\", x)\r\n}\r\n"})
 	fixable := finding(rule.UnwiredCode, diag.Location{File: "a/a.go", Line: 3, Column: 6, EndLine: 3, EndColumn: 7})
 	fixable.Edits = []diag.Edit{{File: "a/a.go"}}
 	r := &diag.Report{
@@ -320,7 +308,7 @@ func TestSARIF(t *testing.T) {
 	if at := where(1); at.ArtifactLocation.URI != "go.mod" || at.Region.StartLine != 1 {
 		t.Errorf("place without a location: %+v", at)
 	}
-	write(t, root, "go.work", "go 1.26\n")
+	testproject.Write(t, root, testproject.Files{"go.work": "go 1.26\n"})
 	read()
 	if at := where(1); at.ArtifactLocation.URI != "go.work" {
 		t.Errorf("place without a location in a workspace: %+v", at)

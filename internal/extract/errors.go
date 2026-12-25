@@ -5,6 +5,7 @@ import (
 	"go/constant"
 	"go/token"
 	"go/types"
+	"iter"
 	"regexp"
 	"slices"
 	"strings"
@@ -205,18 +206,27 @@ func (e *errorFacts) result(proc int32, i int, v ssa.Value, b *ssa.BasicBlock) f
 	return facts.ErrorResult{Proc: proc, Index: int32(i), From: from, Not: e.excluded(b, from)}
 }
 
+// conditions gives the conditions under which a block runs, the nearest first, and which answer
+// leads to it.
+func conditions(b *ssa.BasicBlock) iter.Seq2[ssa.Value, bool] {
+	return func(yield func(ssa.Value, bool) bool) {
+		for d := b; d.Idom() != nil; d = d.Idom() {
+			branch, ok := d.Idom().Instrs[len(d.Idom().Instrs)-1].(*ssa.If)
+			if ok && len(d.Preds) == 1 && !yield(branch.Cond, d.Idom().Succs[0] == d) {
+				return
+			}
+		}
+	}
+}
+
 // forNil tells whether a block runs only when a parameter is nil.
 func forNil(b *ssa.BasicBlock) bool {
-	for d := b; d.Idom() != nil; d = d.Idom() {
-		cond, ok := d.Idom().Instrs[len(d.Idom().Instrs)-1].(*ssa.If)
-		if !ok || len(d.Preds) != 1 {
-			continue
-		}
-		cmp, ok := cond.Cond.(*ssa.BinOp)
+	for cond, yes := range conditions(b) {
+		cmp, ok := cond.(*ssa.BinOp)
 		if !ok || !isNil(cmp.Y) {
 			continue
 		}
-		if _, param := cmp.X.(*ssa.Parameter); param && (cmp.Op == token.EQL) == (d.Idom().Succs[0] == d) {
+		if _, param := cmp.X.(*ssa.Parameter); param && (cmp.Op == token.EQL) == yes {
 			return true
 		}
 	}
@@ -247,9 +257,8 @@ func (e *errorFacts) arguments(call ssa.CallInstruction) {
 
 // expected tells whether a block runs only after a question about the error had the answer yes.
 func (e *errorFacts) expected(b *ssa.BasicBlock, from []facts.Origin) bool {
-	for d := b; d.Idom() != nil; d = d.Idom() {
-		cond, ok := d.Idom().Instrs[len(d.Idom().Instrs)-1].(*ssa.If)
-		if ok && len(d.Preds) == 1 && e.askedIn(cond.Cond, d.Idom().Succs[0] == d, from) {
+	for cond, yes := range conditions(b) {
+		if e.askedIn(cond, yes, from) {
 			return true
 		}
 	}
@@ -260,13 +269,9 @@ func (e *errorFacts) expected(b *ssa.BasicBlock, from []facts.Origin) bool {
 // for them had the answer no.
 func (e *errorFacts) excluded(b *ssa.BasicBlock, from []facts.Origin) []string {
 	var out []string
-	for d := b; d.Idom() != nil; d = d.Idom() {
-		cond, ok := d.Idom().Instrs[len(d.Idom().Instrs)-1].(*ssa.If)
-		if !ok || len(d.Preds) != 1 {
-			continue
-		}
+	for cond, yes := range conditions(b) {
 		q := question{}
-		switch asks := cond.Cond.(type) {
+		switch asks := cond.(type) {
 		case *ssa.Call:
 			q = e.question(asks)
 		case *ssa.Extract:
@@ -278,7 +283,7 @@ func (e *errorFacts) excluded(b *ssa.BasicBlock, from []facts.Origin) []string {
 				q = question{err: asks.X, targets: named(e.origins(asks.Y)), unequal: asks.Op == token.NEQ}
 			}
 		}
-		if q.err != nil && q.unequal == (d.Idom().Succs[0] == d) && e.about(q.err, from) {
+		if q.err != nil && q.unequal == yes && e.about(q.err, from) {
 			for _, o := range q.targets {
 				out = append(out, o.Name)
 			}
@@ -589,7 +594,7 @@ func (e *errorFacts) pattern(re ssa.Value) (text, remark string) {
 func (e *errorFacts) erasure(call *ssa.Call, erased facts.Erasure) int32 {
 	i, ok := e.erasures[call]
 	if !ok {
-		erased.Proc, erased.Pos = e.procs.index[call.Parent()], e.pos(call.Pos())
+		erased.Pos = e.pos(call.Pos())
 		if n := e.calls[call.Pos()]; n != nil {
 			erased.Explained = e.commented(n, n) || e.speaksOfWrapping(declOf(call.Parent()), n)
 		}

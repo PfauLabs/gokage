@@ -1,14 +1,14 @@
 [errors]
 harmless = [
     # Writing to memory, a hash or the terminal.
-    "fmt.Print*", "fmt.Fprint*", "(*strings.Builder).*", "(*bytes.Buffer).*", "(hash.Hash*).Write", "(hash.Hash).Sum",
+    "fmt.Print*", "fmt.Fprint*", "(*strings.Builder).*", "(*bytes.Buffer).*", "(hash.Hash*).Write",
     "(*bufio.Writer).Write*", "math/rand.Read", "crypto/rand.Read", "(*math/rand.Rand).Read",
     # Closing and cleaning up: nobody can do anything about it any more.
     "*.Close", "*.CloseRead", "*.CloseWrite", "os.Remove", "os.RemoveAll", "*.Rollback",
     # The process or connection may be gone already.
     "(*os.Process).*", "os.FindProcess", "syscall.Kill", "(*os/exec.Cmd).Wait", "*.SetDeadline", "*.SetReadDeadline", "*.SetWriteDeadline",
     # The client went away.
-    "(net/http.ResponseWriter).Write", "io.WriteString", "(net/http.Flusher).Flush",
+    "(net/http.ResponseWriter).Write", "io.WriteString",
     # Draining a body.
     "io.Copy", "io.ReadAll",
     # A second registration or a missing flag is a bug that shows on the first run.

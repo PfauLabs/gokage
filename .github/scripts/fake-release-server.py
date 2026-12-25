@@ -33,9 +33,6 @@ def main() -> None:
             else:
                 super().do_GET()
 
-        def log_message(self, format, *args):
-            sys.stderr.write("fake-release-server: " + (format % args) + "\n")
-
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     tmp = port_file + ".tmp"
     with open(tmp, "w", encoding="utf-8") as out:

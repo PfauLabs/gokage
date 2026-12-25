@@ -7,7 +7,6 @@ type Proc struct {
 	// Outer is the Proc around a function literal, -1 for a declared function.
 	Outer int32
 	File  int32
-	Line  int32
 	// GivesUp: the code itself calls panic, or skips a test whatever happens.
 	GivesUp bool
 	// Tests: a parameter is a *testing.T or something else that makes a test fail, or the code

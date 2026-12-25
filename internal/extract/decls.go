@@ -1,6 +1,7 @@
 package extract
 
 import (
+	"bytes"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -67,8 +68,8 @@ func (b *builder) funcDecl(s *source, d *ast.FuncDecl, bound map[string]bool) {
 		Pos: b.span(d.Name.Pos(), d.Name.End()), FromLine: s.line(d.Pos()), ToLine: s.line(d.End()),
 		CutStart: start, CutEnd: end, Type: canon(fn.Signature()),
 		Bound: d.Body == nil || bound[d.Name.Name], TakesTest: takesTest(fn.Signature()), Kept: isKept, Unused: unused,
-		Exposes: b.exposes(fn.Signature()), Takes: b.exposes(fn.Signature().Params()),
-		Params: params(fn.Signature()),
+		Exposes: b.exposes(fn.Signature()),
+		Params:  params(fn.Signature()),
 	})
 }
 
@@ -310,14 +311,10 @@ func implicit(d *ast.GenDecl) bool {
 		if !ok {
 			continue
 		}
-		found = found || len(v.Values) == 0
-		for _, value := range v.Values {
-			ast.Inspect(value, func(n ast.Node) bool {
-				id, ok := n.(*ast.Ident)
-				found = found || ok && id.Name == "iota"
-				return !found
-			})
-		}
+		found = found || len(v.Values) == 0 || contains(v, func(n ast.Node) bool {
+			id, ok := n.(*ast.Ident)
+			return ok && id.Name == "iota"
+		})
 	}
 	return found
 }
@@ -348,8 +345,7 @@ func (s *source) cut(doc *ast.CommentGroup, whole ast.Decl, spec ast.Spec) (star
 	}
 	end = min(end+1, len(s.text))
 	if isBlank(s.text, end) && (start == 0 || isBlankBefore(s.text, start)) {
-		_, after, _ := strings.Cut(string(s.text[end:]), "\n")
-		end = len(s.text) - len(after)
+		end += bytes.IndexByte(s.text[end:], '\n') + 1
 	}
 	return start, end
 }
@@ -364,29 +360,14 @@ func specComments(spec ast.Spec) (doc, trailing *ast.CommentGroup) {
 	return nil, nil
 }
 
+// isBlank tells whether nothing but space stands between a place and the end of its line.
 func isBlank(text []byte, at int) bool {
-	for ; at < len(text); at++ {
-		switch text[at] {
-		case '\n':
-			return true
-		case ' ', '\t', '\r':
-		default:
-			return false
-		}
-	}
-	return false
+	line, _, ended := bytes.Cut(text[at:], []byte("\n"))
+	return ended && len(bytes.TrimSpace(line)) == 0
 }
 
+// isBlankBefore tells whether the line above the one that starts at a place is empty.
 func isBlankBefore(text []byte, at int) bool {
-	at-- // the line break that ends the line above
-	for at--; at >= 0; at-- {
-		switch text[at] {
-		case '\n':
-			return true
-		case ' ', '\t', '\r':
-		default:
-			return false
-		}
-	}
-	return true
+	above := text[:at-1] // without the line break that ends it
+	return len(bytes.TrimSpace(above[bytes.LastIndexByte(above, '\n')+1:])) == 0
 }

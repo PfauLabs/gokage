@@ -13,10 +13,11 @@ import (
 	"github.com/PfauLabs/gokage/internal/config"
 	"github.com/PfauLabs/gokage/internal/load"
 	"github.com/PfauLabs/gokage/internal/rule"
+	"github.com/PfauLabs/gokage/internal/testproject"
 )
 
 // files are the contents of a project by slash path.
-type files map[string]string
+type files = testproject.Files
 
 // repository commits the files and a go.mod to a new git repository.
 func repository(t *testing.T, f files) string {
@@ -30,30 +31,11 @@ func repository(t *testing.T, f files) string {
 
 func module(t *testing.T, f files) string {
 	t.Helper()
-	for name, value := range map[string]string{"GOKAGE_CACHE": t.TempDir(), "GOFLAGS": "", "GOWORK": "", "GIT_DIR": ""} {
-		t.Setenv(name, value)
-	}
-	os.Unsetenv("GIT_DIR") // set above so that the test puts it back; git takes an empty one at its word
-	dir, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	write(t, dir, files{"go.mod": "module m\n\ngo 1.24\n"})
-	write(t, dir, f)
+	t.Setenv("GIT_DIR", "") // so that the test puts it back; git takes an empty one at its word
+	os.Unsetenv("GIT_DIR")
+	dir := testproject.New(t, files{"go.mod": "module m\n\ngo 1.24\n"})
+	testproject.Write(t, dir, f)
 	return dir
-}
-
-func write(t *testing.T, dir string, f files) {
-	t.Helper()
-	for name, text := range f {
-		path := filepath.Join(dir, filepath.FromSlash(name))
-		if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(path, []byte(text), 0o666); err != nil {
-			t.Fatal(err)
-		}
-	}
 }
 
 func git(t *testing.T, dir string, args ...string) {
@@ -149,7 +131,7 @@ func TestDeadClusterGoes(t *testing.T) {
 func TestDryRunChangesNothing(t *testing.T) {
 	f := files{"main.go": deadCode, "go-shape/shape.go": "package shape\n\nconst Name = \"box\"\n"}
 	dir := repository(t, f)
-	write(t, dir, files{"notes.txt": "a dirty tree is no problem for a run that writes nothing"})
+	testproject.Write(t, dir, files{"notes.txt": "a dirty tree is no problem for a run that writes nothing"})
 	o := options(dir)
 	o.DryRun = true
 	out := mustRun(t, o)
@@ -171,7 +153,7 @@ func TestDirtyTreeIsRefused(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := repository(t, files{"main.go": before})
-			write(t, dir, dirt)
+			testproject.Write(t, dir, dirt)
 			want := read(t, dir, "main.go")
 			if _, err := Run(options(dir)); err == nil || !strings.Contains(err.Error(), "--allow-dirty") {
 				t.Errorf("the error is %v", err)
@@ -197,34 +179,9 @@ func TestDirtyTreeIsRefused(t *testing.T) {
 	})
 }
 
-// TestBrokenFixIsDropped has a function that shares its line with another one. Deleting it
-// leaves a semicolon that Go does not accept.
-func TestBrokenFixIsDropped(t *testing.T) {
-	dir := repository(t, files{
-		"0.go":    "package main\n\nfunc one() {}; func two() {}\n",
-		"main.go": "package main\n\nfunc main() { two() }\n",
-		"a.go":    "package main\n\nfunc first() {}\n\nvar kept = 1\n\nfunc init() { println(kept) }\n",
-		"b.go":    "package main\n\nfunc second() {}\n\nfunc third() {}\n\nfunc init() {}\n",
-	})
-	out := mustRun(t, options(dir))
-	want := []string{"`main.first` is never used", "`main.second` is never used", "`main.third` is never used"}
-	if got := messages(out); !slices.Equal(got, want) {
-		t.Errorf("fixed %q, want %q", got, want)
-	}
-	// The finding comes first, so there is a round after it has failed.
-	if out.Failed != 1 || out.Left != 0 {
-		t.Errorf("%d fixes failed and %d are left, want 1 and 0", out.Failed, out.Left)
-	}
-	if !slices.Equal(out.Files, []string{"a.go", "b.go"}) {
-		t.Errorf("changed %q", out.Files)
-	}
-	if got := read(t, dir, "0.go"); !strings.Contains(got, "func one() {}; func two() {}") {
-		t.Errorf("0.go is now\n%s", got)
-	}
-}
-
 // TestTwoBrokenFixesAmongMany has more to fix than one try can do: two fixes do not compile, all
-// others do, and some are found only after the first round.
+// others do, and some are found only after the first round. The two are functions that share
+// their line with another one: deleting them leaves a semicolon that Go does not accept.
 func TestTwoBrokenFixesAmongMany(t *testing.T) {
 	const shared = "package main\n\nfunc one() {}; func two() {}\n"
 	f := files{
@@ -285,7 +242,7 @@ func TestChangeInTheMeantime(t *testing.T) {
 		before: map[string][]byte{a: []byte(read(t, dir, "a.go")), b: []byte(read(t, dir, "b.go"))},
 		now:    load.Overlay{a: []byte("package m\n"), b: []byte("package m\n")},
 	}
-	write(t, dir, files{"b.go": "package m\n\nfunc b() { println() }\n"})
+	testproject.Write(t, dir, files{"b.go": "package m\n\nfunc b() { println() }\n"})
 	if err := f.write(); err == nil || !strings.Contains(err.Error(), "b.go changed while gokage was working") {
 		t.Errorf("the error is %v", err)
 	}

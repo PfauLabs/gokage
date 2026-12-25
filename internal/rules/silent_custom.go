@@ -59,18 +59,13 @@ func (c *context) handlings() map[program.ID]*handling {
 	return out
 }
 
-// habits names the library functions whose error a file drops in three places or more, by file
-// and function. That is a decision, whether good or not.
-func habits(pkg *program.Package) map[[2]string]bool {
+// habits counts by file and library function how often the file drops the error.
+func habits(pkg *program.Package) map[[2]string]int {
 	count := map[[2]string]int{}
 	for i := range pkg.Drops {
 		if d := &pkg.Drops[i]; d.Kind == facts.Blank && d.Func == facts.None && !d.Leaving {
 			count[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}]++
 		}
 	}
-	out := map[[2]string]bool{}
-	for key, n := range count {
-		out[key] = n >= 3
-	}
-	return out
+	return count
 }

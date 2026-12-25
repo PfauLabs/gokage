@@ -26,28 +26,23 @@ type openMap struct {
 	pkg *program.Package
 }
 
-type mapParam struct {
-	fn    program.ID
-	index int32
-}
-
 // mapUses knows where the maps of the program are used.
 type mapUses struct {
 	*context
-	params map[mapParam]openMap
+	params map[param]openMap
 	// vars are the variables of packages.
 	vars map[program.ID][]openMap
 }
 
 // untypedJSON reports maps that a decoder fills and the code reads by fixed keys only.
 func untypedJSON(c *context) []*diag.Finding {
-	uses := &mapUses{context: c, params: map[mapParam]openMap{}, vars: map[program.ID][]openMap{}}
+	uses := &mapUses{context: c, params: map[param]openMap{}, vars: map[program.ID][]openMap{}}
 	var decoded []openMap
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.OpenMaps {
 			m := openMap{&pkg.OpenMaps[i], pkg}
 			if m.Param >= 0 {
-				uses.params[mapParam{pkg.ID(m.Func), m.Param}] = m
+				uses.params[param{pkg.ID(m.Func), int(m.Param)}] = m
 			}
 			if m.Var != facts.None {
 				uses.vars[pkg.ID(m.Var)] = append(uses.vars[pkg.ID(m.Var)], m)
@@ -97,7 +92,7 @@ func (u *mapUses) fixedKeys(m openMap) *diag.Finding {
 			through = append(through, "`"+u.Display(m.pkg.ID(m.Func))+"`")
 		}
 		for _, into := range m.Into {
-			next, ok := u.params[mapParam{m.pkg.ID(into.Func), into.Param}]
+			next, ok := u.params[param{m.pkg.ID(into.Func), int(into.Param)}]
 			open = open || !ok // it reads no key, or is no function we know
 			if ok {
 				follow(next)

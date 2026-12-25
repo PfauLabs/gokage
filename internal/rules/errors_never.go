@@ -9,12 +9,6 @@ import (
 	"github.com/PfauLabs/gokage/internal/program"
 )
 
-// askedAt is the place in a file that a question takes up.
-type askedAt struct {
-	file     *facts.File
-	from, to int
-}
-
 // plainSentinel: the variable holds nothing but a text. One that wraps another error can be
 // found through that.
 func (e *errorFlow) plainSentinel(s *program.Symbol) bool {
@@ -49,16 +43,12 @@ func (e *errorFlow) neverMade() []*diag.Finding {
 		if len(all) == 0 || !s.Handwritten() || e.IsPublic(s) || e.Names[s.Decl.Name] || s.File.Constrained || !e.plainSentinel(s) || !e.maintained(all[0].proc) {
 			continue
 		}
-		var places []askedAt
-		for _, q := range all {
-			places = append(places, askedAt{&e.graph.Procs[q.proc].Pkg.Files[q.Pos.File], int(q.Pos.Line), int(q.Pos.EndLine)})
-		}
 		// Any other use may return it, and a test that names it shows what an implementation
 		// elsewhere can return.
 		if slices.ContainsFunc(s.In, func(i int32) bool {
 			r := &e.Refs[i]
-			return r.Test || !slices.ContainsFunc(places, func(p askedAt) bool {
-				return p.file == &r.Pkg.Files[r.File] && p.from <= int(r.Line) && int(r.Line) <= p.to
+			return r.Test || !slices.ContainsFunc(all, func(q question) bool {
+				return e.graph.Procs[q.proc].Pkg == r.Pkg && q.Pos.File == r.File && q.Pos.Line <= r.Line && r.Line <= q.Pos.EndLine
 			})
 		}) {
 			continue

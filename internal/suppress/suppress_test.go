@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/PfauLabs/gokage/internal/diag"
+	"github.com/PfauLabs/gokage/internal/facts"
 	"github.com/PfauLabs/gokage/internal/rule"
 )
 
@@ -17,10 +18,10 @@ func TestApply(t *testing.T) {
 	silent := func(line int) *diag.Finding { return &diag.Finding{Rule: rule.SilentError, At: at("a.go", line)} }
 	declared := &diag.Finding{Rule: rule.UnwiredCode, At: at("b.go", 3), Declared: []diag.Location{at("c.go", 1), at("a.go", 9)}}
 	above := func(text string, from, to int) Comment {
-		return Comment{File: "a.go", Line: 2, Column: 1, Text: text, Alone: true, From: from, To: to}
+		return Comment{"a.go", facts.Comment{Line: 2, Column: 1, Text: text, Alone: true, From: from, To: to}}
 	}
 	behind := func(line int, text string) Comment {
-		return Comment{File: "a.go", Line: line, Column: 20, Text: text}
+		return Comment{"a.go", facts.Comment{Line: line, Column: 20, Text: text}}
 	}
 	tests := []struct {
 		name     string
@@ -112,7 +113,7 @@ func TestMistakes(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.text, func(t *testing.T) {
 			r := &diag.Report{}
-			Apply(r, []Comment{{File: "a.go", Line: 1, Column: 1, Text: tt.text}}, nil)
+			Apply(r, []Comment{{"a.go", facts.Comment{Line: 1, Column: 1, Text: tt.text}}}, nil)
 			got := ""
 			if len(r.Notes) > 0 {
 				got = r.Notes[0].Message
@@ -126,7 +127,7 @@ func TestMistakes(t *testing.T) {
 
 func TestNoteCoversTheComment(t *testing.T) {
 	r := &diag.Report{}
-	Apply(r, []Comment{{File: "a.go", Line: 7, Column: 5, Text: "//gokage:ignore é"}}, nil)
+	Apply(r, []Comment{{"a.go", facts.Comment{Line: 7, Column: 5, Text: "//gokage:ignore é"}}}, nil)
 	if want := (diag.Location{File: "a.go", Line: 7, Column: 5, EndLine: 7, EndColumn: 22}); r.Notes[0].At != want {
 		t.Errorf("got %+v, want %+v", r.Notes[0].At, want)
 	}

@@ -31,14 +31,10 @@ func (b *builder) withoutC() ([]*ast.File, *types.Info) {
 		return b.Files, b.Info
 	}
 	touches := func(n ast.Node) bool {
-		found := false
-		ast.Inspect(n, func(n ast.Node) bool {
-			if e, ok := n.(ast.Expr); ok && (unknown[e] || b.isC(e)) {
-				found = true
-			}
-			return !found
+		return contains(n, func(n ast.Node) bool {
+			e, ok := n.(ast.Expr)
+			return ok && (unknown[e] || b.isC(e))
 		})
-		return found
 	}
 	files := make([]*ast.File, len(b.Files))
 	for i, f := range b.Files {
@@ -64,15 +60,9 @@ func isUnknown(t types.Type) bool {
 	switch t := types.Unalias(t).(type) {
 	case *types.Basic:
 		return t.Kind() == types.Invalid
-	case *types.Pointer:
-		return isUnknown(t.Elem())
-	case *types.Slice:
-		return isUnknown(t.Elem())
-	case *types.Array:
-		return isUnknown(t.Elem())
 	case *types.Map:
 		return isUnknown(t.Key()) || isUnknown(t.Elem())
-	case *types.Chan:
+	case container:
 		return isUnknown(t.Elem())
 	case *types.Tuple:
 		for v := range t.Variables() {
@@ -113,10 +103,8 @@ func (b *builder) assumeConverted(f *ast.File, fn *ast.FuncDecl) {
 	ast.Inspect(fn, func(n ast.Node) bool {
 		if e, ok := n.(ast.Expr); ok {
 			if t := b.Info.TypeOf(e); t != nil {
-				if named := namedOf(t); named != nil {
-					if k := b.key(b.symbol(named.Obj())); k != facts.None {
-						found[k] = true
-					}
+				if k := b.typeKey(namedOf(t)); k != facts.None {
+					found[k] = true
 				}
 			}
 		}
@@ -125,6 +113,6 @@ func (b *builder) assumeConverted(f *ast.File, fn *ast.FuncDecl) {
 	from := b.key(b.symbol(b.Info.Defs[fn.Name]))
 	for _, k := range slices.Sorted(maps.Keys(found)) {
 		b.out.Conversions = append(b.out.Conversions, facts.Conversion{From: from, Type: k, Direct: true, Pointer: true,
-			Interface: facts.None, Taker: facts.None, File: s.index, Line: int32(s.line(fn.Pos()))})
+			Interface: facts.None, Taker: facts.None, File: s.index})
 	}
 }

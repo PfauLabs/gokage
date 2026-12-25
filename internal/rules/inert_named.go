@@ -232,7 +232,7 @@ func (u named) place() string {
 	if u.at != "" {
 		return u.at
 	}
-	return fmt.Sprintf("%s:%d:%d", u.pkg.Files[u.Pos.File].Path, u.Pos.Line, u.Pos.Column)
+	return posPlace(u.pkg, u.Pos)
 }
 
 // isAsked tells whether code may read the flag by one of its names, and lists the lookups that

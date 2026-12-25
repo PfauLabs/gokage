@@ -4,7 +4,7 @@
 carriers = [
     "(*sync.Pool).Put", "sync.OnceValue*", "sync/atomic.*", "(*sync/atomic.*",
     "container/heap.*", "(*container/list.List).*",
-    "slices.*Func", "slices.*Func2", "slices.Append*", "slices.Clone", "slices.Collect", "slices.Concat", "slices.Delete", "slices.Grow",
+    "slices.*Func", "slices.Append*", "slices.Clone", "slices.Collect", "slices.Concat", "slices.Delete", "slices.Grow",
     "slices.Insert", "slices.Repeat", "slices.Reverse", "slices.Values", "slices.All", "slices.Backward", "slices.Clip", "slices.Chunk",
     "maps.Clone", "maps.Collect", "maps.Copy", "maps.DeleteFunc", "maps.Keys", "maps.Values", "iter.*",
     "errors.As", "errors.AsType", "runtime.KeepAlive", "runtime.SetFinalizer", "runtime.AddCleanup",

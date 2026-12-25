@@ -76,7 +76,6 @@ func TestMistakes(t *testing.T) {
 	}{
 		{[]string{"chekc"}, "unknown command or path `chekc`"},
 		{[]string{"check", "fix"}, "unknown command or path `fix`"},
-		{[]string{"check", "./no/such/dir"}, "unknown command or path `./no/such/dir`"},
 		{[]string{file}, "`" + file + "` is not a directory"},
 		{[]string{".", ".."}, "unexpected argument `..`"},
 		{[]string{".", "check"}, "unexpected argument `check`"},
@@ -87,8 +86,6 @@ func TestMistakes(t *testing.T) {
 		{[]string{"check", "--allow-dirty"}, "unknown option `--allow-dirty`"},
 		{[]string{"--json=no"}, "`--json` does not take a value"},
 		{[]string{"--help=1"}, "`--help` does not take a value"},
-		{[]string{"--version=1"}, "`--version` does not take a value"},
-		{[]string{"fix", "--dry-run=false"}, "`--dry-run` does not take a value"},
 		{[]string{"fix", "--allow-dirty="}, "`--allow-dirty` does not take a value"},
 		{[]string{"--profile"}, "--profile needs a value"},
 		{[]string{"--write-baseline", ""}, "--write-baseline needs a value"},

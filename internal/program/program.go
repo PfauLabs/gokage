@@ -276,8 +276,8 @@ func (p *Program) CanImport(from, to string) bool {
 	if target == nil || target.Name == "main" || target.TestSupport && !p.ByPath[from].TestSupport {
 		return false
 	}
-	if i := lastInternal(to); i >= 0 {
-		parent := strings.TrimSuffix(to[:i], "/")
+	if i := strings.LastIndex("/"+to+"/", "/internal/"); i >= 0 {
+		parent := to[:max(i-1, 0)]
 		if from != parent && !strings.HasPrefix(from, parent+"/") {
 			return false
 		}
@@ -285,17 +285,7 @@ func (p *Program) CanImport(from, to string) bool {
 	if p.ByPath[from].Module != target.Module && !p.importsModule(p.ByPath[from].Module, target.Module) {
 		return false
 	}
-	return !p.Reaches(to, from)
-}
-
-func lastInternal(pkgPath string) int {
-	if pkgPath == "internal" || strings.HasPrefix(pkgPath, "internal/") {
-		return 0
-	}
-	if strings.HasSuffix(pkgPath, "/internal") {
-		return len(pkgPath) - len("/internal")
-	}
-	return strings.LastIndex(pkgPath, "/internal/")
+	return !p.reaches(to, from)
 }
 
 func (p *Program) importsModule(from, to string) bool {
@@ -312,13 +302,10 @@ func (p *Program) importsModule(from, to string) bool {
 	return false
 }
 
-// Reaches tells whether package from imports package to, directly or not.
-func (p *Program) Reaches(from, to string) bool { return p.imported(from)[to] }
-
-// imported collects the packages that the given ones import, directly or not.
-func (p *Program) imported(from ...string) map[string]bool {
+// reaches tells whether package from imports package to, directly or not.
+func (p *Program) reaches(from, to string) bool {
 	seen := map[string]bool{}
-	for stack := from; len(stack) > 0; {
+	for stack := []string{from}; len(stack) > 0; {
 		pkg := p.ByPath[stack[len(stack)-1]]
 		stack = stack[:len(stack)-1]
 		if pkg == nil {
@@ -331,16 +318,20 @@ func (p *Program) imported(from ...string) map[string]bool {
 			}
 		}
 	}
-	return seen
+	return seen[to]
 }
 
-// CommonDir is the closest directory above all the packages.
-func CommonDir(paths []string) string {
+// SharedDir is a directory for a package that all the given ones can import and nobody else: the
+// closest one above them, or its internal directory.
+func SharedDir(paths []string) string {
 	dir := paths[0]
 	for _, other := range paths[1:] {
 		for dir != "." && other != dir && !strings.HasPrefix(other, dir+"/") {
 			dir = path.Dir(dir)
 		}
+	}
+	if !Internal(dir) {
+		dir = path.Join(dir, "internal")
 	}
 	return dir
 }

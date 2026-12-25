@@ -144,6 +144,16 @@ func isGenerated(f *ast.File) bool {
 	})
 }
 
+// contains tells whether a tree has a node like this.
+func contains(root ast.Node, is func(ast.Node) bool) bool {
+	for n := range ast.Preorder(root) {
+		if is(n) {
+			return true
+		}
+	}
+	return false
+}
+
 // copiedFrom wants a URL, a module path or a package of the standard library after the words:
 // "keeps a copy of the database" is no origin.
 var copiedFrom = regexp.MustCompile(`(?i)\b(copied|copy|forked|fork|vendored|ported|port|adapted|taken|derived|borrowed)\s+(verbatim\s+)?(from|of)\s[^.]{0,40}\b` +
@@ -209,13 +219,26 @@ func (b *builder) key(symbol string) facts.Key {
 	if symbol == "" {
 		return facts.None
 	}
-	k, ok := b.keys[symbol]
-	if !ok {
-		k = facts.Key(len(b.out.Keys))
-		b.keys[symbol] = k
-		b.out.Keys = append(b.out.Keys, symbol)
+	return intern(b.keys, &b.out.Keys, symbol)
+}
+
+// typeKey is the key of a declared type, None for no type and for one of another module.
+func (b *builder) typeKey(t *types.Named) facts.Key {
+	if t == nil {
+		return facts.None
 	}
-	return k
+	return b.key(b.symbol(t.Obj()))
+}
+
+// intern gives a value its place in a list that holds each value once.
+func intern[V comparable, I ~int32](index map[V]I, list *[]V, value V) I {
+	i, ok := index[value]
+	if !ok {
+		i = I(len(*list))
+		index[value] = i
+		*list = append(*list, value)
+	}
+	return i
 }
 
 // symbol names an object of the project the same way in every variant of its package. It is
@@ -278,15 +301,7 @@ func (b *builder) fieldsOf(pkg *types.Package) map[*types.Var]string {
 					walk(names[f], f.Type())
 				}
 			}
-		case *types.Pointer:
-			walk(prefix, t.Elem())
-		case *types.Slice:
-			walk(prefix, t.Elem())
-		case *types.Array:
-			walk(prefix, t.Elem())
-		case *types.Map:
-			walk(prefix, t.Elem())
-		case *types.Chan:
+		case container:
 			walk(prefix, t.Elem())
 		}
 	}
@@ -370,8 +385,6 @@ func (b *builder) comments(s *source) []facts.Comment {
 			case fc.Alone:
 				fc.From = s.nextCode(int(line))
 				fc.To = fc.From
-			default:
-				fc.From, fc.To = int(line), int(line)
 			}
 			out = append(out, fc)
 		}

@@ -124,12 +124,7 @@ func (l *liveness) counts(r *program.Ref) bool {
 	if r.Access == facts.Assertion || r.Test && !l.withTests {
 		return false
 	}
-	return r.Access != facts.Tested || !l.concrete(l.Symbols[r.To])
-}
-
-// concrete tells whether the symbol is a type of its own and no interface.
-func (c *context) concrete(s *program.Symbol) bool {
-	return s.Type != nil && s.Decl != nil && !s.Decl.Alias
+	return r.Access != facts.Tested || l.Symbols[r.To].Type == nil // an interface or an alias
 }
 
 func (l *liveness) follow(id program.ID) {

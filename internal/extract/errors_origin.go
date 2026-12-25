@@ -206,7 +206,7 @@ func (w *originWalk) made(at originStep, call *ssa.Call) bool {
 	switch name {
 	case "errors.New", "github.com/pkg/errors.New", "golang.org/x/xerrors.New":
 		w.add(at, facts.Origin{Kind: facts.Message, Text: textOf(args[0]), Const: w.firstArg(call)}, call.Pos())
-		w.erase(at, call, args[0], facts.Erasure{How: displayName(name) + " with its text"})
+		w.erase(at, call, args[0], facts.Erasure{Call: displayName(name)})
 		if received(args[0]) {
 			w.add(at, facts.Origin{Kind: facts.Received}, call.Pos())
 		}
@@ -219,7 +219,7 @@ func (w *originWalk) made(at originStep, call *ssa.Call) bool {
 			case 'w':
 				w.walk(originStep{v: arg, wrapped: true, erased: at.erased})
 			case 'v', 's', 'q':
-				w.erase(at, call, arg, facts.Erasure{How: displayName(name) + " with %" + string(verb), Chosen: chosen})
+				w.erase(at, call, arg, facts.Erasure{Call: displayName(name), Verb: string(verb), Chosen: chosen})
 				if received(arg) && !worded.MatchString(format) {
 					w.add(at, facts.Origin{Kind: facts.Received}, call.Pos())
 				}
@@ -417,25 +417,7 @@ func (e *errorFacts) reaching(load *ssa.UnOp) (out []ssa.Value, all bool) {
 	if _, free := load.X.(*ssa.FreeVar); !isLocal && !free {
 		return nil, false
 	}
-	open := false // some way has no store
-	seen := map[*ssa.BasicBlock]bool{}
-	var back func(b *ssa.BasicBlock, before int)
-	back = func(b *ssa.BasicBlock, before int) {
-		for i := before - 1; i >= 0; i-- {
-			if s, ok := b.Instrs[i].(*ssa.Store); ok && s.Addr == load.X {
-				out = append(out, s.Val)
-				return
-			}
-		}
-		open = open || len(b.Preds) == 0
-		for _, p := range b.Preds {
-			if !seen[p] {
-				seen[p] = true
-				back(p, len(p.Instrs))
-			}
-		}
-	}
-	back(load.Block(), slices.Index(load.Block().Instrs, ssa.Instruction(load)))
+	out, open := lastStores(load, nil)
 	if !isLocal {
 		if open {
 			out = append(out, storesTo(load.X, e.bound)...)

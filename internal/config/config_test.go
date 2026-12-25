@@ -3,7 +3,6 @@ package config
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -36,9 +35,6 @@ exclude_paths = ["cmd"]
 
 [models.errors]
 harmless = ["example.com/m.Close"]
-
-[[models.blocking]]
-name = "x"
 `, "\n", "\r\n"))
 	if err != nil {
 		t.Fatal(err)
@@ -50,12 +46,8 @@ name = "x"
 	if c.Public.Mode != "" || !c.Public.Patterns.Match("pkg/api") || c.Public.Patterns.Match("internal") {
 		t.Errorf("public %+v", c.Public)
 	}
-	models := map[string]any{
-		"errors":   map[string]any{"harmless": []any{"example.com/m.Close"}},
-		"blocking": []map[string]any{{"name": "x"}},
-	}
-	if !reflect.DeepEqual(c.Models, models) {
-		t.Errorf("models %#v", c.Models)
+	if got := c.Models.Errors.Harmless; !slices.Equal(got, []string{"example.com/m.Close"}) {
+		t.Errorf("harmless %q", got)
 	}
 	for _, tt := range []struct {
 		r    *rule.Rule
@@ -103,7 +95,9 @@ func TestMistakes(t *testing.T) {
 		{"only = \"silent-error\"\n", []string{"line 1", "expected a list of strings"}},
 		{"tags = [\"a\", 1]\n", []string{"line 1", "expected a list of strings"}},
 		{"exclude_paths = ['a\\b']\n", []string{"line 1", "separate directories with `/`"}},
-		{"models = 1\n", []string{"line 1", "models"}},
+		{"models = 1\n", []string{"models"}},
+		{"\n[models.errors]\nharmless = 1\n", []string{"line 3", "models.errors.harmless"}},
+		{"[[models.blocking]]\nname = \"x\"\n", []string{"unknown key `models.blocking`"}},
 		{"profile = \"slop\"\nonly = [\"silent-error\"]\n", []string{"not both"}},
 		{"profile = \n", []string{"line 1"}},
 		// The first of two mistakes, on every run.

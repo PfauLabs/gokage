@@ -98,13 +98,10 @@ func (b *builder) nilResults(body *ast.BlockStmt) []int32 {
 const longStatement = 6
 
 func hasFunction(n ast.Node) bool {
-	found := false
-	ast.Inspect(n, func(n ast.Node) bool {
+	return contains(n, func(n ast.Node) bool {
 		_, ok := n.(*ast.FuncLit)
-		found = found || ok
-		return !found
+		return ok
 	})
-	return found
 }
 
 func oneLine(body *ast.BlockStmt) bool {

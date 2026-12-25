@@ -46,7 +46,7 @@ To run by default, a rule needs 0.80 in its last round and also 0.80 on all curr
 - `forwarding-wrapper` got its number before exported functions were left out of it. Of the labels about unexported functions 28 of 29 are right, of those about exported ones 2 of 10.
 - 18 of the 33 findings of `stdlib-reimplementation` are of one kind: a loop that collects the keys of a map, and a sort.
 - The two rules about tests got most of their right findings in trvl and helm-ai-kernel. Without these two projects, `mock-only-test` was at 9 of 12 in its second set.
-- Seven rules were deleted after their round: `any-with-one-type` (0 of 2, then 0 of 7), `context-dropped` (3 of 17, then 10 of 36), `query-in-loop` (5 of 18), `resource-recreated-per-call` (8 of 23), `unclosed-owner` (1 of 6), `lock-held-across-blocking` (1 of 5) and `must-on-input` (0 of 1).
+- Seven rules were deleted after their round: `any-with-one-type` (0 of 2, then 0 of 7), `context-dropped` (3 of 17, then 10 of 36), `query-in-loop` (5 of 18), `resource-recreated-per-call` (8 of 23), `unclosed-owner` (1 of 6), `lock-held-across-blocking` (1 of 5) and `must-on-input` (0 of 1). Their labels are no longer kept.
 
 ## What gokage misses
 

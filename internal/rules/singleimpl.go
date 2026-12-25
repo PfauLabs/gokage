@@ -14,15 +14,8 @@ import (
 // singleImplInterface reports interfaces that one type implements and no test replaces.
 func singleImplInterface(c *context) []*diag.Finding {
 	implementers := c.typesByMethod()
-	embedded := map[program.ID]bool{}
+	embedders := c.embedders()
 	foreign := map[program.ID]bool{}
-	for _, s := range c.Symbols {
-		if s.Iface != nil {
-			for _, e := range s.Iface.Embeds {
-				embedded[s.Pkg.ID(e)] = true
-			}
-		}
-	}
 	converted := map[[2]program.ID]string{} // how the type is written
 	for _, pkg := range c.Sorted() {
 		for _, v := range pkg.Conversions {
@@ -44,7 +37,7 @@ func singleImplInterface(c *context) []*diag.Finding {
 	var out []*diag.Finding
 	for _, s := range c.Symbols {
 		if s.Iface == nil || !s.Handwritten() || s.Decl.Planned || len(s.Iface.Methods) == 0 || isGeneric(s.Iface) ||
-			c.IsPublic(s) || embedded[s.ID] || foreign[s.ID] || c.isTested(s) || listed[s.Name] || c.implementedElsewhere(s) {
+			c.IsPublic(s) || len(embedders[s.ID]) > 0 || foreign[s.ID] || c.isTested(s) || listed[s.Name] || c.implementedElsewhere(s) {
 			continue
 		}
 		impls := implementing(s, implementers)

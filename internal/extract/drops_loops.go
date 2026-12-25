@@ -37,7 +37,7 @@ func (b *builder) neverAsked(o *types.Var, method string, d facts.Drop) {
 		return
 	}
 	err = err.Origin()
-	d.Callee, d.Func, d.Error = err.FullName(), facts.None, "error"
+	d.Callee, d.Func = err.FullName(), facts.None
 	if symbol := b.symbol(err); symbol != "" {
 		d.Callee, d.Func = symbol, b.key(symbol)
 	}
