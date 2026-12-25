@@ -53,11 +53,8 @@ func shadowWork(t *tool, work, dir string) (string, error) {
 		}
 		fmt.Fprintf(&b, "replace %s %s => %s\n", r.Old.Path, r.Old.Version, to)
 	}
-	if err := os.MkdirAll(dir, 0o777); err != nil {
-		return "", fmt.Errorf("copy go.work: %w", err)
-	}
 	shadow := filepath.Join(dir, "go.work")
-	if err := writeFile(shadow, []byte(b.String())); err != nil {
+	if err := os.WriteFile(shadow, []byte(b.String()), 0o666); err != nil {
 		return "", fmt.Errorf("copy go.work: %w", err)
 	}
 	sum, err := os.ReadFile(filepath.Join(root, "go.work.sum"))
@@ -66,30 +63,8 @@ func shadowWork(t *tool, work, dir string) (string, error) {
 	} else if err != nil {
 		return "", fmt.Errorf("copy go.work.sum: %w", err)
 	}
-	if err := writeFile(filepath.Join(dir, "go.work.sum"), sum); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.work.sum"), sum, 0o666); err != nil {
 		return "", fmt.Errorf("copy go.work.sum: %w", err)
 	}
 	return shadow, nil
-}
-
-// writeFile replaces name in one step, so that another run never reads half a file. Windows
-// refuses that while another run has the file open. Then the file stays: the names in the cache
-// say what a file holds, so the other run has written the same.
-func writeFile(name string, data []byte) error {
-	tmp, err := os.CreateTemp(filepath.Dir(name), "tmp-*")
-	if err != nil {
-		return err
-	}
-	_, err = tmp.Write(data)
-	err = errors.Join(err, tmp.Close())
-	if err == nil {
-		err = os.Rename(tmp.Name(), name)
-	}
-	if err != nil {
-		if _, missing := os.Stat(name); missing == nil {
-			err = nil
-		}
-		return errors.Join(err, os.Remove(tmp.Name()))
-	}
-	return nil
 }

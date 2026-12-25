@@ -69,6 +69,28 @@ func (c *cache) put(key string, v any) error {
 	return nil
 }
 
+// writeFile replaces name in one step, so that another run never reads half a file. Windows
+// refuses that while another run has the file open. Then the file stays: the names in the cache
+// say what a file holds, so the other run has written the same.
+func writeFile(name string, data []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(name), "tmp-*")
+	if err != nil {
+		return err
+	}
+	_, err = tmp.Write(data)
+	err = errors.Join(err, tmp.Close())
+	if err == nil {
+		err = os.Rename(tmp.Name(), name)
+	}
+	if err != nil {
+		if _, missing := os.Stat(name); missing == nil {
+			err = nil
+		}
+		return errors.Join(err, os.Remove(tmp.Name()))
+	}
+	return nil
+}
+
 // trim deletes entries that no run has used for a while. It looks at most once a day.
 func (c *cache) trim() error {
 	marker := filepath.Join(c.dir, "trimmed")
