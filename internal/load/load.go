@@ -20,8 +20,6 @@ import (
 
 // Result is a loaded project.
 type Result struct {
-	// Root is the absolute directory of the module or workspace.
-	Root string
 	// Config names the build configuration that was loaded.
 	Config  string
 	Program *facts.Program
@@ -153,7 +151,6 @@ func (p *project) load() (*Result, error) {
 	prog := &facts.Program{Packages: packages, Modules: p.modules(), Foreign: foreign}
 	p.unchecked(tree, analyzed, prog)
 	return &Result{
-		Root:         p.root,
 		Config:       p.config(),
 		Program:      prog,
 		PackageNames: packageNames,
@@ -193,14 +190,6 @@ func (p *project) markCopied(tree []*treeFile, packages []*facts.Package) {
 			}
 		}
 	}
-}
-
-func indexes[T any](s []T) []int {
-	out := make([]int, len(s))
-	for i := range s {
-		out[i] = i
-	}
-	return out
 }
 
 // config is the build configuration in words.

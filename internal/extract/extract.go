@@ -385,8 +385,6 @@ func (b *builder) comments(s *source) []facts.Comment {
 			case fc.Alone:
 				fc.From = s.nextCode(int(line))
 				fc.To = fc.From
-			default:
-				fc.From, fc.To = int(line), int(line)
 			}
 			out = append(out, fc)
 		}

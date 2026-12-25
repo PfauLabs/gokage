@@ -59,7 +59,7 @@ func RunOverlay(project *load.Project, selection config.Selection, tags []string
 	prog := program.New(res.Program)
 	prog.MarkPublic(program.API{Mode: conf.Public.Mode, Listed: conf.Public.Patterns.Match})
 
-	r := &diag.Report{Root: res.Root, Config: res.Config, Findings: rules.Run(prog, known, selected)}
+	r := &diag.Report{Root: project.Root, Config: res.Config, Findings: rules.Run(prog, known, selected)}
 	r.Findings = slices.DeleteFunc(r.Findings, func(f *diag.Finding) bool { return conf.Excluded(f.Rule, f.At.File) })
 	ran := map[*rule.Rule]bool{}
 	for _, x := range selected {

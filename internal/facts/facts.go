@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 71
+const Version = 72
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -117,7 +117,7 @@ type Comment struct {
 	// Alone: no code stands before the comment on its line.
 	Alone bool
 	// From and To are the lines that a comment alone on its line speaks for: a whole declaration
-	// when it belongs to a doc comment, else the next line of code. Both are 0 if there is none.
+	// when it belongs to a doc comment, else the next line of code, or the line after the last one.
 	From, To int
 }
 

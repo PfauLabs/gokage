@@ -211,26 +211,26 @@ func interfaceMethods(file *ast.File, report func([]facts.MethodShape)) {
 	})
 }
 
-// extract gives the facts of the units, from the cache or else from the source.
+// extract gives the facts of the units, from the cache or else from the source, in any order.
 func (c *checker) extract(units []*listed) ([]*facts.Package, error) {
-	out := make([]*facts.Package, len(units))
 	var mu sync.Mutex
+	var out []*facts.Package
 	var broken []string
 	var failed error
-	forEach(indexes(units), func(i int) {
-		key := c.p.keys[units[i].ImportPath]
-		var known facts.Package
-		if c.p.store.get(key, &known) {
-			out[i] = &known
-			return
+	forEach(units, func(pkg *listed) {
+		key := c.p.keys[pkg.ImportPath]
+		var msgs []string
+		var err error
+		f := new(facts.Package)
+		if !c.p.store.get(key, f) {
+			f, msgs, err = c.unit(pkg)
+			if err == nil && len(msgs) == 0 && !c.moved.Load() {
+				err = c.p.store.put(key, f)
+			}
 		}
-		f, msgs, err := c.unit(units[i])
-		if err == nil && len(msgs) == 0 && !c.moved.Load() {
-			err = c.p.store.put(key, f)
-		}
-		out[i] = f
 		mu.Lock()
 		defer mu.Unlock()
+		out = append(out, f)
 		broken = append(broken, msgs...)
 		failed = errors.Join(failed, err)
 	})
