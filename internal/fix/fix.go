@@ -223,12 +223,24 @@ func (f *fixer) dropImports(before, after []byte) []byte {
 	if err != nil {
 		return after
 	}
-	if tidy, err := format.Source(before); err == nil && bytes.Equal(tidy, before) {
-		if tidy, err := format.Source(out); err == nil {
-			return tidy
-		}
+	// gofmt writes "\n", so files with "\r\n" go through it without the "\r" and get it back.
+	unix, windows := []byte("\n"), []byte("\r\n")
+	crlf := bytes.Count(before, windows)
+	if crlf > 0 && crlf != bytes.Count(before, unix) {
+		return out // both kinds: gofmt has not seen this file
 	}
-	return out
+	lf := func(text []byte) []byte { return bytes.ReplaceAll(text, windows, unix) }
+	if tidy, err := format.Source(lf(before)); err != nil || !bytes.Equal(tidy, lf(before)) {
+		return out
+	}
+	tidy, err := format.Source(lf(out))
+	if err != nil {
+		return out
+	}
+	if crlf > 0 {
+		return bytes.ReplaceAll(tidy, unix, windows)
+	}
+	return tidy
 }
 
 var embedDirective = []byte("//go:embed ")
