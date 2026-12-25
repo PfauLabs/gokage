@@ -255,6 +255,29 @@ func TestChangeInTheMeantime(t *testing.T) {
 	}
 }
 
+func TestFormatKeepsLineEndings(t *testing.T) {
+	const messy = "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nvar text = `x\ny`\n\nvar (\n\ta = 1\n\twideUnused = 2\n)\n\nfunc main() { fmt.Println(a, text) }\n\nfunc dead() { os.Exit(1) }\n"
+	source, err := format.Source([]byte(messy))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = "package main\n\nimport (\n\t\"fmt\"\n)\n\nvar text = `x\ny`\n\nvar (\n\ta = 1\n)\n\nfunc main() { fmt.Println(a, text) }\n"
+	windows := func(s string) string { return strings.ReplaceAll(s, "\n", "\r\n") }
+	// One line that ends in another way than the rest: the file stays as it is around the cuts.
+	mixed := strings.Replace(windows(string(source)), "\r\n", "\n", 1)
+	dir := repository(t, files{"crlf/main.go": windows(string(source)), "lf/main.go": string(source), "mixed/main.go": mixed})
+	mustRun(t, options(dir))
+	if got := read(t, dir, "lf/main.go"); got != want {
+		t.Errorf("with \\n:\n%q instead of\n%q", got, want)
+	}
+	if got := read(t, dir, "crlf/main.go"); got != windows(want) {
+		t.Errorf("with \\r\\n:\n%q instead of\n%q", got, windows(want))
+	}
+	if got := read(t, dir, "mixed/main.go"); !strings.Contains(got, "\ta          = 1\r\n") || strings.Contains(got, "dead") {
+		t.Errorf("with both:\n%q", got)
+	}
+}
+
 func TestFormat(t *testing.T) {
 	formatted := files{
 		// Without wide, the columns of the others move.
