@@ -159,12 +159,11 @@ func (e *errorFlow) erasedFinding(at *erased) *diag.Finding {
 			by = "`" + by + "`"
 		}
 		f.Evidence = append(f.Evidence, fmt.Sprintf("`%s` can come from %s; %s asks for it with %s, which never finds it behind %s",
-			e.Short(w), a.source, posPlace(pkg, a.Pos), by, howLost(at.How)))
+			e.Short(w), a.source, posPlace(pkg, a.Pos), by, howLost(at.Erasure)))
 	}
-	switch call, verb, ok := strings.Cut(at.How, " with %"); {
-	case ok:
-		f.Fix = fmt.Sprintf("in %s, write `%%w` instead of `%%%s` for the error in `%s`", name, verb, call)
-	default:
+	if at.Verb != "" {
+		f.Fix = fmt.Sprintf("in %s, write `%%w` instead of `%%%s` for the error in `%s`", name, at.Verb, at.Call)
+	} else {
 		f.Fix = fmt.Sprintf("in %s, return the error itself, or wrap it with `fmt.Errorf` and `%%w`", name)
 	}
 	if first.By == "==" || first.By == typeAssertion {

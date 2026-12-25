@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 68
+const Version = 69
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -424,8 +424,6 @@ type Drop struct {
 	Callee string
 	// Func is the callee when the workspace declares it.
 	Func Key
-	// Error is the static type of the error, "error" most of the time.
-	Error string
 	// Explained: a comment at the statement says something.
 	Explained bool
 	// CanReturn: a function around the statement returns an error, so it could return this one.

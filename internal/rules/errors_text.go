@@ -159,7 +159,7 @@ func (e *errorFlow) stringlyFinding(proc program.ProcID, found []textMatch) *dia
 	f.Evidence = some(f.Evidence, "text")
 	f.Fix = e.askInstead(pkg, first)
 	if first.lost != nil {
-		f.Fix += fmt.Sprintf("; %s at %s has to become `%%w` for that", howLost(first.lost.How), posPlace(first.lost.pkg, first.lost.Pos))
+		f.Fix += fmt.Sprintf("; %s at %s has to become `%%w` for that", howLost(first.lost.Erasure), posPlace(first.lost.pkg, first.lost.Pos))
 	}
 	return f
 }

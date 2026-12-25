@@ -3,7 +3,6 @@ package extract
 import (
 	"go/ast"
 	"go/token"
-	"go/types"
 	"regexp"
 	"slices"
 
@@ -15,8 +14,7 @@ import (
 // failures looks at the branches of f that run because an error is not nil, hand the error to a
 // call and return it.
 func (e *errorFacts) failures(f *ssa.Function, proc int32) {
-	results := f.Signature.Results()
-	if results.Len() == 0 || !types.Identical(results.At(results.Len()-1).Type(), errorType) {
+	if !returnsError(f.Signature.Results()) {
 		return
 	}
 	for _, b := range f.Blocks {
@@ -43,7 +41,6 @@ func (e *errorFacts) failures(f *ssa.Function, proc int32) {
 		}
 		e.out.Errors.Failures = append(e.out.Errors.Failures, facts.Failure{Proc: proc, From: r.from, Calls: calls,
 			Pos:       e.span(syntax.Pos(), syntax.Cond.End()),
-			Code:      e.files[e.Fset.File(syntax.Pos())].code(syntax.Cond.Pos(), syntax.Cond.End()),
 			Explained: e.commented(syntax, syntax), Without: goesWithout(syntax),
 		})
 	}
@@ -54,14 +51,10 @@ var without = regexp.MustCompile(`(?i)ignor|skip|continu|proceed|leaving|keeping
 // goesWithout: the message in the branch says that going on is meant, as in "using the
 // defaults instead".
 func goesWithout(branch *ast.IfStmt) bool {
-	found := false
-	ast.Inspect(branch, func(n ast.Node) bool {
-		if lit, ok := n.(*ast.BasicLit); ok && lit.Kind == token.STRING && without.MatchString(lit.Value) {
-			found = true
-		}
-		return !found
+	return contains(branch, func(n ast.Node) bool {
+		lit, ok := n.(*ast.BasicLit)
+		return ok && lit.Kind == token.STRING && without.MatchString(lit.Value)
 	})
-	return found
 }
 
 // declOf gives the declaration that holds the code of a function, an empty one for the
@@ -92,11 +85,7 @@ type region struct {
 func (r *region) holds(b *ssa.BasicBlock) bool { return r.start.Dominates(b) }
 
 // same tells whether v is, wraps or shows the error of the region.
-func (r *region) same(v ssa.Value) bool {
-	return slices.ContainsFunc(r.origins(v), func(o facts.Origin) bool {
-		return o.Kind != facts.NilError && slices.ContainsFunc(r.from, o.Same)
-	})
-}
+func (r *region) same(v ssa.Value) bool { return r.about(v, r.from) }
 
 // shows tells whether v holds the error of the region or its text.
 func (r *region) shows(v ssa.Value) bool { return slices.ContainsFunc(carried(v, 0), r.same) }
@@ -153,8 +142,8 @@ func (r *region) arrives(from *ssa.BasicBlock, v ssa.Value, seen map[ssa.Value]b
 	return r.same(v)
 }
 
-// lastStores finds the values that a load may see on the ways from a block. open: one of them
-// stores nothing.
+// lastStores finds the values that a load may see on the ways from a block, or from the start of
+// the function if that is nil. open: one of them stores nothing.
 func lastStores(load *ssa.UnOp, from *ssa.BasicBlock) (stored []ssa.Value, open bool) {
 	seen := map[*ssa.BasicBlock]bool{}
 	var back func(b *ssa.BasicBlock, before int)
@@ -167,7 +156,7 @@ func lastStores(load *ssa.UnOp, from *ssa.BasicBlock) (stored []ssa.Value, open 
 		}
 		open = open || b == from || len(b.Preds) == 0
 		for _, p := range b.Preds {
-			if b != from && !seen[p] && reaches([]*ssa.BasicBlock{from}, p) {
+			if b != from && !seen[p] && (from == nil || reaches([]*ssa.BasicBlock{from}, p)) {
 				seen[p] = true
 				back(p, len(p.Instrs))
 			}

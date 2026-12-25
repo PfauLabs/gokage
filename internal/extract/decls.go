@@ -310,14 +310,10 @@ func implicit(d *ast.GenDecl) bool {
 		if !ok {
 			continue
 		}
-		found = found || len(v.Values) == 0
-		for _, value := range v.Values {
-			ast.Inspect(value, func(n ast.Node) bool {
-				id, ok := n.(*ast.Ident)
-				found = found || ok && id.Name == "iota"
-				return !found
-			})
-		}
+		found = found || len(v.Values) == 0 || contains(v, func(n ast.Node) bool {
+			id, ok := n.(*ast.Ident)
+			return ok && id.Name == "iota"
+		})
 	}
 	return found
 }

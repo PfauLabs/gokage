@@ -3,7 +3,6 @@ package rules
 import (
 	"fmt"
 	"slices"
-	"strings"
 
 	"github.com/PfauLabs/gokage/internal/diag"
 	"github.com/PfauLabs/gokage/internal/facts"
@@ -305,15 +304,14 @@ func (e *errorFlow) same(name string) string {
 }
 
 // source names what an error comes from: the called function, when there is one.
-func (e *errorFlow) source(proc program.ProcID, from []facts.Origin) (text string, site *program.Site) {
+func (e *errorFlow) source(proc program.ProcID, from []facts.Origin) string {
 	pkg := e.graph.Procs[proc].Pkg
 	for _, o := range from {
 		if o.Kind == facts.Returned {
-			site := e.site(pkg, o.Index)
-			return e.calleeName(site), site
+			return e.calleeName(e.site(pkg, o.Index))
 		}
 	}
-	return "the call", nil
+	return "the call"
 }
 
 func (e *errorFlow) calleeName(s *program.Site) string {
@@ -352,12 +350,11 @@ func (e *errorFlow) logsAndExits(s *program.Site) bool {
 }
 
 // howLost words an Erasure: "`fmt.Errorf` with `%v`".
-func howLost(how string) string {
-	call, with, _ := strings.Cut(how, " with ")
-	if strings.HasPrefix(with, "%") {
-		with = "`" + with + "`"
+func howLost(at *facts.Erasure) string {
+	if at.Verb == "" {
+		return "`" + at.Call + "` with its text"
 	}
-	return "`" + call + "` with " + with
+	return "`" + at.Call + "` with `%" + at.Verb + "`"
 }
 
 func (e *errorFlow) sitePlace(s *program.Site) string {

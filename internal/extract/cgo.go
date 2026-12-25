@@ -31,14 +31,10 @@ func (b *builder) withoutC() ([]*ast.File, *types.Info) {
 		return b.Files, b.Info
 	}
 	touches := func(n ast.Node) bool {
-		found := false
-		ast.Inspect(n, func(n ast.Node) bool {
-			if e, ok := n.(ast.Expr); ok && (unknown[e] || b.isC(e)) {
-				found = true
-			}
-			return !found
+		return contains(n, func(n ast.Node) bool {
+			e, ok := n.(ast.Expr)
+			return ok && (unknown[e] || b.isC(e))
 		})
-		return found
 	}
 	files := make([]*ast.File, len(b.Files))
 	for i, f := range b.Files {

@@ -89,34 +89,27 @@ func (b *builder) asksFlag(branch *ast.IfStmt) bool {
 
 // failsItself tells whether a test calls t.Error, t.Fatal or the like itself.
 func (b *builder) failsItself(body *ast.BlockStmt) bool {
-	found := false
-	ast.Inspect(body, func(n ast.Node) bool {
-		if call, ok := n.(*ast.CallExpr); ok && !found {
-			sel, ok := call.Fun.(*ast.SelectorExpr)
-			found = ok && failing[sel.Sel.Name] && isTestHandle(b.Info.TypeOf(sel.X))
+	return contains(body, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return false
 		}
-		return !found
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		return ok && failing[sel.Sel.Name] && isTestHandle(b.Info.TypeOf(sel.X))
 	})
-	return found
 }
 
 // saysSurvives tells whether the name of a test, a comment or a string in it says that it is
 // enough to get to the end.
 func (b *builder) saysSurvives(s *source, fn *ast.FuncDecl) bool {
-	if survives.MatchString(strings.ReplaceAll(spaced(fn.Name.Name), "_", " ")) || survives.MatchString(fn.Doc.Text()) ||
+	return survives.MatchString(strings.ReplaceAll(spaced(fn.Name.Name), "_", " ")) || survives.MatchString(fn.Doc.Text()) ||
 		slices.ContainsFunc(s.ast.Comments, func(g *ast.CommentGroup) bool {
 			return g.Pos() > fn.Pos() && g.End() < fn.End() && survives.MatchString(g.Text())
-		}) {
-		return true
-	}
-	found := false
-	ast.Inspect(fn.Body, func(n ast.Node) bool {
-		if text, ok := n.(*ast.BasicLit); ok && text.Kind == token.STRING {
-			found = found || survives.MatchString(text.Value)
-		}
-		return !found
-	})
-	return found
+		}) ||
+		contains(fn.Body, func(n ast.Node) bool {
+			text, ok := n.(*ast.BasicLit)
+			return ok && text.Kind == token.STRING && survives.MatchString(text.Value)
+		})
 }
 
 // isSkip: `t.Skip("...")`.

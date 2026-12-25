@@ -548,13 +548,13 @@ var inertText = regexp.MustCompile(`(?i)\bdeprecated\b|\bno-?op\b|\b(has|have) n
 
 // saysInert tells whether the description or a comment admits that the setting does nothing.
 func (r *nameReader) saysInert(n ast.Node) bool {
-	found := inertText.MatchString(r.says[r.s.line(n.Pos())-1]) || inertText.MatchString(r.says[r.s.line(n.End())])
-	ast.Inspect(n, func(n ast.Node) bool {
-		if lit, ok := n.(*ast.BasicLit); ok {
+	return inertText.MatchString(r.says[r.s.line(n.Pos())-1]) || inertText.MatchString(r.says[r.s.line(n.End())]) ||
+		contains(n, func(n ast.Node) bool {
+			lit, ok := n.(*ast.BasicLit)
+			if !ok {
+				return false
+			}
 			text, _ := r.text(lit)
-			found = found || inertText.MatchString(text)
-		}
-		return !found
-	})
-	return found
+			return inertText.MatchString(text)
+		})
 }

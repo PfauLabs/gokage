@@ -144,6 +144,16 @@ func isGenerated(f *ast.File) bool {
 	})
 }
 
+// contains tells whether a tree has a node like this.
+func contains(root ast.Node, is func(ast.Node) bool) bool {
+	for n := range ast.Preorder(root) {
+		if is(n) {
+			return true
+		}
+	}
+	return false
+}
+
 // copiedFrom wants a URL, a module path or a package of the standard library after the words:
 // "keeps a copy of the database" is no origin.
 var copiedFrom = regexp.MustCompile(`(?i)\b(copied|copy|forked|fork|vendored|ported|port|adapted|taken|derived|borrowed)\s+(verbatim\s+)?(from|of)\s[^.]{0,40}\b` +
