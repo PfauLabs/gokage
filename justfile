@@ -22,9 +22,10 @@ staticcheck:
 lint:
     go run {{ golangci }} run
 
-# Unit and fixture tests
+# Unit and fixture tests. The fixtures take over six minutes on the Windows runner, close to the
+# ten that go allows a package
 test:
-    go test ./...
+    go test -timeout 20m ./...
 
 # The race detector on what runs in parallel: loading, extraction and fixing. All fixtures
 # would take minutes and go through the same code
