@@ -8,8 +8,8 @@ import (
 	"go/token"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -51,7 +51,11 @@ func TestWithoutBodies(t *testing.T) {
 func TestWithoutBodiesAgreesWithTheParser(t *testing.T) {
 	root := os.Getenv("GOKAGE_SOURCES") // another directory to try
 	if root == "" {
-		root = filepath.Join(runtime.GOROOT(), "src", "net")
+		goroot, err := exec.Command("go", "env", "GOROOT").Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		root = filepath.Join(strings.TrimSpace(string(goroot)), "src", "net")
 	}
 	files, blank := 0, 0
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {

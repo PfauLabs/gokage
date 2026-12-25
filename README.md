@@ -234,7 +234,7 @@ On recall, judges read 26 random packages by hand and found 39 pieces of dead or
 
 ## How it works
 
-gokage asks `go list` for the packages and type-checks changed ones from source with `go/types`. Each package turns into a compact fact file in a local cache (declarations, references, calls, error flow), so re-runs only touch packages that changed and the packages that import them.
+gokage asks `go list` for the packages and type-checks changed ones from source with `go/types`. Each package turns into a compact fact file in a local cache (declarations, references, calls, error flow), so a re-run only touches the packages that changed. The packages that import them follow when a declaration changed, and stay cached after an edit inside a function.
 
 Those cached facts get merged into one graph along with library models from [`models/`](models/), public API boundaries are resolved, and the selected rules run over the merged graph. [`docs/design.md`](docs/design.md) covers the tradeoffs and the ideas that did not work out.
 

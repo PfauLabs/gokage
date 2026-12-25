@@ -10,7 +10,6 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
-	"io"
 	"maps"
 	"path/filepath"
 	"runtime"
@@ -125,7 +124,7 @@ func (c *checker) packageKeys() map[string]string {
 			for _, name := range pkg.files() {
 				fmt.Fprintf(h, "%s %x\n", c.rel(name), sums[name])
 			}
-			io.WriteString(h, imports.String())
+			fmt.Fprint(h, imports.String())
 			return hex.EncodeToString(h.Sum(nil)[:16])
 		}
 		seen[pkg.ImportPath] = name(c.headers)

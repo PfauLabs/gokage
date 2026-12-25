@@ -67,8 +67,8 @@ func walk(dir string) ([]*treeFile, error) {
 var embedDirective = []byte("//go:embed ")
 
 // readFiles fills in the digests. It opens only the files that are not in the index as they are,
-// and tells whether the index lacks any.
-// It keeps the Go files that it opens, if there is a place for them.
+// and tells whether the index lacks any. The Go files that it opens are kept in opened, if there
+// is one.
 func readFiles(files []*treeFile, known index, overlay Overlay, opened *sync.Map) (lacking bool) {
 	now := time.Now()
 	var news atomic.Bool

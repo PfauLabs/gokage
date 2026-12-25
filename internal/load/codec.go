@@ -12,10 +12,10 @@ import (
 )
 
 // The cache has a format of its own. It knows the types, so an entry does not describe them: any
-// change to a stored type has to raise facts.Version, which is part of every key. A struct starts
-// with one bit for each field, and fields with their zero value have no more than that. Each
-// different string stands once, and all of them together at the end, so that reading an entry
-// takes one allocation for them.
+// change to a stored type has to raise facts.Version, which is part of every key. A type cannot
+// contain itself. A struct starts with one bit for each field, and fields with their zero value
+// have no more than that. Each different string stands once, and all of them together at the end,
+// so that reading an entry takes one allocation for them.
 //
 //	entry   = length of values, values, strings
 //	struct  = bits, the fields that are not zero
@@ -199,8 +199,9 @@ func newCodec(t reflect.Type) *codec {
 		}
 	case reflect.Map:
 		return mapCodec(t)
+	default:
+		panic(fmt.Sprintf("the cache cannot hold a %s", t))
 	}
-	panic(fmt.Sprintf("the cache cannot hold a %s", t))
 }
 
 func structCodec(t reflect.Type) *codec {
