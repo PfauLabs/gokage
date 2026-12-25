@@ -5,6 +5,7 @@ package check
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/PfauLabs/gokage/internal/config"
 	"github.com/PfauLabs/gokage/internal/diag"
@@ -59,16 +60,14 @@ func RunOverlay(project *load.Project, selection config.Selection, tags []string
 	prog := program.New(res.Program)
 	prog.MarkPublic(program.API{Mode: conf.Public.Mode, Listed: conf.Public.Patterns.Match})
 
-	r := &diag.Report{Root: project.Root, Config: res.Config, Findings: rules.Run(prog, known, selected)}
+	findings, left := rules.Run(prog, known, selected)
+	r := &diag.Report{Root: project.Root, Config: res.Config, Findings: findings, Notes: spared(prog, left)}
 	r.Findings = slices.DeleteFunc(r.Findings, func(f *diag.Finding) bool { return conf.Excluded(f.Rule, f.At.File) })
 	ran := map[*rule.Rule]bool{}
 	for _, x := range selected {
 		ran[x] = true
 	}
 	suppress.Apply(r, comments(res.Program, conf), ran)
-	if ran[rule.UnwiredCode] && conf.Public.Mode == "auto" {
-		r.Notes = append(r.Notes, spared(prog)...)
-	}
 	r.Sort()
 	return r, res, nil
 }
@@ -88,13 +87,14 @@ func comments(p *facts.Program, conf *config.Config) []suppress.Comment {
 	return out
 }
 
-// spared says how much exported code was left alone because other modules may use it.
-func spared(p *program.Program) []diag.Note {
+// spared says which code was left alone because other modules may use it.
+func spared(p *program.Program, names map[string][]string) []diag.Note {
 	var notes []diag.Note
 	for _, m := range p.Modules {
-		if n := rules.UnusedPublic(p, m.Path); n > 0 {
-			notes = append(notes, diag.Note{Message: fmt.Sprintf("no code of this project uses %s of `%s`, which is not reported, because other modules can import it; if none does, set `public = \"none\"` under `[api]` in %s to see them",
-				diag.Counted(n, "exported symbol"), m.Path, config.FileName)})
+		if all := names[m.Path]; len(all) > 0 {
+			some := all[:min(len(all), 3)]
+			notes = append(notes, diag.Note{Message: fmt.Sprintf("other modules can import `%s`, so gokage leaves out %s of unwired-code on exported names, such as `%s`; if none does, set `public = \"none\"` under `[api]` in %s to see them",
+				m.Path, diag.Counted(len(all), "finding"), strings.Join(some, "`, `"), config.FileName)})
 		}
 	}
 	return notes

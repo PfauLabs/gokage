@@ -166,13 +166,18 @@ var (
 		Summary: "Calls in which two arguments carry the names of each other's parameters.",
 		Help:    "put the arguments in the order of the parameters",
 	}
+	PrintedPointer = &Rule{
+		Name: "printed-pointer", Profile: Experimental, Category: calls,
+		Summary: "Pointers to a number, a text or a bool that are printed as an address.",
+		Help:    "print the value that the pointer points to",
+	}
 )
 
 // All lists every rule in report order.
 var All = []*Rule{SilentError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn,
 	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnproducedVariant,
 	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic,
-	StdlibReimplementation, SwappedArguments, UntypedJSON,
+	StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 
 // ByName finds a rule.

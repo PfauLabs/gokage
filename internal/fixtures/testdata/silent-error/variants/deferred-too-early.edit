@@ -1,0 +1,43 @@
+The arguments of a deferred call are read where it stands. That is too early when the error
+comes later, and right when it is there already.
+--- internal/store/table.go
++++
+package store
+
+import (
+	"log"
+	"os"
+)
+
+func done(what string, err error) { log.Println(what, err) }
+
+func copyTable(name string) {
+	var err error
+	defer done("copy", err)
+	err = os.Chdir(name)
+}
+
+func moveTable(name string) (err error) {
+	defer done("move", err)
+	return os.Chdir(name)
+}
+
+func openTable(name string) {
+	err := os.Chdir(name)
+	defer done("open", err)
+}
+
+func dropTable(name string) {
+	var err error
+	defer func() { done("drop", err) }()
+	err = os.Chdir(name)
+}
+
+func init() {
+	copyTable("a")
+	openTable("a")
+	dropTable("a")
+	if err := moveTable("a"); err != nil {
+		log.Fatal(err)
+	}
+}

@@ -1,0 +1,6 @@
+os.IsNotExist asks for an error like errors.Is does. Behind %v it finds nothing, and %w alone
+would not be enough for it.
+--- main.go
+	if errors.Is(err, fs.ErrNotExist) {
++++
+	if os.IsNotExist(err) && !errors.Is(err, fs.ErrPermission) {

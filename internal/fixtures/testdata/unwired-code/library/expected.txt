@@ -25,7 +25,7 @@ error[unwired-code]: `slug.shorten` is never used
    = fix: delete `slug.shorten`; or call it from production code
    = legit if: `slug.shorten` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
 
-note: no code of this project uses 1 exported symbol of `example.com/slug`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+note: other modules can import `example.com/slug`, so gokage leaves out 2 findings of unwired-code on exported names, such as `slug.Valid`, `slug.Default`; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
 
 3 findings in 3 files
 gokage: `gokage fix` can fix all of them by itself

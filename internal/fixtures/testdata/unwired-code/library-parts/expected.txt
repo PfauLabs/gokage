@@ -1,0 +1,13 @@
+error[unwired-code]: `shape.cube` is never used
+  --> shape/shape.go:19:6
+   |
+19 | func cube(n int) int { return n * square(n) }
+   |      ^^^^
+   = evidence: no code of the project uses it, tests included
+   = fix: delete `shape.cube`; or call it from production code
+   = legit if: `shape.cube` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
+
+note: other modules can import `example.com/shapes`, so gokage leaves out 3 findings of unwired-code on exported names, such as `draw.Line`, `shape.Shape`, `shape.Circle.shape`; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+
+1 finding in 1 file
+gokage: `gokage fix` can fix all of them by itself

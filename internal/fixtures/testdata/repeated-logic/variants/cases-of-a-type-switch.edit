@@ -1,0 +1,77 @@
+In each case of a type switch the variable has another type, so the lines of two cases cannot move
+into one function. With a plain switch they can.
+--- internal/shop/kinds.go
++++
+package shop
+
+import "fmt"
+
+type crate struct{ Items []string }
+
+type sack struct{ Items []string }
+
+func weigh(box any) (total int) {
+	switch b := box.(type) {
+	case *crate:
+		heavy, empty := 0, true
+		for i, item := range b.Items {
+			if len(item) > 10 && i > 0 {
+				heavy += len(item) * 2
+				fmt.Println("heavy", item, heavy)
+				empty = false
+			}
+			total += len(item) + i
+		}
+		if empty && heavy == 0 {
+			fmt.Println("nothing in it", len(b.Items), total)
+		}
+	case *sack:
+		heavy, empty := 0, true
+		for i, item := range b.Items {
+			if len(item) > 10 && i > 0 {
+				heavy += len(item) * 2
+				fmt.Println("heavy", item, heavy)
+				empty = false
+			}
+			total += len(item) + i
+		}
+		if empty && heavy == 0 {
+			fmt.Println("nothing in it", len(b.Items), total)
+		}
+	}
+	return total
+}
+
+func weighAll(kind string, b []string) (total int) {
+	switch kind {
+	case "crate":
+		light, full := 0, true
+		for i, item := range b {
+			if len(item) > 10 && i > 0 {
+				light += len(item) * 2
+				fmt.Println("light", item, light)
+				full = false
+			}
+			total += len(item) + i
+		}
+		if full && light == 0 {
+			fmt.Println("all of it", len(b), total)
+		}
+	case "sack":
+		light, full := 0, true
+		for i, item := range b {
+			if len(item) > 10 && i > 0 {
+				light += len(item) * 2
+				fmt.Println("light", item, light)
+				full = false
+			}
+			total += len(item) + i
+		}
+		if full && light == 0 {
+			fmt.Println("all of it", len(b), total)
+		}
+	}
+	return total
+}
+
+func init() { fmt.Println(weigh(&crate{}), weigh(&sack{}), weighAll("", nil)) }

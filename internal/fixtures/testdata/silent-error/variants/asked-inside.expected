@@ -1,0 +1,2 @@
++ warning[silent-error]: `internal/store.scanLines` never asks whether a failure has ended its loop
++ warning[silent-error]: `internal/store.scanWords` never asks whether a failure has ended its loop

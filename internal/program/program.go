@@ -5,6 +5,7 @@ package program
 import (
 	"maps"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -29,6 +30,9 @@ type Program struct {
 	// exposed marks types that code outside the project gets from public functions, fields
 	// and aliases, wherever they are declared.
 	exposed map[ID]bool
+	// Guessed: nobody has said which packages are public.
+	Guessed bool
+	private bool
 	unseen  *unseen
 	// fresh are symbols to give out. Next to each other they are faster to go through.
 	fresh []Symbol
@@ -199,6 +203,8 @@ func (p *Program) link(pkg *Package) {
 
 // findTestSupport marks packages of helpers for tests: no production package imports them, and
 // they import "testing", the tests of other packages import them, or their directory says so.
+// A package that other modules can import needs a name that says so as well: a library has its
+// users elsewhere, and its other tests may be the only ones here.
 func (p *Program) findTestSupport() {
 	for _, pkg := range p.ByPath {
 		if base, ok := strings.CutSuffix(pkg.Path, "_test"); ok && p.ByPath[base] != nil {
@@ -223,13 +229,16 @@ func (p *Program) findTestSupport() {
 		}
 		for path, pkg := range p.ByPath {
 			if !pkg.TestSupport && !prod[path] &&
-				(inTestDir(pkg) || pkg.Name != "main" && (test[path] || slices.Contains(pkg.Imports, "testing"))) {
+				(inTestDir(pkg) || pkg.Name != "main" && (test[path] && (!importable(pkg) || forTests.MatchString(path)) || slices.Contains(pkg.Imports, "testing"))) {
 				pkg.TestSupport = true
 				changed = true
 			}
 		}
 	}
 }
+
+// forTests finds words for test doubles and tests in the path of a package.
+var forTests = regexp.MustCompile(`(?i)test|fake|mock|stub|fixture|fuzz|integration`)
 
 // inTestDir finds directories such as test/e2e, testutil and promqltest. What is not a test
 // itself there, commands included, serves tests.

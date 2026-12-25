@@ -101,6 +101,8 @@ type step struct {
 	proc program.ProcID
 	pkg  *program.Package
 	at   *frame
+	// wrapped: another error holds this one, so that only errors.Is and errors.As find it.
+	wrapped bool
 	// lost is the last place on the way that keeps only the text of the error.
 	lost *loss
 	// sentinel is the variable of ours that holds the error.
@@ -147,6 +149,7 @@ func (e *errorFlow) trace(proc program.ProcID, from []facts.Origin, visit func(s
 		erased   *facts.Erasure
 		sentinel string
 		past     *facts.ErrorResult
+		wrapped  bool
 	}
 	seen := map[key]bool{}
 	var stack []step
@@ -154,10 +157,11 @@ func (e *errorFlow) trace(proc program.ProcID, from []facts.Origin, visit func(s
 		for _, o := range slices.Backward(from) {
 			next := s
 			next.Origin = o
+			next.wrapped = s.wrapped || o.Wrapped
 			if o.Erased != 0 {
 				next.lost = &loss{&s.pkg.Errors.Erasures[o.Erased-1], s.pkg, s.proc, o, s.lost}
 			}
-			k := key{Origin: o, proc: next.proc, pkg: next.pkg, sentinel: next.sentinel}
+			k := key{Origin: o, proc: next.proc, pkg: next.pkg, sentinel: next.sentinel, wrapped: next.wrapped}
 			if next.at != nil {
 				k.site = next.at.site
 			}
@@ -187,7 +191,7 @@ func (e *errorFlow) trace(proc program.ProcID, from []facts.Origin, visit func(s
 			e.outOf(s, push)
 		case facts.Variable:
 			if v, ok := e.sentinels[s.Name]; ok {
-				push(step{proc: -1, pkg: v.pkg, at: s.at, lost: s.lost, sentinel: s.Name, past: s.past}, v.From)
+				push(step{proc: -1, pkg: v.pkg, at: s.at, wrapped: s.wrapped, lost: s.lost, sentinel: s.Name, past: s.past}, v.From)
 			}
 		default: // made here, or unknown
 		}
@@ -232,8 +236,10 @@ func (e *errorFlow) neverFails(proc program.ProcID) bool {
 func (e *errorFlow) into(s step, push func(step, []facts.Origin)) {
 	site := e.site(s.pkg, s.Index)
 	if slices.ContainsFunc(site.Foreign, func(name string) bool { return models.Match(e.models.Errors.Wrappers, name) }) {
+		holder := s
+		holder.wrapped = true
 		for _, a := range e.args[site] {
-			push(s, a.From)
+			push(holder, a.From)
 		}
 	}
 	in := &frame{site, s.at, 1}
@@ -250,7 +256,7 @@ func (e *errorFlow) into(s step, push func(step, []facts.Origin)) {
 				if len(r.Not) > 0 {
 					past = &selection{r, past}
 				}
-				push(step{proc: to, pkg: e.graph.Procs[to].Pkg, at: in, lost: s.lost, past: past}, r.From)
+				push(step{proc: to, pkg: e.graph.Procs[to].Pkg, at: in, wrapped: s.wrapped, lost: s.lost, past: past}, r.From)
 			}
 		}
 	}
@@ -269,7 +275,7 @@ func (e *errorFlow) outOf(s step, push func(step, []facts.Origin)) {
 	for _, site := range sites {
 		for _, a := range e.args[site] {
 			if a.Index == s.Index {
-				push(step{proc: site.Caller, pkg: e.graph.Procs[site.Caller].Pkg, at: outer, lost: s.lost, past: s.past}, a.From)
+				push(step{proc: site.Caller, pkg: e.graph.Procs[site.Caller].Pkg, at: outer, wrapped: s.wrapped, lost: s.lost, past: s.past}, a.From)
 			}
 		}
 	}
@@ -338,6 +344,9 @@ func (e *errorFlow) maintained(proc program.ProcID) bool {
 
 // logs tells whether a call logs the errors it gets.
 func (e *errorFlow) logs(s *program.Site) bool {
+	if slices.ContainsFunc(e.args[s], func(a *facts.ErrorArg) bool { return models.Match(e.models.Logging.Quiet, a.Begun) }) {
+		return false
+	}
 	return slices.ContainsFunc(s.Foreign, func(name string) bool {
 		return models.Match(e.models.Logging.Loggers, name) ||
 			models.Match(e.models.Logging.Writers, name) && slices.ContainsFunc(e.args[s], func(a *facts.ErrorArg) bool { return a.Stderr })

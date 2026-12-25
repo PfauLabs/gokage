@@ -18,6 +18,6 @@ warning[duplicate-body]: `header.Quote`, `mail.quoted` have the same signature a
    = fix: delete `mail.quoted` and call `header.Quote` instead (import `example.com/header`)
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
-note: no code of this project uses 2 exported symbols of `example.com/header`, which is not reported, because other modules can import it; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
+note: other modules can import `example.com/header`, so gokage leaves out 2 findings of unwired-code on exported names, such as `header.Quote`, `mail.Subject`; if none does, set `public = "none"` under `[api]` in gokage.toml to see them
 
 2 findings in 2 files

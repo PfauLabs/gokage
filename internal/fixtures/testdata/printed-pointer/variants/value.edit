@@ -1,0 +1,5 @@
+The value is printed.
+--- internal/report/report.go
+		return fmt.Errorf("zone %v has no port", z.Name)
++++
+		return fmt.Errorf("zone %v has no port", *z.Name)

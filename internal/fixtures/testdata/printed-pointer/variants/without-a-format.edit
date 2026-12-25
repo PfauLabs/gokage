@@ -1,0 +1,7 @@
+Functions without a format print addresses too. A format in a variable may have any verb.
+--- internal/report/report.go
+	count(z.Name, z.Port)
++++
+	fmt.Println("port", z.Port)
+	fmt.Printf(os.Getenv("FORMAT"), z.Name)
+	count(z.Name, z.Port)

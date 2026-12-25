@@ -8,13 +8,15 @@ Reports code that makes a new error from the text of another one, although a cal
 
 gokage starts at the question and follows the error back to where it comes from. A finding needs all three:
 
-- **A question** in production code: `errors.Is`, `errors.As`, `errors.AsType`, `==`, a case of `switch err`, a type assertion or a type switch. It asks for a variable such as `store.ErrMissing` or for a concrete type.
+- **A question** in production code: `errors.Is`, `errors.As`, `errors.AsType`, `os.IsNotExist` and its kind, `==`, a case of `switch err`, a type assertion or a type switch. It asks for a variable such as `store.ErrMissing` or for a concrete type.
 - **A source.** The function that the error comes from can return exactly this error, itself or wrapped with `%w`. For library functions such as `os.ReadFile` a list in [`models/`](../../models) says what they return.
 - **One place on the way that keeps only the text:** `fmt.Errorf` with `%v`, `%s` or `%q`, `errors.New(err.Error())`, or `errors.New(fmt.Sprintf(...))`.
 
 `fmt.Errorf` with `%v` and nobody who asks is no finding.
 
-The second kind of finding is a question for an error variable of the project that nothing returns. Every use of the variable is a question, so the answer is always no: the code that made the error is gone, or returns another one.
+The second kind of finding is a question that sees only the outermost error: `==`, a type assertion, `os.IsNotExist`, `os.IsExist` or `os.IsPermission`. If the error is wrapped on every way that leads there, with `%w` or by a library such as `github.com/pkg/errors`, the answer is always no. One way that gokage cannot follow is enough for silence.
+
+The third kind is a question for an error variable of the project that nothing returns. Every use of the variable is a question, so the answer is always no: the code that made the error is gone, or returns another one.
 
 ## Example
 
@@ -41,7 +43,7 @@ warning[error-source-erasure]: `internal/notes.Show` keeps only the text of an e
 
 - Write `%w` in place of `%v`. The text stays the same.
 - Return the error as it is when there is nothing to add.
-- If the caller asks with `==` or a type assertion, change that to `errors.Is` or `errors.As`, which look inside.
+- If the caller asks with `==`, a type assertion or `os.IsNotExist`, change that to `errors.Is` or `errors.As`, which look inside.
 
 ## What is left alone and limits
 

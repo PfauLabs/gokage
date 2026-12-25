@@ -1,0 +1,5 @@
+A function of the project that does not hand its arguments on to fmt prints nothing.
+--- internal/report/report.go
+	fmt.Fprintf(os.Stderr, format+"\n", args...)
++++
+	fmt.Fprintln(os.Stderr, format, len(args))

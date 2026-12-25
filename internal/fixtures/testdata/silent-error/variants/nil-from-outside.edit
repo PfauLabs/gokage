@@ -1,0 +1,24 @@
+A nil that is used panics in a function without an error result as well. It counts there if the
+text that was parsed is a variable or a field, not one that the code has made.
+--- internal/index/address.go
++++
+package index
+
+import (
+	"net/url"
+	"os"
+)
+
+func host(address string) string {
+	u, _ := url.Parse(address)
+	return u.Host
+}
+
+func again(u *url.URL) string {
+	v, _ := url.Parse(u.String())
+	return v.Host
+}
+
+func init() {
+	println(host(os.Args[0]), again(&url.URL{}))
+}

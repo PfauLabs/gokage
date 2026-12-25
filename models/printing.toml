@@ -1,0 +1,13 @@
+# Functions that make text of the arguments they get, in the way of fmt: a pointer comes out as
+# its address.
+[printing]
+printers = [
+    "fmt.Print*", "fmt.Fprint*", "fmt.Sprint*", "fmt.Append*", "fmt.Errorf",
+    "log.Print*", "log.Fatal*", "log.Panic*", "(*log.Logger).Print*", "(*log.Logger).Fatal*", "(*log.Logger).Panic*",
+    "github.com/pkg/errors.*f", "github.com/cockroachdb/errors.*f", "golang.org/x/xerrors.Errorf",
+    "(*github.com/rs/zerolog.Event).Msgf", "(*go.uber.org/zap.SugaredLogger).*f",
+    "github.com/sirupsen/logrus.*f", "(*github.com/sirupsen/logrus.*).*f", "(github.com/sirupsen/logrus.*).*f",
+    "k8s.io/klog*.*f", "(k8s.io/klog*.Verbose).Infof",
+    "github.com/charmbracelet/log.*f", "(*github.com/charmbracelet/log.Logger).*f",
+    "github.com/golang/glog.*f", "google.golang.org/grpc/status.Errorf", "google.golang.org/grpc/status.Newf",
+]

@@ -1,0 +1,39 @@
+A constant for which the function returns before anything can fail. With another one, or a value
+from outside, it may fail.
+--- internal/index/table.go
++++
+package index
+
+import (
+	"errors"
+	"sync"
+)
+
+const builtin = -1
+
+var lock sync.Mutex
+
+func table(id int) (*entry, error) {
+	lock.Lock()
+	defer lock.Unlock()
+	if id == builtin {
+		e := &entry{Word: "builtin"}
+		return e, nil
+	}
+	if id > 9 {
+		return nil, errors.New("no such table")
+	}
+	return &entry{}, nil
+}
+
+func tables(id int) (string, error) {
+	first, _ := table(builtin)
+	other, _ := table(12)
+	given, _ := table(id)
+	return first.Word + other.Word + given.Word, nil
+}
+
+func init() {
+	text, err := tables(3)
+	println(text, err == nil)
+}

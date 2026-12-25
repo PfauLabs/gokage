@@ -1,0 +1,2 @@
++ warning[silent-error]: `internal/store.copyTable` stores an error in `err` when it is over, and nobody reads it
++ warning[silent-error]: `internal/store.hiddenTable` stores an error in `err` when it is over, and nobody reads it

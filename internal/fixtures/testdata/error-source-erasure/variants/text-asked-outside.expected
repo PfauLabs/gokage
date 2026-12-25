@@ -1,0 +1,2 @@
+- warning[error-source-erasure]: `internal/notes.Settings` keeps only the text of an error, and `main.main` asks for `io/fs.ErrNotExist` later
++ warning[error-source-erasure]: `internal/notes.Settings` keeps only the text of an error, and `main.main` asks for `io/fs.ErrNotExist` and `io/fs.ErrPermission` later

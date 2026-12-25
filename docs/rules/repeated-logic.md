@@ -15,7 +15,7 @@ Reports functions that differ in a few places, and blocks of code that occur in 
 
 Smaller functions were reported for a while. Of 47 judged findings about them 34 were worth a change, too few to keep them.
 
-**Blocks**: statements in a row that are the same in several functions, or several times in one. Only the names of variables may differ, and the places may call copies of the same helper. One of the statements is a loop or a condition. A block has at least 7 lines and 70 expressions and statements, gets and returns at most 6 variables, and returns no more than 3. From 50 expressions and statements on, a block is reported if a function would save 12 lines and return one variable at most.
+**Blocks**: statements in a row that are the same in several functions, or several times in one. Only the names of variables may differ, and the places may call copies of the same helper. One of the statements is a loop or a condition. A block has at least 7 lines and 70 expressions and statements, gets and returns at most 6 variables, and returns no more than 3. With 30 lines or more the variables do not count: they fit into a struct. From 50 expressions and statements on, a block is reported if a function would save 12 lines and return one variable at most.
 
 ## Example
 

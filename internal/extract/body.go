@@ -51,6 +51,7 @@ func (b *builder) bodies(s *source) {
 		n.body.Func = b.key(symbol)
 		n.body.OneLine = oneLine(fn.Body) && (s.line(fn.Body.End())-s.line(fn.Body.Pos()) < longStatement || !hasFunction(fn.Body))
 		n.body.NilResults = b.nilResults(fn.Body)
+		n.body.Safe = b.safeArgs(fn)
 		n.body.Twin = fn.Doc != nil && twin.MatchString(fn.Doc.Text())
 		n.body.Hash = hex.EncodeToString(n.h.Sum(nil)[:16])
 		if n.body.Size >= minCode {
@@ -91,6 +92,61 @@ func (b *builder) nilResults(body *ast.BlockStmt) []int32 {
 		return true
 	})
 	return slices.Sorted(maps.Keys(found))
+}
+
+// safeArgs finds `if p == C { ... return x, nil }` at the start of a function that may fail later.
+func (b *builder) safeArgs(fn *ast.FuncDecl) []facts.SafeArg {
+	sig := b.Info.Defs[fn.Name].(*types.Func).Signature()
+	if !returnsError(sig.Results()) {
+		return nil
+	}
+	var out []facts.SafeArg
+	for _, stmt := range fn.Body.List {
+		branch, ok := stmt.(*ast.IfStmt)
+		if !ok {
+			// A call for a lock may stand before the question.
+			switch stmt.(type) {
+			case *ast.ExprStmt, *ast.DeferStmt:
+				continue
+			}
+			return out
+		}
+		if branch.Init != nil || branch.Else != nil {
+			return out
+		}
+		returns, safe := 0, false
+		ast.Inspect(branch.Body, func(n ast.Node) bool {
+			switch n := n.(type) {
+			case *ast.FuncLit:
+				return false
+			case *ast.ReturnStmt:
+				returns++
+				last := len(n.Results) - 1
+				safe = last >= 0 && b.Info.Types[n.Results[last]].IsNil()
+			}
+			return true
+		})
+		last := len(branch.Body.List) - 1
+		if last < 0 {
+			return out
+		}
+		if _, ends := branch.Body.List[last].(*ast.ReturnStmt); !ends || returns != 1 || !safe {
+			return out
+		}
+		cond, ok := ast.Unparen(branch.Cond).(*ast.BinaryExpr)
+		if !ok || cond.Op != token.EQL {
+			continue
+		}
+		for _, side := range [][2]ast.Expr{{cond.X, cond.Y}, {cond.Y, cond.X}} {
+			value := b.Info.Types[side[1]].Value
+			for i := range sig.Params().Len() {
+				if value != nil && b.isVar(side[0], sig.Params().At(i)) {
+					out = append(out, facts.SafeArg{Param: int32(i), Value: value.ExactString()})
+				}
+			}
+		}
+	}
+	return out
 }
 
 // longStatement is the number of lines from which a single statement with a function in it is no

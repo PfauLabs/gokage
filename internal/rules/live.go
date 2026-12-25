@@ -69,6 +69,7 @@ func (c *context) askedMethods() []bool {
 // reachable finds what production code uses.
 func (c *context) reachable() []bool {
 	l := *c.inProduction()
+	l.context = c
 	l.live = make([]bool, len(c.Symbols))
 	l.addRoots()
 	return l.spread()
@@ -77,6 +78,7 @@ func (c *context) reachable() []bool {
 // reachableByTests finds what production code or tests use.
 func (c *context) reachableByTests() []bool {
 	l := *c.withTests()
+	l.context = c
 	l.live = make([]bool, len(c.Symbols))
 	l.addRoots()
 	return l.spread()
@@ -85,6 +87,7 @@ func (c *context) reachableByTests() []bool {
 // reachableToo adds to what production code uses what some more symbols use.
 func (c *context) reachableToo(live []bool, extra []program.ID) []bool {
 	l := *c.inProduction()
+	l.context = c
 	l.live = slices.Clone(live)
 	for _, id := range extra {
 		l.mark(id)
@@ -163,7 +166,7 @@ func (l *liveness) callable(s *program.Symbol, m facts.Signature) bool {
 	if errorMethod(m) {
 		return true
 	}
-	if !l.escaped[s.ID] {
+	if !l.escaped[s.ID] && !l.IsPublic(s) { // other modules may put a public type into the interface
 		return false
 	}
 	if slices.ContainsFunc(l.interfaces[m.Name], func(methods []facts.Signature) bool {

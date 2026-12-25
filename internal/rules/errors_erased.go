@@ -61,6 +61,7 @@ func errorSourceErasure(c *context) []*diag.Finding {
 	for _, at := range order {
 		out = append(out, e.erasedFinding(at))
 	}
+	out = append(out, e.askedOutside()...)
 	return numbered(append(out, e.neverMade()...))
 }
 
@@ -166,7 +167,7 @@ func (e *errorFlow) erasedFinding(at *erased) *diag.Finding {
 	} else {
 		f.Fix = fmt.Sprintf("in %s, return the error itself, or wrap it with `fmt.Errorf` and `%%w`", name)
 	}
-	if first.By == "==" || first.By == typeAssertion {
+	if looksOutside(first.By) {
 		f.Fix += fmt.Sprintf(", and ask with `errors.Is` or `errors.As` at %s", posPlace(askPkg, first.Pos))
 	}
 	f.LegitIf = fmt.Sprintf("callers of %s must not learn about %s", name, errs)

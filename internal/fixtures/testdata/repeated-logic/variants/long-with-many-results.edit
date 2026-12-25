@@ -1,0 +1,108 @@
+A long block is worth a function, even if it fills seven variables that a struct would have to hold.
+--- internal/ledger/address.go
++++
+package ledger
+
+import (
+	"fmt"
+	"strings"
+)
+
+func add(query map[string]string) string {
+	var name, street, city, country, phone, mail, note string
+	if text, ok := query["name"]; ok {
+		if len(text) > 40 {
+			return "name is too long"
+		}
+		name = strings.ToLower(text)
+	}
+	if text, ok := query["street"]; ok {
+		if len(text) > 40 {
+			return "street is too long"
+		}
+		street = strings.ToLower(text)
+	}
+	if text, ok := query["city"]; ok {
+		if len(text) > 40 {
+			return "city is too long"
+		}
+		city = strings.ToLower(text)
+	}
+	if text, ok := query["country"]; ok {
+		if len(text) > 40 {
+			return "country is too long"
+		}
+		country = strings.ToLower(text)
+	}
+	if text, ok := query["phone"]; ok {
+		if len(text) > 40 {
+			return "phone is too long"
+		}
+		phone = strings.ToLower(text)
+	}
+	if text, ok := query["mail"]; ok {
+		if len(text) > 40 {
+			return "mail is too long"
+		}
+		mail = strings.ToLower(text)
+	}
+	if text, ok := query["note"]; ok {
+		if len(text) > 40 {
+			return "note is too long"
+		}
+		note = strings.ToLower(text)
+	}
+	return fmt.Sprintln("add", name, street, city, country, phone, mail, note)
+}
+
+func change(query map[string]string) string {
+	var name, street, city, country, phone, mail, note string
+	if text, ok := query["name"]; ok {
+		if len(text) > 40 {
+			return "name is too long"
+		}
+		name = strings.ToLower(text)
+	}
+	if text, ok := query["street"]; ok {
+		if len(text) > 40 {
+			return "street is too long"
+		}
+		street = strings.ToLower(text)
+	}
+	if text, ok := query["city"]; ok {
+		if len(text) > 40 {
+			return "city is too long"
+		}
+		city = strings.ToLower(text)
+	}
+	if text, ok := query["country"]; ok {
+		if len(text) > 40 {
+			return "country is too long"
+		}
+		country = strings.ToLower(text)
+	}
+	if text, ok := query["phone"]; ok {
+		if len(text) > 40 {
+			return "phone is too long"
+		}
+		phone = strings.ToLower(text)
+	}
+	if text, ok := query["mail"]; ok {
+		if len(text) > 40 {
+			return "mail is too long"
+		}
+		mail = strings.ToLower(text)
+	}
+	if text, ok := query["note"]; ok {
+		if len(text) > 40 {
+			return "note is too long"
+		}
+		note = strings.ToLower(text)
+	}
+	fmt.Println("change", mail)
+	return strings.Join([]string{name, street, city, country, phone, note}, ",")
+}
+
+func init() {
+	fmt.Println(add(nil), change(nil))
+}

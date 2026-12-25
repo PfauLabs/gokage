@@ -88,9 +88,9 @@ warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keep
 
 </details>
 
-### 19 rules
+### 20 rules
 
-Nine rules run by default across `slop` and `architecture`, and ten stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Nine rules run by default across `slop` and `architecture`, and eleven stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
 | Rule | Profile | What it catches |
 |---|---|---|
@@ -105,7 +105,7 @@ Nine rules run by default across `slop` and `architecture`, and ten stay in `exp
 | [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
 
 <details>
-<summary><b>10 experimental rules</b></summary>
+<summary><b>11 experimental rules</b></summary>
 
 <br>
 
@@ -115,6 +115,7 @@ Nine rules run by default across `slop` and `architecture`, and ten stay in `exp
 | [`inert-config-field`](docs/rules/inert-config-field.md) | Settings and flags that the program accepts and nothing reads |
 | [`unproduced-variant`](docs/rules/unproduced-variant.md) | Constants that the code checks for and nothing ever produces |
 | [`swapped-arguments`](docs/rules/swapped-arguments.md) | Calls in which two arguments carry the names of each other's parameters |
+| [`printed-pointer`](docs/rules/printed-pointer.md) | Pointers to a number, a text or a bool that are printed as an address |
 | [`untyped-json`](docs/rules/untyped-json.md) | Decoded data in a `map[string]any` that the code reads by fixed keys |
 | [`assertless-test`](docs/rules/assertless-test.md) | Tests that can only fail by panicking |
 | [`silent-error`](docs/rules/silent-error.md) | Errors dropped without being returned, handled or explained |

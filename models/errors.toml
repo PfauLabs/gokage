@@ -26,4 +26,5 @@ decoders = [
     "github.com/json-iterator/go.Unmarshal", "github.com/goccy/go-json.Unmarshal", "github.com/fxamacker/cbor/v2.Unmarshal",
 ]
 rows = ["(*github.com/jmoiron/sqlx.Rows).*Scan", "(github.com/jackc/pgx/v5.Rows).Scan"]
+ends = ["(github.com/jackc/pgx/v5.Rows).Err", "(*github.com/jlaffaye/ftp.Walker).Err"]
 single = ["(*github.com/jmoiron/sqlx.Row).*Scan", "(github.com/jackc/pgx/v5.Row).Scan"]

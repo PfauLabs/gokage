@@ -1,0 +1,2 @@
++ warning[silent-error]: `internal/store.copyTable` passes `err` to the deferred `internal/store.done` before it has its value
++ warning[silent-error]: `internal/store.moveTable` passes `err` to the deferred `internal/store.done` before it has its value

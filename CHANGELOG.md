@@ -6,6 +6,28 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `printed-pointer`, a new experimental rule: pointers to a number, a text or a bool that a message shows as an address.
+- `silent-error` finds errors that a deferred function stores in a variable nobody reads any more, `defer done(err)` before `err` has its value, and `Err()` calls that stand only inside of the loop.
+- `error-source-erasure` finds `==`, type assertions and `os.IsNotExist` for an error that always arrives wrapped, and follows the questions of `os.IsNotExist` like those of `errors.Is`.
+- `log-and-return` reads the messages of zerolog, `log.Warn().Msgf("%v", err)`.
+
+### Changed
+
+- `repeated-logic` finds blocks of 30 lines and more no matter how many variables they share with the code around them. The largest copies were the ones it kept quiet about.
+- The note about public API says how many findings of `unwired-code` are left out, and names the first ones. It used to count only functions and types.
+- Packages of a library that only tests import in the project itself are checked. gokage took them for test helpers.
+
+### Fixed
+
+- `silent-error` accepts a dropped error when the function cannot fail for the constant it gets.
+- `unwired-code` keeps the marker methods of public types, which fit an interface that other modules may use.
+- `inert-config-field` knows flags whose value is a map or a slice with a `Set` method.
+- Files whose header calls them a copy of a file in `$GOROOT` count as code of others.
+- `repeated-logic` leaves out the same lines in two cases of a type switch, where the variable has another type in each.
+- `swapped-arguments` leaves out calls that turn a question about two values of one kind around.
+
 ## [0.1.1] - 2026-12-25
 
 ### Changed

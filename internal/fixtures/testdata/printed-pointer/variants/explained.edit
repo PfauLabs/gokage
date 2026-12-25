@@ -1,0 +1,6 @@
+A comment says that the address is meant.
+--- internal/report/report.go
+		return fmt.Errorf("zone %v has no port", z.Name)
++++
+		// Two zones may have the same name, so this shows the address.
+		return fmt.Errorf("zone %v has no port", z.Name)
