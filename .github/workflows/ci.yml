@@ -13,21 +13,38 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Together these are `just check`.
   linux:
-    name: Checks (Linux)
+    name: Checks (Linux, ${{ matrix.part }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The linters are built from source. The versions in the justfile give them a cache of
+          # their own; the other one is saved by whichever job ends first, without them.
+          - part: linters
+            run: just vet staticcheck lint
+            versions: justfile
+          - part: tests
+            run: just test && just self
+          - part: race
+            run: just race
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          cache-dependency-path: |
+            go.mod
+            ${{ matrix.versions }}
 
       - uses: taiki-e/install-action@v2
         with:
           tool: just
 
-      - run: just check
+      - run: ${{ matrix.run }}
 
   # The linters say the same on every system, so Windows runs only the tests and gokage. About half
   # of the fixtures have a runner of their own: what one leaves out by the pattern, the other runs.
