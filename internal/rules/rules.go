@@ -69,14 +69,19 @@ func Run(p *program.Program, m *models.Models, selected []*rule.Rule) []*diag.Fi
 	ctx.mockOnly = sync.OnceValue(ctx.findMockOnly)
 	ctx.passedOn = sync.OnceValue(ctx.forwarded)
 	ctx.duplicates = sync.OnceValue(ctx.findDuplicates)
-	var out []*diag.Finding
-	for _, r := range selected {
-		for _, f := range checks[r](ctx) {
-			f.Rule = r
-			out = append(out, f)
-		}
+	// The checks only read the program, and share what they compute through the context.
+	found := make([][]*diag.Finding, len(selected))
+	var wg sync.WaitGroup
+	for i, r := range selected {
+		wg.Go(func() {
+			found[i] = checks[r](ctx)
+			for _, f := range found[i] {
+				f.Rule = r
+			}
+		})
 	}
-	return out
+	wg.Wait()
+	return slices.Concat(found...)
 }
 
 // listed joins names for a sentence.

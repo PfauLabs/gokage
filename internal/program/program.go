@@ -93,6 +93,7 @@ func New(f *facts.Program) *Program {
 	for _, fp := range f.Packages {
 		p.declare(p.ByPath[fp.Path])
 	}
+	p.reserve()
 	for _, fp := range f.Packages {
 		p.link(p.ByPath[fp.Path])
 		for _, name := range fp.Names {
@@ -135,6 +136,32 @@ func (p *Program) declare(pkg *Package) {
 	}
 	for i := range pkg.Forwards {
 		p.Symbols[pkg.ID(pkg.Forwards[i].Func)].Forward = &pkg.Forwards[i]
+	}
+}
+
+// reserve makes room for the references of each symbol. There are millions of them in a large
+// project, and letting each list grow would copy them several times.
+func (p *Program) reserve() {
+	in, out := make([]int32, len(p.Symbols)), make([]int32, len(p.Symbols))
+	total := 0
+	for _, pkg := range p.ByPath {
+		total += len(pkg.Refs)
+		for i := range pkg.Refs {
+			in[pkg.ID(pkg.Refs[i].To)]++
+			if from := pkg.ID(pkg.Refs[i].From); from != None {
+				out[from]++
+			}
+		}
+	}
+	p.Refs = make([]Ref, 0, total)
+	room := make([]int32, 2*total)
+	take := func(n int32) []int32 {
+		part := room[:0:n]
+		room = room[n:]
+		return part
+	}
+	for i, s := range p.Symbols {
+		s.In, s.Out = take(in[i]), take(out[i])
 	}
 }
 

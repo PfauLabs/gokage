@@ -58,12 +58,22 @@ func newChecker(p *project) *checker {
 	return c
 }
 
-// readSources hashes the files of all packages that can change under their version.
-func (c *checker) readSources() error {
+// readSources finds the hashes of the files of all packages that can change under their version.
+// Those of the project are known; others come from the target of a replace or from cgo.
+func (c *checker) readSources(tree []*treeFile) error {
+	known := make(map[string]*treeFile, len(tree))
+	for _, f := range tree {
+		known[f.path] = f
+	}
 	names := map[string]bool{}
 	for _, pkg := range c.p.pkgs {
-		if !c.p.immutable(pkg) {
-			for _, name := range pkg.files() {
+		if c.p.immutable(pkg) {
+			continue
+		}
+		for _, name := range pkg.files() {
+			if f := known[name]; f != nil && f.sum != [sha256.Size]byte{} {
+				c.sums[name] = f.sum
+			} else {
 				names[name] = true
 			}
 		}

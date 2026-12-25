@@ -44,6 +44,8 @@ type builder struct {
 	// foreign holds the index of each name in out.Foreign.
 	foreign map[string]int32
 	fields  map[*types.Package]map[*types.Var]string
+	// symbols remembers the answers of symbol.
+	symbols map[types.Object]string
 	files   map[*token.File]*source
 	// written finds a call by the place that the SSA form keeps: its opening parenthesis, or
 	// the word "go" or "defer".
@@ -80,6 +82,7 @@ func Package(in *Input) (*facts.Package, error) {
 		atoms:     map[string]int32{},
 		shapes:    map[uint64]int32{},
 		fields:    map[*types.Package]map[*types.Var]string{},
+		symbols:   map[types.Object]string{},
 		files:     map[*token.File]*source{},
 		written:   map[token.Pos]*ast.CallExpr{},
 		isMade:    map[facts.Key]bool{},
@@ -244,6 +247,15 @@ func intern[V comparable, I ~int32](index map[V]I, list *[]V, value V) I {
 // symbol names an object of the project the same way in every variant of its package. It is
 // empty for objects of other modules, for locals, `init` and `_`.
 func (b *builder) symbol(o types.Object) string {
+	name, ok := b.symbols[o]
+	if !ok {
+		name = b.nameOf(o)
+		b.symbols[o] = name
+	}
+	return name
+}
+
+func (b *builder) nameOf(o types.Object) string {
 	if o == nil || o.Pkg() == nil || o.Name() == "_" || !b.Own(o.Pkg()) {
 		return ""
 	}

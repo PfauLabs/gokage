@@ -14,13 +14,22 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
+	"time"
 )
 
-// treeFile is a file of the project. The shape covers what `go list` reads of it.
+// treeFile is a file of the project.
 type treeFile struct {
-	path  string
-	shape [sha256.Size]byte
+	path string
+	digest
+	// stamp belongs to the digest if settled is set.
+	stamp   stamp
+	settled bool
 }
+
+// digest is what is known about the content of a file. The shape covers what `go list` reads of
+// it, the sum everything. Both are zero for files that only have to exist.
+type digest struct{ shape, sum [sha256.Size]byte }
 
 // walk lists the files below dir that can matter to the go command, in lexical order.
 func walk(dir string) ([]*treeFile, error) {
@@ -47,46 +56,72 @@ func walk(dir string) ([]*treeFile, error) {
 
 var embedDirective = []byte("//go:embed ")
 
-// readShapes hashes what can change the answer of `go list`: module files, and each Go file up
-// to the end of its imports with its embed patterns. Function bodies do not count, so an edit
-// inside one keeps the cached answer.
-func readShapes(files []*treeFile, overlay Overlay) {
+// readFiles fills in the digests. It opens only the files that are not in the index as they are,
+// and tells whether the index lacks any.
+func readFiles(files []*treeFile, known index, overlay Overlay) (lacking bool) {
+	now := time.Now()
+	var news atomic.Bool
 	forEach(files, func(f *treeFile) {
 		name := filepath.Base(f.path)
-		isGo := strings.HasSuffix(name, ".go")
-		switch {
-		case isGo, name == "go.mod", name == "go.sum", name == "modules.txt", strings.HasPrefix(name, "go.work"):
-		default:
+		if !strings.HasSuffix(name, ".go") && !isModuleFile(name) && !isScanned(name) {
 			return // only its existence counts, for embed patterns
+		}
+		if _, replaced := overlay[f.path]; !replaced {
+			f.stamp, f.settled = stampOf(f.path, now)
+			if old, ok := known[f.path]; ok && old.stamp == f.stamp {
+				f.digest = old.digest
+				return
+			}
 		}
 		src, err := overlay.read(f.path)
 		if err != nil {
+			f.settled = false
 			return // the go command reports unreadable files
 		}
-		if !isGo {
-			f.shape = sha256.Sum256(src)
-			return
+		f.digest = digestOf(name, src)
+		if f.settled {
+			news.Store(true)
 		}
-		h := sha256.New()
-		fset := token.NewFileSet()
-		file, err := parser.ParseFile(fset, "", src, parser.ImportsOnly|parser.ParseComments)
-		end := len(src)
-		if err == nil {
-			end = fset.PositionFor(headerEnd(file), false).Offset
-		}
-		h.Write(src[:end])
-		for rest := src[end:]; ; {
-			i := bytes.Index(rest, embedDirective)
-			if i < 0 {
-				break
-			}
-			rest = rest[i:]
-			line, after, _ := bytes.Cut(rest, []byte("\n"))
-			h.Write(line)
-			rest = after
-		}
-		h.Sum(f.shape[:0])
 	})
+	return news.Load()
+}
+
+func isModuleFile(name string) bool {
+	return name == "go.mod" || name == "go.sum" || name == "modules.txt" || strings.HasPrefix(name, "go.work")
+}
+
+// digestOf hashes a file. What can change the answer of `go list` is all of a module file, and a
+// Go file up to the end of its imports with its embed patterns. Function bodies do not count, so
+// an edit inside one keeps the cached answer.
+func digestOf(name string, src []byte) digest {
+	d := digest{sum: sha256.Sum256(src)}
+	switch {
+	case isModuleFile(name):
+		d.shape = d.sum
+		return d
+	case !strings.HasSuffix(name, ".go"):
+		return d
+	}
+	h := sha256.New()
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, "", src, parser.ImportsOnly|parser.ParseComments)
+	end := len(src)
+	if err == nil {
+		end = fset.PositionFor(headerEnd(file), false).Offset
+	}
+	h.Write(src[:end])
+	for rest := src[end:]; ; {
+		i := bytes.Index(rest, embedDirective)
+		if i < 0 {
+			break
+		}
+		rest = rest[i:]
+		line, after, _ := bytes.Cut(rest, []byte("\n"))
+		h.Write(line)
+		rest = after
+	}
+	h.Sum(d.shape[:0])
+	return d
 }
 
 func headerEnd(file *ast.File) token.Pos {

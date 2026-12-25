@@ -103,12 +103,25 @@ var isPartial = regexp.MustCompile(`(?i)\b(fields?|keys?|settings?|properties|re
 // isPlanned finds "a future socket-based source" and "a network time source will implement it".
 var isPlanned = regexp.MustCompile(`(?i)\b(future|planned|upcoming)\s+(\w+[\s-]){0,2}(implementations?|implementors?|implementers?|backends?|providers?|sources?|drivers?)\b|\bwill\s+implement\b`)
 
+// keeping are words of which servesTests or knownUnused need one.
+var keeping = []string{"test", "used", "unparam", "documentation", "development", "committing", "todo", "dead", "u1000"}
+
+// mentions tells whether a text has one of the words in it, in any case. It is a fast way to
+// tell that a slow pattern cannot match.
+func mentions(text string, words []string) bool {
+	text = strings.ToLower(text)
+	return slices.ContainsFunc(words, func(w string) bool { return strings.Contains(text, w) })
+}
+
 // kept tells whether a comment keeps a declaration that production code does not use, and
 // whether it does so although nothing else uses it either.
 func kept(comments ...*ast.CommentGroup) (kept, unused bool) {
 	for _, g := range comments {
 		if g != nil {
 			text := wholeText(g)
+			if !mentions(text, keeping) {
+				continue
+			}
 			unused = unused || knownUnused.MatchString(text)
 			kept = kept || unused || servesTests.MatchString(text)
 		}

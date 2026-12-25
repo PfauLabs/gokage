@@ -192,7 +192,7 @@ func splitVersions(c *context, class []program.ID) [][]program.ID {
 }
 
 func (c *context) duplicate(class []program.ID, home program.ID) *diag.Finding {
-	slices.SortFunc(class, func(a, b program.ID) int { return cmp.Compare(c.Symbols[a].Name, c.Symbols[b].Name) })
+	class = slices.SortedFunc(slices.Values(class), func(a, b program.ID) int { return cmp.Compare(c.Symbols[a].Name, c.Symbols[b].Name) })
 	// The finding points at a copy to delete.
 	at := class[0]
 	if at == home {

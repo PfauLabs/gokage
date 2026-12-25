@@ -110,7 +110,11 @@ func (p *project) load() (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	readShapes(tree, p.overlay)
+	if readFiles(tree, p.readIndex(), p.overlay) && len(p.overlay) == 0 {
+		if err := p.writeIndex(tree); err != nil {
+			return nil, err
+		}
+	}
 	if err := p.list(tree); err != nil {
 		return nil, err
 	}
@@ -118,7 +122,7 @@ func (p *project) load() (*Result, error) {
 		return nil, &BuildError{Messages: msgs}
 	}
 	c := newChecker(p)
-	if err := c.readSources(); err != nil {
+	if err := c.readSources(tree); err != nil {
 		return nil, err
 	}
 	p.keys = c.packageKeys()
@@ -149,7 +153,9 @@ func (p *project) load() (*Result, error) {
 		}
 	}
 	prog := &facts.Program{Packages: packages, Modules: p.modules(), Foreign: foreign}
-	p.unchecked(tree, analyzed, prog)
+	if err := p.unchecked(tree, analyzed, prog); err != nil {
+		return nil, err
+	}
 	return &Result{
 		Config:       p.config(),
 		Program:      prog,
@@ -303,7 +309,7 @@ func outsideShape(dirs []string) (string, error) {
 			}
 		}
 	}
-	readShapes(files, nil)
+	readFiles(files, nil, nil)
 	return shapeOf(sha256.New(), files), nil
 }
 
