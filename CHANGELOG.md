@@ -6,6 +6,10 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The GitHub Action is called `gokage-lint` in the Marketplace, where `gokage` is taken. Workflows keep using `PfauLabs/gokage`.
+
 ## [0.1.0] - 2026-12-25
 
 ### Changed

@@ -264,9 +264,24 @@ _ = os.WriteFile("state", nil, 0o600)
 
 ## Using with coding agents
 
-For automated runs, `--format json` emits structured findings with `evidence`, `fix`, and `legit_if`. Put this into `AGENTS.md` or `CLAUDE.md`:
+The [deslop-linters plugin](https://github.com/PfauLabs/linters-agent-plugins) works in Claude Code, Codex and Antigravity. After the agent changes Go code it runs `gokage check` and works through the findings. It has to give a reason for each one it suppresses, and it asks you before a fix that goes beyond its task.
 
-> After changing Go code, run `gokage check` and fix what it reports. Add `//gokage:ignore <rule> <reason>` only if the "legit if" line of the finding is true.
+```bash
+# Claude Code
+claude plugin install deslop-linters --marketplace PfauLabs/linters-agent-plugins
+
+# Codex
+codex plugin marketplace add PfauLabs/linters-agent-plugins && codex plugin add deslop-linters@deslop-linters
+
+# Antigravity
+agy plugin install https://github.com/PfauLabs/linters-agent-plugins
+```
+
+Then run `/deslop-linters:setup` in the project (`$deslop-linters:setup` in Codex) to install gokage.
+
+For other agents, put this into `AGENTS.md`:
+
+> After changing Go code, run `gokage check --format json` and fix what it reports. Add `//gokage:ignore <rule> <reason>` only if the `legit_if` of the finding is true.
 
 ## Limitations and when to skip it
 
