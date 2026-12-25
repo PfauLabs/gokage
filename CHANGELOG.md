@@ -10,6 +10,10 @@ All notable changes to `gokage` are documented here. The format follows
 
 - The GitHub Action is called `gokage-lint` in the Marketplace, where `gokage` is taken. Workflows keep using `PfauLabs/gokage`.
 
+### Fixed
+
+- `install.ps1` no longer replaces variables such as `%JAVA_HOME%` in the user's `PATH` with their current values ([#8](https://github.com/PfauLabs/gokage/issues/8)).
+
 ## [0.1.0] - 2026-12-25
 
 ### Changed

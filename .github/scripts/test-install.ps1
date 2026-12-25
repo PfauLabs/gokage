@@ -1,6 +1,8 @@
 # Runs install.ps1 against a local stand-in for GitHub Releases:
 #
 #   test-install.ps1 gokage-<version>-windows-<arch>.zip    (an archive for this machine)
+#
+# For some of the tests it changes the PATH of the user in the registry, and restores it.
 
 param([Parameter(Mandatory = $true)][string]$Archive)
 
@@ -40,6 +42,23 @@ function Assert-Refused([string]$What, [string]$Message) {
     Write-Host "ok   - $What"
 }
 
+$environment = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey("Environment")
+$raw = [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames
+$hadPath = $environment.GetValueNames() -contains "Path"
+if ($hadPath) {
+    $oldPath = $environment.GetValue("Path", "", $raw)
+    $oldKind = $environment.GetValueKind("Path")
+}
+
+function Assert-UserPath([string]$What, [string]$Before, [string]$Kind, [string]$After) {
+    $environment.SetValue("Path", $Before, $Kind)
+    & $installer
+    $path = $environment.GetValue("Path", "", $raw)
+    $actual = $environment.GetValueKind("Path")
+    if ($path -cne $After -or "$actual" -ne $Kind) { throw "FAIL - ${What}: the PATH is now $actual '$path'" }
+    Write-Host "ok   - $What"
+}
+
 try {
     $hash = (Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash.ToLowerInvariant()
     Publish-Release $version $hash
@@ -59,6 +78,18 @@ try {
     $env:GOKAGE_VERSION = "v$version"
     Assert-Installed "replaces an earlier gokage"
 
+    $env:GOKAGE_NO_MODIFY_PATH = ""
+    $entries = "%USERPROFILE%\bin;C:\tools"
+    Assert-UserPath "keeps variables in the PATH" $entries "ExpandString" "$entries;$bin"
+    Assert-UserPath "keeps the type of the PATH" "C:\tools" "String" "C:\tools;$bin"
+    Assert-UserPath "adds itself once" "$entries;$bin" "ExpandString" "$entries;$bin"
+    Assert-UserPath "finds itself behind a variable" "%GOKAGE_BIN_DIR%;C:\tools" "ExpandString" "%GOKAGE_BIN_DIR%;C:\tools"
+    $environment.DeleteValue("Path")
+    & $installer
+    if ($environment.GetValue("Path", "", $raw) -cne $bin) { throw "FAIL - a user without a PATH gets a wrong one" }
+    Write-Host "ok   - makes a PATH for a user without one"
+    $env:GOKAGE_NO_MODIFY_PATH = "1"
+
     $env:GOKAGE_VERSION = "9.9.8"
     Assert-Refused "refuses a wrong checksum" "the checksum of"
     $env:GOKAGE_VERSION = "0.0.1"
@@ -72,6 +103,8 @@ try {
     Assert-Refused "refuses to replace a foreign file" "is not a gokage binary"
     if ((Get-Content -LiteralPath $foreign) -ne "mine") { throw "FAIL - the foreign file has changed" }
 } finally {
+    if ($hadPath) { $environment.SetValue("Path", $oldPath, $oldKind) } else { $environment.DeleteValue("Path", $false) }
+    $environment.Close()
     if ($server) { Stop-Process -Id $server.Id -ErrorAction SilentlyContinue }
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
 }

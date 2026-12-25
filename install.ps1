@@ -39,6 +39,26 @@ function Test-InPath([string]$Path) {
     return ($Path -split ";" | ForEach-Object { $_.Trim().TrimEnd("\") }) -contains $BinDir.TrimEnd("\")
 }
 
+# Adds $BinDir to the PATH of the user and tells whether that was needed. [Environment] would
+# read the other entries with their variables filled in and write them back like that, so that
+# %JAVA_HOME%\bin no longer follows JAVA_HOME.
+function Add-ToUserPath {
+    $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey("Environment")
+    try {
+        $kind = [Microsoft.Win32.RegistryValueKind]::ExpandString
+        if ($key.GetValueNames() -contains "Path") { $kind = $key.GetValueKind("Path") }
+        $raw = [string]$key.GetValue("Path", "", [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+        if (Test-InPath ([Environment]::ExpandEnvironmentVariables($raw))) { return $false }
+        $key.SetValue("Path", (@($raw, $BinDir) -ne "" -join ";"), $kind)
+    } finally {
+        $key.Close()
+    }
+    # Programs hear about a change from [Environment] alone, so make one: delete a variable
+    # that does not exist. A plain $null would arrive as an empty string.
+    [Environment]::SetEnvironmentVariable("GOKAGE_PATH_CHANGED", [NullString]::Value, "User")
+    return $true
+}
+
 function Install-Gokage {
     # Set here and not at the top, because `iex` runs this file in the session of the user.
     $ErrorActionPreference = "Stop"
@@ -92,9 +112,7 @@ function Install-Gokage {
     }
 
     if ($env:GOKAGE_NO_MODIFY_PATH -ne "1") {
-        $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-        if (-not (Test-InPath $userPath)) {
-            [Environment]::SetEnvironmentVariable("Path", (@($userPath, $BinDir) -ne "" -join ";"), "User")
+        if (Add-ToUserPath) {
             Write-Host "Added $BinDir to your PATH; other terminals see it once you reopen them."
         }
         if (-not (Test-InPath $env:Path)) { $env:Path = "$BinDir;$env:Path" }
