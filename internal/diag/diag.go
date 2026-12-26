@@ -45,11 +45,10 @@ type Finding struct {
 	Edits []Edit
 }
 
-// Edit replaces the bytes from Start to End of a file.
+// Edit deletes the bytes from Start to End of a file.
 type Edit struct {
 	File       string
 	Start, End int
-	New        string
 }
 
 // Fingerprint identifies the finding across edits that move lines.

@@ -1,0 +1,21 @@
+warning[unchecked-status]: `main.download` saves the body of an HTTP answer without a look at the status
+  --> main.go:39:15
+   |
+39 |     if _, err := io.Copy(f, resp.Body); err != nil {
+   |                  ^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `net/http.Get` gives the answer at main.go:30, and it is no error for it when the server says 404 or 500
+   = evidence: `io.Copy(f, resp.Body)` then writes the page that explains the failure into the file
+   = fix: in `main.download`, return an error if `StatusCode` is not the expected one, before the body is used
+   = legit if: the server answers every request with 200; then add `//gokage:ignore unchecked-status <reason>`
+
+warning[unchecked-status]: `main.latest` returns what it decodes from an HTTP answer without a look at the status
+  --> main.go:65:12
+   |
+65 |     if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `net/http.Get` gives the answer at main.go:59, and it is no error for it when the server says 404 or 500
+   = evidence: the page that explains the failure decodes to an empty value, and nothing here tells the two apart
+   = fix: in `main.latest`, return an error if `StatusCode` is not the expected one, before the body is used
+   = legit if: the server answers every request with 200; then add `//gokage:ignore unchecked-status <reason>`
+
+2 findings in 1 file

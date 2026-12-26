@@ -6,6 +6,8 @@
 - warning[repeated-logic]: `internal/shop.Store.Cancel`, `internal/shop.Store.Ship` repeat the same 13 lines
 - warning[repeated-logic]: `internal/shop.Store.Compare` has the same 17 lines 2 times
 - warning[repeated-logic]: `internal/shop.Store.Invoices`, `internal/shop.Store.Orders` differ in 1 place only
+- warning[unset-field]: field `internal/shop.Letter.Address` is read, but nothing ever sets it
+- warning[unset-field]: field `internal/shop.Parcel.Address` is read, but nothing ever sets it
 - warning[write-only-field]: field `internal/shop.Letter.Stamps` is never used
 - warning[write-only-field]: field `internal/shop.Parcel.Weight` is never used
 - warning[write-only-field]: field `internal/shop.Store.Skipped` is set but never read

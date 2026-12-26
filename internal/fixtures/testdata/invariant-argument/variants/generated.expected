@@ -2,3 +2,4 @@
 - warning[invariant-argument]: every call of `internal/mail.Send` passes `false` for `draft`
 - warning[invariant-argument]: every call of `internal/mail.Skip` passes `0` for `lines`
 - warning[invariant-argument]: no call of `internal/mail.Trace` passes anything for `tags`
+- warning[unset-field]: field `internal/mail.Bounds.Min` is read, but nothing ever sets it

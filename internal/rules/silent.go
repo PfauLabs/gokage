@@ -72,8 +72,9 @@ func (c *context) hidden(d *facts.Drop) bool {
 		return false
 	case facts.Ignored:
 		return d.Claims
+	default:
+		return true
 	}
-	return true
 }
 
 // dropsOwn: `_ = f()` or `f()` for a function of the project, which counts if the project looks at the error elsewhere.
@@ -91,8 +92,9 @@ func (c *context) anywhere(d *facts.Drop) bool {
 		return d.Outer && d.Func == facts.None
 	case facts.Unasked: // it says so when the query fails, and could say this too
 		return d.Told && models.Match(c.models.Errors.Ends, d.Callee) && !models.Match(c.models.Errors.Seldom, d.Callee)
+	default:
+		return d.Restores
 	}
-	return d.Restores
 }
 
 // habitual is how often the same error is dropped when that is a decision, whether good or not.

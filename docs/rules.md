@@ -57,8 +57,13 @@ Tests are read, but no rule judges them unless its page says so.
 | [`error-source-erasure`](rules/error-source-erasure.md) | | Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns. |
 | [`stringly-matched-error`](rules/stringly-matched-error.md) | | Code that tells the project's own errors apart by their text. |
 | [`log-and-return`](rules/log-and-return.md) | | Errors that a function logs and returns, and a caller logs again. |
+| [`unchecked-status`](rules/unchecked-status.md) | | HTTP answers that the code saves or decodes without a look at the status. |
+| [`answers-twice`](rules/answers-twice.md) | | HTTP handlers that go on after they have answered with a failure. |
 | [`single-impl-interface`](rules/single-impl-interface.md) | | Internal interfaces with one implementation and no test double. |
 | [`inert-config-field`](rules/inert-config-field.md) | | Settings and flags that the program accepts and nothing reads. |
+| [`unset-field`](rules/unset-field.md) | | Struct fields that the code reads and that nothing ever sets. |
+| [`incomplete-copy`](rules/incomplete-copy.md) | | Functions that copy or compare a struct field by field and leave one out. |
+| [`unfed-metric`](rules/unfed-metric.md) | | Metrics that the code registers and never updates. |
 | [`unproduced-variant`](rules/unproduced-variant.md) | | Constants that the code checks for and that nothing ever produces. |
 | [`swapped-arguments`](rules/swapped-arguments.md) | | Calls in which two arguments carry the names of each other's parameters. |
 | [`printed-pointer`](rules/printed-pointer.md) | | Pointers to a number, a text or a bool that are printed as an address. |

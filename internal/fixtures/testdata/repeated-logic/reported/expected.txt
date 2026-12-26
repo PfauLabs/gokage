@@ -8,16 +8,6 @@ warning[repeated-logic]: `internal/mail.Size`, `internal/stats.Size` have the sa
    = fix: move one copy into a package that all of them can import, such as one below `example.com/shop/internal`, and call it from each place; do the same with the copies of `internal/mail.trim`
    = legit if: the functions are about to go different ways, so that a shared one would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
 
-warning[duplicate-body]: `internal/mail.trim`, `internal/stats.trim` have the same signature and body
-  --> internal/mail/mail.go:21:6
-   |
-21 | func trim(value float64) string {
-   |      ^^^^
-   = evidence: here: `internal/mail.trim`
-   = evidence: internal/stats/stats.go:21:6: `internal/stats.trim`
-   = fix: use the standard library if it has such a function; else move one copy into a package that all of them can import, such as one below `example.com/shop/internal`, and call it from each place
-   = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
-
 warning[repeated-logic]: `internal/mail.Index`, `internal/shop.Bill` repeat the same 17 lines
   --> internal/mail/table.go:11:2
    |
@@ -28,6 +18,16 @@ warning[repeated-logic]: `internal/mail.Index`, `internal/shop.Bill` repeat the 
    = fix: move the lines into a function in a package that all of them can import, such as one below `example.com/shop/internal`, that takes `rows`, `w` and returns `widths`, and call it from each place; do the same with the copies of `internal/mail.writeCells`
    = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
 
+warning[unset-field]: field `internal/shop.Letter.Address` is read, but nothing ever sets it
+  --> internal/shop/check.go:10:2
+   |
+10 |     Address string
+   |     ^^^^^^^
+   = evidence: read at internal/shop/check.go:22:45, internal/shop/check.go:24:50, internal/shop/check.go:28:50
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `internal/shop.Letter.Address` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/shop.Letter.Address` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
 warning[write-only-field]: field `internal/shop.Letter.Stamps` is never used
   --> internal/shop/check.go:11:2
    |
@@ -36,6 +36,16 @@ warning[write-only-field]: field `internal/shop.Letter.Stamps` is never used
    = evidence: no code sets or reads it, tests included
    = fix: delete `internal/shop.Letter.Stamps`; or set and read it where it was meant to matter
    = legit if: `internal/shop.Letter.Stamps` has to be there for the size or layout of the struct, or something uses it by reflection; then add `//gokage:ignore write-only-field <reason>`
+
+warning[unset-field]: field `internal/shop.Parcel.Address` is read, but nothing ever sets it
+  --> internal/shop/check.go:16:2
+   |
+16 |     Address string
+   |     ^^^^^^^
+   = evidence: read at internal/shop/check.go:35:45, internal/shop/check.go:37:50, internal/shop/check.go:41:50
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `internal/shop.Parcel.Address` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/shop.Parcel.Address` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
 
 warning[write-only-field]: field `internal/shop.Parcel.Weight` is never used
   --> internal/shop/check.go:17:2
@@ -127,4 +137,4 @@ warning[repeated-logic]: `internal/shop.Mop`, `internal/shop.Sweep` repeat the s
    = fix: move the lines into a function that takes `rooms` and returns `dust`, and call it from each place
    = legit if: the places are about to go different ways, so that a shared function would need a switch for each caller; then add `//gokage:ignore repeated-logic <reason>`
 
-13 findings in 6 files
+14 findings in 6 files

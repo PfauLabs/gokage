@@ -1,0 +1,60 @@
+Only the first caller hears of the error. An error beside the Once, a Close and a Once of the call
+itself are fine.
+--- internal/once/once.go
++++
+package once
+
+import (
+	"os"
+	"sync"
+)
+
+type Client struct {
+	init   sync.Once
+	stop   sync.Once
+	data   []byte
+	failed error
+}
+
+func (c *Client) Data() ([]byte, error) {
+	var err error
+	c.init.Do(func() {
+		c.data, err = os.ReadFile("a")
+	})
+	return c.data, err
+}
+
+func (c *Client) Named() (err error) {
+	c.init.Do(func() {
+		if _, err = os.ReadFile("a"); err != nil {
+			return
+		}
+	})
+	return
+}
+
+func (c *Client) Kept() error {
+	c.init.Do(func() {
+		_, c.failed = os.ReadFile("a")
+	})
+	return c.failed
+}
+
+func (c *Client) Close() error {
+	var err error
+	c.stop.Do(func() { err = os.Remove("a") })
+	return err
+}
+
+func Local() error {
+	var one sync.Once
+	var err error
+	one.Do(func() { err = os.Remove("a") })
+	return err
+}
+
+func init() {
+	c := &Client{}
+	_, err := c.Data()
+	println(err, c.Named(), c.Kept(), c.Close(), Local())
+}

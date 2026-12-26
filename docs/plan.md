@@ -44,6 +44,8 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 | Rule | Proof | False positives come from | Existing | Facts |
 |---|---|---|---|---|
 | `dropped-error` | `_ = f()`, `v, _ := f()`, or `if err != nil` that returns success without using `err`, where it may matter | Errors that mean nothing, documented fallbacks, state that is written again | `errcheck` finds every call, not which of them matter | cfg args ref |
+| `unchecked-status` | The body of an HTTP answer goes to a file, or is decoded and returned, and no function on the way reads the status | Clients that turn a bad status into an error, answers with a field for it | `bodyclose` looks at `Close` only | call ref |
+| `answers-twice` | A branch ends with an error answer, and code after it answers again | Helpers that write under a condition | None | call ref |
 | `error-source-erasure` | `%v` or `err.Error()`, and a caller up the stack uses `errors.Is`/`As` | Text for a user, boundary that hides the cause | `errorlint` flags every `%v` | err args ref |
 | `stringly-matched-error` | Text of an error from our own code is searched | Errors of other programs | None | err ref |
 | `log-and-return` | The same error is logged at two levels of one call chain | Different audiences (metrics, audit) | `deslop`, mostly wrong | err ref |
@@ -56,6 +58,8 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 | `invariant-argument` | Every call passes nothing, an empty value or the same `bool`; other literals were right in one of three cases | Functions used as values, build tag twins | `unparam` inside a package | args flow |
 | `forwarding-wrapper` | The body only passes its parameters on, and the name says nothing new | Interface duties, export of an internal function | None | body ref |
 | `write-only-field` | A field that is set and never read, exported ones included | Reflection, `==`, map keys, printing | `unused`, unexported only | ref conv tag |
+| `unset-field` | A field that is read and never set, tests included | Reflection, decoders, containers | None | ref conv tag |
+| `unfed-metric` | A Prometheus metric that is registered and never updated | Metrics handed on | None | ref |
 | `unproduced-variant` | A constant that is checked for but never produced | Zero value, conversion from integers, decoding | None | ref args |
 
 ## Wave 4: copies and data
@@ -63,6 +67,7 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 | Rule | Proof | False positives come from | Existing | Facts |
 |---|---|---|---|---|
 | `repeated-logic` | Bodies equal but for a few places, code that repeats a function, shared blocks | Tables, command boilerplate, copies that must stay apart | `dupl` ignores names, so tables win | body (tree) |
+| `incomplete-copy` | A function called clone or equal names all fields of a struct but one or two that matter elsewhere | Fields that are zero wherever it is called | `exhaustruct` wants every field everywhere | ref |
 | `stdlib-reimplementation` | A whole helper equals a function of `slices`, `maps` or `cmp` | Older Go version | modernizers, in part | body |
 | `swapped-arguments` | Argument names match the parameters in another order | Symmetric functions | None | args |
 | `printed-pointer` | A `*string`, `*int` or `*bool` among the arguments of `fmt` or of a function that hands them on | Addresses that are meant | `go vet` for `%s` only | args ref |
@@ -126,4 +131,12 @@ Five rules were planned: `tangle`, `init-side-effect`, `field-leak`, `wide-direc
 | `canceled-context` | The context of an `errgroup` used after `Wait`, which cancels it. 1 real finding in clickhouse-backup; the others in 48 repositories only recorded a trace with it or used it before |
 | `partial-copy` | `T{A: x.A, B: x.B}` with an x of the same type that leaves fields out. 107 in 48 repositories, and those looked at left them out on purpose |
 
-That leaves 21 rules: 5, 4, 5, 5 and 2 in waves 1 to 5.
+| `unguarded-field` | Built and removed: a field that most code touches under a mutex and some without. 18 of 80 findings on 140 projects were right, and 3 of 17 with maps only. The code does not say which goroutines share a value: the others held the lock further up, ran before anybody else could see the value, or after everybody had left |
+| `uneven-copy` | Built and removed: two functions that are equal but for one check. 2 of 42 right. The check mostly belongs to what only one of them handles |
+| `unknown-context-key` | A context value that code asks for and nothing stores. All findings on 48 projects were stored by a library or a middleware elsewhere |
+| `outside-transaction` | The database itself used where a transaction is open. Nothing left on 48 projects once the harmless cases were out |
+| `split-default` | Two defaults for one environment variable: 3 on 48 projects, 1 right |
+| `unit-mismatch` | A number of seconds where milliseconds are meant, by names: 2 on 48 projects, none right |
+| `incomplete-merge` | Built and removed: a merge or a reset that leaves out a field, like `incomplete-copy`. 1 of 13 right |
+
+That leaves 26 rules: 5, 6, 7, 6 and 2 in waves 1 to 5.

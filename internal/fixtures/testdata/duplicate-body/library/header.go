@@ -19,6 +19,9 @@ func canonical(name string) string {
 	if name == "" {
 		return "x-unknown"
 	}
+	if name == "id" {
+		return "x-id"
+	}
 	return strings.ReplaceAll(name, "_", "-")
 }
 

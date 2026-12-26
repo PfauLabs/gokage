@@ -1,3 +1,23 @@
+warning[unset-field]: field `internal/report.Zone.Level` is read, but nothing ever sets it
+  --> internal/report/report.go:13:2
+   |
+13 |     Level *Level
+   |     ^^^^^
+   = evidence: read at internal/report/report.go:37:40
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `internal/report.Zone.Level` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/report.Zone.Level` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
+warning[unset-field]: field `internal/report.Zone.Owner` is read, but nothing ever sets it
+  --> internal/report/report.go:14:2
+   |
+14 |     Owner *Owner
+   |     ^^^^^
+   = evidence: read at internal/report/report.go:37:49
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `internal/report.Zone.Owner` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/report.Zone.Owner` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
 warning[printed-pointer]: `fmt.Errorf` prints the address in `z.Name` and not the value
   --> internal/report/report.go:28:44
    |
@@ -17,4 +37,4 @@ warning[printed-pointer]: `internal/report.logf` prints the address in `z.Port` 
    = fix: check `z.Port` for nil, and pass `*z.Port`
    = legit if: the address is meant; then add `//gokage:ignore printed-pointer <reason>`
 
-2 findings in 1 file
+4 findings in 1 file

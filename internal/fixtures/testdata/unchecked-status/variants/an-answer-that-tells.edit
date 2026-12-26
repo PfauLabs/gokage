@@ -1,0 +1,6 @@
+The answer has a field for what went wrong.
+--- main.go
+	Size    int    `json:"size"`
++++
+	Size    int    `json:"size"`
+	Message string `json:"message"`

@@ -1,0 +1,1 @@
++ warning[incomplete-copy]: `main.event.Equal` compares all fields of `main.event` but `refresh`

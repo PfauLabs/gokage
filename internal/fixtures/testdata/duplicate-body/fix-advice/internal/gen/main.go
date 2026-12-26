@@ -17,6 +17,9 @@ func binary(s string) string {
 	if s == "" {
 		s = "unnamed"
 	}
+	if s == "all" {
+		return "every"
+	}
 	return s + ".bin"
 }
 
@@ -25,6 +28,9 @@ func arg(name string) string {
 		if value, ok := strings.CutPrefix(a, name+"="); ok {
 			return value
 		}
+	}
+	if name == "all" {
+		return "every"
 	}
 	return ""
 }

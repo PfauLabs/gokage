@@ -18,5 +18,8 @@ func intFromEnv(key string, fallback int) int {
 	if err != nil {
 		return fallback
 	}
+	if port < 0 {
+		return -port
+	}
 	return port
 }

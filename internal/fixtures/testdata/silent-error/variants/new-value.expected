@@ -1,1 +1,2 @@
 + warning[dropped-error]: `internal/index.followed` uses the nil that `internal/index.find` gives when it fails
++ warning[unset-field]: field `internal/index.link.next` is read, but nothing ever sets it

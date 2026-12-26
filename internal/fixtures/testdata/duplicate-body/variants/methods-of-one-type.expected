@@ -1,1 +1,3 @@
 + warning[duplicate-body]: `internal/text.board.find`, `internal/text.board.paneByID` have the same signature and body
++ warning[unset-field]: field `internal/text.board.panes` is read, but nothing ever sets it
++ warning[unset-field]: field `internal/text.pane.id` is read, but nothing ever sets it

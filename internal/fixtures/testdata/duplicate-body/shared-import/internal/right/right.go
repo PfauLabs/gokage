@@ -17,5 +17,6 @@ func key(s string) string {
 		return "none"
 	}
 	s = strings.ReplaceAll(s, "_", "-")
+	s = strings.ReplaceAll(s, ":", "-")
 	return strings.ToLower(s)
 }

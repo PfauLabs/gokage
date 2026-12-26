@@ -1,0 +1,22 @@
+The struct collects its own metrics, which gives them no value either.
+--- collector.go
++++
+package main
+
+import "github.com/prometheus/client_golang/prometheus"
+
+type stock struct {
+	left  prometheus.Counter
+	empty prometheus.Counter
+}
+
+func (s *stock) Collect() {
+	s.left.Collect()
+	s.empty.Collect()
+}
+
+func init() {
+	s := &stock{left: prometheus.NewCounter(prometheus.CounterOpts{Name: "left"}), empty: prometheus.NewCounter(prometheus.CounterOpts{Name: "empty"})}
+	s.left.Inc()
+	prometheus.MustRegister(s)
+}

@@ -1,2 +1,1 @@
-- warning[duplicate-body]: `internal/mail.trim`, `internal/stats.trim` have the same signature and body
 - warning[repeated-logic]: `internal/mail.Size`, `internal/stats.Size` have the same code, and so do the helpers they call

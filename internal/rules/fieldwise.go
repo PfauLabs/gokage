@@ -10,17 +10,21 @@ import (
 	"github.com/PfauLabs/gokage/internal/program"
 )
 
-var jobWords = map[string][2]string{
-	"copy":  {"copies", "copy"},
-	"equal": {"compares", "comparison"},
-	"merge": {"merges", "merge"},
-	"reset": {"resets", "reset"},
-}
-
-// incompleteCopy reports functions that copy, compare, merge or reset a struct field by field and
-// leave out a field that other code sets and reads.
+// incompleteCopy reports functions that copy or compare a struct field by field and leave out a
+// field that other code sets and reads.
 func incompleteCopy(c *context) []*diag.Finding {
 	var out []*diag.Finding
+	// Two comparisons that leave out the same thing do so on purpose.
+	custom := map[string]int{}
+	for _, pkg := range c.Sorted() {
+		for _, w := range pkg.Fieldwise {
+			for _, k := range w.Missing {
+				if field := c.Symbols[pkg.ID(k)]; w.Compares && field.Decl != nil {
+					custom[field.Decl.Name]++
+				}
+			}
+		}
+	}
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.Fieldwise {
 			w := &pkg.Fieldwise[i]
@@ -31,7 +35,7 @@ func incompleteCopy(c *context) []*diag.Finding {
 			var names []string
 			evidence := []string{fmt.Sprintf("it names %d fields one by one", w.Named)}
 			for _, k := range w.Missing {
-				if field := c.Symbols[pkg.ID(k)]; field.Decl != nil && c.forgotten(field, fn, w.Job) {
+				if field := c.Symbols[pkg.ID(k)]; field.Decl != nil && !(w.Compares && custom[field.Decl.Name] > 1) && c.forgotten(field, fn, w.Compares) {
 					names = append(names, "`"+field.Decl.Name+"`")
 					evidence = append(evidence, fmt.Sprintf("`%s` is set at %s and read at %s", field.Decl.Name, c.firstUse(field, fn, facts.Write), c.firstUse(field, fn, facts.Read)))
 				}
@@ -39,14 +43,17 @@ func incompleteCopy(c *context) []*diag.Finding {
 			if len(names) == 0 {
 				continue
 			}
-			words := jobWords[w.Job]
+			does, result := "copies", "copy"
+			if w.Compares {
+				does, result = "compares", "comparison"
+			}
 			missing, by := strings.Join(names, " and "), "`"+c.Display(fn)+"`"
 			out = append(out, &diag.Finding{
 				Key: c.Symbols[fn].Name, At: program.Place(pkg, w.Pos),
-				Message:  fmt.Sprintf("%s %s all fields of `%s` but %s", by, words[0], c.Display(pkg.ID(w.Type)), missing),
+				Message:  fmt.Sprintf("%s %s all fields of `%s` but %s", by, does, c.Display(pkg.ID(w.Type)), missing),
 				Evidence: evidence,
 				Fix:      fmt.Sprintf("handle %s in %s", missing, by),
-				LegitIf:  fmt.Sprintf("the %s must leave it out; then name the field in a comment in the function", words[1]),
+				LegitIf:  fmt.Sprintf("the %s must leave it out; then name the field in a comment in the function", result),
 			})
 		}
 	}
@@ -55,13 +62,15 @@ func incompleteCopy(c *context) []*diag.Finding {
 
 // forgotten tells whether production code sets the field and reads it, elsewhere than in fn, and
 // whether nobody who calls fn takes care of the field.
-func (c *context) forgotten(field *program.Symbol, fn program.ID, job string) bool {
-	if job == "equal" && slices.Contains([]string{"id", "name", "createdat", "updatedat"}, strings.ToLower(field.Decl.Name)) {
+func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool) bool {
+	if compares && slices.Contains([]string{"id", "name", "createdat", "updatedat"}, strings.ToLower(field.Decl.Name)) {
 		return false
 	}
-	callers := map[program.ID]bool{}
+	called := map[program.ID]int32{} // the first line on which a function calls fn
 	for _, i := range c.Symbols[fn].In {
-		callers[c.Refs[i].From] = true
+		if r := &c.Refs[i]; called[r.From] == 0 || r.Line < called[r.From] {
+			called[r.From] = r.Line
+		}
 	}
 	written, read := false, false
 	for _, i := range field.In {
@@ -71,13 +80,13 @@ func (c *context) forgotten(field *program.Symbol, fn program.ID, job string) bo
 		}
 		switch r.Access {
 		case facts.Write, facts.Address:
-			if callers[r.From] {
+			if line := called[r.From]; line > 0 && r.Line >= line {
 				return false
 			}
-			// What only the function that makes the value sets is a setting, and a reset keeps it.
-			written = written || job != "reset" || r.From != program.None && c.Symbols[r.From].Parent == field.Parent && !r.Fixed
+			written = true
 		case facts.Read, facts.Call, facts.Compared, facts.Tested:
 			read = true
+		case facts.InType, facts.Assertion:
 		}
 	}
 	return written && read

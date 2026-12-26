@@ -467,10 +467,10 @@ type SafeArg struct {
 type Fieldwise struct {
 	Func, Type Key
 	Pos        Pos
-	// Job is what its name promises: copy, equal, merge or reset.
-	Job     string
-	Missing []Key
-	Named   int32
+	// Compares: it is about equality. Otherwise it makes a copy.
+	Compares bool
+	Missing  []Key
+	Named    int32
 }
 
 // Response is an HTTP response whose body the code uses without a look at the status.

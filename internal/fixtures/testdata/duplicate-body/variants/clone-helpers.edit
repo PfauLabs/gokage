@@ -6,6 +6,9 @@ package text
 // Clone returns a deep copy of the headers.
 func Clone(in map[string][]string) map[string][]string {
 	out := make(map[string][]string, len(in))
+	if len(in) == 0 {
+		return nil
+	}
 	for name, values := range in {
 		out[name] = append([]string(nil), values...)
 	}
@@ -18,6 +21,9 @@ package clip
 // clone returns a deep copy of the headers.
 func clone(in map[string][]string) map[string][]string {
 	out := make(map[string][]string, len(in))
+	if len(in) == 0 {
+		return nil
+	}
 	for name, values := range in {
 		out[name] = append([]string(nil), values...)
 	}

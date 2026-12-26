@@ -1,0 +1,1 @@
+- warning[unchecked-status]: `main.latest` returns what it decodes from an HTTP answer without a look at the status

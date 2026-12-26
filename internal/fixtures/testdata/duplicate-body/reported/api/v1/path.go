@@ -12,5 +12,8 @@ func Path(name string, page int) string {
 	if page > 1 {
 		path += "?page=" + strconv.Itoa(page)
 	}
+	if page < 0 {
+		path += "?page=last"
+	}
 	return path
 }

@@ -9,7 +9,10 @@ import (
 )
 
 // closing: a second call of Close has nothing left to do, and nil is the right answer.
-var closing = regexp.MustCompile(`(?i)close|stop|shutdown|cleanup|teardown|cancel|dispose|release|destroy`)
+var closing = regexp.MustCompile(`(?i)close|stop|shutdown|cleanup|teardown|cancel|dispose|release|destroy|finali[sz]e|finish|flush`)
+
+// passing: such a call leaves nothing behind that a later caller could miss.
+var passing = regexp.MustCompile(`(?i)^(wait|print|write|log|report|warn|notify)`)
 
 // once finds `o.Do(func() { err = f() })` in a function that returns err, its own variable: the
 // first caller gets the error, and every later one gets nil.
@@ -27,11 +30,11 @@ func (b *builder) once(s *source, from facts.Key, fn *ast.FuncDecl, stmt *ast.Ex
 	if !ok {
 		return
 	}
-	if id, ok := ast.Unparen(sel.X).(*ast.Ident); ok && !packageLevel(b.Info.Uses[id]) {
-		return // the variable may be as old as the call
+	if id := rootOf(sel.X); id == nil || !packageLevel(b.Info.Uses[id]) && body.Pos() <= b.Info.Uses[id].Pos() && b.Info.Uses[id].Pos() < body.End() {
+		return // the variable, or the value that it is in, is as old as the call
 	}
 	var lost *types.Var
-	kept := false
+	kept, sets := false, false
 	ast.Inspect(lit.Body, func(n ast.Node) bool {
 		a, ok := n.(*ast.AssignStmt)
 		if !ok {
@@ -39,7 +42,15 @@ func (b *builder) once(s *source, from facts.Key, fn *ast.FuncDecl, stmt *ast.Ex
 		}
 		for i, left := range a.Lhs {
 			t := b.Info.TypeOf(left)
-			if t == nil || !types.Identical(t, errorType) {
+			if t == nil {
+				continue
+			}
+			if !types.Identical(t, errorType) {
+				// Later callers go on with what the closure has set up, or has not.
+				root := rootOf(left)
+				basic, isBasic := t.Underlying().(*types.Basic)
+				sets = sets || root != nil && !(isBasic && basic.Kind() == types.Bool) &&
+					(packageLevel(b.Info.ObjectOf(root)) || ast.Expr(root) != left && b.Info.ObjectOf(root).Pos() < lit.Pos())
 				continue
 			}
 			id, isIdent := left.(*ast.Ident)
@@ -55,15 +66,38 @@ func (b *builder) once(s *source, from facts.Key, fn *ast.FuncDecl, stmt *ast.Ex
 				kept = true // a literal around this one has it
 				continue
 			}
+			if call, ok := ast.Unparen(a.Rhs[min(i, len(a.Rhs)-1)]).(*ast.CallExpr); ok {
+				if f := b.callee(call); f != nil && b.Own(f.Pkg()) && !passing.MatchString(f.Name()) {
+					sets = true // what it sets up is in the project
+				}
+			}
 			lost = v
 		}
 		return true
 	})
-	if lost == nil || kept || !b.returnsLater(body, stmt, lost, isResult(results, lost)) {
+	if lost == nil || kept || !sets || !b.returnsLater(body, stmt, lost, isResult(results, lost)) {
 		return
 	}
 	b.out.Drops = append(b.out.Drops, facts.Drop{Kind: facts.Once, From: from, Pos: b.span(call.Fun.Pos(), call.Fun.End()), Code: s.code(call.Fun.Pos(), call.Fun.End()),
 		Func: facts.None, NilUsed: lost.Name(), Explained: s.excused(stmt, stmt)})
+}
+
+// rootOf gives x in `x.a.b[0]`.
+func rootOf(e ast.Expr) *ast.Ident {
+	for {
+		switch at := ast.Unparen(e).(type) {
+		case *ast.Ident:
+			return at
+		case *ast.SelectorExpr:
+			e = at.X
+		case *ast.IndexExpr:
+			e = at.X
+		case *ast.StarExpr:
+			e = at.X
+		default:
+			return nil
+		}
+	}
 }
 
 func isResult(results *types.Tuple, v *types.Var) bool {

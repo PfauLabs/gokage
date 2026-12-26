@@ -118,7 +118,7 @@ var (
 	}
 	UnsetField = &Rule{
 		Name: "unset-field", Profile: Experimental, Category: hollowLayers,
-		Summary: "Struct fields that the code reads and nothing ever sets.",
+		Summary: "Struct fields that the code reads and that nothing ever sets.",
 		Help:    "set the field where the struct is made, or delete it with the code that depends on it",
 	}
 	UnusedInterfaceMethod = &Rule{
@@ -163,7 +163,7 @@ var (
 	}
 	IncompleteCopy = &Rule{
 		Name: "incomplete-copy", Profile: Experimental, Category: copies,
-		Summary: "Functions that copy, merge, compare or reset a struct field by field and leave one out.",
+		Summary: "Functions that copy or compare a struct field by field and leave one out.",
 		Help:    "handle the field as well, or say in a comment why it is left out",
 	}
 	UncheckedStatus = &Rule{
@@ -177,8 +177,8 @@ var (
 		Help:    "update the metric where the thing happens, or delete it",
 	}
 	AnswersTwice = &Rule{
-		Name: "answers-twice", Profile: Experimental, Category: calls,
-		Summary: "Handlers that answer with an error and go on to the next answer.",
+		Name: "answers-twice", Profile: Experimental, Category: errorDiscipline,
+		Summary: "HTTP handlers that go on after they have answered with a failure.",
 		Help:    "return after the answer",
 	}
 	StdlibReimplementation = &Rule{
@@ -204,9 +204,9 @@ var (
 )
 
 // All lists every rule in report order.
-var All = []*Rule{SilentError, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn,
-	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnsetField, UnproducedVariant,
-	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, AnswersTwice, IncompleteCopy, UnfedMetric, UncheckedStatus, PrintedPointer, UntypedJSON,
+var All = []*Rule{SilentError, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
+	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, UnproducedVariant,
+	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 
 // ByName finds a rule.

@@ -7,6 +7,16 @@ warning[invariant-argument]: no call of `hooks.Run` passes anything for `opts`
    = fix: delete the parameter `opts` of `hooks.Run` and the code that handles it
    = legit if: a call that passes something else for `opts` is about to come; then add `//gokage:ignore invariant-argument <reason>`
 
+warning[unset-field]: field `internal/mail.Bounds.Min` is read, but nothing ever sets it
+  --> internal/mail/mail.go:21:21
+   |
+21 | type Bounds struct{ Min, Max int }
+   |                     ^^^
+   = evidence: read at internal/mail/mail.go:78:15, internal/mail/mail.go:79:25
+   = evidence: nothing sets any field of `internal/mail.Bounds`, tests included
+   = fix: set `internal/mail.Bounds.Min` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/mail.Bounds.Min` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
 warning[invariant-argument]: every call of `internal/mail.Send` passes `false` for `draft`
   --> internal/mail/mail.go:24:6
    |
@@ -52,4 +62,4 @@ warning[invariant-argument]: every call of `text.Cut` passes `false` for `hard`
    = fix: delete the parameter `hard` of `text.Cut` and the code that only another value reaches
    = legit if: a call that passes something else for `hard` is about to come; then add `//gokage:ignore invariant-argument <reason>`
 
-6 findings in 3 files
+7 findings in 3 files

@@ -9,32 +9,52 @@ warning[duplicate-body]: `internal/cache.Short`, `internal/hash.short` have the 
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
 warning[duplicate-body]: `internal/cache.CleanPath`, `internal/cache.clean` have the same signature and body
-  --> internal/cache/cache.go:33:6
+  --> internal/cache/cache.go:36:6
    |
-33 | func clean(s string) string {
+36 | func clean(s string) string {
    |      ^^^^^
    = evidence: here: `internal/cache.clean`
-   = evidence: internal/cache/cache.go:29:6: `internal/cache.CleanPath`
+   = evidence: internal/cache/cache.go:32:6: `internal/cache.CleanPath`
    = fix: delete `internal/cache.clean` and call `internal/cache.CleanPath` instead
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
-warning[duplicate-body]: `internal/cache.Local.Check`, `internal/cache.Remote.Check` have the same signature and body
-  --> internal/cache/cache.go:44:14
+warning[unset-field]: field `internal/cache.Local.dir` is read, but nothing ever sets it
+  --> internal/cache/cache.go:41:20
    |
-44 | func (Local) Check(name string) error {
+41 | type Local struct{ dir string }
+   |                    ^^^
+   = evidence: read at internal/cache/cache.go:98:11
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `internal/cache.Local.dir` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/cache.Local.dir` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
+warning[unset-field]: field `internal/cache.Remote.url` is read, but nothing ever sets it
+  --> internal/cache/cache.go:44:21
+   |
+44 | type Remote struct{ url string }
+   |                     ^^^
+   = evidence: read at internal/cache/cache.go:98:19
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `internal/cache.Remote.url` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/cache.Remote.url` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
+warning[duplicate-body]: `internal/cache.Local.Check`, `internal/cache.Remote.Check` have the same signature and body
+  --> internal/cache/cache.go:47:14
+   |
+47 | func (Local) Check(name string) error {
    |              ^^^^^
    = evidence: here: `internal/cache.Local.Check`
-   = evidence: internal/cache/cache.go:56:15: `internal/cache.Remote.Check`
+   = evidence: internal/cache/cache.go:59:15: `internal/cache.Remote.Check`
    = fix: move the code into one function and call it from each of the methods
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
 warning[duplicate-body]: `internal/cache.Local.Known`, `internal/cache.known` have the same signature and body
-  --> internal/cache/cache.go:69:14
+  --> internal/cache/cache.go:72:14
    |
-69 | func (Local) Known(kind string) bool {
+72 | func (Local) Known(kind string) bool {
    |              ^^^^^
    = evidence: here: `internal/cache.Local.Known`
-   = evidence: internal/cache/cache.go:79:6: `internal/cache.known`
+   = evidence: internal/cache/cache.go:82:6: `internal/cache.known`
    = fix: delete `internal/cache.Local.Known` and call `internal/cache.known` instead
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
@@ -49,13 +69,13 @@ warning[duplicate-body]: `internal/cache/internal/disk.Clean`, `internal/gen.bin
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
 warning[duplicate-body]: `internal/gen.arg`, `internal/lint.arg` have the same signature and body
-  --> internal/gen/main.go:23:6
+  --> internal/gen/main.go:26:6
    |
-23 | func arg(name string) string {
+26 | func arg(name string) string {
    |      ^^^
    = evidence: here: `internal/gen.arg`
    = evidence: internal/lint/main.go:14:6: `internal/lint.arg`
    = fix: use the standard library if it has such a function; else move one copy into a package that all of them can import, such as one below `example.com/build/internal`, and call it from each place
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
-6 findings in 3 files
+8 findings in 3 files

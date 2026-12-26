@@ -8,6 +8,16 @@ warning[duplicate-body]: `internal/report.sameTags`, `internal/stock.sameTags` h
    = fix: delete all of them and use `slices.Equal(a, b)` instead
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
+warning[unset-field]: field `internal/shop.Shop.Label` is read, but nothing ever sets it
+  --> internal/shop/shop.go:14:8
+   |
+14 |     Name, Label string
+   |           ^^^^^
+   = evidence: read at internal/shop/shop.go:72:7, internal/shop/shop.go:73:12, internal/shop/shop.go:80:34
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `internal/shop.Shop.Label` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/shop.Shop.Label` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
 warning[stdlib-reimplementation]: `internal/shop.Open` does what `slices.Contains(openDays, day)` does
   --> internal/shop/shop.go:51:6
    |
@@ -135,5 +145,5 @@ error[unwired-code]: `internal/stock.longest` is never used
     = fix: delete `internal/stock.longest`; or call it from production code
     = legit if: `internal/stock.longest` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
 
-15 findings in 3 files
+16 findings in 3 files
 gokage: `gokage fix` can fix 2 of them by itself

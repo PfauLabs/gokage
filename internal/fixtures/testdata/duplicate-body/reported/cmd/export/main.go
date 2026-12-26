@@ -29,5 +29,8 @@ func intFromEnv(name string, def int) int {
 	if err != nil {
 		return def
 	}
+	if n < 0 {
+		return -n
+	}
 	return n
 }

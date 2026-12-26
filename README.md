@@ -88,9 +88,9 @@ warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keep
 
 </details>
 
-### 21 rules
+### 26 rules
 
-Nine rules run by default across `slop` and `architecture`, and eleven stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Nine rules run by default across `slop` and `architecture`, and 17 stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
 | Rule | Profile | What it catches |
 |---|---|---|
@@ -105,7 +105,7 @@ Nine rules run by default across `slop` and `architecture`, and eleven stay in `
 | [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
 
 <details>
-<summary><b>12 experimental rules</b></summary>
+<summary><b>17 experimental rules</b></summary>
 
 <br>
 
@@ -113,6 +113,9 @@ Nine rules run by default across `slop` and `architecture`, and eleven stay in `
 |---|---|
 | [`single-impl-interface`](docs/rules/single-impl-interface.md) | Internal interfaces with one implementation and no test double |
 | [`inert-config-field`](docs/rules/inert-config-field.md) | Settings and flags that the program accepts and nothing reads |
+| [`unset-field`](docs/rules/unset-field.md) | Struct fields that the code reads and nothing ever sets |
+| [`incomplete-copy`](docs/rules/incomplete-copy.md) | Functions that copy or compare a struct field by field and leave one out |
+| [`unfed-metric`](docs/rules/unfed-metric.md) | Prometheus metrics that the code registers and never updates |
 | [`unproduced-variant`](docs/rules/unproduced-variant.md) | Constants that the code checks for and nothing ever produces |
 | [`swapped-arguments`](docs/rules/swapped-arguments.md) | Calls in which two arguments carry the names of each other's parameters |
 | [`printed-pointer`](docs/rules/printed-pointer.md) | Pointers to a number, a text or a bool that are printed as an address |
@@ -120,6 +123,8 @@ Nine rules run by default across `slop` and `architecture`, and eleven stay in `
 | [`assertless-test`](docs/rules/assertless-test.md) | Tests that can only fail by panicking |
 | [`silent-error`](docs/rules/silent-error.md) | Errors lost where the code does not show it, such as a loop without `rows.Err()` |
 | [`dropped-error`](docs/rules/dropped-error.md) | Errors dropped with `_ =` or `return nil` where it may matter |
+| [`unchecked-status`](docs/rules/unchecked-status.md) | HTTP answers saved or decoded without a look at the status |
+| [`answers-twice`](docs/rules/answers-twice.md) | HTTP handlers that go on after they have answered with a failure |
 | [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |
 | [`stringly-matched-error`](docs/rules/stringly-matched-error.md) | Code that searches the text of the project's own errors, as in `strings.Contains(err.Error(), ...)` |
 | [`log-and-return`](docs/rules/log-and-return.md) | Errors logged and returned, then logged again by a caller |

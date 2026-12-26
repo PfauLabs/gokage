@@ -18,6 +18,9 @@ func Short(s string) string {
 		return "empty"
 	}
 	sum := sha256.Sum256([]byte(s))
+	if s == "all" {
+		return "every"
+	}
 	return hex.EncodeToString(sum[:6])
 }
 

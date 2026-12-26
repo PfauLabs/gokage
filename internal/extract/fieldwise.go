@@ -5,73 +5,55 @@ import (
 	"go/token"
 	"go/types"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/PfauLabs/gokage/internal/facts"
 )
 
-// fieldwise finds functions that go through the fields of a struct one by one, as their names
-// promise, and leave out one or two: a clone, a merge, a comparison or a reset.
+// fieldwise finds functions that go through the fields of a struct one by one to copy or compare it,
+// and leave out one or two.
 func (b *builder) fieldwise(s *source) {
 	for _, d := range s.ast.Decls {
 		fn, ok := d.(*ast.FuncDecl)
 		if !ok || fn.Body == nil {
 			continue
 		}
-		job := jobOf(fn.Name.Name)
-		if job == "" {
+		copies, compares := copying.MatchString(fn.Name.Name), comparing.MatchString(fn.Name.Name)
+		if !copies && !compares {
 			continue
 		}
+		// Both ends of the copy, or both values to compare, are of one type.
 		sig := b.Info.Defs[fn.Name].(*types.Func).Signature()
-		var sources []*types.Var
+		ends := slices.Collect(sig.Params().Variables())
 		if sig.Recv() != nil {
-			sources = append(sources, sig.Recv())
+			ends = append(ends, sig.Recv())
 		}
-		for v := range sig.Params().Variables() {
-			sources = append(sources, v)
-		}
-		counts := map[*types.Named]int{}
-		for _, v := range sources {
-			if n := namedOf(v.Type()); n != nil {
-				counts[n]++
-			}
-		}
-		for v := range sig.Results().Variables() {
-			if n := namedOf(v.Type()); n != nil && job == "copy" {
-				counts[n]++
-			}
-		}
-		for _, v := range sources {
+		for _, v := range ends {
 			n := namedOf(v.Type())
-			if n == nil || job != "reset" && counts[n] < 2 || job == "reset" && v != sig.Recv() {
+			if n == nil {
 				continue
 			}
-			if b.leavesOut(s, fn, v, n, job) {
+			others := ends
+			if copies {
+				others = slices.Collect(sig.Results().Variables())
+			}
+			if slices.ContainsFunc(others, func(o *types.Var) bool { return o != v && namedOf(o.Type()) == n }) && b.leavesOut(s, fn, v, n, compares) {
 				break
 			}
 		}
 	}
 }
 
-var jobs = map[string]*regexp.Regexp{
-	"copy":  regexp.MustCompile(`^(?:[a-z]*)(?i:clone|copy|deepcopy|dup|duplicate)(?:[A-Z]\w*)?$`),
-	"equal": regexp.MustCompile(`^(?i:equals?|isequal)$|^(?i:equal)[A-Z]\w*$`),
-	"merge": regexp.MustCompile(`^(?i:merge|override|overlay|mergewith|applydefaults)(?:[A-Z]\w*)?$`),
-	"reset": regexp.MustCompile(`^(?i:reset|clear)$`),
-}
-
-func jobOf(name string) string {
-	for _, job := range []string{"copy", "equal", "merge", "reset"} {
-		if jobs[job].MatchString(name) {
-			return job
-		}
-	}
-	return ""
-}
+var (
+	// A copy for something, as in CloneForRange, is another value on purpose.
+	copying   = regexp.MustCompile(`^(?i:deep_?|shallow_?)?(?i:clone|copy|dup|duplicate)([A-EG-Z]\w*)?$`)
+	comparing = regexp.MustCompile(`^(?i:equals?|isequal)$`)
+)
 
 // leavesOut looks for the fields of v that the function does not name. A function that handles the
 // struct as a whole as well, with `*v` or in a call, may have them that way.
-func (b *builder) leavesOut(s *source, fn *ast.FuncDecl, v *types.Var, n *types.Named, job string) bool {
+func (b *builder) leavesOut(s *source, fn *ast.FuncDecl, v *types.Var, n *types.Named, compares bool) bool {
 	st, ok := n.Underlying().(*types.Struct)
 	if !ok || st.NumFields() < 5 || !b.Own(n.Obj().Pkg()) {
 		return false
@@ -97,15 +79,14 @@ func (b *builder) leavesOut(s *source, fn *ast.FuncDecl, v *types.Var, n *types.
 					bases[id] = true
 				}
 			}
-		case *ast.KeyValueExpr:
-			if id, ok := node.Key.(*ast.Ident); ok {
-				if f, ok := b.Info.Uses[id].(*types.Var); ok && f.IsField() {
-					named[f.Name()] = true
-				}
-			}
 		case *ast.CompositeLit:
-			if len(node.Elts) > 0 && namedOf(b.Info.TypeOf(node)) == n {
-				if _, ok := node.Elts[0].(*ast.KeyValueExpr); !ok {
+			if len(node.Elts) == 0 || namedOf(b.Info.TypeOf(node)) != n {
+				return true
+			}
+			for _, e := range node.Elts {
+				if kv, ok := e.(*ast.KeyValueExpr); ok {
+					named[kv.Key.(*ast.Ident).Name] = true
+				} else {
 					whole = true
 				}
 			}
@@ -121,10 +102,11 @@ func (b *builder) leavesOut(s *source, fn *ast.FuncDecl, v *types.Var, n *types.
 	if whole {
 		return false
 	}
-	said := fn.Doc.Text()
+	var said strings.Builder
+	said.WriteString(fn.Doc.Text())
 	for _, g := range s.ast.Comments {
 		if g.Pos() > fn.Pos() && g.End() < fn.End() {
-			said += g.Text()
+			said.WriteString(g.Text())
 		}
 	}
 	var missing []facts.Key
@@ -132,10 +114,10 @@ func (b *builder) leavesOut(s *source, fn *ast.FuncDecl, v *types.Var, n *types.
 		if named[f.Name()] || f.Name() == "_" {
 			continue
 		}
-		if job == "equal" && canon(f.Type()) == "time.Time" {
+		if compares && canon(f.Type()) == "time.Time" {
 			continue
 		}
-		if syncs(f.Type()) || strings.Contains(said, f.Name()) || f.Embedded() {
+		if syncs(f.Type()) || strings.Contains(said.String(), f.Name()) || f.Embedded() {
 			return false
 		}
 		if symbol := b.symbol(f); symbol != "" {
@@ -145,7 +127,7 @@ func (b *builder) leavesOut(s *source, fn *ast.FuncDecl, v *types.Var, n *types.
 	if len(missing) == 0 || len(missing) > 2 || len(named) < 4 || len(named) < 3*len(missing) {
 		return false
 	}
-	b.out.Fieldwise = append(b.out.Fieldwise, facts.Fieldwise{Func: b.key(b.symbol(b.Info.Defs[fn.Name])), Type: b.key(b.symbol(n.Obj())), Job: job,
+	b.out.Fieldwise = append(b.out.Fieldwise, facts.Fieldwise{Func: b.key(b.symbol(b.Info.Defs[fn.Name])), Type: b.key(b.symbol(n.Obj())), Compares: compares,
 		Missing: missing, Named: int32(len(named)), Pos: b.span(fn.Name.Pos(), fn.Name.End())})
 	return true
 }

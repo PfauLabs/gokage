@@ -10,5 +10,8 @@ func Clean(name string) string {
 	if name == "" {
 		name = "unnamed"
 	}
+	if name == "all" {
+		return "every"
+	}
 	return name + ".bin"
 }

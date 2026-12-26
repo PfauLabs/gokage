@@ -98,6 +98,8 @@ func (b *builder) trusts(fn *ast.FuncDecl, resp *types.Var) (saved bool, where a
 			return true
 		}
 		switch callee.FullName() {
+		case "os.CreateTemp": // whoever reads the file next will notice
+			other = true
 		case "io.Copy":
 			if len(call.Args) == 2 && bodies[ast.Unparen(call.Args[1])] && isNamed(b.Info.TypeOf(call.Args[0]), "os", "File") {
 				saved, where = true, call
@@ -114,6 +116,9 @@ func (b *builder) trusts(fn *ast.FuncDecl, resp *types.Var) (saved bool, where a
 		}
 		return where == nil
 	})
+	if other {
+		return false, nil
+	}
 	return saved, where
 }
 

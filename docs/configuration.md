@@ -125,6 +125,8 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `config.settings` | Functions that declare a setting by its name |
 | `config.setting_lookups` | Functions that read a setting by its name |
 | `config.setting_sweeps` | Functions that bring all settings to code that finds them by other names |
+| `http.errors` | Functions that answer an HTTP request with a failure or a redirect |
+| `http.answers` | Functions that answer an HTTP request with anything |
 | `values.carriers` | Functions and generic types that take any value and neither read nor compare what is in it |
 | `values.messages` | Interfaces without methods whose values a library only hands from one part of the project to another |
 | `decoding.maps` | Functions that fill a `map[string]any` from data in a format such as JSON |
@@ -132,6 +134,7 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `stdlib.helpers` | Bodies of helpers that a library has already: entries with `call`, `go`, `takes`, `gives` and `code`, and `slight` if the code is as clear as the call, as in [`models/stdlib.toml`](../models/stdlib.toml) |
 | `stdlib.exact` | Types of which two equal values are the same value, unlike floats |
 | `tests.neutral` | Functions that get a test and cannot make it fail |
+| `tests.failing` | Functions that fail the test that runs without getting it, such as those of goconvey |
 | `tests.outside` | Functions with which a test looks at files, processes or types |
 | `tests.registers` | Functions with which a package tells a library about itself, such as `sql.Register` |
 

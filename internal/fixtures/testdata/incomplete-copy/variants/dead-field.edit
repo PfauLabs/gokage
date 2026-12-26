@@ -1,0 +1,5 @@
+Nobody reads the field.
+--- main.go
+	if c.trace {
++++
+	if c.level > 1 {

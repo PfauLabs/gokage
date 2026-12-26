@@ -1,0 +1,21 @@
+warning[unfed-metric]: the metric `main.failed` is registered, but nothing ever updates it
+  --> main.go:10:2
+   |
+10 |     failed = prometheus.NewCounter(prometheus.CounterOpts{Name: "orders_failed_total"})
+   |     ^^^^^^
+   = evidence: registered at main.go:29:34
+   = evidence: it stays at zero or is missing for good, and so does every graph and alert on it
+   = fix: update `main.failed` where the thing happens that it counts, or delete it
+   = legit if: the code that updates it is about to come; then add `//gokage:ignore unfed-metric <reason>`
+
+warning[unfed-metric]: the metric `main.metrics.failures` is registered, but nothing ever updates it
+  --> main.go:16:2
+   |
+16 |     failures *prometheus.CounterVec
+   |     ^^^^^^^^
+   = evidence: registered at main.go:24:38
+   = evidence: it stays at zero or is missing for good, and so does every graph and alert on it
+   = fix: update `main.metrics.failures` where the thing happens that it counts, or delete it
+   = legit if: the code that updates it is about to come; then add `//gokage:ignore unfed-metric <reason>`
+
+2 findings in 1 file

@@ -17,5 +17,8 @@ func arg(name string) string {
 			return value
 		}
 	}
+	if name == "all" {
+		return "every"
+	}
 	return ""
 }
