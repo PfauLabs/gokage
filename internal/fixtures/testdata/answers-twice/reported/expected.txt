@@ -1,0 +1,21 @@
+warning[answers-twice]: `main.set` goes on after it has answered with a failure
+  --> main.go:23:3
+   |
+23 |         http.Error(w, "use POST", http.StatusMethodNotAllowed)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: the branch ends with `http.Error(w, "use POST", http.StatusMethodNotAllowed)` and does not return
+   = evidence: `net/http.Error` answers the same request again after it
+   = fix: in `main.set`, return after `http.Error(w, "use POST", http.StatusMethodNotAllowed)`
+   = legit if: both calls belong to one answer; then add `//gokage:ignore answers-twice <reason>`
+
+warning[answers-twice]: `main.rename` goes on after it has answered with a failure
+  --> main.go:34:3
+   |
+34 |         writeError(w, err)
+   |         ^^^^^^^^^^^^^^^^^^
+   = evidence: the branch ends with `writeError(w, err)` and does not return
+   = evidence: `main.writeOK` answers the same request again after it
+   = fix: in `main.rename`, return after `writeError(w, err)`
+   = legit if: both calls belong to one answer; then add `//gokage:ignore answers-twice <reason>`
+
+2 findings in 1 file

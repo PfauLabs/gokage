@@ -1,0 +1,48 @@
+The code after the branch does not answer, or the branch has an else.
+--- more.go
++++
+package main
+
+import (
+	"log"
+	"net/http"
+)
+
+func count(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "use POST", http.StatusMethodNotAllowed)
+	}
+	log.Print("counted")
+}
+
+func either(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "use POST", http.StatusMethodNotAllowed)
+	} else {
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+func inALiteral() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.NotFound(w, r)
+		}
+		writeOK(w)
+	}
+}
+
+func explained(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		// The text goes on below.
+		http.Error(w, "use POST", http.StatusMethodNotAllowed)
+	}
+	writeOK(w)
+}
+
+func init() {
+	http.HandleFunc("/count", count)
+	http.HandleFunc("/either", either)
+	http.HandleFunc("/literal", inALiteral())
+	http.HandleFunc("/explained", explained)
+}

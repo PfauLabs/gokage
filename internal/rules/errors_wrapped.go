@@ -48,6 +48,8 @@ func (e *errorFlow) onlyWrapped(proc program.ProcID, ask *facts.ErrorAsk, name s
 		switch {
 		case !known:
 			return false
+		case strings.HasPrefix(ask.By, "os.") && !s.wrapped && slices.ContainsFunc(e.names(s), isSystemError):
+			known = false // os.IsNotExist looks into these itself
 		case slices.Contains(e.names(s), name):
 			if s.lost == nil && !e.takenOut(s, name) && !slices.Contains(ask.Not, name) {
 				if known = s.wrapped; known && !ok {
@@ -61,6 +63,11 @@ func (e *errorFlow) onlyWrapped(proc program.ProcID, ask *facts.ErrorAsk, name s
 		return true
 	})
 	return from, ok && known
+}
+
+// isSystemError: the types of package os that hold what the system has said.
+func isSystemError(name string) bool {
+	return slices.Contains([]string{"io/fs.PathError", "os.LinkError", "os.SyscallError"}, strings.TrimLeft(name, "*"))
 }
 
 // fromOutside: nothing in the project calls the function, so that nobody knows what it gets.

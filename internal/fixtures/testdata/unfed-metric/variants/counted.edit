@@ -1,0 +1,6 @@
+Now the program counts them.
+--- main.go
+	placed.Inc()
++++
+	placed.Inc()
+	failed.Inc()

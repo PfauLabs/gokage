@@ -34,6 +34,7 @@ Put the arguments in the order of the parameters. If the call is right and the d
 
 - **The two ends of something.** `rename(newPath, oldPath)` takes a change back, and a reply goes from `dst` to `src`. Names with words such as from and to, old and new, left and right, origin and destination, parent and child, or width and height are not reported. The rule misses the mistakes among them.
 - **A way back.** If the same function also calls the same function with the two names in the right order, the other call returns to where it began. A call that is wrong beside a right one is missed.
+- **Functions that turn something around**, by a word such as inverse, reverse, swap, mirror, undo or restore in their names.
 - **Names that say little:** one letter, or two names that differ in a number.
 - **One name out of two.** An argument with the name of another parameter is not enough.
 - Tests, packages for tests, generated files and [code of others](../rules.md#files-without-findings).

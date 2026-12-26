@@ -27,9 +27,31 @@ Run them only with a frozen build, with `--set heldout`. `labels-heldout.tsv` ha
 
 A repository is used up for a rule once somebody has changed the rule after seeing its findings there. When that is so for the rules at hand, move the repository to `corpus` and choose a new one.
 
-All sets were chosen on 2026-12-25, before gokage had run on any of their code. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
+The first four sets were chosen on 2026-12-25, before gokage had run on any of their code. They are used up and belong to `corpus` now. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
 
-### Fourth set
+### Fifth set
+
+Chosen on 2026-12-26. Nobody picked these projects by hand. The search of GitHub gave 463 Go projects with 200 to 20,000 stars, a push after 2026-10-15, up to 50 MB and one of twelve topics: automation, backup, cli, database, devops, mcp, monitoring, mysql, postgresql, self-hosted, sqlite and storage. Owners in the manifest were left out, and names or descriptions that spoke of lists, books, tutorials or Kubernetes. One project of each owner was taken, in the order of the SHA-256 of the name.
+
+- The first 150 of them were used to tune `silent-error`, `dropped-error`, `unset-field` and the other new rules. Those with a label are in `corpus`.
+- The next 115 stayed closed until the rules were frozen. 25 of them have no module at their root, do not build on macOS or could not be downloaded. The other 90 were judged in two halves, because the network failed in the middle of the first run. The first half was read with the build of commit 81c8a3d, and the second with ae96988, after the causes of what was wrong in the first had been fixed.
+- Labels of rules that find the same with both builds count for ae96988. For `duplicate-body`, `repeated-logic`, `unwired-code`, `mock-only-test`, `inert-config-field`, `error-source-erasure` and `incomplete-copy` only the second half is in `labels-heldout.tsv`, and their labels from the first are in `labels.tsv`.
+- At most 4 findings of a rule from one project were judged.
+- The kind is `application` if there is a command outside of examples and tools. Nobody has counted commits by agents.
+
+What the first half gave for the rules that were changed after it:
+
+| rule | commit | TP | judged | precision |
+| --- | --- | ---: | ---: | ---: |
+| duplicate-body | 81c8a3d | 18 | 25 | 0.72 |
+| unwired-code | 81c8a3d | 18 | 25 | 0.72 |
+| repeated-logic | 81c8a3d | 16 | 20 | 0.80 |
+| mock-only-test | 81c8a3d | 7 | 11 | 0.64 |
+| inert-config-field | 81c8a3d | 3 | 8 | 0.38 |
+| error-source-erasure | 81c8a3d | 2 | 5 | 0.40 |
+| incomplete-copy | 81c8a3d | 2 | 5 | 0.40 |
+
+### Fourth set, used up
 
 Chosen on 2026-12-25 with the same requirements, before gokage had run on any of it. None of the ten shares its main authors with a project in the manifest. Each passes a plain `go build ./... && go vet ./...`, which covers the module at the root; none has a `go.work`. Command lines with different flag libraries, servers with SQL and configuration files were wanted, and small dependency trees. The root modules have 28,000 to 159,000 lines of Go without tests, with comments and generated files (110,000 of the 141,000 lines of gqlgen are generated).
 

@@ -3,7 +3,12 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 76
+const Version = 77
+
+// Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
+const Prometheus = "github.com/prometheus/client_golang/prometheus"
+
+var Metrics = []string{"Counter", "Gauge", "Histogram", "Summary", "CounterVec", "GaugeVec", "HistogramVec", "SummaryVec"}
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -42,6 +47,14 @@ type Package struct {
 	Atoms  []string
 	Shapes []uint64
 	Drops  []Drop
+	// Answers is about production code.
+	Answers   []Answer
+	Fieldwise []Fieldwise
+	// Fed lists the metrics that production code does more with than to register them.
+	Fed []Key
+	// AsksStatus lists the functions that look at the status of an HTTP response.
+	AsksStatus []Key
+	Responses  []Response
 	// Swaps and OpenMaps are about production files, as Bodies and Drops are, so Merge has
 	// nothing to move.
 	Swaps    []Swap
@@ -325,9 +338,10 @@ type Body struct {
 	Safe []SafeArg
 	// Twin: a comment says that the function repeats another one on purpose.
 	Twin bool
-	// Text is the code of a short function in one line, and Doc its doc comment.
+	// Text is the code of a short function in one line.
 	Text Text
-	Doc  string
+	// Doc is the doc comment of a function of a few lines.
+	Doc string
 	// Stmts are the statements of all but the smallest bodies, each before those inside it.
 	Stmts []Stmt
 	// Leaves holds the names and literals in the order of Stmts: an index of Package.Atoms,
@@ -423,8 +437,6 @@ const (
 	Skipped
 	// Unchecked: `f()` as a statement, with defer too.
 	Unchecked
-	// PassedOver: `if err != nil { continue }`.
-	PassedOver
 	// Unasked: `for rows.Next()` in a function that never calls rows.Err. Callee is Err, and
 	// NilUsed the variable.
 	Unasked
@@ -438,6 +450,16 @@ const (
 	Deferred
 	// Early: `defer f(err)` before err gets its value. NilUsed is the variable.
 	Early
+	// Unread: `db.Delete(&user)` as a statement, when the result holds the error.
+	Unread
+	// Replaced: `if err != nil { return tx.Rollback() }`. NilUsed is the variable.
+	Replaced
+	// Stale: a branch returns an error variable that is nil there. Code is the condition, and
+	// NilUsed the variable.
+	Stale
+	// Once: `o.Do(func() { err = f() })` where the function around it returns err, which is NilUsed.
+	// Code is `o.Do`.
+	Once
 )
 
 // SafeArg is a constant for a parameter, the receiver not counted: the function begins with
@@ -445,6 +467,50 @@ const (
 type SafeArg struct {
 	Param int32
 	Value string
+}
+
+// Fieldwise is a function that handles the fields of a struct one by one, all but a few.
+type Fieldwise struct {
+	Func, Type Key
+	Pos        Pos
+	// Compares: it is about equality. Otherwise it makes a copy.
+	Compares bool
+	Missing  []Key
+	Named    int32
+}
+
+// Response is an HTTP response whose body the code uses without a look at the status.
+type Response struct {
+	From Key
+	// Callee is the full name of the function that gives the response, and Func its key if the
+	// project declares it.
+	Callee string
+	Func   Key
+	// Saved: the body goes to a file. Otherwise the function decodes it and returns the value.
+	Saved bool
+	// Pos is the call that gives the response, Use and Code the one that uses the body.
+	Pos, Use  Pos
+	Code      string
+	Explained bool
+}
+
+// Answer is a call at the end of a branch of an HTTP handler that gets the writer, when the code
+// after the branch gives the writer to another call.
+type Answer struct {
+	From Key
+	Pos  Pos
+	Code string
+	// First is the call in the branch, Second the one after it, by their full names.
+	First, Second CalledBy
+	// Failure: one of the arguments of the first call is an HTTP status from 400 on.
+	Failure   bool
+	Explained bool
+}
+
+// CalledBy names a function, with its key if the project declares it.
+type CalledBy struct {
+	Name string
+	Func Key
 }
 
 // Drop is an error that production code throws away.
@@ -473,17 +539,37 @@ type Drop struct {
 	Answers bool
 	// Checked: the code tests the result that came with the error, as in `if v != nil`.
 	Checked bool
-	// Leaving: the code runs because something else has failed, or in a deferred function.
+	// Leaving: the code runs because something else has failed.
 	Leaving bool
+	// Late: the code runs in a deferred literal, and nobody makes the same call before that.
+	Late bool
+	// Restores: the call puts back what was there before, as in `os.Rename(backup, path)`. In code
+	// that leaves with an error, the place has been cleared just before.
+	Restores bool
+	// Kept: nothing is lost with the call, because the function also returns what it was to write,
+	// or because the transaction has only read.
+	Kept bool
+	// Nearby: the same function returns the error of another call of the same function.
+	Nearby bool
+	// Searches: a loop looks for one thing, and the function has a plain answer if there is none.
+	Searches bool
+	// Tested: a condition asks for the variable that the call fills.
+	Tested bool
+	// Closed: the function looks at the error of the Close method of the value that a loop runs on.
+	Closed bool
+	// Told: the function says something when the call that gave the value of a loop fails.
+	Told bool
 	// Tells: another return of the same function gives an error.
 	Tells bool
 	// Claims: the function returns a text that says "not found", whatever the failure was.
 	Claims bool
 	// Hands: the function returns something that the call has got.
 	Hands bool
-	// Fixed: the call has arguments of type string, and all of them are constants.
+	// Fixed: the call takes texts, and none of them is Outer. For a function of the workspace: it has
+	// arguments, and all of them are nil.
 	Fixed bool
-	// Outer: a text that the call gets is a variable or a field, and so may come from outside.
+	// Outer: a text that the call gets may be anything: a parameter, a setting, or one that the
+	// function has put together.
 	Outer bool
 	// Inside: the value of a loop is asked for its error or handed on, but only inside of the loop.
 	Inside bool

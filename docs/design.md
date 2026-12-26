@@ -229,7 +229,7 @@ One run checks one configuration (`GOOS`, `GOARCH`, tags), and the output says w
 
 CLI, JSON, SARIF, baseline and exit codes follow korsai: 0 clean, 1 findings, 2 the analysis failed. Differences:
 
-**Suppressions** are `//gokage:ignore silent-error reason`. korsai's form, `// gokage-ignore[rule]: reason`, is an ordinary comment for Go: `go doc` would print it in the documentation of the symbol. The directive form is left out of it, and `gofmt` keeps it intact but moves it to the end of a doc comment **[measured]**. So it belongs to the declaration, not to the next line. Near misses such as `// gokage:ignore` are reported, since they would do nothing.
+**Suppressions** are `//gokage:ignore dropped-error reason`. korsai's form, `// gokage-ignore[rule]: reason`, is an ordinary comment for Go: `go doc` would print it in the documentation of the symbol. The directive form is left out of it, and `gofmt` keeps it intact but moves it to the end of a doc comment **[measured]**. So it belongs to the declaration, not to the next line. Near misses such as `// gokage:ignore` are reported, since they would do nothing.
 
 **Incomplete input.** If a package does not compile, gokage prints the errors, no findings, and exits 2, as `kotachi` and `jakiri` do. korsai reports a subset of rules.
 

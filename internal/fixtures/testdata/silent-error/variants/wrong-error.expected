@@ -1,0 +1,2 @@
++ warning[silent-error]: `internal/store.latest` returns `err` in a branch where it is always nil
++ warning[silent-error]: `internal/store.remove` returns the error of `(*database/sql.Tx).Rollback` where `err` is what went wrong

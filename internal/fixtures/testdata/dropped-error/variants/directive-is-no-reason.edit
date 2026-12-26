@@ -1,0 +1,5 @@
+A comment for gokage that has a mistake does not count as an explanation. The run says so.
+--- internal/store/store.go
+		// Old stores have a file without quotes here.
++++
+		//gokage:ignore dropped-error

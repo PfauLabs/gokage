@@ -14,5 +14,8 @@ func topic(parts []string) string {
 	if path == "" {
 		return "/"
 	}
+	if path == "all" {
+		return "#"
+	}
 	return "/" + path + "/"
 }

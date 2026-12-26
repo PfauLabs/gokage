@@ -19,29 +19,42 @@ harmless = [
     "strconv.Parse*", "strconv.Atoi", "path/filepath.Rel", "path/filepath.Abs", "path/filepath.EvalSymlinks",
     # Only types that JSON cannot express fail.
     "encoding/json.Marshal*",
+    # The file is open.
+    "(*os.File).Stat",
+    # The text is mostly a number that somebody has looked at.
+    "math/big.ParseFloat",
     # Only an address that does not parse fails, which is a constant or has been looked at.
     "net/http.NewRequest*",
     # Only a malformed pattern fails.
     "path.Match", "path/filepath.Match", "path/filepath.Glob",
 ]
 serious = [
-    "os.WriteFile", "os.Rename", "os.Mkdir*", "os.Truncate", "os.Link", "os.Symlink",
+    "os.WriteFile", "os.Rename", "os.Truncate", "os.Link", "os.Symlink",
     "(*os.File).Write*", "(*os.File).Truncate",
     "(*database/sql.*).Exec*", "(*database/sql.Tx).Commit",
     "(*net/http.Client).Do", "(*net/http.Client).Post*", "net/http.Post*",
-    "net/smtp.SendMail", "(*os/exec.Cmd).Run", "(*os/exec.Cmd).Start",
+    "net/smtp.SendMail",
     # Closing writes what is left.
     "(*archive/zip.Writer).Close", "(*archive/tar.Writer).Close", "(*compress/gzip.Writer).Close", "(*compress/zlib.Writer).Close", "(*compress/flate.Writer).Close",
 ]
+# Changes as well, but a failure mostly shows up soon: the directory is missing, the helper did not
+# run.
+visible = ["os.Mkdir*", "(*os/exec.Cmd).Run", "(*os/exec.Cmd).Start"]
+# Closing writes the end of an archive, so it counts in a deferred function too.
+finishes = [
+    "(*archive/zip.Writer).Close", "(*archive/tar.Writer).Close", "(*compress/gzip.Writer).Close", "(*compress/zlib.Writer).Close", "(*compress/flate.Writer).Close",
+]
 decoders = [
+    "(*database/sql.*).Query", "(*database/sql.*).QueryContext",
     "encoding/json.Unmarshal", "(*encoding/json.Decoder).Decode", "encoding/json/v2.Unmarshal*", "encoding/xml.Unmarshal", "(*encoding/xml.Decoder).Decode",
     "(*encoding/gob.Decoder).Decode", "encoding/binary.Read", "encoding/asn1.Unmarshal*",
 ]
-rows = ["(*database/sql.Rows).Scan"]
 ends = ["(*database/sql.Rows).Err", "(*bufio.Scanner).Err"]
+# These read files and pipes, which fail seldom.
+seldom = ["(*bufio.Scanner).Err"]
 single = ["(*database/sql.Row).Scan"]
 # The next call with the same path or file fails as well, and says so.
-prepares = ["os.Mkdir*", "os.Rename", "os.Symlink", "(*os.File).Write*"]
+prepares = ["os.Rename", "os.Symlink", "(*os.File).Write*"]
 
 [config]
 decoders = ["(*flag.FlagSet).*Var", "flag.*Var"]

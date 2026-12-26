@@ -117,6 +117,9 @@ func (c *context) canFail(proc *program.Proc, s *program.Site) bool {
 	if proc.Test && slices.ContainsFunc(s.Foreign, func(name string) bool { return models.Match(c.models.Logging.Exits, name) || name == "os.Exit" }) {
 		return true
 	}
+	if slices.ContainsFunc(s.Foreign, func(name string) bool { return models.Match(c.models.Tests.Failing, name) }) {
+		return true
+	}
 	for _, arg := range s.Args { // t.Fatal as a value
 		for _, t := range arg.Targets {
 			if t.Foreign != 0 {
@@ -257,7 +260,8 @@ func (c *context) testReach(t testFunc, imported map[string]bool) testReach {
 				return testReach{production: true}
 			}
 			if !to.File.Test && (!to.Pkg.TestSupport || to.Pkg.Path == base || to.File.Generated) {
-				if c.isData(to) {
+				// `x.(Plugin)` asks which types have the methods of the interface.
+				if c.isData(to) && c.Refs[i].Access != facts.Tested {
 					continue
 				}
 				return testReach{production: true}

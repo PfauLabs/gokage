@@ -1,0 +1,32 @@
+os.IsNotExist looks into the errors of package os itself.
+--- more.go
++++
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func find(name string) error {
+	if name == "" {
+		return &os.PathError{Op: "find", Path: name, Err: os.ErrNotExist}
+	}
+	return nil
+}
+
+func lookUp(name string) error {
+	if name == "" {
+		return fmt.Errorf("look up %s: %w", name, os.ErrNotExist)
+	}
+	return nil
+}
+
+func init() {
+	if err := find("a"); os.IsNotExist(err) {
+		println("found nothing")
+	}
+	if err := lookUp("a"); os.IsNotExist(err) {
+		println("looked in vain")
+	}
+}

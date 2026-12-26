@@ -13,7 +13,7 @@ import (
 // purpose: a rollback renames the new path to the old one, a reply goes from dst to src, and a
 // picture on its side is as wide as it was high.
 var opposites = [][]string{
-	{"from", "to"}, {"src", "source", "origin", "dst", "dest", "destination", "target"}, {"old", "new", "prev", "previous", "next"},
+	{"from", "to"}, {"src", "source", "origin", "dst", "dest", "destination", "target", "backup"}, {"subject", "object"}, {"old", "new", "prev", "previous", "next"},
 	{"left", "right"}, {"lhs", "rhs"}, {"start", "end", "begin", "finish"}, {"first", "last", "second"},
 	{"before", "after"}, {"parent", "child"}, {"min", "max"}, {"low", "high", "lo", "hi"}, {"local", "remote"},
 	{"departure", "arrival"}, {"in", "out"}, {"input", "output"}, {"original", "expected", "actual", "want", "got"}, {"upper", "lower"}, {"outer", "inner"},
@@ -27,7 +27,7 @@ func swappedArguments(c *context) []*diag.Finding {
 		times := map[string]int{}
 		for i := range pkg.Swaps {
 			s := &pkg.Swaps[i]
-			if s.Return || !maintained(pkg, s.Pos.File) || reversible(s.Params) {
+			if s.Return || !maintained(pkg, s.Pos.File) || reversible(s.Params) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
 				continue
 			}
 			key := fmt.Sprintf("%s %s %s %s", holder(pkg, s.From), s.Callee, s.First, s.Second)
@@ -49,6 +49,11 @@ func swappedArguments(c *context) []*diag.Finding {
 		}
 	}
 	return out
+}
+
+// turnsAround finds the words of functions that go the other way on purpose.
+func turnsAround(word string) bool {
+	return slices.Contains([]string{"inverse", "invert", "reverse", "reversed", "swap", "swapped", "symmetric", "transpose", "mirror", "flip", "undo", "restore", "rollback", "rearm"}, word)
 }
 
 // maintained tells whether a file is production code of the project, for facts that belong to

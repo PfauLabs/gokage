@@ -1,7 +1,6 @@
-// Command notes keeps short texts on a server.
+// Command notes counts short texts.
 //
-// In run, Add ends in http.Post, and all others look at its error, so it matters. Refresh changes
-// nothing that lasts, so `_ =` says enough. Nobody can do anything about a file that does not
+// In run, Refresh changes nothing that lasts, so `_ =` says enough. Nobody can do anything about a file that does not
 // close. Load gives a number: going on with 0 is a decision more often than an oversight.
 package main
 
@@ -19,7 +18,6 @@ func run(dir string) error {
 		return err
 	}
 
-	_ = s.Add("milk")
 	_ = s.Refresh()
 	_ = s.Close()
 	count, _ := s.Load()
@@ -30,9 +28,6 @@ func run(dir string) error {
 
 func main() {
 	if err := run("notes"); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-	}
-	if err := store.Seed("notes"); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 	}
 }

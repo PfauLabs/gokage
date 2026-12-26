@@ -1,0 +1,31 @@
+All copies leave out the notes, so that is how it should be. And nobody reads the trace any more.
+--- nodes.go
++++
+package main
+
+type item struct {
+	key, value string
+	line, end  int
+	notes      []string
+}
+
+type list struct {
+	name      string
+	size, cap int
+	last      bool
+	notes     []string
+}
+
+func (i *item) clone() *item { return &item{key: i.key, value: i.value, line: i.line, end: i.end} }
+
+func (l *list) clone() *list { return &list{name: l.name, size: l.size, cap: l.cap, last: l.last} }
+
+func init() {
+	i, l := &item{}, &list{}
+	i.notes, l.notes = []string{"a"}, []string{"b"}
+	println(len(i.clone().notes), len(l.clone().notes))
+}
+--- main.go
+	if c.trace {
++++
+	if c.level > 1 {

@@ -1,1 +1,1 @@
-+ warning[silent-error]: `internal/index.fromText` reports success when `internal/index.decode` fails
++ warning[dropped-error]: `internal/index.fromText` reports success when `internal/index.decode` fails

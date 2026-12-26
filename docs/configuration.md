@@ -92,9 +92,14 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 |---|---|
 | `errors.harmless` | Functions whose error may be dropped |
 | `errors.serious` | Functions that change something that lasts, so that even `_ = f()` needs a reason |
-| `errors.decoders` | Functions that read data in a format and fail when it is damaged |
-| `errors.rows` | Functions that read one row of the answer of a database |
+| `errors.decoders` | Functions that read data, and fail when it is damaged or cannot be got |
 | `errors.ends` | `Err` methods of values whose loop method gives false after a failure, so that a question inside of the loop comes too soon |
+| `errors.seldom` | Those of `errors.ends` that read files and pipes, which fail seldom |
+| `errors.visible` | Functions that change something as well, but whose failure mostly shows up soon, such as `os.MkdirAll` |
+| `errors.finishes` | Those of `errors.serious` that write the end of something when it is closed |
+| `errors.holders` | Functions that return a value with the error in its field `Error`, as those of gorm that write |
+| `errors.lists` | The same for functions that read rows; they count where the code works on the rows |
+| `errors.counts` | The same for functions that read a number or a few values; they count where the code decides by them |
 | `errors.single` | Functions that read the only row of an answer, and fail when there is none |
 | `errors.prepares` | Those of `errors.serious` whose failure makes a later call with the same path or file fail too |
 | `errors.wrappers` | Functions that return an error which holds the one they get |
@@ -120,6 +125,8 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `config.settings` | Functions that declare a setting by its name |
 | `config.setting_lookups` | Functions that read a setting by its name |
 | `config.setting_sweeps` | Functions that bring all settings to code that finds them by other names |
+| `http.errors` | Functions that answer an HTTP request with a failure or a redirect |
+| `http.answers` | Functions that answer an HTTP request with anything |
 | `values.carriers` | Functions and generic types that take any value and neither read nor compare what is in it |
 | `values.messages` | Interfaces without methods whose values a library only hands from one part of the project to another |
 | `decoding.maps` | Functions that fill a `map[string]any` from data in a format such as JSON |
@@ -127,16 +134,17 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `stdlib.helpers` | Bodies of helpers that a library has already: entries with `call`, `go`, `takes`, `gives` and `code`, and `slight` if the code is as clear as the call, as in [`models/stdlib.toml`](../models/stdlib.toml) |
 | `stdlib.exact` | Types of which two equal values are the same value, unlike floats |
 | `tests.neutral` | Functions that get a test and cannot make it fail |
+| `tests.failing` | Functions that fail the test that runs without getting it, such as those of goconvey |
 | `tests.outside` | Functions with which a test looks at files, processes or types |
 | `tests.registers` | Functions with which a package tells a library about itself, such as `sql.Register` |
 
 ## Suppressions
 
 ```go
-//gokage:ignore silent-error the next backup writes the file again
+//gokage:ignore dropped-error the next backup writes the file again
 _ = os.WriteFile("state", nil, 0o600)
 
-_ = os.Rename("state", "state.old") //gokage:ignore silent-error the old state is optional
+_ = os.Rename("state", "state.old") //gokage:ignore dropped-error the old state is optional
 
 // restore is called by a plugin.
 //
@@ -145,7 +153,7 @@ func restore() {
 ```
 
 - There is no space after `//`. In this form Go takes the comment for a directive, and `go doc` does not show it.
-- The rule comes first, or several with commas: `//gokage:ignore unwired-code,silent-error <reason>`.
+- The rule comes first, or several with commas: `//gokage:ignore unwired-code,dropped-error <reason>`.
 - The rest is the reason. Without one the comment does nothing.
 - On a line of its own the comment covers the next line of code. In a doc comment it covers the whole declaration, with the body of a function. At the end of a line it covers that line.
 - `//gokage:ignore-file <rule> <reason>` anywhere in a file covers the file.
@@ -153,7 +161,7 @@ func restore() {
 A comment that does not work gets a note: one without a reason, with an unknown rule, in the wrong form, or one that no longer silences anything.
 
 ```text
-note: unused `//gokage:ignore silent-error`: nothing here is reported any more; remove it
+note: unused `//gokage:ignore dropped-error`: nothing here is reported any more; remove it
   --> main.go:21:2
 ```
 

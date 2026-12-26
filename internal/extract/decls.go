@@ -83,7 +83,7 @@ var (
 		`|\bserves?\s+(only\s+|solely\s+)?as\s+documentation\b|\bonly\s+(as|for)\s+documentation\b|\bfor\s+documentation\s+(only|purposes)\b` +
 		`|(\bnot|n't)\s+seem\s+to\s+be\s+used\b|\bcurrently\s+unused\b|\b(unused|dead\s+code)\W+(retained|kept)\b|\bonly\s[^.]{0,20}\bduring\s+development\b|\bremoved?\s+before\s+committing\b` +
 		`|\btodo\b(\([^)]*\))?[:\s]\s*(((use|call|connect)\s+(this|it)\b)|use\.?$|wire\b)` +
-		`|nolint:\S*unused|lint:ignore \S*U1000`)
+		`|\breserved\s+for\s+(future|later)\b|nolint:\S*unused|lint:ignore \S*U1000`)
 )
 
 // isDeprecated wants "Deprecated: use X" or "is deprecated". "Replaces the deprecated Y" is said
@@ -104,7 +104,7 @@ var isPartial = regexp.MustCompile(`(?i)\b(fields?|keys?|settings?|properties|re
 var isPlanned = regexp.MustCompile(`(?i)\b(future|planned|upcoming)\s+(\w+[\s-]){0,2}(implementations?|implementors?|implementers?|backends?|providers?|sources?|drivers?)\b|\bwill\s+implement\b`)
 
 // keeping are words of which servesTests or knownUnused need one.
-var keeping = []string{"test", "used", "unparam", "documentation", "development", "committing", "todo", "dead", "u1000"}
+var keeping = []string{"test", "used", "unparam", "documentation", "development", "committing", "todo", "dead", "u1000", "reserved"}
 
 // mentions tells whether a text has one of the words in it, in any case. It is a fast way to
 // tell that a slow pattern cannot match.

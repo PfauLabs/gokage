@@ -9,12 +9,17 @@ neutral = [
     "(testing.TB).Log*", "(testing.TB).Name", "(testing.TB).Output", "(testing.TB).Setenv", "(testing.TB).Skip*", "(testing.TB).TempDir",
     "testing/synctest.Test", "testing/cryptotest.SetGlobalRandom",
 ]
+# Functions that fail the test they run in without getting it as an argument of their own.
+failing = [
+    "github.com/smartystreets/goconvey/convey.*", "(github.com/smartystreets/goconvey/convey.*", "(*github.com/onsi/gomega/internal.Assertion).*", "github.com/onsi/gomega.*",
+    "(github.com/onsi/gomega/types.Assertion).*", "(github.com/onsi/gomega.Assertion).*",
+]
 # Functions that reach other programs or files, look into types, or show what the packages of the
 # program have registered. With these a test can check what no call shows.
 outside = [
     "*arshal*", "encoding/*code*", "(*encoding/*code*", "reflect.Type*", "os.Exit", "(*os/exec.Cmd).*", "os/exec.*", "os.Open*", "os.ReadFile", "os.ReadDir", "os.Stat", "os.StartProcess", "path/filepath.Walk*", "path/filepath.Glob", "io/fs.*", "(embed.FS).*", "(io/fs.FS).*",
     "(*net/http.Client).*", "net/http.Get", "net/http.Post*", "net.Dial*", "(*net.Dialer).*", "go/parser.*", "go/build.*", "golang.org/x/tools/go/packages.Load", "plugin.Open", "expvar.*", "(*net/http.ServeMux).Handler",
-    "*ginkgo*.RunSpecs*", "gopkg.in/check.v1.TestingT",
+    "database/sql.Drivers", "*/testscript.Run*", "*ginkgo*.RunSpecs*", "gopkg.in/check.v1.TestingT",
 ]
 # Functions with which a package tells a library about itself in init. A test that uses the same
 # library may reach the package through it, as sql.Open does.

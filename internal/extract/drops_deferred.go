@@ -69,10 +69,6 @@ func (b *builder) early(s *source, from facts.Key, stmt *ast.DeferStmt, body *as
 		if !ok || !types.Identical(v.Type(), errorType) {
 			continue
 		}
-		isResult := false
-		for r := range results.Variables() {
-			isResult = isResult || r == v
-		}
 		later := false
 		ast.Inspect(body, func(n ast.Node) bool {
 			switch n := n.(type) {
@@ -83,7 +79,7 @@ func (b *builder) early(s *source, from facts.Key, stmt *ast.DeferStmt, body *as
 					later = later || n.Pos() > stmt.End() && b.isVar(left, v)
 				}
 			case *ast.ReturnStmt:
-				later = later || isResult && n.Pos() > stmt.End() && len(n.Results) > 0 && !b.Info.Types[n.Results[len(n.Results)-1]].IsNil()
+				later = later || isResult(results, v) && n.Pos() > stmt.End() && len(n.Results) > 0 && !b.Info.Types[n.Results[len(n.Results)-1]].IsNil()
 			}
 			return !later
 		})

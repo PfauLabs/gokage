@@ -1,0 +1,1 @@
++ warning[incomplete-copy]: `main.note.clone` copies all fields of `main.note` but `folder`

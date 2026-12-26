@@ -1,0 +1,1 @@
+- warning[unset-field]: field `internal/hotels.Options.MinPrice` is read, but nothing ever sets it

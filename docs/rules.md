@@ -39,7 +39,11 @@ Tests are read, but no rule judges them unless its page says so.
 
 | Rule | Autofix | What it catches |
 |---|:---:|---|
+| [`silent-error`](rules/silent-error.md) | | Errors that are lost where the code does not show it, so that a result is wrong or data is gone. |
+| [`stringly-matched-error`](rules/stringly-matched-error.md) | | Code that tells the project's own errors apart by their text. |
+| [`log-and-return`](rules/log-and-return.md) | | Errors that a function logs and returns, and a caller logs again. |
 | [`write-only-field`](rules/write-only-field.md) | | Struct fields that the code sets and never reads, or never uses. |
+| [`unset-field`](rules/unset-field.md) | | Struct fields that the code reads and that nothing ever sets. |
 | [`unused-interface-method`](rules/unused-interface-method.md) | | Methods of interfaces that nobody calls through the interface. |
 | [`invariant-argument`](rules/invariant-argument.md) | | Parameters that every call leaves empty or sets to the same bool. |
 | [`forwarding-wrapper`](rules/forwarding-wrapper.md) | | Unexported functions that only call another function with the same parameters. |
@@ -52,12 +56,14 @@ Tests are read, but no rule judges them unless its page says so.
 
 | Rule | Autofix | What it catches |
 |---|:---:|---|
-| [`silent-error`](rules/silent-error.md) | | Errors that are lost without a word, so that a result is wrong or data is gone. |
+| [`dropped-error`](rules/dropped-error.md) | | Errors that the code drops with `_ =` or `return nil` where it may matter. |
 | [`error-source-erasure`](rules/error-source-erasure.md) | | Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns. |
-| [`stringly-matched-error`](rules/stringly-matched-error.md) | | Code that tells the project's own errors apart by their text. |
-| [`log-and-return`](rules/log-and-return.md) | | Errors that a function logs and returns, and a caller logs again. |
+| [`unchecked-status`](rules/unchecked-status.md) | | HTTP answers that the code saves or decodes without a look at the status. |
+| [`answers-twice`](rules/answers-twice.md) | | HTTP handlers that go on after they have answered with a failure. |
 | [`single-impl-interface`](rules/single-impl-interface.md) | | Internal interfaces with one implementation and no test double. |
 | [`inert-config-field`](rules/inert-config-field.md) | | Settings and flags that the program accepts and nothing reads. |
+| [`incomplete-copy`](rules/incomplete-copy.md) | | Functions that copy or compare a struct field by field and leave one out. |
+| [`unfed-metric`](rules/unfed-metric.md) | | Metrics that the code registers and never updates. |
 | [`unproduced-variant`](rules/unproduced-variant.md) | | Constants that the code checks for and that nothing ever produces. |
 | [`swapped-arguments`](rules/swapped-arguments.md) | | Calls in which two arguments carry the names of each other's parameters. |
 | [`printed-pointer`](rules/printed-pointer.md) | | Pointers to a number, a text or a bool that are printed as an address. |

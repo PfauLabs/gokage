@@ -63,6 +63,7 @@ warning[repeated-logic]: `internal/shop.Store.Cancel`, `internal/shop.Store.Ship
 - Files that only some build configurations include.
 - Functions whose doc comment says that they are a copy on purpose, such as "keep in sync with".
 - Packages of different versions, commands below directories such as `scripts/`, and code of different modules, as for [`duplicate-body`](duplicate-body.md). Stages with other names, such as `experimental` and `stable`, are not recognized.
+- **Examples**, in a directory `example` or `examples`.
 - Mirror images, in which one function has left where the other has right.
 - Code that differs in a type. It would need type parameters. Only the receivers of two methods may have different types.
 - Blocks with a `defer`, or with a `break` or `continue` that means a loop around them.

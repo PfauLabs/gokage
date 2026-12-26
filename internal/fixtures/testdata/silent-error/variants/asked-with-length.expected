@@ -1,1 +1,1 @@
-+ warning[silent-error]: `internal/index.ask` uses the nil that `internal/index.look` gives when it fails
++ warning[dropped-error]: `internal/index.ask` uses the nil that `internal/index.look` gives when it fails

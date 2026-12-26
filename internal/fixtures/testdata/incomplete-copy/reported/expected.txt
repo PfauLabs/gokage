@@ -1,0 +1,11 @@
+warning[incomplete-copy]: `main.config.clone` copies all fields of `main.config` but `trace`
+  --> main.go:19:18
+   |
+19 | func (c *config) clone() *config {
+   |                  ^^^^^
+   = evidence: it names 5 fields one by one
+   = evidence: `trace` is set at main.go:43:4 and read at main.go:35:7
+   = fix: handle `trace` in `main.config.clone`
+   = legit if: the copy must leave it out; then name the field in a comment in the function; then add `//gokage:ignore incomplete-copy <reason>`
+
+1 finding in 1 file

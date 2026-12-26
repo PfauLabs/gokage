@@ -180,7 +180,7 @@ func edit(text []byte, list []diag.Edit) ([]byte, error) {
 		if e.Start < at {
 			continue
 		}
-		out = append(append(out, text[at:e.Start]...), e.New...)
+		out = append(out, text[at:e.Start]...)
 		at = e.End
 	}
 	return append(out, text[at:]...), nil

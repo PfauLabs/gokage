@@ -1,0 +1,28 @@
+A comparison that forgets a field. That of a time stamp is left out by most, and what a copy for
+something leaves out is meant.
+--- event.go
++++
+package main
+
+import "time"
+
+type event struct {
+	kind, node string
+	index, ttl int
+	refresh    bool
+	at         time.Time
+}
+
+func (e *event) Equal(o *event) bool {
+	return e.kind == o.kind && e.node == o.node && e.index == o.index && e.ttl == o.ttl
+}
+
+func (e *event) cloneForWatcher() *event {
+	return &event{kind: e.kind, node: e.node, index: e.index, ttl: e.ttl, at: e.at}
+}
+
+func init() {
+	e := &event{kind: "a", at: time.Now()}
+	e.refresh = true
+	println(e.Equal(e.cloneForWatcher()), e.refresh, e.at.Unix())
+}

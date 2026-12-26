@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"maps"
+	"path"
 	"slices"
 
 	"github.com/PfauLabs/gokage/internal/diag"
@@ -97,6 +98,12 @@ func logAndReturn(c *context) []*diag.Finding {
 	}
 	var out []*diag.Finding
 	for _, proc := range slices.Sorted(maps.Keys(found)) {
+		// An example shows how to use a library, whose own log most programs never turn on.
+		if !slices.ContainsFunc(found[proc].outer, func(site *program.Site) bool {
+			return !scriptDir.MatchString(path.Dir(e.sitePlace(site)))
+		}) {
+			continue
+		}
 		out = append(out, e.reloggedFinding(found[proc]))
 	}
 	return numbered(out)

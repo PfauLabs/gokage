@@ -6,6 +6,39 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `silent-error`, `log-and-return` and `stringly-matched-error` run by default now, and so does the new `unset-field`. On 90 projects that the rules had not seen, 146 of 157 of their findings were right.
+- `unset-field`: struct fields that the code reads and nothing ever sets, such as a filter that no caller can fill.
+- `dropped-error`, an experimental rule for the errors that the code drops for everybody to see, with `_ =` or `return nil`. They used to belong to `silent-error`.
+- `unchecked-status`, an experimental rule: HTTP answers that the code saves or decodes without a look at the status.
+- `answers-twice`, an experimental rule: HTTP handlers that go on after `http.Error` or `http.Redirect`.
+- `incomplete-copy`, an experimental rule: `clone` and `Equal` functions that leave out a field.
+- `unfed-metric`, an experimental rule: Prometheus metrics that are registered and never updated.
+- `silent-error` finds errors of a `sync.Once` that only the first caller gets, results of gorm whose error nobody reads, `return tx.Rollback()` in place of the error that led there, and `return err` where `err` is always nil.
+
+### Changed
+
+- `silent-error` reports only what the code does not show, and far fewer findings of it are wrong. Suppressions for `_ = f()` have to name `dropped-error` now.
+- The key `errors.rows` of the configuration is gone. gokage recognizes loops with an `Err` method by their type.
+- `duplicate-body` wants seven lines for two copies in different packages that have nothing to do with each other: neither imports the other, and the comments differ.
+
+### Fixed
+
+- `inert-config-field` knows flags that a program finds in `os.Args` itself, as in `arg == "--lang"`, and lists with a `Set` method that a loop reads.
+- `assertless-test` knows the assertions of goconvey and gomega, and tests that `t.Run` gets from a list.
+- `mock-only-test` leaves out tests that build the project as a program, and tests about the layout of a type.
+- `swapped-arguments` leaves out functions that turn something around on purpose, such as `deriveInverse`.
+- `unproduced-variant` leaves out types with three or more values that nothing produces. They list what may come from outside.
+- `log-and-return` leaves out errors that only an example logs again.
+- `error-source-erasure` knows that `os.IsNotExist` looks into `*os.PathError` itself.
+- `duplicate-body` and `repeated-logic` leave out code under `examples`.
+- `duplicate-body` leaves out functions that exist once for each kind, such as `rubyComments` in `count_ruby.go`.
+- `unwired-code` leaves out exported helpers with tests in a template that other projects start from.
+- `inert-config-field` leaves out hidden flags, notes for people, and maps for the unknown keys of a file.
+- `duplicate-body` leaves out the steps of a database migration.
+- Files that are "based on" the code of another project count as code of others.
+
 ## [0.1.2] - 2026-12-25
 
 ### Added

@@ -1,0 +1,2 @@
++ warning[silent-error]: `internal/store.ownerOf` never asks whether a failure has ended its loop
++ warning[silent-error]: `internal/store.owners` never asks whether a failure has ended its loop

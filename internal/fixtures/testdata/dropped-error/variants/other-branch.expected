@@ -1,0 +1,1 @@
+- warning[dropped-error]: `internal/store.Store.readLimit` reports success when `encoding/json.Unmarshal` fails

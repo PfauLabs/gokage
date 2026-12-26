@@ -1,0 +1,2 @@
++ warning[unset-field]: field `internal/hotels.inner.n` is read, but nothing ever sets it
++ warning[unset-field]: field `internal/hotels.parts.index` is read, but nothing ever sets it

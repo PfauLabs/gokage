@@ -1,0 +1,2 @@
++ warning[dropped-error]: `internal/store.eggs` drops the error of `internal/store.Store.Keep`
++ warning[dropped-error]: `internal/store.milk` drops the error of `internal/store.Store.Keep`

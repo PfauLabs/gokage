@@ -106,6 +106,9 @@ func (c *context) writtenField(s *program.Symbol, writes []string) *diag.Finding
 	return f
 }
 
+// manyMissing: a type without so many of its values is a list of what may come from outside.
+const manyMissing = 3
+
 // unproducedVariant reports constants that code checks for and that no code ever uses as a
 // value, though it does so with others of their type.
 func unproducedVariant(c *context) []*diag.Finding {
@@ -145,8 +148,12 @@ func unproducedVariant(c *context) []*diag.Finding {
 		if len(produced) == 0 {
 			continue // all values come from somewhere else, even if tests make some
 		}
+		maps.DeleteFunc(checked, func(s *program.Symbol, _ []string) bool { return isProduced[c.firstName(s)] })
+		if len(checked) >= manyMissing {
+			continue // a list of all there is outside, such as the kinds of files or of tokens
+		}
 		for _, s := range variants[name] {
-			if checks := checked[s]; checks != nil && !isProduced[c.firstName(s)] {
+			if checks := checked[s]; checks != nil {
 				out = append(out, c.unproduced(s, checks, produced))
 			}
 		}

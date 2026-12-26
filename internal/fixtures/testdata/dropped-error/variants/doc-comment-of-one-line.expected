@@ -1,0 +1,1 @@
++ warning[dropped-error]: `internal/store.Rename` drops the error of `os.Rename`

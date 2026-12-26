@@ -1,0 +1,1 @@
++ warning[silent-error]: `internal/once.Client.Data` returns the error of `c.init.Do` to the first caller only

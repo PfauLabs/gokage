@@ -2,4 +2,5 @@
 - warning[stdlib-reimplementation]: `internal/shop.Open` does what `slices.Contains(openDays, day)` does
 - warning[stdlib-reimplementation]: `internal/shop.Shop.Has` does what `slices.Contains(s.Shelves, shelf)` does
 - warning[stdlib-reimplementation]: `internal/shop.Shop.Line` does what `strings.Join(s.Shelves, ", ")` does
+- warning[unset-field]: field `internal/shop.Shop.Label` is read, but nothing ever sets it
 + warning[stdlib-reimplementation]: `internal/stock.sortedNames` does what `slices.Sorted(maps.Keys(items))` does

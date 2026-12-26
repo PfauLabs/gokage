@@ -1,2 +1,3 @@
 - warning[stringly-matched-error]: `main.main` tells an error that `internal/notes.Show` makes by its text
 + warning[stringly-matched-error]: an initializer of main tells an error that `internal/notes.ErrBusy` makes by its text
++ warning[unset-field]: field `internal/notes.State.Why` is read, but nothing ever sets it

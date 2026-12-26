@@ -88,13 +88,17 @@ warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keep
 
 </details>
 
-### 20 rules
+### 26 rules
 
-Nine rules run by default across `slop` and `architecture`, and eleven stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Thirteen rules run by default across `slop` and `architecture`, and thirteen stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
 | Rule | Profile | What it catches |
 |---|---|---|
 | [`unwired-code`](docs/rules/unwired-code.md) | `slop` | Production code that nothing reaches, or only tests do |
+| [`silent-error`](docs/rules/silent-error.md) | `architecture` | Errors lost where the code does not show it, such as a loop without `rows.Err()` |
+| [`unset-field`](docs/rules/unset-field.md) | `architecture` | Struct fields that the code reads and nothing ever sets |
+| [`stringly-matched-error`](docs/rules/stringly-matched-error.md) | `architecture` | Code that searches the text of the project's own errors, as in `strings.Contains(err.Error(), ...)` |
+| [`log-and-return`](docs/rules/log-and-return.md) | `architecture` | Errors logged and returned, then logged again by a caller |
 | [`duplicate-body`](docs/rules/duplicate-body.md) | `architecture` | Functions with the same signature and body |
 | [`repeated-logic`](docs/rules/repeated-logic.md) | `architecture` | Functions that differ in a few places, and blocks that several functions repeat |
 | [`stdlib-reimplementation`](docs/rules/stdlib-reimplementation.md) | `architecture` | Helpers that do what a function of the standard library does |
@@ -105,7 +109,7 @@ Nine rules run by default across `slop` and `architecture`, and eleven stay in `
 | [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
 
 <details>
-<summary><b>11 experimental rules</b></summary>
+<summary><b>13 experimental rules</b></summary>
 
 <br>
 
@@ -113,15 +117,17 @@ Nine rules run by default across `slop` and `architecture`, and eleven stay in `
 |---|---|
 | [`single-impl-interface`](docs/rules/single-impl-interface.md) | Internal interfaces with one implementation and no test double |
 | [`inert-config-field`](docs/rules/inert-config-field.md) | Settings and flags that the program accepts and nothing reads |
+| [`incomplete-copy`](docs/rules/incomplete-copy.md) | Functions that copy or compare a struct field by field and leave one out |
+| [`unfed-metric`](docs/rules/unfed-metric.md) | Prometheus metrics that the code registers and never updates |
 | [`unproduced-variant`](docs/rules/unproduced-variant.md) | Constants that the code checks for and nothing ever produces |
 | [`swapped-arguments`](docs/rules/swapped-arguments.md) | Calls in which two arguments carry the names of each other's parameters |
 | [`printed-pointer`](docs/rules/printed-pointer.md) | Pointers to a number, a text or a bool that are printed as an address |
 | [`untyped-json`](docs/rules/untyped-json.md) | Decoded data in a `map[string]any` that the code reads by fixed keys |
 | [`assertless-test`](docs/rules/assertless-test.md) | Tests that can only fail by panicking |
-| [`silent-error`](docs/rules/silent-error.md) | Errors dropped without being returned, handled or explained |
+| [`dropped-error`](docs/rules/dropped-error.md) | Errors dropped with `_ =` or `return nil` where it may matter |
+| [`unchecked-status`](docs/rules/unchecked-status.md) | HTTP answers saved or decoded without a look at the status |
+| [`answers-twice`](docs/rules/answers-twice.md) | HTTP handlers that go on after they have answered with a failure |
 | [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |
-| [`stringly-matched-error`](docs/rules/stringly-matched-error.md) | Code that searches the text of the project's own errors, as in `strings.Contains(err.Error(), ...)` |
-| [`log-and-return`](docs/rules/log-and-return.md) | Errors logged and returned, then logged again by a caller |
 
 </details>
 
@@ -151,7 +157,7 @@ irm https://github.com/PfauLabs/gokage/releases/latest/download/install.ps1 | ie
 Run from a module or workspace root:
 
 ```bash
-gokage check                          # the nine rules that run by default
+gokage check                          # the 13 rules that run by default
 gokage check --profile all            # every rule, including experimental
 gokage check --only silent-error
 gokage fix --dry-run                  # preview what would be deleted
@@ -205,31 +211,37 @@ Median of three runs in seconds on an Apple M5 Pro that was busy with other work
 
 ### Precision
 
-We froze a build, ran it on projects the rules had not been tuned on (28 so far, including go-redis, k9s, flyctl, rqlite, cloudflared, nats-server, and golangci-lint), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
+We froze a build, ran it on projects the rules had not been tuned on (118 so far, including go-redis, k9s, rqlite, nats-server, clickhouse-go, blocky and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
 
 | Rule | Right | Judged | Precision | 95% interval |
 |---|---:|---:|---:|---|
-| `stdlib-reimplementation` | 33 | 33 | 1.00 | 0.90 to 1.00 |
-| `write-only-field` | 23 | 25 | 0.92 | 0.75 to 0.98 |
-| `mock-only-test` | 33 | 36 | 0.92 | 0.78 to 0.97 |
-| `repeated-logic` | 30 | 33 | 0.91 | 0.76 to 0.97 |
-| `unused-interface-method` | 25 | 29 | 0.86 | 0.69 to 0.95 |
-| `invariant-argument` | 10 | 12 | 0.83 | 0.55 to 0.95 |
-| `unwired-code` | 29 | 35 | 0.83 | 0.67 to 0.92 |
-| `forwarding-wrapper` | 9 | 11 | 0.82 | 0.52 to 0.95 |
-| `duplicate-body` | 13 | 16 | 0.81 | 0.57 to 0.93 |
-| `error-source-erasure` | 2 | 3 | 0.67 | 0.21 to 0.94 |
-| `silent-error` | 6 | 9 | 0.67 | 0.35 to 0.88 |
-| `stringly-matched-error` | 7 | 12 | 0.58 | 0.32 to 0.81 |
-| `log-and-return` | 1 | 2 | 0.50 | 0.09 to 0.91 |
-| `unproduced-variant` | 1 | 2 | 0.50 | 0.09 to 0.91 |
-| `assertless-test` | 3 | 8 | 0.38 | 0.14 to 0.69 |
-| `untyped-json` | 4 | 11 | 0.36 | 0.15 to 0.65 |
-| `inert-config-field` | 1 | 8 | 0.12 | 0.02 to 0.47 |
-| `single-impl-interface` | 0 | 3 | 0.00 | 0.00 to 0.56 |
+| `forwarding-wrapper` | 12 | 12 | 1.00 | 0.76 to 1.00 |
+| `stdlib-reimplementation` | 12 | 12 | 1.00 | 0.76 to 1.00 |
+| `unchecked-status` | 2 | 2 | 1.00 | 0.34 to 1.00 |
+| `answers-twice` | 1 | 1 | 1.00 | 0.21 to 1.00 |
+| `unfed-metric` | 1 | 1 | 1.00 | 0.21 to 1.00 |
+| `repeated-logic` | 24 | 25 | 0.96 | 0.80 to 0.99 |
+| `unset-field` | 47 | 49 | 0.96 | 0.86 to 0.99 |
+| `duplicate-body` | 38 | 40 | 0.95 | 0.83 to 0.99 |
+| `write-only-field` | 19 | 20 | 0.95 | 0.76 to 0.99 |
+| `mock-only-test` | 16 | 17 | 0.94 | 0.73 to 0.99 |
+| `silent-error` | 60 | 64 | 0.94 | 0.85 to 0.98 |
+| `invariant-argument` | 13 | 14 | 0.93 | 0.69 to 0.99 |
+| `log-and-return` | 24 | 26 | 0.92 | 0.76 to 0.98 |
+| `unused-interface-method` | 11 | 12 | 0.92 | 0.65 to 0.99 |
+| `unwired-code` | 35 | 40 | 0.88 | 0.74 to 0.95 |
+| `stringly-matched-error` | 15 | 18 | 0.83 | 0.61 to 0.94 |
+| `assertless-test` | 27 | 34 | 0.79 | 0.63 to 0.90 |
+| `printed-pointer` | 5 | 7 | 0.71 | 0.36 to 0.92 |
+| `inert-config-field` | 11 | 17 | 0.65 | 0.41 to 0.83 |
+| `dropped-error` | 15 | 25 | 0.60 | 0.41 to 0.77 |
+| `error-source-erasure` | 1 | 2 | 0.50 | 0.09 to 0.91 |
+| `single-impl-interface` | 5 | 12 | 0.42 | 0.19 to 0.68 |
 | `swapped-arguments` | 0 | 5 | 0.00 | 0.00 to 0.43 |
+| `unproduced-variant` | 0 | 3 | 0.00 | 0.00 to 0.56 |
+| `untyped-json` | 0 | 2 | 0.00 | 0.00 to 0.66 |
 
-To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. `unwired-code` and `repeated-logic` first failed on the newest ten projects, at 26 of 40 and 23 of 30; we fixed the causes and drew fresh findings from the same repositories, so their numbers are a little kind. `mock-only-test` got 4 of 5 findings wrong there, too few for a round of its own; 3 of those 4 are fixed. Four rules covering database queries, connections, and input never got close (14 of 48 combined), so we deleted them. Earlier rounds and raw counts across 5.2M LOC are in [`docs/benchmarks.md`](docs/benchmarks.md).
+To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest set is 90 projects that a hash picked from the search results of GitHub. On the first half of it `duplicate-body`, `unwired-code` and `mock-only-test` failed; we fixed the causes, and the table has what they did on the second half, which nobody had looked at. `assertless-test` missed the bar by one finding and stays experimental. Four rules covering database queries, connections, and input never got close (14 of 48 combined), so we deleted them. Earlier rounds and raw counts across 5.2M LOC are in [`docs/benchmarks.md`](docs/benchmarks.md).
 
 On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. It has since stopped reporting exported names that other modules can import, so it misses more of them unless you set `public = "none"`.
 
@@ -259,7 +271,7 @@ harmless = ["example.com/app/metrics.Push"]
 Inline suppressions require a reason. A comment without a reason is ignored, and stale comments that no longer suppress anything are reported:
 
 ```go
-//gokage:ignore silent-error the next backup writes the file again
+//gokage:ignore dropped-error the next backup writes the file again
 _ = os.WriteFile("state", nil, 0o600)
 ```
 

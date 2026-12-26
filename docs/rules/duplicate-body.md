@@ -17,7 +17,7 @@ Two bodies are the same when they do the same with the same things. The names of
 
 Shorter functions are not reported. A function with a single `return` or call is compared within its package only, unless it writes down another function over several lines, because an import costs more than the line.
 
-Copies in up to five packages need five lines when no copy can serve the others as it is, because a new package or a new exported name for less costs more than it saves. A copy can serve when it is exported and the other packages import its package directly. The shortest copy counts. If the copies as a whole are not worth a report, gokage looks at those that one copy can serve, and then at those within one package.
+Copies in up to five packages need five lines when no copy can serve the others as it is, because a new package or a new exported name for less costs more than it saves. Two copies need seven lines, unless one of the packages imports the other or the doc comments are the same: of shorter copies without such a tie two in five were worth a change. A copy can serve when it is exported and the other packages import its package directly. The shortest copy counts. If the copies as a whole are not worth a report, gokage looks at those that one copy can serve, and then at those within one package.
 
 ## Example
 
@@ -51,6 +51,9 @@ Keep one copy and call it from the other places. The finding names a copy when t
 - Functions whose doc comment says that they are a copy on purpose, such as "copied from", "keep in sync with" or "a copy of `text.Slug`".
 - A copy in a file that only some build configurations include, by a `//go:build` line or a name such as `open_linux.go`, and one in a file for all of them. Two copies in files of the first kind are reported.
 - Commands below directories such as `scripts/`, `tools/`, `hack/`, `helpers/` or `examples/`. They often have to work on their own. Copies inside of one such command are reported.
+- **Examples**, in a directory `example` or `examples`. Each has to be complete.
+- **One for each kind:** functions such as `rubyComments` in `count_ruby.go` and `phpComments` in `count_php.go`, which are the same by chance.
+- **Steps of a database migration**, in files below `migrations` with a number in their names.
 - Packages of different versions, such as `api/v1` and `api/v2`. Each has to be able to stay as it is.
 - Lists and tables without logic.
 - Copies that were changed afterwards, even in one literal, belong to [`repeated-logic`](repeated-logic.md), as do methods of several types that use fields of the same names. Functions that do the same with parameters of different types are not found.

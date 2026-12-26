@@ -1,0 +1,52 @@
+A handler that answers with 500 when the query fails could do so after the loop. One that gives up
+without a word has nobody to tell.
+--- internal/store/handler.go
++++
+package store
+
+import (
+	"database/sql"
+	"encoding/csv"
+	"fmt"
+	"io"
+	"net/http"
+)
+
+func list(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) { listTo(db, w) }
+}
+
+func listTo(db *sql.DB, w http.ResponseWriter) {
+	rows, err := db.Query("SELECT title FROM notes")
+	if err != nil {
+		http.Error(w, "no notes", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+	for rows.Next() {
+		fmt.Fprintln(w, "note")
+	}
+}
+
+func total(db *sql.DB) (n int) {
+	rows, err := db.Query("SELECT title FROM notes")
+	if err != nil {
+		return 0
+	}
+	defer rows.Close()
+	for rows.Next() {
+		n++
+	}
+	return n
+}
+
+func table(w io.Writer) {
+	out := csv.NewWriter(w)
+	out.Flush()
+}
+
+func init() {
+	http.Handle("/", list(nil))
+	println(total(nil))
+	table(nil)
+}

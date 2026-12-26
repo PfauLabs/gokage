@@ -49,8 +49,8 @@ func Load(path string) (*Profile, error) {
 
 // manifest belongs to a program that the relay starts. Nothing here says otherwise.
 type manifest struct {
-	Command string `yaml:"command"`
-	Author  string `yaml:"author"`
+	Command   string `yaml:"command"`
+	Publisher string `yaml:"publisher"`
 }
 
 // peerConfig is written by hand for another program, so that the relay only checks it.

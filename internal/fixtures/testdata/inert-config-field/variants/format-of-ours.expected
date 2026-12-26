@@ -1,1 +1,1 @@
-+ warning[inert-config-field]: configuration field `internal/profile.manifest.Author` is filled in but never read
++ warning[inert-config-field]: configuration field `internal/profile.manifest.Publisher` is filled in but never read

@@ -1,1 +1,2 @@
 - error[unwired-code]: `internal/cart.Cart.Remove` is only used by tests (1 test reference)
+- warning[unset-field]: field `internal/cart.Note.text` is read, but nothing ever sets it

@@ -1,0 +1,19 @@
+Nothing sets any field of the struct, which is one finding.
+--- internal/hotels/layer.go
++++
+package hotels
+
+type layer struct {
+	name  string
+	specs []string
+}
+
+func load(extra []layer) (out []string) {
+	for _, l := range extra {
+		out = append(out, l.name)
+		out = append(out, l.specs...)
+	}
+	return out
+}
+
+func init() { println(len(load(nil))) }

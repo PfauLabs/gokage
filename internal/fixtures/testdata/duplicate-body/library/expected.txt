@@ -9,12 +9,12 @@ warning[duplicate-body]: `header.canonical`, `mail.normal` have the same signatu
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
 warning[duplicate-body]: `header.Quote`, `mail.quoted` have the same signature and body
-  --> mail/mail.go:24:6
+  --> mail/mail.go:27:6
    |
-24 | func quoted(s string) string {
+27 | func quoted(s string) string {
    |      ^^^^^^
    = evidence: here: `mail.quoted`
-   = evidence: header.go:26:6: `header.Quote`
+   = evidence: header.go:29:6: `header.Quote`
    = fix: delete `mail.quoted` and call `header.Quote` instead (import `example.com/header`)
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 

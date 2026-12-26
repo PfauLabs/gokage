@@ -18,6 +18,9 @@ func normal(s string) string {
 	if s == "" {
 		return "x-unknown"
 	}
+	if s == "id" {
+		return "x-id"
+	}
 	return strings.ReplaceAll(s, "_", "-")
 }
 

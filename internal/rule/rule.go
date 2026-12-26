@@ -87,8 +87,13 @@ var (
 		Help:    "read the setting where it should take effect, or delete it with its documentation",
 	}
 	SilentError = &Rule{
-		Name: "silent-error", Profile: Experimental, Category: errorDiscipline,
-		Summary: "Errors that are lost without a word, so that a result is wrong or data is gone.",
+		Name: "silent-error", Profile: Architecture, Category: errorDiscipline,
+		Summary: "Errors that are lost where the code does not show it, so that a result is wrong or data is gone.",
+		Help:    "return the error, handle it, or say in a comment why it does not matter",
+	}
+	DroppedError = &Rule{
+		Name: "dropped-error", Profile: Experimental, Category: errorDiscipline,
+		Summary: "Errors that the code drops with `_ =` or `return nil` where it may matter.",
 		Help:    "return the error, handle it, or say in a comment why it does not matter",
 	}
 	ErrorSourceErasure = &Rule{
@@ -97,12 +102,12 @@ var (
 		Help:    "wrap the error with `%w` instead of printing it into another",
 	}
 	StringlyMatchedError = &Rule{
-		Name: "stringly-matched-error", Profile: Experimental, Category: errorDiscipline,
+		Name: "stringly-matched-error", Profile: Architecture, Category: errorDiscipline,
 		Summary: "Code that tells the project's own errors apart by their text.",
 		Help:    "give the error a variable or a type, and ask with errors.Is or errors.As",
 	}
 	LogAndReturn = &Rule{
-		Name: "log-and-return", Profile: Experimental, Category: errorDiscipline,
+		Name: "log-and-return", Profile: Architecture, Category: errorDiscipline,
 		Summary: "Errors that a function logs and returns, and a caller logs again.",
 		Help:    "return the error with its context and log it once, where it is handled",
 	}
@@ -110,6 +115,11 @@ var (
 		Name: "invariant-argument", Profile: Architecture, Category: abstractions,
 		Summary: "Parameters that every call leaves empty or sets to the same bool.",
 		Help:    "delete the parameter and the code that only another value reaches",
+	}
+	UnsetField = &Rule{
+		Name: "unset-field", Profile: Architecture, Category: hollowLayers,
+		Summary: "Struct fields that the code reads and that nothing ever sets.",
+		Help:    "set the field where the struct is made, or delete it with the code that depends on it",
 	}
 	UnusedInterfaceMethod = &Rule{
 		Name: "unused-interface-method", Profile: Architecture, Category: abstractions,
@@ -151,6 +161,26 @@ var (
 		Summary: "Functions that differ in a few places, and blocks of code that several functions repeat.",
 		Help:    "keep the code once, in a function that takes what differs as parameters",
 	}
+	IncompleteCopy = &Rule{
+		Name: "incomplete-copy", Profile: Experimental, Category: copies,
+		Summary: "Functions that copy or compare a struct field by field and leave one out.",
+		Help:    "handle the field as well, or say in a comment why it is left out",
+	}
+	UncheckedStatus = &Rule{
+		Name: "unchecked-status", Profile: Experimental, Category: errorDiscipline,
+		Summary: "HTTP answers that the code saves or decodes without a look at the status.",
+		Help:    "return an error if the status is not the expected one, before the body is used",
+	}
+	UnfedMetric = &Rule{
+		Name: "unfed-metric", Profile: Experimental, Category: hollowLayers,
+		Summary: "Metrics that the code registers and never updates.",
+		Help:    "update the metric where the thing happens, or delete it",
+	}
+	AnswersTwice = &Rule{
+		Name: "answers-twice", Profile: Experimental, Category: errorDiscipline,
+		Summary: "HTTP handlers that go on after they have answered with a failure.",
+		Help:    "return after the answer",
+	}
 	StdlibReimplementation = &Rule{
 		Name: "stdlib-reimplementation", Profile: Architecture, Category: copies,
 		Summary: "Helper functions that do what a function of the standard library does.",
@@ -174,10 +204,9 @@ var (
 )
 
 // All lists every rule in report order.
-var All = []*Rule{SilentError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn,
-	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnproducedVariant,
-	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic,
-	StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
+var All = []*Rule{SilentError, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
+	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, UnproducedVariant,
+	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 
 // ByName finds a rule.

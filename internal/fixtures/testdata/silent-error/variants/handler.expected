@@ -1,0 +1,2 @@
++ warning[silent-error]: `internal/store.listTo` never asks whether a failure has ended its loop
++ warning[silent-error]: `internal/store.table` never asks whether `out` could write everything

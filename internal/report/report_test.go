@@ -188,7 +188,7 @@ func TestJSON(t *testing.T) {
     {
       "rule": "silent-error",
       "severity": "warning",
-      "profile": "experimental",
+      "profile": "architecture",
       "category": "Error discipline",
       "fingerprint": "` + r.Findings[0].Fingerprint() + `",
       "message": "` + "`f` is <bad> & old" + `",

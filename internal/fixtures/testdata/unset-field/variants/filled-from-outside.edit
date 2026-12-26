@@ -1,0 +1,34 @@
+A decoder, a conversion, a literal without names and a library that gets a pointer fill all fields.
+The last struct is only printed.
+--- internal/hotels/filled.go
++++
+package hotels
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type decoded struct{ Name string }
+
+type plain struct{ Name string }
+
+type converted struct{ Name string }
+
+type listed struct{ name string }
+
+type printed struct{ name string }
+
+func filled() string {
+	var d decoded
+	if err := json.Unmarshal(nil, &d); err != nil {
+		return ""
+	}
+	c := converted(plain{Name: "a"})
+	l := listed{"a"}
+	p := &printed{}
+	fmt.Println(p)
+	return d.Name + c.Name + l.name + p.name
+}
+
+func init() { println(filled()) }

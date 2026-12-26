@@ -1,12 +1,16 @@
-A nil that is used panics in a function without an error result as well. It counts there if the
-text that was parsed is a variable or a field, not one that the code has made.
+A nil that is used panics in a function without an error result as well. The text may be anything if
+it is a parameter, a setting or put together here, not if another function or field has it. A nil
+file gives an error.
 --- internal/index/address.go
 +++
 package index
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/url"
 	"os"
+	"regexp"
 )
 
 func host(address string) string {
@@ -14,11 +18,35 @@ func host(address string) string {
 	return u.Host
 }
 
-func again(u *url.URL) string {
-	v, _ := url.Parse(u.String())
-	return v.Host
+type settings struct {
+	Address string `json:"address"`
+	fixed   string
 }
 
+func (s *settings) hosts(name string) string {
+	a, _ := url.ParseRequestURI(s.Address)
+	b, _ := url.Parse(s.fixed)
+	made := fmt.Sprintf("https://%s", name)
+	c, _ := url.ParseRequestURI(made)
+	return a.Host + b.Host + c.Host
+}
+
+func all(addresses []string) (out string) {
+	for _, address := range addresses {
+		u, _ := regexp.Compile(address)
+		out += u.String()
+	}
+	return out
+}
+
+func size(name string) string {
+	f, _ := os.Open(name)
+	return f.Name()
+}
+
+
 func init() {
-	println(host(os.Args[0]), again(&url.URL{}))
+	s := &settings{fixed: "a"}
+	println(json.Unmarshal(nil, s) == nil, s.hosts("a"), size("a"))
+	println(all(os.Args), host(os.Args[0]))
 }

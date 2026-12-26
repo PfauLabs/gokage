@@ -103,6 +103,10 @@ func (r *nameReader) walk() {
 func (r *nameReader) mentioned(e ast.Expr, text string) {
 	above, _ := r.above(len(r.stack) - 1).(ast.Expr) // of x.Const
 	m := facts.Mention{From: r.from, Name: text, Member: r.isMember(e)}
+	if flag, ok := strings.CutPrefix(text, "--"); ok && r.isCompared() {
+		text = strings.TrimSuffix(flag, "=")
+		m.Name, m.Argument = text, true
+	}
 	if last := strings.LastIndexAny(text, ".-") == len(text)-1; last && !r.isAdded() {
 		return // `strings.HasPrefix(key, "log.")` builds no name
 	}
@@ -110,6 +114,20 @@ func (r *nameReader) mentioned(e ast.Expr, text string) {
 		r.b.mentioned[m] = true
 		r.b.out.Mentions = append(r.b.out.Mentions, m)
 	}
+}
+
+// isCompared: `arg == "--lang"` and `strings.HasPrefix(arg, "--lang=")` look through os.Args.
+func (r *nameReader) isCompared() bool {
+	switch up := r.above(len(r.stack) - 1).(type) {
+	case *ast.BinaryExpr:
+		return up.Op == token.EQL || up.Op == token.NEQ
+	case *ast.CaseClause:
+		return true
+	case *ast.CallExpr:
+		fn := r.b.callee(up)
+		return fn != nil && fn.Pkg() != nil && (fn.Pkg().Path() == "strings" || fn.Pkg().Path() == "slices")
+	}
+	return false
 }
 
 // isAdded: `"log." + key`.
@@ -416,7 +434,9 @@ func (r *nameReader) locals() {
 				}
 			}
 		case *ast.RangeStmt:
-			value(n.Key, n.X)
+			if key, ok := n.Key.(*ast.Ident); !ok || key.Name != "_" { // `for _, q := range list` reads the list
+				value(n.Key, n.X)
+			}
 			value(n.Value, n.X)
 		case *ast.ValueSpec:
 			for i, id := range n.Names {
@@ -549,7 +569,7 @@ func (r *nameReader) held(n *facts.NameUse, holder ast.Expr) {
 	}
 }
 
-var inertText = regexp.MustCompile(`(?i)\bdeprecated\b|\bno-?op\b|\b(has|have) no effect\b|\bdoes nothing\b|\bobsolete\b|\b(unused|ignored)\b[^.]{0,20}$|\b(for|backwards?) compatibility\b|\bnot (yet )?(implemented|supported)\b|\(default\)|\balways on\b`)
+var inertText = regexp.MustCompile(`(?i)\bdeprecated\b|\bno-?op\b|\b(has|have) no effect\b|\bdoes nothing\b|\bobsolete\b|\b(unused|ignored)\b[^.]{0,20}$|\b(for|backwards?) compatibility\b|\bnot (yet )?(implemented|supported)\b|\(default\)|\balways (on|runs?|enabled)\b|\breserved for\b`)
 
 // saysInert tells whether the description or a comment admits that the setting does nothing.
 func (r *nameReader) saysInert(n ast.Node) bool {

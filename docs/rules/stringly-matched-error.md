@@ -1,6 +1,6 @@
 # `stringly-matched-error`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Error discipline
+**Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
 Reports code that searches the text of an error to find out what went wrong, when the project itself makes that error with that text. Somebody who improves the message breaks the caller, and no compiler or test says so.
 

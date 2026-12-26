@@ -1,0 +1,90 @@
+Files such as count_ruby.go and count_php.go have a function for each language, and an example has
+to be complete. The third pair stands in files that say nothing about it.
+--- internal/count/count_ruby.go
++++
+package count
+
+func rubyComments(line string) int {
+	n := 0
+	for i := range line {
+		if line[i] == '#' && (i == 0 || line[i-1] == ' ') {
+			n++
+		}
+	}
+	return n
+}
+--- internal/count/count_php.go
++++
+package count
+
+func phpComments(line string) int {
+	n := 0
+	for i := range line {
+		if line[i] == '#' && (i == 0 || line[i-1] == ' ') {
+			n++
+		}
+	}
+	return n
+}
+--- internal/count/count.go
++++
+package count
+
+func words(line string) int {
+	n := 0
+	for i := range line {
+		if line[i] == ' ' && (i == 0 || line[i-1] != ' ') {
+			n++
+		}
+	}
+	return n
+}
+
+func gaps(line string) int {
+	n := 0
+	for i := range line {
+		if line[i] == ' ' && (i == 0 || line[i-1] != ' ') {
+			n++
+		}
+	}
+	return n
+}
+
+func init() { println(rubyComments("a"), phpComments("a"), words("a"), gaps("a")) }
+--- examples/first/main.go
++++
+package main
+
+func main() { println(first("a b")) }
+
+func first(line string) string {
+	for i := range line {
+		if line[i] == ' ' && i > 0 {
+			println("found it")
+			return line[:i]
+		}
+	}
+	println("found nothing")
+	return line
+}
+--- examples/second/second.go
++++
+package second
+
+func first(line string) string {
+	for i := range line {
+		if line[i] == ' ' && i > 0 {
+			println("found it")
+			return line[:i]
+		}
+	}
+	println("found nothing")
+	return line
+}
+
+func init() { println(first("a")) }
+--- cmd/serve/count.go
++++
+package main
+
+import _ "example.com/export/internal/count"

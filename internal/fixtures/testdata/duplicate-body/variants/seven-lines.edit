@@ -1,0 +1,65 @@
+With seven lines a shared package starts to pay for two copies. The six of path are still too few.
+--- internal/csvout/csvout.go
+func clean(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	s = strings.ReplaceAll(s, "\n", " ")
+	return strings.TrimSpace(s)
+}
++++
+func clean(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	s = strings.ReplaceAll(s, "\n", " ")
+	s = strings.ReplaceAll(s, "\t", " ")
+	s = strings.ReplaceAll(s, "\x00", "")
+	s = strings.TrimLeft(s, "#")
+	s = strings.TrimRight(s, ",;")
+	return strings.TrimSpace(s)
+}
+--- internal/clip/clip.go
+func tidy(cell string) string {
+	cell = str.ReplaceAll(cell, "\r\n", "\n")
+	cell = str.ReplaceAll(cell, "\n", " ")
+	return str.TrimSpace(cell)
+}
++++
+func tidy(cell string) string {
+	cell = str.ReplaceAll(cell, "\r\n", "\n")
+	cell = str.ReplaceAll(cell, "\n", " ")
+	cell = str.ReplaceAll(cell, "\t", " ")
+	cell = str.ReplaceAll(cell, "\x00", "")
+	cell = str.TrimLeft(cell, "#")
+	cell = str.TrimRight(cell, ",;")
+	return str.TrimSpace(cell)
+}
+--- internal/clip/path.go
++++
+package clip
+
+import "strings"
+
+func path(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	s = strings.ReplaceAll(s, "_", "-")
+	s = strings.ReplaceAll(s, ":", "-")
+	s = strings.ReplaceAll(s, ".", "-")
+	s = strings.ReplaceAll(s, " ", "-")
+	return strings.Trim(s, "-")
+}
+
+func init() { println(path("a")) }
+--- internal/csvout/path.go
++++
+package csvout
+
+import "strings"
+
+func path(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	s = strings.ReplaceAll(s, "_", "-")
+	s = strings.ReplaceAll(s, ":", "-")
+	s = strings.ReplaceAll(s, ".", "-")
+	s = strings.ReplaceAll(s, " ", "-")
+	return strings.Trim(s, "-")
+}
+
+func init() { println(path("a")) }

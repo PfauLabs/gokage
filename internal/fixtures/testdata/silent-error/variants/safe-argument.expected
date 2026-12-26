@@ -1,2 +1,2 @@
-+ warning[silent-error]: `internal/index.tables` uses the nil that `internal/index.table` gives when it fails
-+ warning[silent-error]: `internal/index.tables` uses the nil that `internal/index.table` gives when it fails
++ warning[dropped-error]: `internal/index.tables` uses the nil that `internal/index.table` gives when it fails
++ warning[dropped-error]: `internal/index.tables` uses the nil that `internal/index.table` gives when it fails

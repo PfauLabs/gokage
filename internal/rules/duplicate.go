@@ -26,8 +26,8 @@ const (
 	minTableSize, minTableLines = 40, 12
 	// A new package for a few lines costs more than their copy. It is another matter when one
 	// copy can serve the others as it is, or when there are many.
-	minSharedLines = 5
-	manyPackages   = 6
+	minSharedLines, minPairLines = 5, 7
+	manyPackages                 = 6
 )
 
 // duplicateBody reports functions with the same signature and the same resolved code.
@@ -43,7 +43,7 @@ func duplicateBody(c *context) []*diag.Finding {
 func (c *context) findDuplicates() [][]program.ID {
 	classes := map[string][]program.ID{}
 	for _, s := range c.Symbols {
-		if s.Body == nil || !s.Handwritten() {
+		if s.Body == nil || !s.Handwritten() || migration.MatchString(s.File.Path) || program.InExamples(s.File.Path) {
 			continue
 		}
 		key := bodyKey(s)
@@ -57,12 +57,16 @@ func (c *context) findDuplicates() [][]program.ID {
 	}
 	var out [][]program.ID
 	report := func(class []program.ID) bool {
-		if len(class) < 2 || !c.worthSharing(class) {
+		if len(class) < 2 || !c.worthSharing(class) || c.aFamily(class) {
 			return false
 		}
 		home := c.home(class)
 		packages := len(c.byPackage(class))
-		if packages > 1 && packages < manyPackages && (home == program.None || !c.Exported(c.Symbols[home])) && c.shortest(class) < minSharedLines {
+		least := minSharedLines
+		if len(class) == 2 && !c.related(class[0], class[1]) {
+			least = minPairLines
+		}
+		if packages > 1 && packages < manyPackages && (home == program.None || !c.Exported(c.Symbols[home])) && c.shortest(class) < least {
 			return false
 		}
 		out = append(out, class)
@@ -86,8 +90,46 @@ func (c *context) findDuplicates() [][]program.ID {
 	return out
 }
 
+// migration: a step that has run somewhere stays as it was, whatever becomes of the others.
+var migration = regexp.MustCompile(`(^|/)migrations?/[^/]*\d[^/]*$`)
+
 // bodyKey is equal for functions with the same signature and body.
 func bodyKey(s *program.Symbol) string { return s.Decl.Type + "\x00" + s.Body.Hash }
+
+// aFamily tells whether the copies stand in files such as counters_ruby.go and counters_php.go, and
+// are called rubyComments and phpComments: one for each kind, and the same by chance.
+func (c *context) aFamily(class []program.ID) bool {
+	first := c.Symbols[class[0]]
+	stem, rest := "", ""
+	for _, id := range class {
+		s := c.Symbols[id]
+		name := strings.TrimSuffix(path.Base(s.File.Path), ".go")
+		at := strings.LastIndexByte(name, '_')
+		if at < 0 || s.Pkg != first.Pkg {
+			return false
+		}
+		before, after, ok := strings.Cut(strings.ToLower(s.Decl.Name), name[at+1:])
+		if !ok || stem != "" && (name[:at] != stem || before+after != rest) {
+			return false
+		}
+		stem, rest = name[:at], before+after
+	}
+	return true
+}
+
+// related tells whether two copies in different packages belong together: one package imports the
+// other, or somebody has copied the comment as well.
+func (c *context) related(x, y program.ID) bool {
+	s, t := c.Symbols[x], c.Symbols[y]
+	return slices.Contains(s.Pkg.Imports, t.Pkg.Path) || slices.Contains(t.Pkg.Imports, s.Pkg.Path) || sameDoc(s.Body.Doc, t.Body.Doc)
+}
+
+// sameDoc compares doc comments without their first word, which is the name of the function.
+func sameDoc(x, y string) bool {
+	_, x, ok := strings.Cut(x, " ")
+	_, y, _ = strings.Cut(y, " ")
+	return ok && x == y
+}
 
 // byPackage splits copies by the package they are in.
 func (c *context) byPackage(class []program.ID) [][]program.ID {
@@ -102,7 +144,7 @@ func (c *context) byPackage(class []program.ID) [][]program.ID {
 	return out
 }
 
-var scriptDir = regexp.MustCompile(`(^|/)(helpers?|scripts?|tools?|hack|examples?|contrib|misc)(/|$)`)
+var scriptDir = regexp.MustCompile(`(^|/)(helpers?|scripts?|tools?|hack|examples?|conformance|contrib|misc)(/|$)`)
 
 // inScript: commands beside the program often have to work on their own.
 func (c *context) inScript(id program.ID) bool {

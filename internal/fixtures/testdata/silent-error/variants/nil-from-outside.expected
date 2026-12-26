@@ -1,1 +1,4 @@
-+ warning[silent-error]: `internal/index.host` uses the nil that `net/url.Parse` gives when it fails
++ warning[dropped-error]: `internal/index.all` uses the nil that `regexp.Compile` gives when it fails
++ warning[dropped-error]: `internal/index.host` uses the nil that `net/url.Parse` gives when it fails
++ warning[dropped-error]: `internal/index.settings.hosts` uses the nil that `net/url.ParseRequestURI` gives when it fails
++ warning[dropped-error]: `internal/index.settings.hosts` uses the nil that `net/url.ParseRequestURI` gives when it fails

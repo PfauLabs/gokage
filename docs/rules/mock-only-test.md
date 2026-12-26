@@ -47,6 +47,7 @@ Call the production code that the test is about, with the mock behind it if need
 - **Tests of the test kit.** Helpers that other tests use as well may have tests of their own. Mocks do not count as helpers.
 - **Tags and reflection.** Tests that encode or decode a type, or look at it with `reflect`.
 - **Files and programs.** Tests that read a file, run a command or send a request can check the production code that way.
+- **The path of the module in a string**, and the runner of testscript. The test builds or runs the project as a program.
 - **Code that a library calls.** A package registers itself in an `init` function, as with `sql.Register`, and the test uses the same library. A test of a variable that `init` sets in a library is reported, although it should not be.
 - **Libraries that the production code uses.** Such a test pins down what the project relies on. About half of the tests that this hides should be looked at too.
 - **Generated code for tests**, whose test is about the generator.

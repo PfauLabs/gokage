@@ -5,6 +5,7 @@ import (
 	"go/token"
 	"maps"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -32,7 +33,7 @@ func (c *context) deadCode() []cluster {
 	var helpers []program.ID
 	for _, s := range c.Symbols {
 		if s.Handwritten() && !live[s.ID] && (s.Decl.Unused || usual[conventionOf(s)] || c.feedsMock(s) ||
-			tested[s.ID] && (c.testedElsewhere(s) || c.testHelper(s) || c.showsField(s, live))) {
+			tested[s.ID] && (c.testedElsewhere(s) || c.testHelper(s) || c.showsField(s, live) || c.Exported(s) && template.MatchString(s.Pkg.Module))) {
 			helpers = append(helpers, s.ID)
 		}
 	}
@@ -153,6 +154,9 @@ func conventionOf(s *program.Symbol) string {
 	}
 	return s.Decl.Name + " " + s.Decl.Type
 }
+
+// template finds modules that other projects start from. What they have in stock is for those.
+var template = regexp.MustCompile(`(?i)(^|[/._-])(starter|template|boilerplate|scaffold|skeleton)s?($|[/._-])`)
 
 // testedElsewhere: what the tests of another package use cannot move into a _test.go file.
 func (c *context) testedElsewhere(s *program.Symbol) bool {

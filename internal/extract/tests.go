@@ -17,6 +17,9 @@ import (
 var survives = regexp.MustCompile(`(?i)panic|crash|\brac(e|es|y)\b|compil|deadlock|\bhang|\bleak|smoke|coverage|\bblock(s|ed|ing)?\b|segfault|overflow|infinite|terminat` +
 	`|\bnil\b|\bidempotent|\bused to\b|no[- ]?ops?\b|no[- ]assert|\b(must|should|does|do|can|will)( not|n't) (fail|error|die|throw)|without (error|failing|dying)|\b(implement|intentional|informational|on purpose|without (any )?issue|callable)|just (runs?|calls?|makes? sure|exercises?)`)
 
+// ofType: such a test is about a type, and the compiler does most of it.
+var ofType = regexp.MustCompile(`\bComparable\b`)
+
 // tests writes down the tests of a file.
 func (b *builder) tests(s *source) {
 	if !s.test {
@@ -35,6 +38,7 @@ func (b *builder) tests(s *source) {
 		if !b.failsItself(fn.Body) { // else nobody asks what the test says about itself
 			t.Survives = b.saysSurvives(s, fn)
 		}
+		t.Compiles = ofType.MatchString(spaced(fn.Name.Name))
 		t.Idle = true
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
 			switch n := n.(type) {
@@ -46,7 +50,13 @@ func (b *builder) tests(s *source) {
 				t.ByHand = t.ByHand || b.asksFlag(n)
 			case *ast.UnaryExpr:
 				t.Waits = t.Waits || n.Op == token.ARROW
+			case *ast.BasicLit: // the path of the module, for a program that the test builds
+				t.Compiles = t.Compiles || n.Kind == token.STRING && b.Module != "" && strings.Contains(n.Value, b.Module)
+			case *ast.SelectorExpr: // unsafe.Sizeof(T{}) is about the layout of a type
+				id, ok := n.X.(*ast.Ident)
+				t.Compiles = t.Compiles || ok && id.Name == "unsafe"
 			case *ast.CallExpr:
+				t.Survives = t.Survives || b.runsVariable(n)
 				t.Idle = false
 				if callee := b.callee(n); callee != nil {
 					switch callee.FullName() {
@@ -62,6 +72,17 @@ func (b *builder) tests(s *source) {
 		t.Idle = t.Idle || b.skips(fn.Body.List)
 		b.out.Tests = append(b.out.Tests, t)
 	}
+}
+
+// runsVariable finds `t.Run(name, test)`: what test does is written elsewhere.
+func (b *builder) runsVariable(call *ast.CallExpr) bool {
+	fn := b.callee(call)
+	if fn == nil || fn.FullName() != "(*testing.T).Run" || len(call.Args) != 2 {
+		return false
+	}
+	id, ok := call.Args[1].(*ast.Ident)
+	v, isVar := b.Info.Uses[id].(*types.Var)
+	return ok && isVar && !packageLevel(v)
 }
 
 // asksFlag finds `if !*results { t.Skip() }`: somebody has to pass the flag to run the test.

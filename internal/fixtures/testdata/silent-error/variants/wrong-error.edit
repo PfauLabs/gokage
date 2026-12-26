@@ -1,0 +1,45 @@
+The caller gets the error of the rollback in place of the one that led to it, or a variable that is
+nil. A value beside the nil says that all is well.
+--- internal/store/wrong.go
++++
+package store
+
+import (
+	"database/sql"
+	"net/http"
+)
+
+func remove(db *sql.DB) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec("DELETE FROM notes")
+	if err != nil {
+		return tx.Rollback()
+	}
+	return tx.Commit()
+}
+
+func latest() (*http.Response, error) {
+	resp, err := http.Get("https://example.com")
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode == http.StatusOK {
+		return resp, err
+	}
+	if resp.StatusCode != http.StatusNoContent {
+		return nil, err
+	}
+	err = resp.Body.Close()
+	if resp.ContentLength > 0 {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func init() {
+	r, err := latest()
+	println(remove(nil) == nil, r == nil, err == nil)
+}

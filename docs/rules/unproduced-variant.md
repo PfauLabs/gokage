@@ -45,6 +45,7 @@ Delete the constant with the branches that handle it. In a list that counts with
 - **Types that a decoder may fill.** A type counts as filled if it is part of a value whose pointer becomes an `any`. That is a wide net, and it hides some real findings.
 - **The zero value**, which appears without any code.
 - **Constants that nothing checks for either.** They are unused, and lists of constants are often complete on purpose.
+- **Types with three or more values that nothing produces.** They list what there is outside, such as the kinds of files.
 - **Types with no constant that production code uses as a value.** All their values come from outside, for example from an implementation of an interface in another repository.
 - **Constants without a type of their own**, such as plain strings.
 - **Public API**: exported names of packages that other modules can import, see [`[api] public`](../configuration.md#public-api).

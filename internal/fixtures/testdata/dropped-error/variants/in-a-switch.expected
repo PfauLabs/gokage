@@ -1,0 +1,2 @@
++ warning[dropped-error]: `internal/store.Store.Refresh` reports success when `encoding/json.Unmarshal` fails
++ warning[dropped-error]: `internal/store.Store.Refresh` reports success when `encoding/json.Unmarshal` fails

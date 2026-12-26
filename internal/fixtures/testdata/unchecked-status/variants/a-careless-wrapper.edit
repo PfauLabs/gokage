@@ -1,0 +1,6 @@
+Once the wrapper lets everything through, whoever saves its answer has to look.
+--- main.go
+	if resp.StatusCode >= 400 {
+		return nil, errors.Join(errors.New(resp.Status), resp.Body.Close())
+	}
++++

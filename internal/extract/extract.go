@@ -133,6 +133,9 @@ func Package(in *Input) (*facts.Package, error) {
 			b.bodies(s)
 			b.forwards(s)
 			b.drops(s)
+			b.answersOn(s)
+			b.fieldwise(s)
+			b.metrics(s)
 			b.data(s)
 		}
 	}
@@ -162,7 +165,7 @@ func contains(root ast.Node, is func(ast.Node) bool) bool {
 
 // copiedFrom wants a URL, a module path or a package of the standard library after the words:
 // "keeps a copy of the database" is no origin. The source tree of Go is one.
-var copiedFrom = regexp.MustCompile(`(?i)\b(copied|copy|forked|fork|vendored|ported|port|adapted|taken|derived|borrowed)\s+(verbatim\s+)?(from|of)\s[^.]{0,40}\b` +
+var copiedFrom = regexp.MustCompile(`(?i)\b((copied|copy|forked|fork|vendored|ported|port|adapted|taken|derived|borrowed)\s+(verbatim\s+)?(from|of)|based on)\s[^.]{0,40}\b` +
 	`(https?://|[\w-]+\.[a-z]+/\w|(archive|cmd|compress|container|crypto|database|debug|encoding|go|hash|html|image|index|internal|log|math|net|os|regexp|runtime|sync|testing|text)/[a-z])` +
 	`|\bcopy of (the|a) (file|package)\b[^.]{0,60}\$?GOROOT\b`)
 

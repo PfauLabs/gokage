@@ -1,0 +1,3 @@
++ warning[silent-error]: `internal/store.eraseAll` does not read the error of `(*gorm.io/gorm.DB).Find`
++ warning[silent-error]: `internal/store.erase` does not read the error of `(*gorm.io/gorm.DB).Delete`
++ warning[silent-error]: `internal/store.isFirst` does not read the error of `(*gorm.io/gorm.DB).Count`

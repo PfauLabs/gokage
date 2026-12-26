@@ -33,6 +33,8 @@ type context struct {
 	foreignCalls func() map[program.ID][]string
 	whole        func() wholeReads
 	mockOnly     func() map[program.ID]testReach
+	// lost holds the findings of the two rules about lost errors.
+	lost func() map[*rule.Rule][]*diag.Finding
 }
 
 // checks maps each rule to its code. A test makes sure that none is missing.
@@ -40,6 +42,7 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.UnwiredCode:            unwiredCode,
 	rule.DuplicateBody:          duplicateBody,
 	rule.SilentError:            silentError,
+	rule.DroppedError:           droppedError,
 	rule.ErrorSourceErasure:     errorSourceErasure,
 	rule.StringlyMatchedError:   stringlyMatchedError,
 	rule.LogAndReturn:           logAndReturn,
@@ -47,6 +50,7 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.InertConfigField:       inertConfigField,
 	rule.UnusedInterfaceMethod:  unusedInterfaceMethod,
 	rule.WriteOnlyField:         writeOnlyField,
+	rule.UnsetField:             unsetField,
 	rule.UnproducedVariant:      unproducedVariant,
 	rule.InvariantArgument:      invariantArgument,
 	rule.ForwardingWrapper:      forwardingWrapper,
@@ -54,6 +58,10 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.SwappedArguments:       swappedArguments,
 	rule.StdlibReimplementation: stdlibReimplementation,
 	rule.PrintedPointer:         printedPointer,
+	rule.AnswersTwice:           answersTwice,
+	rule.IncompleteCopy:         incompleteCopy,
+	rule.UnfedMetric:            unfedMetric,
+	rule.UncheckedStatus:        uncheckedStatus,
 	rule.UntypedJSON:            untypedJSON,
 	rule.AssertlessTest:         assertlessTest,
 	rule.MockOnlyTest:           mockOnlyTest,
@@ -63,6 +71,7 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 // names that unwired-code would report as well if nothing were, by module.
 func Run(p *program.Program, m *models.Models, selected []*rule.Rule) (all []*diag.Finding, spared map[string][]string) {
 	ctx := &context{Program: p, models: m, graph: sync.OnceValue(p.Graph)}
+	ctx.lost = sync.OnceValue(func() map[*rule.Rule][]*diag.Finding { return lostErrors(ctx) })
 	ctx.errors = sync.OnceValue(func() *errorFlow { return newErrorFlow(ctx) })
 	ctx.inProduction = sync.OnceValue(func() *liveness { return ctx.newLiveness(false) })
 	ctx.withTests = sync.OnceValue(func() *liveness { return ctx.newLiveness(true) })

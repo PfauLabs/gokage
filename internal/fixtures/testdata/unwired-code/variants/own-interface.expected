@@ -1,1 +1,2 @@
 - error[unwired-code]: `internal/cart.Cart.Clear` is never used
+- warning[unset-field]: field `internal/cart.Note.text` is read, but nothing ever sets it

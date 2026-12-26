@@ -1,0 +1,49 @@
+The struct is copied as a whole, the caller sets the field, or the struct has a lock. Only the last clone
+forgets something.
+--- handled.go
++++
+package main
+
+import "sync"
+
+type job struct {
+	id, kind, state string
+	tries, limit    int
+	owner           string
+}
+
+func (j *job) clone() *job {
+	k := *j
+	return &k
+}
+
+func copyJob(j *job) *job {
+	return &job{id: j.id, kind: j.kind, state: j.state, tries: j.tries, limit: j.limit}
+}
+
+type table struct {
+	mu         sync.Mutex
+	a, b, c, d int
+	e          int
+}
+
+func (t *table) clone() *table { return &table{a: t.a, b: t.b, c: t.c, d: t.d} }
+
+type note struct{ title, text, author, color, folder string }
+
+func (n note) clone() note { return note{title: n.title, text: n.text, author: n.author, color: n.color} }
+
+func (n note) path() string { return n.folder + n.title }
+
+func init() {
+	n := note{title: "a", folder: "b"}
+	println(n.clone().path())
+	j := &job{id: "a", owner: "b"}
+	k := copyJob(j)
+	k.owner = "c"
+	t := &table{a: 1, e: 2}
+	t.mu.Lock()
+	t.e = 3
+	t.mu.Unlock()
+	println(j.clone().owner, k.owner, t.clone().e)
+}

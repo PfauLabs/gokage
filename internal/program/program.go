@@ -212,14 +212,18 @@ func (p *Program) findTestSupport() {
 		}
 		pkg.TestSupport = pkg.TestSupport || pkg.ForTests
 	}
+	shows := map[*Package]bool{}
+	for _, pkg := range p.ByPath {
+		shows[pkg] = InExamples(pkg.Files[0].Path)
+	}
 	for changed := true; changed; {
 		changed = false
 		prod, test := map[string]bool{}, map[string]bool{}
 		for _, pkg := range p.ByPath {
 			for _, path := range pkg.Imports {
-				if !pkg.TestSupport {
+				if !pkg.TestSupport && !shows[pkg] {
 					prod[path] = true
-				} else if pkg.Path != path+"_test" { // the tests of the package itself do not count
+				} else if pkg.TestSupport && pkg.Path != path+"_test" { // the tests of the package itself do not count
 					test[path] = true
 				}
 			}
@@ -236,6 +240,11 @@ func (p *Program) findTestSupport() {
 		}
 	}
 }
+
+var examples = regexp.MustCompile(`(^|/)_?examples?/`)
+
+// InExamples tells whether a file is there to show how to use the project.
+func InExamples(file string) bool { return examples.MatchString(file) }
 
 // forTests finds words for test doubles and tests in the path of a package.
 var forTests = regexp.MustCompile(`(?i)test|fake|mock|stub|fixture|fuzz|integration`)
