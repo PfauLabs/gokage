@@ -43,7 +43,7 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 
 | Rule | Proof | False positives come from | Existing | Facts |
 |---|---|---|---|---|
-| `inconsistent-error` | `f()` or `_ = f()` for a function that writes, when other calls look at its error | State that is written again, functions that log the error themselves | None | cfg args ref |
+| `dropped-error` | `_ = f()`, `v, _ := f()`, or `if err != nil` that returns success without using `err`, where it may matter | Errors that mean nothing, documented fallbacks, state that is written again | `errcheck` finds every call, not which of them matter | cfg args ref |
 | `error-source-erasure` | `%v` or `err.Error()`, and a caller up the stack uses `errors.Is`/`As` | Text for a user, boundary that hides the cause | `errorlint` flags every `%v` | err args ref |
 | `stringly-matched-error` | Text of an error from our own code is searched | Errors of other programs | None | err ref |
 | `log-and-return` | The same error is logged at two levels of one call chain | Different audiences (metrics, audit) | `deslop`, mostly wrong | err ref |

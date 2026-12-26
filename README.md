@@ -118,8 +118,8 @@ Nine rules run by default across `slop` and `architecture`, and eleven stay in `
 | [`printed-pointer`](docs/rules/printed-pointer.md) | Pointers to a number, a text or a bool that are printed as an address |
 | [`untyped-json`](docs/rules/untyped-json.md) | Decoded data in a `map[string]any` that the code reads by fixed keys |
 | [`assertless-test`](docs/rules/assertless-test.md) | Tests that can only fail by panicking |
-| [`silent-error`](docs/rules/silent-error.md) | Errors dropped without being returned, handled or explained |
-| [`inconsistent-error`](docs/rules/inconsistent-error.md) | Errors that one place drops and other places look at |
+| [`silent-error`](docs/rules/silent-error.md) | Errors lost where the code does not show it, such as a loop without `rows.Err()` |
+| [`dropped-error`](docs/rules/dropped-error.md) | Errors dropped with `_ =` or `return nil` where it may matter |
 | [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |
 | [`stringly-matched-error`](docs/rules/stringly-matched-error.md) | Code that searches the text of the project's own errors, as in `strings.Contains(err.Error(), ...)` |
 | [`log-and-return`](docs/rules/log-and-return.md) | Errors logged and returned, then logged again by a caller |
@@ -260,7 +260,7 @@ harmless = ["example.com/app/metrics.Push"]
 Inline suppressions require a reason. A comment without a reason is ignored, and stale comments that no longer suppress anything are reported:
 
 ```go
-//gokage:ignore silent-error the next backup writes the file again
+//gokage:ignore dropped-error the next backup writes the file again
 _ = os.WriteFile("state", nil, 0o600)
 ```
 

@@ -138,10 +138,10 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 ## Suppressions
 
 ```go
-//gokage:ignore silent-error the next backup writes the file again
+//gokage:ignore dropped-error the next backup writes the file again
 _ = os.WriteFile("state", nil, 0o600)
 
-_ = os.Rename("state", "state.old") //gokage:ignore silent-error the old state is optional
+_ = os.Rename("state", "state.old") //gokage:ignore dropped-error the old state is optional
 
 // restore is called by a plugin.
 //
@@ -150,7 +150,7 @@ func restore() {
 ```
 
 - There is no space after `//`. In this form Go takes the comment for a directive, and `go doc` does not show it.
-- The rule comes first, or several with commas: `//gokage:ignore unwired-code,silent-error <reason>`.
+- The rule comes first, or several with commas: `//gokage:ignore unwired-code,dropped-error <reason>`.
 - The rest is the reason. Without one the comment does nothing.
 - On a line of its own the comment covers the next line of code. In a doc comment it covers the whole declaration, with the body of a function. At the end of a line it covers that line.
 - `//gokage:ignore-file <rule> <reason>` anywhere in a file covers the file.
@@ -158,7 +158,7 @@ func restore() {
 A comment that does not work gets a note: one without a reason, with an unknown rule, in the wrong form, or one that no longer silences anything.
 
 ```text
-note: unused `//gokage:ignore silent-error`: nothing here is reported any more; remove it
+note: unused `//gokage:ignore dropped-error`: nothing here is reported any more; remove it
   --> main.go:21:2
 ```
 

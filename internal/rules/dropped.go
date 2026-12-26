@@ -10,37 +10,11 @@ import (
 	"github.com/PfauLabs/gokage/models"
 )
 
-// inconsistentError reports `f()` and `_ = f()` where other calls of f look at the error: those of
-// the project for its own functions, and those beside it for a library function that writes.
-func inconsistentError(c *context) []*diag.Finding {
-	serious := c.serious()
-	var out []*diag.Finding
-	for _, pkg := range c.Sorted() {
-		if pkg.TestSupport {
-			continue
-		}
-		for i := range pkg.Drops {
-			d := &pkg.Drops[i]
-			if d.Kind != facts.Blank && d.Kind != facts.Unchecked || pkg.Files[d.Pos.File].Copied || d.Explained || serious.named(pkg, d) {
-				continue
-			}
-			var why []string
-			var ok bool
-			if dropsOwn(pkg, d) {
-				why, ok = serious.ownMatters(pkg, d)
-				ok = ok && !c.cannotFail(pkg, d) && !c.logsItself(pkg, d)
-			} else {
-				why, ok = []string{"the same function returns the error of another such call"}, d.CanReturn && d.Nearby && !d.Leaving && !d.Late && !d.Shown &&
-					models.Match(c.models.Errors.Visible, d.Callee) && !serious.cleansUpIn(pkg, d) && !removes.MatchString(d.Code)
-			}
-			if ok {
-				f := c.dropped(pkg, d)
-				f.Evidence = append(f.Evidence, why...)
-				out = append(out, f)
-			}
-		}
-	}
-	return numbered(out)
+// visible looks at a call whose failure mostly shows up soon. It counts if the same function returns
+// the error of another one.
+func (s *seriousCalls) visible(pkg *program.Package, d *facts.Drop) bool {
+	return (d.Kind == facts.Blank || d.Kind == facts.Unchecked) && d.Nearby && !d.Leaving && !d.Late && !d.Shown && models.Match(s.models.Errors.Visible, d.Callee) &&
+		!s.cleansUpIn(pkg, d) && !removes.MatchString(d.Code)
 }
 
 // logsItself tells whether the function that is called logs its error, so that somebody hears of it.
@@ -55,7 +29,7 @@ func (c *context) logsItself(pkg *program.Package, d *facts.Drop) bool {
 func (s *seriousCalls) ownMatters(pkg *program.Package, d *facts.Drop) (why []string, ok bool) {
 	id, from := pkg.ID(d.Func), pkg.ID(d.From)
 	chain := s.chain(id)
-	if len(chain) == 0 || s.harmless(d) || d.Leaving || d.Late || s.cleansUpIn(pkg, d) || removes.MatchString(d.Code) {
+	if len(chain) == 0 || s.logsItself(pkg, d) || s.harmless(d) || d.Leaving || d.Late || s.cleansUpIn(pkg, d) || removes.MatchString(d.Code) {
 		return nil, false
 	}
 	if len(chain) > 1 {

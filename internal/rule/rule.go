@@ -88,13 +88,13 @@ var (
 	}
 	SilentError = &Rule{
 		Name: "silent-error", Profile: Experimental, Category: errorDiscipline,
-		Summary: "Errors that are lost without a word, so that a result is wrong or data is gone.",
+		Summary: "Errors that are lost where the code does not show it, so that a result is wrong or data is gone.",
 		Help:    "return the error, handle it, or say in a comment why it does not matter",
 	}
-	InconsistentError = &Rule{
-		Name: "inconsistent-error", Profile: Experimental, Category: errorDiscipline,
-		Summary: "Errors that one place drops and other places look at.",
-		Help:    "treat the error as the other calls do, or say in a comment why it does not matter here",
+	DroppedError = &Rule{
+		Name: "dropped-error", Profile: Experimental, Category: errorDiscipline,
+		Summary: "Errors that the code drops with `_ =` or `return nil` where it may matter.",
+		Help:    "return the error, handle it, or say in a comment why it does not matter",
 	}
 	ErrorSourceErasure = &Rule{
 		Name: "error-source-erasure", Profile: Experimental, Category: errorDiscipline,
@@ -179,7 +179,7 @@ var (
 )
 
 // All lists every rule in report order.
-var All = []*Rule{SilentError, InconsistentError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn,
+var All = []*Rule{SilentError, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn,
 	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnproducedVariant,
 	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic,
 	StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,

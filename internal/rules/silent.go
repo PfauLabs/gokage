@@ -9,13 +9,19 @@ import (
 	"github.com/PfauLabs/gokage/internal/diag"
 	"github.com/PfauLabs/gokage/internal/facts"
 	"github.com/PfauLabs/gokage/internal/program"
+	"github.com/PfauLabs/gokage/internal/rule"
 	"github.com/PfauLabs/gokage/models"
 )
 
-// silentError reports errors that production code drops without a word.
-func silentError(c *context) []*diag.Finding {
+// silentError reports errors that production code loses where the code does not show it.
+func silentError(c *context) []*diag.Finding { return c.lost()[rule.SilentError] }
+
+// droppedError reports errors that the code drops for everybody to see, where that may matter.
+func droppedError(c *context) []*diag.Finding { return c.lost()[rule.DroppedError] }
+
+func lostErrors(c *context) map[*rule.Rule][]*diag.Finding {
 	serious, custom := c.serious(), c.customDrops()
-	var out []*diag.Finding
+	out := map[*rule.Rule][]*diag.Finding{}
 	for _, pkg := range c.Sorted() {
 		if pkg.TestSupport {
 			continue
@@ -23,23 +29,54 @@ func silentError(c *context) []*diag.Finding {
 		habit := habits(pkg)
 		for i := range pkg.Drops {
 			d := &pkg.Drops[i]
-			if pkg.Files[d.Pos.File].Copied || !d.CanReturn && !c.anywhere(d) || dropsOwn(pkg, d) && !serious.named(pkg, d) ||
+			own := dropsOwn(pkg, d) && !serious.named(pkg, d)
+			if pkg.Files[d.Pos.File].Copied || !own && !d.CanReturn && !c.anywhere(d) ||
 				habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] >= habitual && !d.Restores {
 				continue
 			}
 			why, ok := serious.matters(pkg, d)
+			if own {
+				why, ok = serious.ownMatters(pkg, d)
+			}
+			soon := !own && !ok && serious.visible(pkg, d)
+			if soon {
+				why, ok = []string{besides}, true
+			}
 			if !ok || d.Kind == facts.Partial && custom[d.Callee] >= habitual || d.Explained || d.Checked || c.cannotFail(pkg, d) {
 				continue
 			}
 			f := c.dropped(pkg, d)
 			f.Evidence = append(f.Evidence, why...)
-			out = append(out, f)
+			r := rule.DroppedError
+			if !own && !soon && c.hidden(d) {
+				r = rule.SilentError
+			}
+			out[r] = append(out[r], f)
 		}
 	}
-	return numbered(out)
+	for r, found := range out {
+		out[r] = numbered(found)
+	}
+	return out
 }
 
-// dropsOwn: `_ = f()` or `f()` for a function of the project, which inconsistent-error looks at.
+const besides = "the same function returns the error of another such call"
+
+// hidden tells whether a reader of the code would not notice that an error is lost. Whoever writes
+// `_ = f()` or returns nil has thought of it, and is right more often than not.
+func (c *context) hidden(d *facts.Drop) bool {
+	switch d.Kind {
+	case facts.Blank:
+		return d.Restores || models.Match(c.models.Errors.Finishes, d.Callee)
+	case facts.Partial:
+		return false
+	case facts.Ignored:
+		return d.Claims
+	}
+	return true
+}
+
+// dropsOwn: `_ = f()` or `f()` for a function of the project, which counts if the project looks at the error elsewhere.
 func dropsOwn(pkg *program.Package, d *facts.Drop) bool {
 	return pkg.ID(d.Func) != program.None && (d.Kind == facts.Blank || d.Kind == facts.Unchecked)
 }
@@ -153,7 +190,7 @@ func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []strin
 			return []string{"it also fails when there is no row, and the code does not ask which failure it is"}, d.Zero && !d.Hands && d.Tells
 		}
 		if d.Nearby && d.Func != facts.None && !d.Answers && !d.Hands {
-			return []string{"the same function returns the error of another such call"}, true
+			return []string{besides}, true
 		}
 		return nil, !d.Hands && (d.Claims && d.Func != facts.None || !d.Answers && !d.Shown && d.Tells && (direct || s.decodes(pkg, d)))
 	case facts.Unread:
@@ -165,7 +202,11 @@ func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []strin
 		return nil, false
 	case facts.Unasked:
 		// A file that cannot be read to its end mostly looks like one without what is looked for.
-		return nil, (!d.Inside || models.Match(s.models.Errors.Ends, d.Callee)) && !(d.Searches && models.Match(s.models.Errors.Seldom, d.Callee))
+		if models.Match(s.models.Errors.Seldom, d.Callee) && d.Searches {
+			return nil, false
+		}
+		// The Close of an iterator mostly gives the error of the loop. That of sql.Rows does not.
+		return nil, models.Match(s.models.Errors.Ends, d.Callee) || !d.Inside && !d.Closed
 	default:
 		return nil, true
 	}

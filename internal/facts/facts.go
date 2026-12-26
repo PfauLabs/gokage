@@ -494,6 +494,8 @@ type Drop struct {
 	Searches bool
 	// Tested: a condition asks for the variable that the call fills.
 	Tested bool
+	// Closed: the function looks at the error of the Close method of the value that a loop runs on.
+	Closed bool
 	// Told: the function says something when the call that gave the value of a loop fails.
 	Told bool
 	// Tells: another return of the same function gives an error.

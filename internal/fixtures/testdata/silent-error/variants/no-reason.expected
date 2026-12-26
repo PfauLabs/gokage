@@ -1,1 +1,1 @@
-+ warning[silent-error]: `internal/store.Store.readTags` reports success when `encoding/json.Unmarshal` fails
++ warning[dropped-error]: `internal/store.Store.readTags` reports success when `encoding/json.Unmarshal` fails

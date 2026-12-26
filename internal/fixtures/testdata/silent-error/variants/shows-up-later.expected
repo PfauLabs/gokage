@@ -1,1 +1,1 @@
-+ warning[silent-error]: `internal/store.replaced` drops the error of `os.WriteFile`
++ warning[dropped-error]: `internal/store.replaced` drops the error of `os.WriteFile`

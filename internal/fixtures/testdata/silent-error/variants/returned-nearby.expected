@@ -1,1 +1,1 @@
-+ warning[silent-error]: `internal/index.both` reports success when `internal/index.parse` fails
++ warning[dropped-error]: `internal/index.both` reports success when `internal/index.parse` fails

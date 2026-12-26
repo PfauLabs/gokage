@@ -33,15 +33,18 @@ func (b *builder) unasked(s *source, from facts.Key, fn *ast.FuncDecl, loop *ast
 	b.neverAsked(o, "Err", facts.Drop{Kind: facts.Unasked, From: from, Pos: b.span(loop.Cond.Pos(), loop.Cond.End()),
 		Code:      "for " + s.code(loop.Cond.Pos(), loop.Cond.End()),
 		Explained: s.explained(loop.Cond, loop.Cond) || s.namesErr(loop, id.Name), NilUsed: id.Name, Inside: inside,
-		Searches: searches, Told: b.told(fn, o, made)})
+		Searches: searches, Told: b.told(fn, o, made), Closed: b.closeChecked(fn, o)})
 }
 
-// inTransaction: `tx.Query()`. What ends the loop ends the transaction too, so that the next call or
-// the commit fails and says so.
+// inTransaction: `tx.Query()`, by the type or the name of tx. What ends the loop ends the transaction
+// too, so that the next call or the commit fails and says so.
 func (b *builder) inTransaction(made *ast.CallExpr) bool {
 	sel, ok := made.Fun.(*ast.SelectorExpr)
 	if !ok {
 		return false
+	}
+	if name := argName(sel.X); name == "tx" || name == "Tx" || name == "txn" {
+		return true
 	}
 	t := b.Info.TypeOf(sel.X)
 	if p, ok := t.(*types.Pointer); ok {
@@ -49,6 +52,28 @@ func (b *builder) inTransaction(made *ast.CallExpr) bool {
 	}
 	named, ok := t.(*types.Named)
 	return ok && named.Obj().Name() == "Tx"
+}
+
+// closeChecked tells whether the function looks at the error of x.Close().
+func (b *builder) closeChecked(fn *ast.FuncDecl, x *types.Var) bool {
+	closes := func(e ast.Expr) bool {
+		call, ok := ast.Unparen(e).(*ast.CallExpr)
+		if !ok {
+			return false
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		return ok && sel.Sel.Name == "Close" && b.isVar(sel.X, x)
+	}
+	return contains(fn.Body, func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.AssignStmt:
+			last, ok := n.Lhs[len(n.Lhs)-1].(*ast.Ident)
+			return len(n.Rhs) == 1 && closes(n.Rhs[0]) && !(ok && last.Name == "_")
+		case *ast.ReturnStmt:
+			return slices.ContainsFunc(n.Results, closes)
+		}
+		return false
+	})
 }
 
 // neverAsked writes a drop down if the variable has a method that would have given the error.
@@ -110,11 +135,22 @@ func (b *builder) cannotLose(fn *ast.FuncDecl, made *ast.CallExpr) bool {
 
 var output = regexp.MustCompile(`(?i)^((std)?(out|err)|errout)$`)
 
-// failsAfter: the statement after a loop returns an error, so that nobody takes the loop for
-// complete.
+// failsAfter: whatever happens after a loop, the function returns an error, so that nobody takes the
+// loop for complete.
 func (b *builder) failsAfter(stack []ast.Node, loop *ast.ForStmt) bool {
-	ret, ok := after(stack, loop).(*ast.ReturnStmt)
-	return ok && b.returnsFailure(ret)
+	list := listAround(stack)
+	i := slices.Index(list, ast.Stmt(loop))
+	if i < 0 || i+1 == len(list) {
+		return false
+	}
+	rest := list[i+1:]
+	last, ok := rest[len(rest)-1].(*ast.ReturnStmt)
+	return ok && b.returnsFailure(last) && !slices.ContainsFunc(rest, func(stmt ast.Stmt) bool {
+		return contains(stmt, func(n ast.Node) bool {
+			ret, ok := n.(*ast.ReturnStmt)
+			return ok && !b.returnsFailure(ret)
+		})
+	})
 }
 
 // namesErr: a comment in or below a loop says why nobody asks, as in "r.Err() is expected here".

@@ -1,2 +1,2 @@
 + note: `//gokage:ignore silent-error` has no reason and is ignored; write `//gokage:ignore silent-error <reason>`
-+ warning[silent-error]: `internal/store.Store.readTags` reports success when `encoding/json.Unmarshal` fails
++ warning[dropped-error]: `internal/store.Store.readTags` reports success when `encoding/json.Unmarshal` fails

@@ -1,1 +1,1 @@
-+ warning[silent-error]: `internal/store.Rename` drops the error of `os.Rename`
++ warning[dropped-error]: `internal/store.Rename` drops the error of `os.Rename`

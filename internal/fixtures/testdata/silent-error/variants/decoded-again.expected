@@ -1,2 +1,2 @@
++ warning[dropped-error]: `internal/index.kindOf` reports success when `encoding/json.Unmarshal` fails
 + warning[duplicate-body]: `internal/index.kindOf`, `internal/index.tagsOf`, `internal/index.versionOf` have the same signature and body
-+ warning[silent-error]: `internal/index.kindOf` reports success when `encoding/json.Unmarshal` fails

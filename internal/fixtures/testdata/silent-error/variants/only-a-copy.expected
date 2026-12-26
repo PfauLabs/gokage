@@ -1,2 +1,2 @@
-+ warning[silent-error]: `internal/store.add` drops the error of `(*database/sql.Tx).Commit`
++ warning[dropped-error]: `internal/store.add` drops the error of `(*database/sql.Tx).Commit`
 + warning[write-only-field]: field `internal/store.answer.Text` is set but never read

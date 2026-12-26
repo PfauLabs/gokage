@@ -1,2 +1,2 @@
-+ warning[silent-error]: `internal/store.adopt` drops the error of `os.WriteFile`
++ warning[dropped-error]: `internal/store.adopt` drops the error of `os.WriteFile`
 + warning[silent-error]: `internal/store.counted` never asks whether a failure has ended its loop

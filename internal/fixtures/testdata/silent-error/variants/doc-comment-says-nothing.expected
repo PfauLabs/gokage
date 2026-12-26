@@ -1,1 +1,1 @@
-+ warning[silent-error]: `internal/index.pair` uses the nil that `internal/index.decode` gives when it fails
++ warning[dropped-error]: `internal/index.pair` uses the nil that `internal/index.decode` gives when it fails

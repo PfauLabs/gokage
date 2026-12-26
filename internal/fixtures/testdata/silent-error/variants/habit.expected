@@ -1,1 +1,1 @@
-+ warning[silent-error]: `internal/store.notesOnTheSide` drops the error of `os.Symlink`
++ warning[dropped-error]: `internal/store.notesOnTheSide` drops the error of `os.Symlink`

@@ -10,21 +10,21 @@ func main() {
 }
 
 func backup() error {
-	//gokage:ignore silent-error the next backup writes the file again
+	//gokage:ignore dropped-error the next backup writes the file again
 	_ = os.WriteFile("state", nil, 0o600)
 
-	_ = os.Rename("state", "state.old") //gokage:ignore silent-error the old state is optional
+	_ = os.Rename("state", "state.old") //gokage:ignore dropped-error the old state is optional
 
-	//gokage:ignore silent-error
+	//gokage:ignore dropped-error
 	_ = os.Truncate("log", 0)
 
 	//gokage:ignore silent-eror a rule name with a mistake
 	_ = os.Symlink("log", "last")
 
-	// gokage:ignore silent-error a space after the slashes makes it an ordinary comment
+	// gokage:ignore dropped-error a space after the slashes makes it an ordinary comment
 	_ = os.Link("tmp", "temp")
 
-	//gokage:ignore silent-error nothing is wrong here any more
+	//gokage:ignore dropped-error nothing is wrong here any more
 	println("done")
 	return migrate()
 }
@@ -46,7 +46,7 @@ func purge() error {
 
 // verify has a doc comment with a reason for both rules. It covers the whole function.
 //
-//gokage:ignore unwired-code,silent-error called from a debugger, where nobody reads errors
+//gokage:ignore unwired-code,dropped-error called from a debugger, where nobody reads errors
 func verify() error {
 	_ = os.WriteFile("report", nil, 0o600)
 	return os.Remove("report.old")

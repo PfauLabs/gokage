@@ -52,8 +52,8 @@ Tests are read, but no rule judges them unless its page says so.
 
 | Rule | Autofix | What it catches |
 |---|:---:|---|
-| [`silent-error`](rules/silent-error.md) | | Errors that are lost without a word, so that a result is wrong or data is gone. |
-| [`inconsistent-error`](rules/inconsistent-error.md) | | Errors that one place drops and other places look at. |
+| [`silent-error`](rules/silent-error.md) | | Errors that are lost where the code does not show it, so that a result is wrong or data is gone. |
+| [`dropped-error`](rules/dropped-error.md) | | Errors that the code drops with `_ =` or `return nil` where it may matter. |
 | [`error-source-erasure`](rules/error-source-erasure.md) | | Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns. |
 | [`stringly-matched-error`](rules/stringly-matched-error.md) | | Code that tells the project's own errors apart by their text. |
 | [`log-and-return`](rules/log-and-return.md) | | Errors that a function logs and returns, and a caller logs again. |
