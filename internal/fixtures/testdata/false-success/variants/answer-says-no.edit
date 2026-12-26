@@ -1,0 +1,11 @@
+The text says something else.
+--- main.go
+	fmt.Println("Book saved.")
+}
+
+// clearAll
++++
+	fmt.Println("Bye.")
+}
+
+// clearAll

@@ -1,0 +1,20 @@
+The function that asks for --plain starts with the constant that --urgent is named after. The flag
+says what happens anyway.
+--- cmd/relayctl/scope.go
++++
+package main
+
+import "fmt"
+
+const Urgent = "urgent"
+
+func init() {
+	run := sendCmd.Run
+	sendCmd.Run = nil
+	_ = run
+	speed := Urgent
+	if on, _ := sendCmd.Flags().GetBool("fancy"); on {
+		speed = "slow"
+	}
+	fmt.Println(speed)
+}

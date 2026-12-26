@@ -1,0 +1,31 @@
+Behind an interface the name has to say that something is kept.
+--- internal/shelf/keeper.go
++++
+package shelf
+
+type keeper interface {
+	UpdateName(name string) error
+	Visit(name string) error
+}
+
+func rename(k keeper) string {
+	_ = k.UpdateName("a")
+	return "Name updated."
+}
+
+func visit(k keeper) string {
+	_ = k.Visit("a")
+	return "Name updated."
+}
+
+type nobody struct{}
+
+func (nobody) UpdateName(string) error { return nil }
+func (nobody) Visit(string) error      { return nil }
+
+type somebody struct{}
+
+func (somebody) UpdateName(name string) error { return Open(name).Save(name, "") }
+func (somebody) Visit(name string) error      { return Open(name).Save(name, "") }
+
+func init() { println(rename(nobody{}), visit(somebody{})) }

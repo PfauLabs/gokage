@@ -1,0 +1,18 @@
+Names and comments can say in more words that running is enough. In a text the same words complain.
+--- internal/lines/harmless_test.go
++++
+package lines
+
+import "testing"
+
+func TestStripIsSafeOnAnything(t *testing.T) { Strip("\x00 ") }
+
+func TestStripAgain(t *testing.T) {
+	Strip(Strip("a")) // must not look behind the end
+}
+
+func TestStripOnce(t *testing.T) {
+	if Strip("a b") == "b b" {
+		t.Log("got b twice")
+	}
+}

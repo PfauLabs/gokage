@@ -1,0 +1,27 @@
+A function that ends the program ends the test too, and go test says so. Further down it is not looked for.
+--- internal/lines/end_test.go
++++
+package lines
+
+import "testing"
+
+func TestEnds(t *testing.T) { orEnd("a") }
+
+func TestDeeper(t *testing.T) { throughAnother("a") }
+--- internal/lines/end.go
++++
+package lines
+
+import (
+	"fmt"
+	"os"
+)
+
+func orEnd(text string) {
+	if Count(text) == 0 {
+		os.Exit(1)
+	}
+	fmt.Println(text)
+}
+
+func throughAnother(text string) { orEnd(text) }

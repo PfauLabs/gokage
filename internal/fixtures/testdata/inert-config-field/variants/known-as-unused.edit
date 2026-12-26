@@ -1,0 +1,5 @@
+The comment knows that nothing reads the setting yet.
+--- internal/config/config.go
+	// Retries gets a default and is never looked at.
++++
+	// Retries is reserved for later.

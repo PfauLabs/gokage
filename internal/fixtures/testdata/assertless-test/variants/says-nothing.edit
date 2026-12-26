@@ -11,3 +11,7 @@ func TestEmpty(
 	t.Run("without panic",
 +++
 	t.Run("again",
+--- internal/lines/lines_test.go
+func TestTwice(
++++
+func TestAgain(

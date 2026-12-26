@@ -1,0 +1,5 @@
+The comment of the type says that a module to come will read it.
+--- internal/config/config.go
+// Limits slow the relay down.
++++
+// Limits slow the relay down. A future scheduler module will read them.

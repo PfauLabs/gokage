@@ -1,0 +1,1 @@
+- warning[inert-config-field]: configuration field `internal/config.Limits.Burst` is filled in but never read

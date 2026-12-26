@@ -1,0 +1,20 @@
+What a deletion leaves behind matters when the text is about it.
+--- internal/shelf/delete.go
++++
+package shelf
+
+import "os"
+
+func (s *Shelf) deleteAll() error { return os.WriteFile(s.dir, nil, 0o644) }
+
+func swap(s *Shelf) string {
+	_ = s.deleteAll()
+	return "Books restored."
+}
+
+func empty(s *Shelf) string {
+	_ = s.deleteAll()
+	return "Books deleted."
+}
+
+func init() { println(swap(&Shelf{}), empty(&Shelf{})) }

@@ -1,0 +1,5 @@
+The package keeps the format of an old version, whatever the program does today.
+--- internal/config/config.go
+// Package config reads the settings of the relay.
++++
+// Package config contains a modified copy of v1 of the settings.

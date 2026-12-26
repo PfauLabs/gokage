@@ -1,0 +1,5 @@
+The comment names what will implement it later.
+--- internal/store/store.go
+// Storage was made for a second storage that never came.
++++
+// Storage has room for more: later S3, Azure, or Google adapters can take the place of Disk.

@@ -1,0 +1,34 @@
+An interface with one of six methods keeps whoever gets it from the rest. With five it is nothing much.
+--- internal/store/part.go
++++
+package store
+
+type Large struct{ n int }
+
+func (l *Large) A() int { return l.n }
+func (l *Large) B() int { return l.n }
+func (l *Large) C() int { return l.n }
+func (l *Large) D() int { return l.n }
+func (l *Large) E() int { return l.n }
+func (l *Large) F() int { return l.n }
+
+type Middle struct{ n int }
+
+func (m *Middle) G() int { return m.n }
+func (m *Middle) H() int { return m.n }
+func (m *Middle) I() int { return m.n }
+func (m *Middle) J() int { return m.n }
+func (m *Middle) K() int { return m.n }
+
+type partOfLarge interface{ A() int }
+
+type partOfMiddle interface{ G() int }
+
+func useLarge(p partOfLarge) int { return p.A() }
+
+func useMiddle(p partOfMiddle) int { return p.G() }
+
+func init() {
+	l, m := &Large{}, &Middle{}
+	println(useLarge(l), useMiddle(m), l.B(), l.C(), l.D(), l.E(), l.F(), m.H(), m.I(), m.J(), m.K())
+}
