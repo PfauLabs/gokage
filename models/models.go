@@ -101,6 +101,8 @@ type Models struct {
 	Tests struct {
 		// Neutral functions get the test and cannot make it fail.
 		Neutral []string `toml:"neutral"`
+		// Failing functions fail the test that runs without getting it.
+		Failing []string `toml:"failing"`
 		// Outside lists functions that reach files, processes and other machines.
 		Outside []string `toml:"outside"`
 		// Registers lists functions with which a package tells a library about itself.

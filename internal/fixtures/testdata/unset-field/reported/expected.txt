@@ -1,0 +1,21 @@
+warning[unset-field]: field `internal/hotels.Options.MinPrice` is read, but nothing ever sets it
+  --> internal/hotels/hotels.go:14:2
+   |
+14 |     MinPrice int
+   |     ^^^^^^^^
+   = evidence: read at internal/hotels/hotels.go:43:8, internal/hotels/hotels.go:43:30
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `internal/hotels.Options.MinPrice` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/hotels.Options.MinPrice` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
+warning[unset-field]: field `internal/hotels.searchError.err` is read, but nothing ever sets it
+  --> internal/hotels/hotels.go:19:2
+   |
+19 |     err  error
+   |     ^^^
+   = evidence: read at internal/hotels/hotels.go:22:91
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `internal/hotels.searchError.err` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `internal/hotels.searchError.err` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
+2 findings in 1 file

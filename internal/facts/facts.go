@@ -43,7 +43,10 @@ type Package struct {
 	Shapes []uint64
 	Drops  []Drop
 	// Answers is about production code.
-	Answers []Answer
+	Answers   []Answer
+	Fieldwise []Fieldwise
+	// Fed lists the metrics that production code does more with than to register them.
+	Fed []Key
 	// Swaps and OpenMaps are about production files, as Bodies and Drops are, so Merge has
 	// nothing to move.
 	Swaps    []Swap
@@ -452,6 +455,16 @@ const (
 type SafeArg struct {
 	Param int32
 	Value string
+}
+
+// Fieldwise is a function that handles the fields of a struct one by one, all but a few.
+type Fieldwise struct {
+	Func, Type Key
+	Pos        Pos
+	// Job is what its name promises: copy, equal, merge or reset.
+	Job     string
+	Missing []Key
+	Named   int32
 }
 
 // Answer is a call at the end of a branch of an HTTP handler that gets the writer, when the code

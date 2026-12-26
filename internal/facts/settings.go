@@ -6,6 +6,8 @@ type Mention struct {
 	Name string
 	// Member: it is a key of the map that the package variable From starts with.
 	Member bool
+	// Argument: the code compares something with `--name`, so it looks through the command line.
+	Argument bool
 }
 
 // NameUse is a use of a library by a name: a call whose first text argument looks like one, as

@@ -59,6 +59,8 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.StdlibReimplementation: stdlibReimplementation,
 	rule.PrintedPointer:         printedPointer,
 	rule.AnswersTwice:           answersTwice,
+	rule.IncompleteCopy:         incompleteCopy,
+	rule.UnfedMetric:            unfedMetric,
 	rule.UntypedJSON:            untypedJSON,
 	rule.AssertlessTest:         assertlessTest,
 	rule.MockOnlyTest:           mockOnlyTest,

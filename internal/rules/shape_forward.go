@@ -13,11 +13,12 @@ import (
 
 // forwardingWrapper reports functions that pass their parameters on to another function, when
 // not even their name says something that the other one does not. An exported wrapper is the
-// face that a package shows to others.
+// face that a package shows to others, and one with a comment and several callers has a job.
 func forwardingWrapper(c *context) []*diag.Finding {
 	var out []*diag.Finding
 	for _, s := range c.Symbols {
-		if s.Forward == nil || s.Forward.Named || token.IsExported(s.Decl.Name) || !c.adjustable(s) || production(c.calls()[s.ID]) == 0 {
+		if s.Forward == nil || s.Forward.Named || token.IsExported(s.Decl.Name) || !c.adjustable(s) || production(c.calls()[s.ID]) == 0 ||
+			s.Body != nil && s.Body.Doc != "" && production(c.calls()[s.ID]) > 2 {
 			continue
 		}
 		if s.Forward.Target == facts.None {

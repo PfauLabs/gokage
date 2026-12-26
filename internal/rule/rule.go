@@ -161,6 +161,16 @@ var (
 		Summary: "Functions that differ in a few places, and blocks of code that several functions repeat.",
 		Help:    "keep the code once, in a function that takes what differs as parameters",
 	}
+	IncompleteCopy = &Rule{
+		Name: "incomplete-copy", Profile: Experimental, Category: copies,
+		Summary: "Functions that copy, merge, compare or reset a struct field by field and leave one out.",
+		Help:    "handle the field as well, or say in a comment why it is left out",
+	}
+	UnfedMetric = &Rule{
+		Name: "unfed-metric", Profile: Experimental, Category: hollowLayers,
+		Summary: "Metrics that the code registers and never updates.",
+		Help:    "update the metric where the thing happens, or delete it",
+	}
 	AnswersTwice = &Rule{
 		Name: "answers-twice", Profile: Experimental, Category: calls,
 		Summary: "Handlers that answer with an error and go on to the next answer.",
@@ -191,7 +201,7 @@ var (
 // All lists every rule in report order.
 var All = []*Rule{SilentError, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn,
 	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnsetField, UnproducedVariant,
-	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, AnswersTwice, PrintedPointer, UntypedJSON,
+	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, AnswersTwice, IncompleteCopy, UnfedMetric, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 
 // ByName finds a rule.

@@ -1,0 +1,29 @@
+The parts of a struct or an array may be set one by one, and a library fills a struct that embeds one
+of its types.
+--- internal/hotels/parts.go
++++
+package hotels
+
+import (
+	"bytes"
+	"sync"
+)
+
+type inner struct{ n int }
+
+type parts struct {
+	in    inner
+	list  [2]int
+	buf   bytes.Buffer
+	mu    sync.Mutex
+	index map[string]int
+}
+
+func (p *parts) use() int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.buf.WriteString("a")
+	return p.in.n + p.list[1] + p.index["a"]
+}
+
+func init() { println((&parts{}).use()) }

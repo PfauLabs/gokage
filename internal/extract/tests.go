@@ -46,7 +46,13 @@ func (b *builder) tests(s *source) {
 				t.ByHand = t.ByHand || b.asksFlag(n)
 			case *ast.UnaryExpr:
 				t.Waits = t.Waits || n.Op == token.ARROW
+			case *ast.BasicLit: // the path of the module, for a program that the test builds
+				t.Compiles = t.Compiles || n.Kind == token.STRING && b.Module != "" && strings.Contains(n.Value, b.Module)
+			case *ast.SelectorExpr: // unsafe.Sizeof(T{}) is about the layout of a type
+				id, ok := n.X.(*ast.Ident)
+				t.Compiles = t.Compiles || ok && id.Name == "unsafe"
 			case *ast.CallExpr:
+				t.Survives = t.Survives || b.runsVariable(n)
 				t.Idle = false
 				if callee := b.callee(n); callee != nil {
 					switch callee.FullName() {
@@ -62,6 +68,17 @@ func (b *builder) tests(s *source) {
 		t.Idle = t.Idle || b.skips(fn.Body.List)
 		b.out.Tests = append(b.out.Tests, t)
 	}
+}
+
+// runsVariable finds `t.Run(name, test)`: what test does is written elsewhere.
+func (b *builder) runsVariable(call *ast.CallExpr) bool {
+	fn := b.callee(call)
+	if fn == nil || fn.FullName() != "(*testing.T).Run" || len(call.Args) != 2 {
+		return false
+	}
+	id, ok := call.Args[1].(*ast.Ident)
+	v, isVar := b.Info.Uses[id].(*types.Var)
+	return ok && isVar && !packageLevel(v)
 }
 
 // asksFlag finds `if !*results { t.Skip() }`: somebody has to pass the flag to run the test.

@@ -1,0 +1,13 @@
+A hook that only tests set is there on purpose.
+--- internal/hotels/hotels_test.go
++++
+package hotels
+
+import "testing"
+
+func TestSearch(t *testing.T) {
+	found, err := Search(Options{City: "a", MinPrice: 3})
+	if err != nil || len(found) != 9 {
+		t.Error(found, err)
+	}
+}

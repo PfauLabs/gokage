@@ -1,0 +1,37 @@
+A method that only gives the field out may be there for an interface. A copy into a field that has
+other sources, or that goes to a file, shows nothing wrong here. A copy that is the only source does.
+--- internal/hotels/copies.go
++++
+package hotels
+
+import "encoding/json"
+
+type params struct {
+	note  string
+	color string
+	size  string
+}
+
+type row struct {
+	note  string
+	Color string `json:"color"`
+	size  string
+}
+
+func newRow(p params) row { return row{note: p.note, Color: p.color, size: p.size} }
+
+type cause struct{ err error }
+
+func (c *cause) Unwrap() error { return c.err }
+
+func (c *cause) Error() string { return "cause" }
+
+func rows() string {
+	r := newRow(params{})
+	other := row{note: "a"}
+	other.note = "b"
+	text, _ := json.Marshal(r.Color)
+	return r.note + other.note + r.size + string(text) + (&cause{}).Error()
+}
+
+func init() { println(rows(), (&cause{}).Unwrap() == nil) }

@@ -75,6 +75,12 @@ func (c *context) newRegistry(kind string, declare, lookups, sweeps []string) *r
 	g := &registry{context: c, kind: kind, asked: map[string][]named{}, declaredBy: map[string][]named{}, open: map[string]bool{}, visited: map[string]bool{}, listed: map[string][]string{}, mentioned: map[string]bool{}, commands: map[program.ID]bool{},
 		fills: map[program.ID][]named{}, reached: map[program.ID]map[program.ID]bool{}}
 	var loose []named
+	byHand := map[string]bool{}
+	for _, pkg := range c.Sorted() {
+		for _, m := range pkg.Mentions {
+			byHand[m.Name] = byHand[m.Name] || m.Argument && !pkg.TestSupport
+		}
+	}
 	for _, pkg := range c.Sorted() {
 		if pkg.TestSupport {
 			continue
@@ -102,7 +108,7 @@ func (c *context) newRegistry(kind string, declare, lookups, sweeps []string) *r
 				case len(u.Names) == 0:
 					loose = append(loose, u)
 				}
-			case len(u.Names) > 0 && models.Match(declare, u.Callee):
+			case len(u.Names) > 0 && models.Match(declare, u.Callee) && (kind != "flag" || !byHand[u.Names[0]]):
 				g.declare(u)
 			}
 		}
@@ -158,6 +164,9 @@ func (g *registry) mentions() map[program.ID][]named {
 			continue
 		}
 		for _, m := range pkg.Mentions {
+			if m.Argument {
+				continue
+			}
 			// `if !known[key]` checks the names that somebody else asks for.
 			if from := pkg.ID(m.From); !m.Member || wholeMaps[from] {
 				out[from] = append(out[from], named{NameUse: &facts.NameUse{From: m.From, Names: []string{m.Name}}, pkg: pkg, on: program.None})
