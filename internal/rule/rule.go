@@ -161,20 +161,10 @@ var (
 		Summary: "Functions that differ in a few places, and blocks of code that several functions repeat.",
 		Help:    "keep the code once, in a function that takes what differs as parameters",
 	}
-	UnknownContextKey = &Rule{
-		Name: "unknown-context-key", Profile: Experimental, Category: calls,
-		Summary: "Values that the code takes out of a context and nothing puts in.",
-		Help:    "put the value in under the same key, or delete the code that asks for it",
-	}
 	AnswersTwice = &Rule{
 		Name: "answers-twice", Profile: Experimental, Category: calls,
 		Summary: "Handlers that answer with an error and go on to the next answer.",
 		Help:    "return after the answer",
-	}
-	UnguardedField = &Rule{
-		Name: "unguarded-field", Profile: Experimental, Category: calls,
-		Summary: "Fields that most of the code uses under a mutex, and some code without it.",
-		Help:    "take the mutex around the use as well",
 	}
 	StdlibReimplementation = &Rule{
 		Name: "stdlib-reimplementation", Profile: Architecture, Category: copies,
@@ -201,8 +191,7 @@ var (
 // All lists every rule in report order.
 var All = []*Rule{SilentError, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn,
 	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnsetField, UnproducedVariant,
-	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic,
-	StdlibReimplementation, SwappedArguments, UnknownContextKey, AnswersTwice, UnguardedField, PrintedPointer, UntypedJSON,
+	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, AnswersTwice, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 
 // ByName finds a rule.

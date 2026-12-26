@@ -129,11 +129,11 @@ func Package(in *Input) (*facts.Package, error) {
 		if !s.test {
 			b.settings(s)
 		}
-		b.spots(s)
 		if !s.test && !s.generated {
 			b.bodies(s)
 			b.forwards(s)
 			b.drops(s)
+			b.answersOn(s)
 			b.data(s)
 		}
 	}
