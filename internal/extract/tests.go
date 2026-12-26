@@ -17,6 +17,10 @@ import (
 var survives = regexp.MustCompile(`(?i)panic|crash|\brac(e|es|y)\b|compil|deadlock|\bhang|\bleak|smoke|coverage|\bblock(s|ed|ing)?\b|segfault|overflow|infinite|terminat` +
 	`|\bnil\b|\bidempotent|\bused to\b|no[- ]?ops?\b|no[- ]assert|\b(must|should|does|do|can|will)( not|n't) (fail|error|die|throw)|without (error|failing|dying)|\b(implement|intentional|informational|on purpose|without (any )?issue|callable)|just (runs?|calls?|makes? sure|exercises?)`)
 
+// harmless does the same in names and comments. In a string such words complain about a result, as
+// in t.Logf("got %s twice", subject).
+var harmless = regexp.MustCompile(`(?i)\bsafe(ly)?\b|\btwice\b|\brobust|\btolera|\bsurviv|\bswallow|\bunsupported\b|\bcompat|\bmust not\b|\bnot (stop|break)\b`)
+
 // ofType: such a test is about a type, and the compiler does most of it.
 var ofType = regexp.MustCompile(`\bComparable\b`)
 
@@ -114,9 +118,10 @@ func (b *builder) failsItself(body *ast.BlockStmt) bool {
 // saysSurvives tells whether the name of a test, a comment or a string in it says that it is
 // enough to get to the end.
 func (b *builder) saysSurvives(s *source, fn *ast.FuncDecl) bool {
-	return survives.MatchString(strings.ReplaceAll(spaced(fn.Name.Name), "_", " ")) || survives.MatchString(fn.Doc.Text()) ||
+	says := func(text string) bool { return survives.MatchString(text) || harmless.MatchString(text) }
+	return says(strings.ReplaceAll(spaced(fn.Name.Name), "_", " ")) || says(fn.Doc.Text()) ||
 		slices.ContainsFunc(s.ast.Comments, func(g *ast.CommentGroup) bool {
-			return g.Pos() > fn.Pos() && g.End() < fn.End() && survives.MatchString(g.Text())
+			return g.Pos() > fn.Pos() && g.End() < fn.End() && says(g.Text())
 		}) ||
 		contains(fn.Body, func(n ast.Node) bool {
 			text, ok := n.(*ast.BasicLit)
