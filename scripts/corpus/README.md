@@ -9,6 +9,12 @@ scripts/corpus/precision.py                                    # moves stale lab
 scripts/corpus/precision.py --unlabelled silent-error --total 48 --per-repo 8
 ```
 
+For a change to a rule, these 28 are enough. They take 400 MB, and most rules have labels in them. All others are fetched again when a run names them.
+
+```sh
+scripts/corpus/run.py --gokage /tmp/gokage clickhouse-go comanda config-file-validator drip etcd flyctl go-sdk go-starter goploy goshop guild helm-ai-kernel immudb jet k9s late-cli mariadb-operator miniflux minisql nats-server revyl-cli server tgpt trvl upbrr wakapi yq zero
+```
+
 The last command prints rows for `labels.tsv`. Use one build for a whole round of labels: a rebuilt binary can change fingerprints under your hands.
 
 ## Labels
