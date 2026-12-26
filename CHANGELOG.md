@@ -6,6 +6,8 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
 ### Added
 
 - `false-success`, an experimental rule: code that drops the error of a write and then says that it has worked, as in `_ = session.Save(name, nil)` before "Session cleared."
@@ -119,7 +121,8 @@ All notable changes to `gokage` are documented here. The format follows
 - `inert-config-field` also finds flags and viper settings whose name nobody asks for, flags that fill a variable nobody reads, settings that are only copied to a field nobody reads or only set again, and settings that helpers of the project decode or that a default file contains. It leaves alone files that belong to another program, and says what breaks when a flag or a setting goes.
 - `single-impl-interface` leaves interfaces alone whose comment says that another implementation is planned.
 
-[unreleased]: https://github.com/PfauLabs/gokage/compare/v0.2.0...HEAD
+[unreleased]: https://github.com/PfauLabs/gokage/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/PfauLabs/gokage/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/PfauLabs/gokage/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/PfauLabs/gokage/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/PfauLabs/gokage/compare/v0.1.0...v0.1.1
