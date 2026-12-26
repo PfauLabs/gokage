@@ -1,0 +1,4 @@
++ warning[assertless-test]: `TestCountMissingPage` checks nothing: only a panic can make it fail
++ warning[assertless-test]: `TestMark` checks nothing: only a panic can make it fail
++ warning[invariant-argument]: every call of `internal/lines.book.count` passes `nil` for `p`
++ warning[write-only-field]: field `internal/lines.page.read` is set but never read

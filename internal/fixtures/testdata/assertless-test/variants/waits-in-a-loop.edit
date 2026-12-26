@@ -1,0 +1,23 @@
+A loop that sleeps until something has happened never ends if nothing does. One that counts does.
+--- internal/lines/loop_test.go
++++
+package lines
+
+import (
+	"testing"
+	"time"
+)
+
+func TestUntil(t *testing.T) {
+	n := 0
+	for n < 3 {
+		n += Count("a")
+		time.Sleep(time.Millisecond)
+	}
+}
+
+func TestThreeTimes(t *testing.T) {
+	for i := 0; i < 3; i++ {
+		Count("a")
+	}
+}

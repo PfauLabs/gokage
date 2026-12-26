@@ -70,7 +70,7 @@ func (c *context) narrows(iface, impl *program.Symbol) bool {
 }
 
 // isKind tells whether the interface is one of many: it extends one that several types implement,
-// as the kinds of an expression do, or stands in a list of interfaces most of which have more
+// as the kinds of an expression do, or stands in a file with five others that have more
 // implementations. A type in its place would be the odd one out.
 func (c *context) isKind(iface *program.Symbol, implementers map[string][]*program.Symbol) bool {
 	several := func(s *program.Symbol, n int) bool {
@@ -101,9 +101,9 @@ func (c *context) typesByMethod() map[string][]*program.Symbol {
 	return out
 }
 
-var listElement = regexp.MustCompile(`\]([\w./-]+)`)
+var listElement = regexp.MustCompile(`\]([\w./-]+)|map\[string\]func\([^()]*\)\(([\w./-]+)`)
 
-// inLists finds interfaces that are the elements of a slice or a map: a registry with room for
+// inLists finds interfaces that are the elements of a slice or a map, or what its functions make: a registry with room for
 // more, even if it holds one kind at the moment.
 func (c *context) inLists() map[string]bool {
 	out := map[string]bool{}
@@ -112,7 +112,7 @@ func (c *context) inLists() map[string]bool {
 			continue
 		}
 		for _, m := range listElement.FindAllStringSubmatch(s.Decl.Type, -1) {
-			out[m[1]] = true
+			out[m[1]+m[2]] = true
 		}
 	}
 	return out

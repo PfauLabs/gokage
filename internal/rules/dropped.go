@@ -53,7 +53,7 @@ func (s *seriousCalls) ownMatters(pkg *program.Package, d *facts.Drop) (why []st
 // itself is safe without it.
 func keepsBooks(name string) bool {
 	return slices.ContainsFunc(words(name), func(w string) bool {
-		return slices.Contains([]string{"activity", "audit", "cache", "event", "hash", "history", "last", "log", "metric", "metrics", "seen", "stats", "telemetry", "touch", "usage"}, w)
+		return slices.Contains([]string{"activity", "audit", "cache", "event", "events", "hash", "history", "last", "log", "logs", "metric", "metrics", "progress", "seen", "stats", "telemetry", "touch", "usage"}, w)
 	})
 }
 

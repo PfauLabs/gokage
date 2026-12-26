@@ -1,0 +1,46 @@
+A function without results that gets a nil, or something that is not there, may only panic. The name
+alone says nothing when there is a result to look at.
+--- internal/lines/nothing.go
++++
+package lines
+
+type book struct{ pages map[string]*page }
+
+type page struct{ read bool }
+
+func (b *book) mark(name string) {
+	if p := b.pages[name]; p != nil {
+		p.read = true
+	}
+}
+
+func (b *book) count(p *page) int {
+	b.pages["last"] = p
+	return len(b.pages)
+}
+
+func (b *book) add(p *page) {
+	if p != nil {
+		b.pages["new"] = p
+	}
+}
+
+func init() {
+	b := &book{pages: map[string]*page{}}
+	b.mark("a")
+	b.add(&page{})
+	println(b.count(nil))
+}
+--- internal/lines/nothing_test.go
++++
+package lines
+
+import "testing"
+
+func TestMarkUnknownPage(t *testing.T) { (&book{}).mark("a") }
+
+func TestAdd(t *testing.T) { (&book{}).add(nil) }
+
+func TestMark(t *testing.T) { (&book{}).mark("a") }
+
+func TestCountMissingPage(t *testing.T) { _ = (&book{pages: map[string]*page{}}).count(nil) }

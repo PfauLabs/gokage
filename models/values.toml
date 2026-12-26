@@ -19,3 +19,17 @@ carriers = [
 messages = [
     "github.com/charmbracelet/bubbletea.Msg", "charm.land/bubbletea/v2.Msg", "github.com/charmbracelet/ultraviolet.Event",
 ]
+
+# Functions that call the methods of a value, and of what it holds, by name. No code shows these calls.
+[[values.callers]]
+functions = ["github.com/alecthomas/kong.Parse", "github.com/alecthomas/kong.New", "github.com/alecthomas/kong.Must"]
+methods = ["Run", "AfterRun", "BeforeReset", "BeforeResolve", "BeforeApply", "AfterApply", "Provide*"]
+
+[[values.callers]]
+functions = ["net/rpc.Register*", "(*net/rpc.Server).Register*"]
+methods = ["*"]
+
+# The code in the browser calls them.
+[[values.callers]]
+functions = ["github.com/wailsapp/wails/v2.Run", "github.com/wailsapp/wails/v2/pkg/application.New*", "github.com/wailsapp/wails/v3/pkg/application.NewService*"]
+methods = ["*"]

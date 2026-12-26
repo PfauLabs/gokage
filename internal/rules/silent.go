@@ -32,39 +32,50 @@ func lostErrors(c *context) map[*rule.Rule][]*diag.Finding {
 		habit := habits(pkg)
 		for i := range pkg.Drops {
 			d := &pkg.Drops[i]
-			if d.Announces != "" && !pkg.Files[d.Pos.File].Copied && serious.changes(pkg, d) {
+			if pkg.Files[d.Pos.File].Copied {
+				continue
+			}
+			var r *rule.Rule
+			var why []string
+			if d.Restores || habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] < habitual {
+				r, why = serious.judge(pkg, d, custom)
+			}
+			if r != rule.SilentError && d.Announces != "" && serious.changes(pkg, d) {
 				out[rule.FalseSuccess] = append(out[rule.FalseSuccess], c.announced(pkg, d))
-				continue
+			} else if r != nil {
+				f := c.dropped(pkg, d)
+				f.Evidence = append(f.Evidence, why...)
+				out[r] = append(out[r], f)
 			}
-			own := dropsOwn(pkg, d) && !serious.named(pkg, d)
-			if pkg.Files[d.Pos.File].Copied || !own && !d.CanReturn && !c.anywhere(d) ||
-				habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] >= habitual && !d.Restores {
-				continue
-			}
-			why, ok := serious.matters(pkg, d)
-			if own {
-				why, ok = serious.ownMatters(pkg, d)
-			}
-			soon := !own && !ok && serious.visible(pkg, d)
-			if soon {
-				why, ok = []string{besides}, true
-			}
-			if !ok || d.Kind == facts.Partial && custom[d.Callee] >= habitual || d.Explained || d.Checked || c.cannotFail(pkg, d) {
-				continue
-			}
-			f := c.dropped(pkg, d)
-			f.Evidence = append(f.Evidence, why...)
-			r := rule.DroppedError
-			if !own && !soon && c.hidden(d) {
-				r = rule.SilentError
-			}
-			out[r] = append(out[r], f)
 		}
 	}
 	for r, found := range out {
 		out[r] = numbered(found)
 	}
 	return out
+}
+
+// judge tells which rule reports a lost error, nil if none does, and why the error matters.
+func (s *seriousCalls) judge(pkg *program.Package, d *facts.Drop, custom map[string]int) (r *rule.Rule, why []string) {
+	own := dropsOwn(pkg, d) && !s.named(pkg, d)
+	if !own && !d.CanReturn && !s.anywhere(d) {
+		return nil, nil
+	}
+	why, ok := s.matters(pkg, d)
+	if own {
+		why, ok = s.ownMatters(pkg, d)
+	}
+	soon := !own && !ok && s.visible(pkg, d)
+	if soon {
+		why, ok = []string{besides}, true
+	}
+	if !ok || d.Kind == facts.Partial && custom[d.Callee] >= habitual || d.Explained || d.Checked || s.cannotFail(pkg, d) {
+		return nil, nil
+	}
+	if !own && !soon && s.hidden(d) {
+		return rule.SilentError, why
+	}
+	return rule.DroppedError, why
 }
 
 const besides = "the same function returns the error of another such call"

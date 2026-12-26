@@ -1,0 +1,28 @@
+net/rpc looks for the methods of what it gets by reflection. It cannot see those that are not exported,
+and nothing registers the other type.
+--- cmd/calls/main.go
++++
+// Command calls answers calls.
+package main
+
+import "net/rpc"
+
+type Sums struct{}
+
+func (Sums) Add(in int, out *int) error {
+	*out = in + 1
+	return nil
+}
+
+func (Sums) reset() {}
+
+type Lost struct{}
+
+func (Lost) Find(in int, out *int) error { return nil }
+
+func main() {
+	if err := rpc.Register(Sums{}); err != nil {
+		panic(err)
+	}
+	println(Lost{} == Lost{})
+}
