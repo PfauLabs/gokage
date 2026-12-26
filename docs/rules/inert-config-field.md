@@ -55,6 +55,9 @@ For fields:
 - **Names in templates** and in files of other build configurations keep a field of the same name alive.
 - **Public API** of a library, see [`[api] public`](../configuration.md#public-api).
 - **Deprecated fields**, by a comment that starts a line with "Deprecated" or says that the field is deprecated.
+- **Fields that wait for their code.** The comment of the field says "reserved for later" or "currently unused", or that of the type names a future module.
+- **Old formats**: a package that says it contains a copy of an old version, as programs keep it to convert files.
+- **Commands of kong.** The library runs the method `Run` of the field.
 - Decoding inside of a generic function of the project is not followed.
 
 For flags and settings with a name:
@@ -64,6 +67,8 @@ For flags and settings with a name:
 - **`for _, name := range c.FlagNames()`** and viper's `AllKeys` only go through what there is, for a log most of the time. They do not count, and the finding names the place.
 - **Flags that admit it**: the description or the comment above says deprecated, no-op, ignored or `(default)`, or the project calls `MarkDeprecated` or `MarkHidden`.
 - **Fields for people**, such as `note`, `comment`, `copyright` and `author`, and maps that collect what is left of a file.
+- **Flags for the default.** `--session` beside `--global`, when the function that asks for `--global` uses a constant `Session`. The flag says what happens anyway.
+- **Required flags without a value.** To pass them is all it takes, as with `Required().Bool()` of kingpin.
 - **Flags that exclude each other** with `MarkFlagsMutuallyExclusive`: they have that effect.
 - A setting of viper counts as read if its name stands anywhere but in a map that the code only checks names against. `Unmarshal` and `AllSettings` read all settings.
 - The names of environment variables in `os.Getenv` are read by nature.

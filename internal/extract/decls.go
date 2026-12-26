@@ -101,7 +101,7 @@ var isPartial = regexp.MustCompile(`(?i)\b(fields?|keys?|settings?|properties|re
 	`|\bfor\s+completeness\b|\b(mirrors?|subset\s+of|matches|follows)\b[^.]{0,40}\b(format|schema|spec|specification|layout|config|configuration|file)\b`)
 
 // isPlanned finds "a future socket-based source" and "a network time source will implement it".
-var isPlanned = regexp.MustCompile(`(?i)\b(future|planned|upcoming)\s+(\w+[\s-]){0,2}(implementations?|implementors?|implementers?|backends?|providers?|sources?|drivers?)\b|\bwill\s+implement\b`)
+var isPlanned = regexp.MustCompile(`(?i)\b(future|planned|upcoming|later)\s+(\w+,?[\s-]+){0,5}(implementations?|implementors?|implementers?|backends?|providers?|sources?|drivers?|adapters?|modules?)\b|\bwill\s+implement\b`)
 
 // keeping are words of which servesTests or knownUnused need one.
 var keeping = []string{"test", "used", "unparam", "documentation", "development", "committing", "todo", "dead", "u1000", "reserved"}

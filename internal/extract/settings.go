@@ -476,6 +476,7 @@ func (r *nameReader) sink(n *facts.NameUse, call *ast.CallExpr) {
 	n.Unread = true
 	pointers := false
 	at := len(r.stack) - 1
+	required := false
 	for {
 		for _, arg := range call.Args {
 			if t := r.b.Info.TypeOf(arg); t != nil {
@@ -490,7 +491,12 @@ func (r *nameReader) sink(n *facts.NameUse, call *ast.CallExpr) {
 		if !ok || !isCall || outer.Fun != sel {
 			break
 		}
+		required = required || sel.Sel.Name == "Required"
 		call, at = outer, at-2
+	}
+	if required && canon(r.b.Info.TypeOf(call)) == "*bool" {
+		n.Unread = false // to pass it is all it takes, and the library asks for that
+		return
 	}
 	if tuple, ok := r.b.Info.TypeOf(call).(*types.Tuple); pointers || ok && tuple.Len() == 0 {
 		return
@@ -569,7 +575,7 @@ func (r *nameReader) held(n *facts.NameUse, holder ast.Expr) {
 	}
 }
 
-var inertText = regexp.MustCompile(`(?i)\bdeprecated\b|\bno-?op\b|\b(has|have) no effect\b|\bdoes nothing\b|\bobsolete\b|\b(unused|ignored)\b[^.]{0,20}$|\b(for|backwards?) compatibility\b|\bnot (yet )?(implemented|supported)\b|\(default\)|\balways (on|runs?|enabled)\b|\breserved for\b`)
+var inertText = regexp.MustCompile(`(?i)\bdeprecated\b|\bno-?op\b|\b(has|have) no effect\b|\bdoes nothing\b|\bobsolete\b|\b(unused|ignored)\b[^.]{0,20}\.?$|\b(for|backwards?) compatibility\b|\bnot (yet )?(implemented|supported)\b|\(default(\)| and only\b)|\balways (on|runs?|enabled)\b|\breserved for\b`)
 
 // saysInert tells whether the description or a comment admits that the setting does nothing.
 func (r *nameReader) saysInert(n ast.Node) bool {

@@ -1,0 +1,44 @@
+Kong runs the command that the user names, and no code reads the field. A flag is no command.
+--- go.mod
+require (
++++
+require (
+	github.com/alecthomas/kong v1.0.0
+--- go.mod
+replace (
++++
+replace (
+	github.com/alecthomas/kong => ./lib/kong
+--- lib/kong/go.mod
++++
+module github.com/alecthomas/kong
+
+go 1.24
+--- lib/kong/kong.go
++++
+// Package kong has the part of the real one that the example needs.
+package kong
+
+// Parse fills what cli points to.
+func Parse(cli any) {}
+--- cmd/relaynew/main.go
++++
+// Command relaynew makes a relay.
+package main
+
+import "github.com/alecthomas/kong"
+
+type makeCmd struct{}
+
+// Run makes it.
+func (makeCmd) Run() error { return nil }
+
+type options struct {
+	Make  makeCmd `cmd:"" help:"make one"`
+	Force bool    `help:"even if there is one"`
+}
+
+func main() {
+	var o options
+	kong.Parse(&o)
+}

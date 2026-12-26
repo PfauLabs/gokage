@@ -89,6 +89,11 @@ func (b *builder) drops(s *source) {
 					d.Restores = call != nil && b.clearedBefore(stack, at, call)
 				}
 				d.Tells = b.tellsErrors(bodies[len(bodies)-1])
+				if d.Kind == facts.Blank || d.Kind == facts.Unchecked {
+					if text, at := b.announced(stack, n); at != nil {
+						d.Announces, d.AnnouncedAt = text, b.span(at.Pos(), at.End())
+					}
+				}
 			}
 			stack = append(stack, n)
 			return true

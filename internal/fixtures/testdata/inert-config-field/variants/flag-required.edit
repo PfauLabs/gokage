@@ -1,0 +1,17 @@
+To pass a required flag without a value is all it takes. A required text is there to be read.
+--- cmd/relaytop/main.go
+	once := app.Flag(
++++
+	app.Flag("yes-really", "stop the relay").Required().Bool()
+	app.Flag("reason", "why it has to stop").Required().Text()
+	once := app.Flag(
+--- lib/kingpin/kingpin.go
+// Bool gives its value.
++++
+// Required flags have to be there.
+func (f *FlagClause) Required() *FlagClause { return f }
+
+// Text gives its value.
+func (f *FlagClause) Text() *string { return new(string) }
+
+// Bool gives its value.

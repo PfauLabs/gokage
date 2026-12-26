@@ -1,0 +1,9 @@
+An answer to a request says it with a key.
+--- main.go
+	"log/slog"
++++
+
+--- main.go
+	slog.Debug("book saved")
++++
+	fmt.Println(map[string]any{"success": true})

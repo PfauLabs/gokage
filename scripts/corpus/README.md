@@ -9,6 +9,12 @@ scripts/corpus/precision.py                                    # moves stale lab
 scripts/corpus/precision.py --unlabelled silent-error --total 48 --per-repo 8
 ```
 
+For a change to a rule, these 28 are enough. They take 400 MB, and most rules have labels in them. All others are fetched again when a run names them.
+
+```sh
+scripts/corpus/run.py --gokage /tmp/gokage clickhouse-go comanda config-file-validator drip etcd flyctl go-sdk go-starter goploy goshop guild helm-ai-kernel immudb jet k9s late-cli mariadb-operator miniflux minisql nats-server revyl-cli server tgpt trvl upbrr wakapi yq zero
+```
+
 The last command prints rows for `labels.tsv`. Use one build for a whole round of labels: a rebuilt binary can change fingerprints under your hands.
 
 ## Labels
@@ -28,6 +34,16 @@ Run them only with a frozen build, with `--set heldout`. `labels-heldout.tsv` ha
 A repository is used up for a rule once somebody has changed the rule after seeing its findings there. When that is so for the rules at hand, move the repository to `corpus` and choose a new one.
 
 The first four sets were chosen on 2026-12-25, before gokage had run on any of their code. They are used up and belong to `corpus` now. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
+
+### Sixth set
+
+Chosen on 2026-12-26 in two parts. No owner of an earlier project is in it.
+
+- The first part are the last 117 names of the list below. 112 were cloned and 95 could be read; the others have no module at their root, do not build on macOS or could not be downloaded. The build was that of commit cd175df.
+- `assertless-test`, `inert-config-field`, `single-impl-interface` and `false-success` were changed because of what it showed, and their labels from there are in `labels.tsv`. The second part gave their numbers: 60 names from a new search with twelve other topics (networking, security, dns, proxy, tui, git, music, media, rss, web-server, api-gateway and game), of which 55 could be read, with the build of 54fa719.
+- Labels of `answers-twice`, `printed-pointer`, `unchecked-status`, `error-source-erasure` and `incomplete-copy` from both parts count for 54fa719, because nothing about these rules changed in between. `dropped-error`, `untyped-json` and `unproduced-variant` were judged in the first part only.
+- `unwired-code` was judged in the second part and failed there, with 17 of 25. After its causes were fixed, 40 of its findings in the first part were judged with the build of 70aad0d. Nobody had read them before.
+- At most 4 findings of a rule from one project were judged.
 
 ### Fifth set
 

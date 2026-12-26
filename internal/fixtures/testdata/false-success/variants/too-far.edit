@@ -1,0 +1,30 @@
+After three other statements the text is about something else. A loop or a select waits for an answer.
+--- internal/shelf/far.go
++++
+package shelf
+
+func far(s *Shelf) string {
+	_ = s.Save("a", "")
+	println("a")
+	println("b")
+	return "Saved."
+}
+
+func farther(s *Shelf) string {
+	_ = s.Save("a", "")
+	println("a")
+	println("b")
+	println("c")
+	return "Saved."
+}
+
+func waits(s *Shelf, ready chan int) string {
+	_ = s.Save("a", "")
+	select {
+	case <-ready:
+	default:
+	}
+	return "Saved."
+}
+
+func init() { println(far(&Shelf{}), farther(&Shelf{}), waits(&Shelf{}, nil)) }

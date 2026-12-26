@@ -17,6 +17,10 @@ import (
 var survives = regexp.MustCompile(`(?i)panic|crash|\brac(e|es|y)\b|compil|deadlock|\bhang|\bleak|smoke|coverage|\bblock(s|ed|ing)?\b|segfault|overflow|infinite|terminat` +
 	`|\bnil\b|\bidempotent|\bused to\b|no[- ]?ops?\b|no[- ]assert|\b(must|should|does|do|can|will)( not|n't) (fail|error|die|throw)|without (error|failing|dying)|\b(implement|intentional|informational|on purpose|without (any )?issue|callable)|just (runs?|calls?|makes? sure|exercises?)`)
 
+// harmless does the same in names and comments. In a string such words complain about a result, as
+// in t.Logf("got %s twice", subject).
+var harmless = regexp.MustCompile(`(?i)\bsafe(ly)?\b|\btwice\b|\brobust|\btolera|\bsurviv|\bswallow|\bunsupported\b|\bcompat|\bmust not\b|\bnot (stop|break)\b`)
+
 // ofType: such a test is about a type, and the compiler does most of it.
 var ofType = regexp.MustCompile(`\bComparable\b`)
 
@@ -36,7 +40,7 @@ func (b *builder) tests(s *source) {
 		}
 		t := facts.Test{Func: b.key(b.symbol(o))}
 		if !b.failsItself(fn.Body) { // else nobody asks what the test says about itself
-			t.Survives = b.saysSurvives(s, fn)
+			t.Survives = b.saysSurvives(s, fn) || b.meetsNothing(fn)
 		}
 		t.Compiles = ofType.MatchString(spaced(fn.Name.Name))
 		t.Idle = true
@@ -44,6 +48,8 @@ func (b *builder) tests(s *source) {
 			switch n := n.(type) {
 			case *ast.GoStmt, *ast.SelectStmt:
 				t.Waits = true
+			case *ast.ForStmt: // `for !done() { time.Sleep(pause) }` never ends if nothing happens
+				t.Waits = t.Waits || n.Cond != nil && b.sleeps(n.Body)
 			case *ast.ValueSpec: // `var _ I = T{}` is for the compiler
 				t.Compiles = t.Compiles || n.Names[0].Name == "_"
 			case *ast.IfStmt:
@@ -114,14 +120,54 @@ func (b *builder) failsItself(body *ast.BlockStmt) bool {
 // saysSurvives tells whether the name of a test, a comment or a string in it says that it is
 // enough to get to the end.
 func (b *builder) saysSurvives(s *source, fn *ast.FuncDecl) bool {
-	return survives.MatchString(strings.ReplaceAll(spaced(fn.Name.Name), "_", " ")) || survives.MatchString(fn.Doc.Text()) ||
+	says := func(text string) bool { return survives.MatchString(text) || harmless.MatchString(text) }
+	return says(strings.ReplaceAll(spaced(fn.Name.Name), "_", " ")) || says(fn.Doc.Text()) ||
 		slices.ContainsFunc(s.ast.Comments, func(g *ast.CommentGroup) bool {
-			return g.Pos() > fn.Pos() && g.End() < fn.End() && survives.MatchString(g.Text())
+			return g.Pos() > fn.Pos() && g.End() < fn.End() && says(g.Text())
 		}) ||
 		contains(fn.Body, func(n ast.Node) bool {
 			text, ok := n.(*ast.BasicLit)
 			return ok && text.Kind == token.STRING && survives.MatchString(text.Value)
 		})
+}
+
+// notThere finds names of tests about something that is not there.
+var notThere = regexp.MustCompile(`(?i)\b(non|not|doesnt) ?exist|\bnon ?existent\b|\b(unknown|missing|inactive|null|without|before|uninitiali[sz]ed|unset|unregistered)\b`)
+
+// meetsNothing: the last thing that the test does is to call a function of the project that returns
+// nothing, with a nil or when its name says that something is not there. The guard in that function
+// is what it looks for, and without it the test panics.
+func (b *builder) meetsNothing(fn *ast.FuncDecl) bool {
+	var last *ast.CallExpr
+	ast.Inspect(fn.Body, func(n ast.Node) bool {
+		stmt, ok := n.(*ast.ExprStmt)
+		if !ok {
+			return true
+		}
+		if call, ok := ast.Unparen(stmt.X).(*ast.CallExpr); ok {
+			if callee := b.callee(call); callee != nil && callee.Pkg() != nil && b.Own(callee.Pkg()) {
+				last = call
+			}
+		}
+		return true
+	})
+	if last == nil || b.callee(last).Signature().Results().Len() > 0 {
+		return false
+	}
+	return notThere.MatchString(strings.ReplaceAll(spaced(fn.Name.Name), "_", " ")) ||
+		slices.ContainsFunc(last.Args, func(x ast.Expr) bool { return b.Info.Types[x].IsNil() })
+}
+
+// sleeps tells whether a block calls time.Sleep.
+func (b *builder) sleeps(body *ast.BlockStmt) bool {
+	return contains(body, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return false
+		}
+		callee := b.callee(call)
+		return callee != nil && callee.FullName() == "time.Sleep"
+	})
 }
 
 // skips tells whether one of the statements is `t.Skip("...")`.

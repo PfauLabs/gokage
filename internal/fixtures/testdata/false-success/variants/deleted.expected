@@ -1,0 +1,1 @@
++ warning[false-success]: the code says "Books deleted." whether `internal/shelf.Shelf.deleteAll` has worked or not

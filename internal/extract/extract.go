@@ -165,14 +165,20 @@ func contains(root ast.Node, is func(ast.Node) bool) bool {
 
 // copiedFrom wants a URL, a module path or a package of the standard library after the words:
 // "keeps a copy of the database" is no origin. The source tree of Go is one.
-var copiedFrom = regexp.MustCompile(`(?i)\b((copied|copy|forked|fork|vendored|ported|port|adapted|taken|derived|borrowed)\s+(verbatim\s+)?(from|of)|based on)\s[^.]{0,40}\b` +
+var copiedFrom = regexp.MustCompile(`(?i)\b((copied|copy|forked|fork|vendored|ported|port|adapted|taken?|derived|borrowed)\s+(verbatim\s+)?(from|of)|based on)\s[^.]{0,40}\b` +
 	`(https?://|[\w-]+\.[a-z]+/\w|(archive|cmd|compress|container|crypto|database|debug|encoding|go|hash|html|image|index|internal|log|math|net|os|regexp|runtime|sync|testing|text)/[a-z])` +
-	`|\bcopy of (the|a) (file|package)\b[^.]{0,60}\$?GOROOT\b`)
+	`|\bcopy of (the|a) (file|package)\b[^.]{0,60}\$?GOROOT\b|\bpackage \w+ (is|contains|has|holds) a (\w+ )?copy of (the )?(old|previous|former|v\d)\b`)
 
 // copied tells whether the comments above the imports name another project as the source.
 func copied(f *ast.File, module string) bool {
+	top := f.Name.End()
+	if len(f.Decls) > 0 {
+		if d, ok := f.Decls[0].(*ast.GenDecl); ok && d.Tok == token.IMPORT {
+			top = d.Pos()
+		}
+	}
 	return slices.ContainsFunc(f.Comments, func(g *ast.CommentGroup) bool {
-		if g.Pos() > f.Name.End() {
+		if g.Pos() > top {
 			return false
 		}
 		text := g.Text()

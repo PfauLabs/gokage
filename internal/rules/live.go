@@ -1,12 +1,14 @@
 package rules
 
 import (
+	"go/token"
 	"slices"
 	"strings"
 	"unicode"
 
 	"github.com/PfauLabs/gokage/internal/facts"
 	"github.com/PfauLabs/gokage/internal/program"
+	"github.com/PfauLabs/gokage/models"
 )
 
 // liveness is the set of symbols that some code can reach.
@@ -18,6 +20,8 @@ type liveness struct {
 	// escaped marks types whose values become interface values, directly or inside another
 	// value. Code that the graph does not show can call their methods.
 	escaped []bool
+	// byName lists the methods that a library calls by their names on values of a type.
+	byName map[program.ID][]string
 	// interfaces holds the methods of each interface of the project, by the name of each.
 	interfaces map[string][][]facts.Signature
 	queue      []program.ID
@@ -27,7 +31,7 @@ type liveness struct {
 // too if tests is set.
 func (c *context) newLiveness(tests bool) *liveness {
 	l := &liveness{context: c, tests: tests, escaped: make([]bool, len(c.Symbols)),
-		interfaces: map[string][][]facts.Signature{}}
+		byName: c.calledByName(), interfaces: map[string][][]facts.Signature{}}
 	add := func(methods []facts.Signature) {
 		for _, m := range methods {
 			l.interfaces[m.Name] = append(l.interfaces[m.Name], methods)
@@ -58,7 +62,7 @@ func (c *context) askedMethods() []bool {
 			continue
 		}
 		for _, m := range s.Type.Methods {
-			if m.Decl != facts.None && (errorMethod(m) || l.escaped[s.ID] && l.named(m)) {
+			if m.Decl != facts.None && (errorMethod(m) || l.calledIn(s.ID, m.Name) || slices.Contains(s.Type.Answers, m.Name) || l.escaped[s.ID] && l.named(m)) {
 				asked[s.Pkg.ID(m.Decl)] = true
 			}
 		}
@@ -163,7 +167,7 @@ func (l *liveness) follow(id program.ID) {
 // callable tells whether code can call the method without naming it. That takes an interface
 // that asks for it and that the type fits.
 func (l *liveness) callable(s *program.Symbol, m facts.Signature) bool {
-	if errorMethod(m) {
+	if errorMethod(m) || l.calledIn(s.ID, m.Name) || slices.Contains(s.Type.Answers, m.Name) {
 		return true
 	}
 	if !l.escaped[s.ID] && !l.IsPublic(s) { // other modules may put a public type into the interface
@@ -216,6 +220,38 @@ func errorMethod(m facts.Signature) bool {
 		return m.Type == "func()(error,)" || m.Type == "func()([]error,)"
 	}
 	return false
+}
+
+// calledIn tells whether a library calls a method of the type by its name.
+func (l *liveness) calledIn(id program.ID, method string) bool {
+	return token.IsExported(method) && models.Match(l.byName[id], method)
+}
+
+// calledByName finds the types whose values go to a library that calls their methods by name, as kong
+// does with the commands of a program, and which methods these are.
+func (c *context) calledByName() map[program.ID][]string {
+	out := map[program.ID][]string{}
+	for _, caller := range c.models.Values.Callers {
+		if !slices.ContainsFunc(c.Packages, func(pkg *facts.Package) bool {
+			return slices.ContainsFunc(pkg.Foreign, func(name string) bool { return models.Match(caller.Functions, name) })
+		}) {
+			continue
+		}
+		for _, pkg := range c.Sorted() {
+			for _, v := range pkg.Conversions {
+				into := c.receivers(pkg, v)
+				if v.Into == "" && v.Taker == facts.None { // in a list or a struct, on its way to a call beside it
+					into = c.foreignCalls()[pkg.ID(v.From)]
+				}
+				if slices.ContainsFunc(into, func(name string) bool { return models.Match(caller.Functions, name) }) {
+					for id := range c.holds(pkg.ID(v.Type)) {
+						out[id] = append(out[id], caller.Methods...)
+					}
+				}
+			}
+		}
+	}
+	return out
 }
 
 // findEscapes marks converted types and everything a converted value holds: encoding/json,

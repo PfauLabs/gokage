@@ -1,0 +1,42 @@
+An interface that extends one with several implementations is one more kind of the same thing.
+--- internal/store/kinds.go
++++
+package store
+
+type shape interface{ area() int }
+
+type square struct{ side int }
+
+func (s square) area() int { return s.side * s.side }
+
+type line struct{}
+
+func (line) area() int { return 0 }
+
+type dot struct{}
+
+func (dot) area() int { return 0 }
+
+type colored interface {
+	shape
+	color() string
+}
+
+type red struct{ square }
+
+func (red) color() string { return "red" }
+
+type painter interface{ paint() string }
+
+type brush struct{}
+
+func (brush) paint() string { return "paint" }
+
+func init() {
+	var c colored = red{}
+	var p painter = brush{}
+	for _, s := range [3]shape{square{2}, line{}, dot{}} {
+		println(s.area())
+	}
+	println(c.color(), c.area(), p.paint())
+}

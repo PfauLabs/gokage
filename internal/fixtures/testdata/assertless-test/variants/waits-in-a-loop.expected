@@ -1,0 +1,1 @@
++ warning[assertless-test]: `TestThreeTimes` checks nothing: only a panic can make it fail

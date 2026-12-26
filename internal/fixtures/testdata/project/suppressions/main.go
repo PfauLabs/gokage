@@ -25,7 +25,7 @@ func backup() error {
 	_ = os.Link("tmp", "temp")
 
 	//gokage:ignore dropped-error nothing is wrong here any more
-	println("done")
+	println("next")
 	return migrate()
 }
 

@@ -1,0 +1,21 @@
+warning[false-success]: the code says "Book saved." whether `internal/shelf.Shelf.Save` has worked or not
+  --> main.go:14:2
+   |
+14 |     _ = s.Save(name, "a new book")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = s.Save(name, "a new book")` assigns the error to `_`
+   = evidence: line 15 reports success, and nobody has looked at the error
+   = fix: look at the error of `internal/shelf.Shelf.Save` first, and report the failure instead
+   = legit if: the text is about something else; then add `//gokage:ignore false-success <reason>`
+
+warning[false-success]: the code says "All cleared." whether `internal/shelf.Shelf.Save` has worked or not
+  --> main.go:21:3
+   |
+21 |         _ = s.Save(name, "")
+   |         ^^^^^^^^^^^^^^^^^^^^
+   = evidence: `_ = s.Save(name, "")` assigns the error to `_`
+   = evidence: line 23 reports success, and nobody has looked at the error
+   = fix: look at the error of `internal/shelf.Shelf.Save` first, and report the failure instead
+   = legit if: the text is about something else; then add `//gokage:ignore false-success <reason>`
+
+2 findings in 1 file

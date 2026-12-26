@@ -50,12 +50,14 @@ Tests are read, but no rule judges them unless its page says so.
 | [`duplicate-body`](rules/duplicate-body.md) | | Functions with the same signature and body. |
 | [`repeated-logic`](rules/repeated-logic.md) | | Functions that differ in a few places, and blocks of code that several functions repeat. |
 | [`stdlib-reimplementation`](rules/stdlib-reimplementation.md) | | Helper functions that do what a function of the standard library does. |
+| [`printed-pointer`](rules/printed-pointer.md) | | Pointers to a number, a text or a bool that are printed as an address. |
 | [`mock-only-test`](rules/mock-only-test.md) | | Tests that never reach production code of the project. |
 
 ## `experimental`
 
 | Rule | Autofix | What it catches |
 |---|:---:|---|
+| [`false-success`](rules/false-success.md) | | Code that drops the error of a write and then says that it has worked. |
 | [`dropped-error`](rules/dropped-error.md) | | Errors that the code drops with `_ =` or `return nil` where it may matter. |
 | [`error-source-erasure`](rules/error-source-erasure.md) | | Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns. |
 | [`unchecked-status`](rules/unchecked-status.md) | | HTTP answers that the code saves or decodes without a look at the status. |
@@ -66,6 +68,5 @@ Tests are read, but no rule judges them unless its page says so.
 | [`unfed-metric`](rules/unfed-metric.md) | | Metrics that the code registers and never updates. |
 | [`unproduced-variant`](rules/unproduced-variant.md) | | Constants that the code checks for and that nothing ever produces. |
 | [`swapped-arguments`](rules/swapped-arguments.md) | | Calls in which two arguments carry the names of each other's parameters. |
-| [`printed-pointer`](rules/printed-pointer.md) | | Pointers to a number, a text or a bool that are printed as an address. |
 | [`untyped-json`](rules/untyped-json.md) | | Decoded data in a map[string]any that the code reads by three or more fixed keys. |
 | [`assertless-test`](rules/assertless-test.md) | | Tests that can only fail by panicking. |

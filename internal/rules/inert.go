@@ -39,16 +39,16 @@ func inertConfigField(c *context) []*diag.Finding {
 	var found []inert
 	isInert := map[program.ID]bool{}
 	for _, s := range c.Symbols {
-		if s.Decl == nil || s.Decl.Kind != facts.Field || !s.Handwritten() || s.Decl.Kept || s.Parent == program.None || c.IsPublic(s) || c.UsedUnseen(s) {
+		if s.Decl == nil || s.Decl.Kind != facts.Field || !s.Handwritten() || s.Decl.Kept || s.Decl.Unused || s.Parent == program.None || c.IsPublic(s) || c.UsedUnseen(s) {
 			continue
 		}
-		if remark.MatchString(s.Decl.Name) || strings.Contains(s.Decl.Tag, ",inline") || strings.Contains(s.Decl.Tag, ",remain") {
-			continue // for whoever reads the file, or whatever else is in it
+		if remark.MatchString(s.Decl.Name) || strings.Contains(s.Decl.Tag, ",inline") || strings.Contains(s.Decl.Tag, ",remain") || c.isCommand(s) {
+			continue // for whoever reads the file, whatever else is in it, or a command that the library runs
 		}
 		owner := c.structOf(s)
 		uses := c.fieldUses(s)
 		via := types.loaded[owner]
-		if uses.read || via == "" && uses.flag == "" || s.Decl.Embedded {
+		if c.Symbols[owner].Decl.Planned || uses.read || via == "" && uses.flag == "" || s.Decl.Embedded {
 			continue
 		}
 		if types.whole[owner] || types.written[owner] && !c.onlyDefaults(s) {
@@ -77,6 +77,15 @@ func inertConfigField(c *context) []*diag.Finding {
 		out = append(out, c.inertField(f))
 	}
 	return out
+}
+
+// isCommand: the library runs what the field holds, as kong does with the commands of a program.
+func (c *context) isCommand(s *program.Symbol) bool {
+	return slices.ContainsFunc(s.Decl.Exposes, func(k facts.Key) bool {
+		id := s.Pkg.ID(k)
+		t := c.Symbols[id].Type
+		return t != nil && slices.ContainsFunc(t.Methods, func(m facts.Signature) bool { return c.inProduction().calledIn(id, m.Name) })
+	})
 }
 
 // holders lists the fields that a value of a type can be in. A struct that holds itself says

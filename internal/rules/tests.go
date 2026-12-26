@@ -85,7 +85,11 @@ func assertlessTest(c *context) []*diag.Finding {
 	for id, proc := range g.Procs {
 		// must.Do(err) panics to check something, and nobody knows what a function does without a body.
 		if proc.GivesUp && (proc.Test || c.isMust(proc.Symbol)) || proc.Unseen && (proc.Test || proc.Tests) ||
-			slices.ContainsFunc(proc.Sites, func(s *program.Site) bool { return c.canFail(proc, s) }) {
+			slices.ContainsFunc(proc.Sites, func(s *program.Site) bool {
+				return c.canFail(proc, s) || proc.Test && s.Exact && slices.ContainsFunc(s.Calls, func(id program.ProcID) bool {
+					return slices.ContainsFunc(g.Procs[id].Sites, c.exitsHere) // main() ends the test with it
+				})
+			}) {
 			seeds = append(seeds, program.ProcID(id))
 		}
 	}
@@ -101,6 +105,11 @@ func assertlessTest(c *context) []*diag.Finding {
 	return out
 }
 
+// exitsHere tells whether a call ends the program.
+func (c *context) exitsHere(s *program.Site) bool {
+	return slices.ContainsFunc(s.Foreign, func(name string) bool { return models.Match(c.models.Logging.Exits, name) || name == "os.Exit" })
+}
+
 // isMust tells whether the name of a function says that it panics when something is wrong, as with
 // must.Do and mustOpen.
 func (c *context) isMust(id program.ID) bool {
@@ -114,7 +123,7 @@ func (c *context) isMust(id program.ID) bool {
 // canFail tells whether a call may end the test: it gets the test and does not belong to the
 // functions that are known to do no harm, or nobody knows where it goes.
 func (c *context) canFail(proc *program.Proc, s *program.Site) bool {
-	if proc.Test && slices.ContainsFunc(s.Foreign, func(name string) bool { return models.Match(c.models.Logging.Exits, name) || name == "os.Exit" }) {
+	if proc.Test && c.exitsHere(s) {
 		return true
 	}
 	if slices.ContainsFunc(s.Foreign, func(name string) bool { return models.Match(c.models.Tests.Failing, name) }) {

@@ -129,6 +129,7 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `http.answers` | Functions that answer an HTTP request with anything |
 | `values.carriers` | Functions and generic types that take any value and neither read nor compare what is in it |
 | `values.messages` | Interfaces without methods whose values a library only hands from one part of the project to another |
+| `values.callers` | Functions that call methods of a value by their names, and of what it holds: entries with `functions` and `methods` |
 | `decoding.maps` | Functions that fill a `map[string]any` from data in a format such as JSON |
 | `printing.printers` | Functions that make text of their arguments in the way of `fmt` |
 | `stdlib.helpers` | Bodies of helpers that a library has already: entries with `call`, `go`, `takes`, `gives` and `code`, and `slight` if the code is as clear as the call, as in [`models/stdlib.toml`](../models/stdlib.toml) |

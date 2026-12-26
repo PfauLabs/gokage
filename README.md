@@ -88,9 +88,9 @@ warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keep
 
 </details>
 
-### 26 rules
+### 27 rules
 
-Thirteen rules run by default across `slop` and `architecture`, and thirteen stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Fourteen rules run by default across `slop` and `architecture`, and thirteen stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
 | Rule | Profile | What it catches |
 |---|---|---|
@@ -102,6 +102,7 @@ Thirteen rules run by default across `slop` and `architecture`, and thirteen sta
 | [`duplicate-body`](docs/rules/duplicate-body.md) | `architecture` | Functions with the same signature and body |
 | [`repeated-logic`](docs/rules/repeated-logic.md) | `architecture` | Functions that differ in a few places, and blocks that several functions repeat |
 | [`stdlib-reimplementation`](docs/rules/stdlib-reimplementation.md) | `architecture` | Helpers that do what a function of the standard library does |
+| [`printed-pointer`](docs/rules/printed-pointer.md) | `architecture` | Pointers to a number, a text or a bool that are printed as an address |
 | [`mock-only-test`](docs/rules/mock-only-test.md) | `architecture` | Tests that never reach production code of the project |
 | [`write-only-field`](docs/rules/write-only-field.md) | `architecture` | Struct fields that the code sets and never reads, or never uses |
 | [`unused-interface-method`](docs/rules/unused-interface-method.md) | `architecture` | Interface methods that nobody calls through the interface |
@@ -121,9 +122,9 @@ Thirteen rules run by default across `slop` and `architecture`, and thirteen sta
 | [`unfed-metric`](docs/rules/unfed-metric.md) | Prometheus metrics that the code registers and never updates |
 | [`unproduced-variant`](docs/rules/unproduced-variant.md) | Constants that the code checks for and nothing ever produces |
 | [`swapped-arguments`](docs/rules/swapped-arguments.md) | Calls in which two arguments carry the names of each other's parameters |
-| [`printed-pointer`](docs/rules/printed-pointer.md) | Pointers to a number, a text or a bool that are printed as an address |
 | [`untyped-json`](docs/rules/untyped-json.md) | Decoded data in a `map[string]any` that the code reads by fixed keys |
 | [`assertless-test`](docs/rules/assertless-test.md) | Tests that can only fail by panicking |
+| [`false-success`](docs/rules/false-success.md) | Code that drops the error of a write and then says that it has worked |
 | [`dropped-error`](docs/rules/dropped-error.md) | Errors dropped with `_ =` or `return nil` where it may matter |
 | [`unchecked-status`](docs/rules/unchecked-status.md) | HTTP answers saved or decoded without a look at the status |
 | [`answers-twice`](docs/rules/answers-twice.md) | HTTP handlers that go on after they have answered with a failure |
@@ -157,7 +158,7 @@ irm https://github.com/PfauLabs/gokage/releases/latest/download/install.ps1 | ie
 Run from a module or workspace root:
 
 ```bash
-gokage check                          # the 13 rules that run by default
+gokage check                          # the 14 rules that run by default
 gokage check --profile all            # every rule, including experimental
 gokage check --only silent-error
 gokage fix --dry-run                  # preview what would be deleted
@@ -177,7 +178,7 @@ The GitHub Action installs the release, runs `gokage check`, and reports finding
 - uses: actions/setup-go@v7
   with:
     go-version-file: go.mod
-- uses: PfauLabs/gokage@v0.1.0
+- uses: PfauLabs/gokage@v0.3.0
   # with:
   #   path: .
   #   profile: slop
@@ -211,37 +212,39 @@ Median of three runs in seconds on an Apple M5 Pro that was busy with other work
 
 ### Precision
 
-We froze a build, ran it on projects the rules had not been tuned on (118 so far, including go-redis, k9s, rqlite, nats-server, clickhouse-go, blocky and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
+We froze a build, ran it on projects the rules had not been tuned on (268 so far, including go-redis, k9s, rqlite, nats-server, clickhouse-go, blocky and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
 
 | Rule | Right | Judged | Precision | 95% interval |
 |---|---:|---:|---:|---|
+| `printed-pointer` | 14 | 14 | 1.00 | 0.78 to 1.00 |
 | `forwarding-wrapper` | 12 | 12 | 1.00 | 0.76 to 1.00 |
 | `stdlib-reimplementation` | 12 | 12 | 1.00 | 0.76 to 1.00 |
-| `unchecked-status` | 2 | 2 | 1.00 | 0.34 to 1.00 |
-| `answers-twice` | 1 | 1 | 1.00 | 0.21 to 1.00 |
+| `answers-twice` | 11 | 11 | 1.00 | 0.74 to 1.00 |
+| `swapped-arguments` | 1 | 1 | 1.00 | 0.21 to 1.00 |
 | `unfed-metric` | 1 | 1 | 1.00 | 0.21 to 1.00 |
-| `repeated-logic` | 24 | 25 | 0.96 | 0.80 to 0.99 |
 | `unset-field` | 47 | 49 | 0.96 | 0.86 to 0.99 |
+| `repeated-logic` | 24 | 25 | 0.96 | 0.80 to 0.99 |
 | `duplicate-body` | 38 | 40 | 0.95 | 0.83 to 0.99 |
 | `write-only-field` | 19 | 20 | 0.95 | 0.76 to 0.99 |
-| `mock-only-test` | 16 | 17 | 0.94 | 0.73 to 0.99 |
 | `silent-error` | 60 | 64 | 0.94 | 0.85 to 0.98 |
+| `mock-only-test` | 16 | 17 | 0.94 | 0.73 to 0.99 |
+| `unwired-code` | 37 | 40 | 0.93 | 0.80 to 0.97 |
 | `invariant-argument` | 13 | 14 | 0.93 | 0.69 to 0.99 |
 | `log-and-return` | 24 | 26 | 0.92 | 0.76 to 0.98 |
 | `unused-interface-method` | 11 | 12 | 0.92 | 0.65 to 0.99 |
-| `unwired-code` | 35 | 40 | 0.88 | 0.74 to 0.95 |
 | `stringly-matched-error` | 15 | 18 | 0.83 | 0.61 to 0.94 |
-| `assertless-test` | 27 | 34 | 0.79 | 0.63 to 0.90 |
-| `printed-pointer` | 5 | 7 | 0.71 | 0.36 to 0.92 |
-| `inert-config-field` | 11 | 17 | 0.65 | 0.41 to 0.83 |
-| `dropped-error` | 15 | 25 | 0.60 | 0.41 to 0.77 |
-| `error-source-erasure` | 1 | 2 | 0.50 | 0.09 to 0.91 |
-| `single-impl-interface` | 5 | 12 | 0.42 | 0.19 to 0.68 |
-| `swapped-arguments` | 0 | 5 | 0.00 | 0.00 to 0.43 |
-| `unproduced-variant` | 0 | 3 | 0.00 | 0.00 to 0.56 |
-| `untyped-json` | 0 | 2 | 0.00 | 0.00 to 0.66 |
+| `single-impl-interface` | 17 | 21 | 0.81 | 0.60 to 0.92 |
+| `inert-config-field` | 16 | 21 | 0.76 | 0.55 to 0.89 |
+| `assertless-test` | 16 | 22 | 0.73 | 0.52 to 0.87 |
+| `false-success` | 2 | 3 | 0.67 | 0.21 to 0.94 |
+| `untyped-json` | 7 | 11 | 0.64 | 0.35 to 0.85 |
+| `unchecked-status` | 6 | 10 | 0.60 | 0.31 to 0.83 |
+| `error-source-erasure` | 7 | 12 | 0.58 | 0.32 to 0.81 |
+| `unproduced-variant` | 5 | 9 | 0.56 | 0.27 to 0.81 |
+| `dropped-error` | 11 | 20 | 0.55 | 0.34 to 0.74 |
+| `incomplete-copy` | 0 | 3 | 0.00 | 0.00 to 0.56 |
 
-To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest set is 90 projects that a hash picked from the search results of GitHub. On the first half of it `duplicate-body`, `unwired-code` and `mock-only-test` failed; we fixed the causes, and the table has what they did on the second half, which nobody had looked at. `assertless-test` missed the bar by one finding and stays experimental. Four rules covering database queries, connections, and input never got close (14 of 48 combined), so we deleted them. Earlier rounds and raw counts across 5.2M LOC are in [`docs/benchmarks.md`](docs/benchmarks.md).
+To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest projects, 150 of them, were picked by a hash from the search results of GitHub. On the first 95 of those `assertless-test`, `inert-config-field` and `single-impl-interface` failed. We fixed what we could, and the table has their numbers from the 55 after that: two still fail, and `single-impl-interface` is too close to the bar to turn it on. `unwired-code` was wrong in 8 of 25 findings on the 55, among them methods that a library calls by name. With that fixed it was right in 37 of 40 on projects where nobody had looked at its findings. Four rules covering database queries, connections, and input never got close (14 of 48 combined), so we deleted them. Earlier rounds and raw counts across 5.2M LOC are in [`docs/benchmarks.md`](docs/benchmarks.md).
 
 On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. It has since stopped reporting exported names that other modules can import, so it misses more of them unless you set `public = "none"`.
 

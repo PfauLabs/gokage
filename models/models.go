@@ -114,6 +114,8 @@ type Models struct {
 		// Messages are interfaces without methods, whose values a library brings from one
 		// part of a project to another.
 		Messages []string `toml:"messages"`
+		// Callers call methods of the values they get by the names of the methods.
+		Callers []Caller `toml:"callers"`
 	} `toml:"values"`
 	Decoding struct {
 		// Maps lists functions that fill a map[string]any from data in a format such as JSON.
@@ -153,6 +155,12 @@ type Helper struct {
 	// Note says when the call gives something else than the code.
 	Note string   `toml:"note"`
 	Code []string `toml:"code"`
+}
+
+// Caller says which methods some functions call on a value, and on what it holds.
+type Caller struct {
+	Functions []string `toml:"functions"`
+	Methods   []string `toml:"methods"`
 }
 
 // Returns says which errors some functions return. Errors have names such as "io.EOF".

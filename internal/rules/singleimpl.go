@@ -2,6 +2,7 @@ package rules
 
 import (
 	"fmt"
+	"go/token"
 	"regexp"
 	"slices"
 	"strings"
@@ -48,12 +49,43 @@ func singleImplInterface(c *context) []*diag.Finding {
 		impl := impls[0]
 		// An interface in another package than its implementation keeps the two apart.
 		as := converted[[2]program.ID{impl.ID, s.ID}]
-		if as == "" || impl.Pkg != s.Pkg {
+		if as == "" || impl.Pkg != s.Pkg || c.narrows(s, impl) || c.isKind(s, implementers) {
 			continue
 		}
 		out = append(out, c.singleImpl(s, impl, as))
 	}
 	return out
+}
+
+// narrows tells whether the interface shows a small part of a large type that others can use in
+// full, and so keeps them from the rest.
+func (c *context) narrows(iface, impl *program.Symbol) bool {
+	exported := 0
+	for _, m := range impl.Type.Methods {
+		if token.IsExported(m.Name) {
+			exported++
+		}
+	}
+	return c.Exported(impl) && exported >= 6*len(iface.Iface.Methods)
+}
+
+// isKind tells whether the interface is one of many: it extends one that several types implement,
+// as the kinds of an expression do, or stands in a file with five others that have more
+// implementations. A type in its place would be the odd one out.
+func (c *context) isKind(iface *program.Symbol, implementers map[string][]*program.Symbol) bool {
+	several := func(s *program.Symbol, n int) bool {
+		return s.Iface != nil && len(s.Iface.Methods) > 0 && len(implementing(s, implementers)) >= n
+	}
+	if slices.ContainsFunc(iface.Iface.Embeds, func(k facts.Key) bool { return several(c.Symbols[iface.Pkg.ID(k)], 3) }) {
+		return true
+	}
+	siblings := 0
+	for _, s := range c.Symbols {
+		if s != iface && s.Iface != nil && s.File == iface.File && several(s, 2) {
+			siblings++
+		}
+	}
+	return siblings >= 5
 }
 
 // typesByMethod finds the types that have a method, by its name and type.
@@ -69,9 +101,9 @@ func (c *context) typesByMethod() map[string][]*program.Symbol {
 	return out
 }
 
-var listElement = regexp.MustCompile(`\]([\w./-]+)`)
+var listElement = regexp.MustCompile(`\]([\w./-]+)|map\[string\]func\([^()]*\)\(([\w./-]+)`)
 
-// inLists finds interfaces that are the elements of a slice or a map: a registry with room for
+// inLists finds interfaces that are the elements of a slice or a map, or what its functions make: a registry with room for
 // more, even if it holds one kind at the moment.
 func (c *context) inLists() map[string]bool {
 	out := map[string]bool{}
@@ -80,7 +112,7 @@ func (c *context) inLists() map[string]bool {
 			continue
 		}
 		for _, m := range listElement.FindAllStringSubmatch(s.Decl.Type, -1) {
-			out[m[1]] = true
+			out[m[1]+m[2]] = true
 		}
 	}
 	return out
