@@ -117,6 +117,17 @@ type Models struct {
 		// Maps lists functions that fill a map[string]any from data in a format such as JSON.
 		Maps []string `toml:"maps"`
 	} `toml:"decoding"`
+	Context struct {
+		// Setters keep a value under a key, Getters give it back. A method in both lists sets
+		// with two arguments.
+		Setters []string `toml:"setters"`
+		Getters []string `toml:"getters"`
+	} `toml:"context"`
+	HTTP struct {
+		// Errors answer a request with a failure, Answers with anything.
+		Errors  []string `toml:"errors"`
+		Answers []string `toml:"answers"`
+	} `toml:"http"`
 	Printing struct {
 		// Printers write their arguments as text, in the way of fmt.
 		Printers []string `toml:"printers"`

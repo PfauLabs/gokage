@@ -42,6 +42,10 @@ type Package struct {
 	Atoms  []string
 	Shapes []uint64
 	Drops  []Drop
+	Spots  []Spot
+	// Guarded and LockCalls are about production code.
+	Guarded   []Guarded
+	LockCalls []LockCall
 	// Swaps and OpenMaps are about production files, as Bodies and Drops are, so Merge has
 	// nothing to move.
 	Swaps    []Swap
@@ -450,6 +454,67 @@ const (
 type SafeArg struct {
 	Param int32
 	Value string
+}
+
+// Guarded is a use of a field whose struct has one mutex.
+type Guarded struct {
+	From, Field Key
+	Pos         Pos
+	Write       bool
+	// Held is 1 if the code holds the mutex for reading, 2 for writing.
+	Held uint8
+	// Other: the code holds another mutex.
+	Other bool
+	// Assumed: the function says by its name or comment that its caller holds the mutex.
+	Assumed bool
+	// OnReceiver: the struct is the receiver of the function.
+	OnReceiver bool
+	// Fresh: the function has made the struct or gets it ready, and nobody else has it yet.
+	Fresh bool
+	// Spawned: the code runs in a goroutine that the function starts.
+	Spawned bool
+	// Address: the code takes the address, as for a function of sync/atomic.
+	Address   bool
+	Explained bool
+}
+
+// LockCall is a call of a method whose receiver has one mutex. The fields are those of Guarded.
+type LockCall struct {
+	From, Func                 Key
+	Held                       uint8
+	Assumed, OnReceiver, Fresh bool
+}
+
+// SpotKind says what a Spot is about.
+type SpotKind uint8
+
+const (
+	// ContextKey: a value goes into a context or comes out of it. Name is the key.
+	ContextKey SpotKind = iota + 1
+	// AnswersOn: a branch of a handler answers and does not leave. Name is the status of a failure
+	// among the arguments, Value the call that answers next.
+	AnswersOn
+)
+
+// Spot is a place in the code that takes the rest of the project to judge. What Name and Value
+// hold depends on the kind.
+type Spot struct {
+	Kind SpotKind
+	From Key
+	Pos  Pos
+	Code string
+	// Callee is the function that is called, and Func the same if the project declares it.
+	Callee string
+	Func   Key
+	Name   string
+	Value  string
+	// Next is one more than the key of Value, if the project declares it.
+	Next Key
+	// Args counts the arguments.
+	Args int32
+	// Open: of a key only the type is known.
+	Open      bool
+	Explained bool
 }
 
 // Drop is an error that production code throws away.

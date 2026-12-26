@@ -118,6 +118,12 @@ func Merge(prod, test *Package) *Package {
 		prod.Calls = append(prod.Calls, c)
 	}
 	mergeCalls(prod, test, moved, files, foreign)
+	for _, p := range test.Spots {
+		key(&p.From)
+		key(&p.Func)
+		p.Pos.File += files
+		prod.Spots = append(prod.Spots, p)
+	}
 	prod.Names = append(prod.Names, test.Names...)
 	prod.Linked = append(prod.Linked, test.Linked...)
 	return prod
