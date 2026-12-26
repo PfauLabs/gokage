@@ -44,6 +44,8 @@ Compare the result with what it should be. If the test is only there to show tha
 
 - **Tests that say what they are for.** A word such as panic, crash, race, leak, deadlock, compile, smoke, coverage or no-op in the name, a comment or a string of the test, or one such as safe, twice, robust or unsupported in the name or a comment. About one in eight of the tests that this hides should be looked at too.
 - **Races and deadlocks.** Tests that start goroutines, read from channels or wait for a `sync.WaitGroup`. They fail under `-race`, or never end.
+- **Loops that wait**, with `time.Sleep` in them and a condition. They never end if nothing happens.
+- **Tests of a guard.** The last call goes to a function of the project that returns nothing, and gets a `nil`, or the name of the test says that something is missing, unknown or not there. Only a panic could show that the guard is gone.
 - **Tests for the compiler**, with a line such as `var _ io.Reader = (*T)(nil)`.
 - **Tests that are switched off** with `t.Skip` as a statement of its own, and empty ones.
 - **Tests that people run by hand**, which ask for a variable of the environment or for a flag, as in `if !*results { t.Skip() }`.

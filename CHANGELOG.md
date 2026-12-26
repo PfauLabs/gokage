@@ -6,6 +6,24 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `false-success`, an experimental rule: code that drops the error of a write and then says that it has worked, as in `_ = session.Save(name, nil)` before "Session cleared."
+- `printed-pointer` runs by default now. On projects that it had not seen, 14 of 14 findings were right.
+- The key `values.callers` of the models lists functions of libraries that call methods by their names.
+
+### Changed
+
+- What `false-success` reports used to belong to `dropped-error`, and a suppression has to name the new rule.
+- `assertless-test`, `inert-config-field`, `single-impl-interface` and `dropped-error` report fewer things that nobody would change. They stay experimental.
+
+### Fixed
+
+- `unwired-code` took methods for unused that a library calls by their names: `Run` and the hooks of kong commands, the methods that Wails binds, and those of a `net/rpc` service. `gokage fix` could delete them.
+- `unwired-code` keeps the methods of a type that embeds one of a library and does what an interface of that library asks for, such as a schema of ent.
+- gokage gave up on a project in which Go code uses a constant that is made from one of C, as in `const limit = C.LIMIT`.
+- A file counts as code of others if the comment that names its source stands below the package clause.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

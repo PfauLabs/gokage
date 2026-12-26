@@ -61,7 +61,7 @@ error[unwired-code]: `internal/cart.Cart.Remove` is only used by tests (1 test r
 - **One build configuration.** Files for another system or behind a tag, and those of nested modules, are not type-checked. gokage collects the names in them. A declaration with such a name is not reported if the file could use it: it is in the same package, or the file imports the package, or, for a method, a package that leads there. A name in assembly counts for its own package, and one in a template for exported methods. A common name can still hide a dead method this way.
 - **Methods by name.** For interfaces in dependencies, names and numbers of parameters and results are compared, and methods of interfaces that they embed are left out. A dead `Close` or `String` may be missed.
 - **Methods of errors.** `Error`, `Is`, `As` and `Unwrap` count as used when their type is.
-- **Reflection.** A method that is looked up by a computed name, as with `reflect.Value.MethodByName`, looks unused.
+- **Reflection.** gokage knows some libraries that call methods by their names: kong, Wails and `net/rpc`. The list [`values.callers`](../configuration.md#models) takes more. It also keeps the methods that an interface of a library asks for if the type embeds another type of that library, as the schemas of ent do. Any other method that is looked up by name, as with `reflect.Value.MethodByName`, looks unused. So does one of a value that a function of the project keeps before it goes to `net/rpc`.
 
 ## When the finding is wrong
 

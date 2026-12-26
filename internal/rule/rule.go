@@ -202,7 +202,7 @@ var (
 		Help:    "put the arguments in the order of the parameters",
 	}
 	PrintedPointer = &Rule{
-		Name: "printed-pointer", Profile: Experimental, Category: calls,
+		Name: "printed-pointer", Profile: Architecture, Category: calls,
 		Summary: "Pointers to a number, a text or a bool that are printed as an address.",
 		Help:    "print the value that the pointer points to",
 	}

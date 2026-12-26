@@ -50,7 +50,7 @@ Use the type in the places that name the interface, and delete the interface. Wh
 - Interfaces whose type is in a file for some systems only, or whose methods all appear in files that this run does not check.
 - Interfaces with an `Error` method. A nil pointer in an error is not nil, so a type cannot take their place.
 - Interfaces that code asks for with `x.(I)` or in a type switch.
-- Interfaces that are the elements of a slice or a map, as in `[]Check` or `map[string]Codec`. Such a list has room for more.
+- Interfaces that are the elements of a slice or a map, as in `[]Check` or `map[string]Codec`, or that the functions in a map with names return, as in `map[string]func() Codec`. Such a list has room for more.
 - Interfaces whose only type is generic. It is one type for each argument.
 - Interfaces that another interface embeds, that a type of the standard library or a dependency is used as, that have type parameters or list types, and those without methods.
 - Public API of a library, see [`[api] public`](../configuration.md#public-api).

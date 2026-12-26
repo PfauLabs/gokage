@@ -1,6 +1,6 @@
 # `printed-pointer`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Calls
+**Profile:** architecture · **Severity:** warning · **Category:** Calls
 
 Reports pointers to a number, a text or a bool that end up in a message. `fmt` follows a pointer to a struct, and prints any other pointer as an address: `zone 0xc000014070 has no port`.
 

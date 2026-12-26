@@ -29,6 +29,16 @@ A repository is used up for a rule once somebody has changed the rule after seei
 
 The first four sets were chosen on 2026-12-25, before gokage had run on any of their code. They are used up and belong to `corpus` now. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
 
+### Sixth set
+
+Chosen on 2026-12-26 in two parts. No owner of an earlier project is in it.
+
+- The first part are the last 117 names of the list below. 112 were cloned and 95 could be read; the others have no module at their root, do not build on macOS or could not be downloaded. The build was that of commit cd175df.
+- `assertless-test`, `inert-config-field`, `single-impl-interface` and `false-success` were changed because of what it showed, and their labels from there are in `labels.tsv`. The second part gave their numbers: 60 names from a new search with twelve other topics (networking, security, dns, proxy, tui, git, music, media, rss, web-server, api-gateway and game), of which 55 could be read, with the build of 54fa719.
+- Labels of `answers-twice`, `printed-pointer`, `unchecked-status`, `error-source-erasure` and `incomplete-copy` from both parts count for 54fa719, because nothing about these rules changed in between. `dropped-error`, `untyped-json` and `unproduced-variant` were judged in the first part only.
+- `unwired-code` was judged in the second part and failed there, with 17 of 25. After its causes were fixed, 40 of its findings in the first part were judged with the build of 70aad0d. Nobody had read them before.
+- At most 4 findings of a rule from one project were judged.
+
 ### Fifth set
 
 Chosen on 2026-12-26. Nobody picked these projects by hand. The search of GitHub gave 463 Go projects with 200 to 20,000 stars, a push after 2026-10-15, up to 50 MB and one of twelve topics: automation, backup, cli, database, devops, mcp, monitoring, mysql, postgresql, self-hosted, sqlite and storage. Owners in the manifest were left out, and names or descriptions that spoke of lists, books, tutorials or Kubernetes. One project of each owner was taken, in the order of the SHA-256 of the name.
