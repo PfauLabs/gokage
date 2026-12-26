@@ -212,12 +212,16 @@ func (p *Program) findTestSupport() {
 		}
 		pkg.TestSupport = pkg.TestSupport || pkg.ForTests
 	}
+	shows := map[*Package]bool{}
+	for _, pkg := range p.ByPath {
+		shows[pkg] = InExamples(pkg.Files[0].Path)
+	}
 	for changed := true; changed; {
 		changed = false
 		prod, test := map[string]bool{}, map[string]bool{}
 		for _, pkg := range p.ByPath {
 			for _, path := range pkg.Imports {
-				if !pkg.TestSupport && !InExamples(pkg.Files[0].Path) {
+				if !pkg.TestSupport && !shows[pkg] {
 					prod[path] = true
 				} else if pkg.TestSupport && pkg.Path != path+"_test" { // the tests of the package itself do not count
 					test[path] = true

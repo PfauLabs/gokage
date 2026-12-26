@@ -1,6 +1,6 @@
 # `log-and-return`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Error discipline
+**Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
 Reports functions that log an error and return it as well, when a caller logs what it got again. One failure shows up as two or more, often with different words, and people who read the log look for two causes.
 
@@ -50,6 +50,7 @@ warning[log-and-return]: `internal/notes.Read` logs the error of `os.ReadFile` a
 - **Different readers.** A log line and what a command prints to `os.Stderr`.
 - **A line that says how the code goes on,** such as "keeping the last text" or "using the defaults instead".
 - **A caller further away** than three calls. The line that logs first knows more about the failure.
+- **Examples.** An example logs the error of a library whose own log most programs never turn on.
 - **Several tries.** When a loop calls the function again after it has failed, the function logs each try and the caller logs only that all have failed. A caller that logs inside of the loop repeats every line and is reported. A library that tries again, such as `wait.Poll`, is not known.
 - **An error that is logged or returned.** After `log(err); err = nil` the return gives something else.
 - **Unclear calls.** Each call between the two log lines must have one possible target. gokage follows a call through an interface with one implementation, and does not report one with two.

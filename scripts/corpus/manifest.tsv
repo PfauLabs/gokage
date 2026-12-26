@@ -19,31 +19,180 @@ restic	https://github.com/restic/restic	c1812b9fb6f13c8ca8ba9edc47af12fb32da57ca
 cc-fleet	https://github.com/ethanhq/cc-fleet	29262a67d0537416e9395500dc302c094540af60	corpus	agent-written		CLAUDE.md; 83 of the last 100 commits have an agent as co-author
 sidecar	https://github.com/marcus/sidecar	8d4a46453ee7643a6a598aab3e256b4157983a40	corpus	agent-written		terminal UI; CLAUDE.md; 66 of the last 100 commits have an agent as co-author
 entire	https://github.com/entireio/cli	360fff117acab8e1a1935e67522cd2207fb4d46f	corpus	agent-written		CLAUDE.md; 65 of the last 100 commits have an agent as co-author
-go-redis	https://github.com/redis/go-redis	dd653819f7b2dd75b462fb3b8f0feb31b1b3bc22	heldout	library		Redis client; internal packages, hooks and pools; 32 modules without go.work, only the root one is checked
-fyne	https://github.com/fyne-io/fyne	b29f7f4e75a117d130f05cc6c0ba1e76f955d131	heldout	library		toolkit for graphical interfaces; 43 files import C, some of them for macOS
-k9s	https://github.com/derailed/k9s	28f399b6e123fa351260179c97f9531e305de627	heldout	application		terminal UI for Kubernetes; many YAML settings
-adguardhome	https://github.com/AdguardTeam/AdGuardHome	f266c2688110c71f1b648259b1f0a91e199f9255	heldout	application		DNS server with a web API; configuration in YAML
-flyctl	https://github.com/superfly/flyctl	0981b87b488941b0267b29c861ad3d97661267fb	heldout	application		command line of a cloud provider; many cobra commands over an API
-crit	https://github.com/tomasz-tomczyk/crit	357ff035cd32525e4b40dca4c8af1568f5800579	heldout	agent-written		review tool; CLAUDE.md; 73 of the last 100 commits have an agent as co-author
-helm-ai-kernel	https://github.com/Mindburn-Labs/helm-ai-kernel	b00c773dca84172e0e4ba3e3bc82fa914bc09817	heldout	agent-written		workspace with go.work; CLAUDE.md; 60 of the last 100 commits have an agent as co-author
-trvl	https://github.com/MikkoParkkola/trvl	530b611dd9ae6d13163b9a2c5346a90a66e0ced0	heldout	agent-written		travel search, command line and MCP server; CLAUDE.md; 82 of the last 100 commits have an agent as co-author
-river	https://github.com/riverqueue/river	33eb4bc936bf3de9278aa3b3a607d192c7b800d1	heldout	library		job queue on Postgres and SQLite; workspace with go.work and 10 modules
-watermill	https://github.com/ThreeDotsLabs/watermill	462225d7ef4f23f6ee40c3be7b6bad5723f50856	heldout	library		event streams and message routing; 42 modules without go.work, most of them examples, only the root one is checked
-rqlite	https://github.com/rqlite/rqlite	b54273e6a209671a350498131ba96f5a3f7d0be1	heldout	application		distributed database; SQLite through cgo in a dependency
-distribution	https://github.com/distribution/distribution	3a28549fac58f2b3f444f9a738afe29498bd693e	heldout	application		container registry; HTTP API and storage drivers; vendored dependencies
-certificates	https://github.com/smallstep/certificates	066a86ccb950b97f0add8a975c3f6b55c0446b0a	heldout	application		certificate authority and ACME server; cgo in dependencies
-cloudflared	https://github.com/cloudflare/cloudflared	00b084f2a66c8035b0028b416c57b784f5a5bd08	heldout	application		tunnel client; one file with import C, for Windows
-cli-printing-press	https://github.com/mvanhorn/cli-printing-press	75c60ce394d65f872367017ab4772e172390b635	heldout	agent-written		generator of command lines for APIs; CLAUDE.md; 58 of the last 100 commits have an agent as co-author
-agentic-orchestrator	https://github.com/doordash-oss/agentic-orchestrator	c620093b7ec13b37bd4bf96b019430a5c1d1b9c5	heldout	agent-written		supervisor of agent runs; AGENTS.md; 70 of the last 100 commits have an agent as co-author
-oh-my-agentic-coder	https://github.com/TNG/oh-my-agentic-coder	44f4788069ba3fc721f45740e4b551bf58b7a47c	heldout	agent-written		sandbox for coding agents; CLAUDE.md; 82 of the last 100 commits have an agent as co-author
-nova-sprint	https://github.com/mas-bandwidth/nova-sprint	bcadcbea4cddc0b4e870ef066caf8646567e28e9	heldout	agent-written		coordinator of agents on several machines; AGENTS.md; 77 of the last 100 commits have an agent as co-author
-gqlgen	https://github.com/99designs/gqlgen	602dbd867267bf335c30099163fb3f55fe8cf235	heldout	library		GraphQL server library and its generator; urfave/cli, configuration in gqlgen.yml; 14 modules without go.work, only the root one is checked
-atlas	https://github.com/ariga/atlas	ac90f89ccf78be195cc9b9116ff0d6c61b2b3bd5	heldout	library		database schemas and migrations; database/sql, a schema language in HCL; the command is a module of its own and is not checked
-golangci-lint	https://github.com/golangci/golangci-lint	a37ed4eea9f3a48224fb452d3b0342769e785945	heldout	application		runner of linters; cobra, viper and pflag, configuration in .golangci.yml; only the root module is checked
-nats-server	https://github.com/nats-io/nats-server	164418744058e704ded16bd015c6804e6c06b5c0	heldout	application		messaging server; configuration in a syntax of its own; flags of the standard library
-listmonk	https://github.com/knadh/listmonk	41ada938d582373bf9234847a8d04cfea19bfb36	heldout	application		mailing list server; sqlx on Postgres, pflag and koanf, configuration in TOML
-loop	https://github.com/lightninglabs/loop	f1088ff499852c8d832d234d505963986394377f	heldout	application		daemon and command line for swaps on the Lightning network; urfave/cli, go-flags, database/sql with pgx and SQLite; only the root module is checked
-spirit	https://github.com/block/spirit	a0ae7fad18c7e0897ec740386d82904f5f0686d0	heldout	agent-written		schema changes for MySQL; database/sql, kong; AGENTS.md; 56 of the last 100 commits have an agent as co-author
-chroncal	https://github.com/DouglasdeMoura/chroncal	d1641a3345bc0c8d0112a4570686753fdc7f27c3	heldout	agent-written		terminal calendar on SQLite; cobra and viper; AGENTS.md; 99 of the last 100 commits name an agent as Assisted-by
-minisql	https://github.com/RichardKnop/minisql	0b14b0577243473acdd9cf189a277e123aba1ad4	heldout	agent-written		embedded SQL database, a library; AGENTS.md; 58 of the last 100 commits have an agent as co-author
-acepanel	https://github.com/acepanel/panel	a765ddfdfc4202f20937dd7dca152852c4a8e567	heldout	agent-written		web panel for servers; urfave/cli, gorm; CLAUDE.md; 74 of the last 100 commits have an agent as co-author
+go-redis	https://github.com/redis/go-redis	dd653819f7b2dd75b462fb3b8f0feb31b1b3bc22	corpus	library		Redis client; internal packages, hooks and pools; 32 modules without go.work, only the root one is checked
+fyne	https://github.com/fyne-io/fyne	b29f7f4e75a117d130f05cc6c0ba1e76f955d131	corpus	library		toolkit for graphical interfaces; 43 files import C, some of them for macOS
+k9s	https://github.com/derailed/k9s	28f399b6e123fa351260179c97f9531e305de627	corpus	application		terminal UI for Kubernetes; many YAML settings
+adguardhome	https://github.com/AdguardTeam/AdGuardHome	f266c2688110c71f1b648259b1f0a91e199f9255	corpus	application		DNS server with a web API; configuration in YAML
+flyctl	https://github.com/superfly/flyctl	0981b87b488941b0267b29c861ad3d97661267fb	corpus	application		command line of a cloud provider; many cobra commands over an API
+crit	https://github.com/tomasz-tomczyk/crit	357ff035cd32525e4b40dca4c8af1568f5800579	corpus	agent-written		review tool; CLAUDE.md; 73 of the last 100 commits have an agent as co-author
+helm-ai-kernel	https://github.com/Mindburn-Labs/helm-ai-kernel	b00c773dca84172e0e4ba3e3bc82fa914bc09817	corpus	agent-written		workspace with go.work; CLAUDE.md; 60 of the last 100 commits have an agent as co-author
+trvl	https://github.com/MikkoParkkola/trvl	530b611dd9ae6d13163b9a2c5346a90a66e0ced0	corpus	agent-written		travel search, command line and MCP server; CLAUDE.md; 82 of the last 100 commits have an agent as co-author
+river	https://github.com/riverqueue/river	33eb4bc936bf3de9278aa3b3a607d192c7b800d1	corpus	library		job queue on Postgres and SQLite; workspace with go.work and 10 modules
+watermill	https://github.com/ThreeDotsLabs/watermill	462225d7ef4f23f6ee40c3be7b6bad5723f50856	corpus	library		event streams and message routing; 42 modules without go.work, most of them examples, only the root one is checked
+rqlite	https://github.com/rqlite/rqlite	b54273e6a209671a350498131ba96f5a3f7d0be1	corpus	application		distributed database; SQLite through cgo in a dependency
+distribution	https://github.com/distribution/distribution	3a28549fac58f2b3f444f9a738afe29498bd693e	corpus	application		container registry; HTTP API and storage drivers; vendored dependencies
+certificates	https://github.com/smallstep/certificates	066a86ccb950b97f0add8a975c3f6b55c0446b0a	corpus	application		certificate authority and ACME server; cgo in dependencies
+cloudflared	https://github.com/cloudflare/cloudflared	00b084f2a66c8035b0028b416c57b784f5a5bd08	corpus	application		tunnel client; one file with import C, for Windows
+cli-printing-press	https://github.com/mvanhorn/cli-printing-press	75c60ce394d65f872367017ab4772e172390b635	corpus	agent-written		generator of command lines for APIs; CLAUDE.md; 58 of the last 100 commits have an agent as co-author
+agentic-orchestrator	https://github.com/doordash-oss/agentic-orchestrator	c620093b7ec13b37bd4bf96b019430a5c1d1b9c5	corpus	agent-written		supervisor of agent runs; AGENTS.md; 70 of the last 100 commits have an agent as co-author
+oh-my-agentic-coder	https://github.com/TNG/oh-my-agentic-coder	44f4788069ba3fc721f45740e4b551bf58b7a47c	corpus	agent-written		sandbox for coding agents; CLAUDE.md; 82 of the last 100 commits have an agent as co-author
+nova-sprint	https://github.com/mas-bandwidth/nova-sprint	bcadcbea4cddc0b4e870ef066caf8646567e28e9	corpus	agent-written		coordinator of agents on several machines; AGENTS.md; 77 of the last 100 commits have an agent as co-author
+gqlgen	https://github.com/99designs/gqlgen	602dbd867267bf335c30099163fb3f55fe8cf235	corpus	library		GraphQL server library and its generator; urfave/cli, configuration in gqlgen.yml; 14 modules without go.work, only the root one is checked
+atlas	https://github.com/ariga/atlas	ac90f89ccf78be195cc9b9116ff0d6c61b2b3bd5	corpus	library		database schemas and migrations; database/sql, a schema language in HCL; the command is a module of its own and is not checked
+golangci-lint	https://github.com/golangci/golangci-lint	a37ed4eea9f3a48224fb452d3b0342769e785945	corpus	application		runner of linters; cobra, viper and pflag, configuration in .golangci.yml; only the root module is checked
+nats-server	https://github.com/nats-io/nats-server	164418744058e704ded16bd015c6804e6c06b5c0	corpus	application		messaging server; configuration in a syntax of its own; flags of the standard library
+listmonk	https://github.com/knadh/listmonk	41ada938d582373bf9234847a8d04cfea19bfb36	corpus	application		mailing list server; sqlx on Postgres, pflag and koanf, configuration in TOML
+loop	https://github.com/lightninglabs/loop	f1088ff499852c8d832d234d505963986394377f	corpus	application		daemon and command line for swaps on the Lightning network; urfave/cli, go-flags, database/sql with pgx and SQLite; only the root module is checked
+spirit	https://github.com/block/spirit	a0ae7fad18c7e0897ec740386d82904f5f0686d0	corpus	agent-written		schema changes for MySQL; database/sql, kong; AGENTS.md; 56 of the last 100 commits have an agent as co-author
+chroncal	https://github.com/DouglasdeMoura/chroncal	d1641a3345bc0c8d0112a4570686753fdc7f27c3	corpus	agent-written		terminal calendar on SQLite; cobra and viper; AGENTS.md; 99 of the last 100 commits name an agent as Assisted-by
+minisql	https://github.com/RichardKnop/minisql	0b14b0577243473acdd9cf189a277e123aba1ad4	corpus	agent-written		embedded SQL database, a library; AGENTS.md; 58 of the last 100 commits have an agent as co-author
+acepanel	https://github.com/acepanel/panel	a765ddfdfc4202f20937dd7dca152852c4a8e567	corpus	agent-written		web panel for servers; urfave/cli, gorm; CLAUDE.md; 74 of the last 100 commits have an agent as co-author
+blocky	https://github.com/0xERR0R/blocky	a2ed7290a398d14baf615f47f2979256340d65a4	heldout	application		Fast and lightweight DNS proxy as ad-blocker for local network with ma
+lan-orangutan	https://github.com/291-Group/LAN-Orangutan	8c03b82a5fbc43e53014c91417ab92715dda7032	heldout	application		LAN-Orangutan is a self-hosted network discovery tool. Find every devi
+go2rtc	https://github.com/AlexxIT/go2rtc	d9f8b7ab499831d312135a34bd5ed6d03cd776dc	corpus	application		Ultimate camera streaming application and universal low-latency media
+artalk	https://github.com/ArtalkJS/Artalk	462bdfe0a31a30216c5d26651c6406a8b2ca8d76	corpus	application		Your Self-hosted Comment System. |
+aztfexport	https://github.com/Azure/aztfexport	4177b23cb814ed504bc4cea266c0afaf349ef624	corpus	application		A tool to bring existing Azure resources under Terraform's management
+config-file-validator	https://github.com/Boeing/config-file-validator	2dd290149958894d17da5917dc0a22f891d0289d	heldout	application		Cross-platform config file CLI toolchain. Validates syntax, schema com
+clickhouse-go	https://github.com/ClickHouse/clickhouse-go	cfaadaa91bbab3b44512e1f4841992972e523681	heldout	application		Golang driver for ClickHouse
+peanut	https://github.com/Clivern/Peanut	7ca1a1c862bda7eec8488fa44873604b6de946fb	heldout	application		Deploy Databases and Services Easily for Development and Testing Pip
+orchestrion	https://github.com/DataDog/orchestrion	1c98d5b60e663518ff7f819ebf745be40092d7a5	corpus	application		Automatic compile-time instrumentation of Go code
+ferretdb	https://github.com/FerretDB/FerretDB	799235dab9e350655e72e65a0b24d849f7d68143	corpus	application		A truly Open Source MongoDB alternative
+drip	https://github.com/Gouryella/drip	8d5d24f443e28dc580c023fa1d28a72bb93e5207	heldout	application		Self-hosted tunneling solution to expose localhost securely - unlimite
+tossinvest-cli	https://github.com/JungHoonGhae/tossinvest-cli	22cf742071ccd2d600424dccf4008baecd2f2950	corpus	application		API 30+ , AI . CLIMCP.
+droidline	https://github.com/KnifeLemon/Droidline	aad11470c2e2bef46600876073320f925945c469	corpus	application		Android automation from code. Test your apps on real phones, script th
+kusion	https://github.com/KusionStack/kusion	cb56884af9a270f3415720484b6d2b8e2dc625b3	heldout	application		Declarative Intent Driven Platform Orchestrator for Internal Developer
+opensave	https://github.com/Liquid-co/OpenSave	e648526bb9cf3393df367054d68e9357aa701dbe	corpus	application		Free, open-source, peer-to-peer game save sync Steam Cloud for every
+revyl-cli	https://github.com/RevylAI/revyl-cli	ad2dd2ea2f0488c68d80cd4871a1d56094eb2c34	heldout	application		Cloud iOS simulators, Android emulators, browsers and Macs for coding
+mikrodash	https://github.com/SecOps-7/MikroDash	14a79fddb984f0e2d91b419d8592a6b8ef66e0ef	heldout	application		Real-Time Open-source command center for MikroTik RouterOS v7. Streams
+signtools	https://github.com/SignTools/SignTools	620226ef9b72bc054772f1184b8cf4b3c6883c72	corpus	application		A free, self-hosted platform to sideload iOS apps without a computer
+surge	https://github.com/SurgeDM/Surge	8f58c9c166b7e5b3c88ff7ea08b00ca5129ce4ba	corpus	application		Blazing fast TUI download manager built in Go for power users
+tenderly-cli	https://github.com/Tenderly/tenderly-cli	51caafca11e03c0142e52c87fa4132704fefa82c	corpus	application		CLI tool for Smart Contract error tracking, monitoring and alerting.
+gatus	https://github.com/TwiN/gatus	631e9090ea682acfa346255be83ecacd0e91b2b0	corpus	application		Automated developer-oriented status page with alerting and incident su
+zero	https://github.com/Twigpine/zero	355d2f2f0927abf87242414afcdbbc7e8481cd0e	corpus	application		The coding agent that answers to you, your model, your machine, your r
+tgpt	https://github.com/aandrew-me/tgpt	f797b06a6ff517b7109c2c3ab7d0b3a161745233	corpus	application		AI in your terminal for free
+sqlboiler	https://github.com/aarondl/sqlboiler	ea3921dc233df7c358d98a260063c875bc477261	corpus	application		Generate a Go ORM tailored to your database schema.
+channelterm	https://github.com/akira-init1/ChannelTerm	43456c25f6b8b35bd5315ee60e30f943bba25785	heldout	application		Shared terminal sessions for humans and AI agents, starting with seria
+ember	https://github.com/alexandre-daubois/ember	17012104ded053f16a73f2d52ab9bb0dce1ffacf	corpus	application		Real-time terminal dashboard for Caddy servers, with built-in Franke
+arkade	https://github.com/alexellis/arkade	78e88eb521f945ecac7879a195e545cd3f309710	corpus	application		Open Source Marketplace For Developer Tools
+go-starter	https://github.com/allaboutapps/go-starter	39baa1b429b67096847200324fce542243e1a6e9	heldout	application		An opinionated production-ready SQL-/Swagger-first RESTful JSON API wr
+portr	https://github.com/amalshaji/portr	f0ee2e71dfd47b0f977d52f7dae1fc919175af0e	corpus	application		Expose local http, tcp or websocket connections to the public internet
+gitbackup	https://github.com/amitsaha/gitbackup	f270d2bb5a7bf88aac36bbac93cf514f149a5c78	heldout	application		Tool to backup your Bitbucket, GitHub, GitLab and Forgejo repositories
+aoci-code	https://github.com/aoci-spec/aoci-code	450b83282d999763f00d7066d2e10c002e539f15	heldout	application		A persistent, Git-versioned map of your whole codebase and database sc
+cassandra-gocql-driver	https://github.com/apache/cassandra-gocql-driver	856b92387679da40584c8f982d6f43d3a42ad2b7	corpus	application		GoCQL Driver for Apache Cassandra
+aqua	https://github.com/aquaproj/aqua	c490658e0b9b551efc52c352e2478261674477c8	heldout	application		Declarative CLI Version manager written in Go. Support Lazy Install, R
+go-driver	https://github.com/arangodb/go-driver	6315214f02d9adb52cb9ec230b08af5d9b774ffe	corpus	application		The official ArangoDB go driver.
+omnom	https://github.com/asciimoo/omnom	01c45510ab06c51bc952901514735b457a492f10	corpus	application		A web content preservation service
+upbrr	https://github.com/autobrr/upbrr	ba6f8e9938248da8980b0d9d7401527997971e21	corpus	application		Guided private-tracker upload preparation: metadata, dupe checks, scre
+beelzebub	https://github.com/beelzebub-labs/beelzebub	d56c909bc39c0a5880e3896b017601786c5b5561	corpus	application		A secure low code deception runtime framework, leveraging AI for syste
+litestream	https://github.com/benbjohnson/litestream	c105ef5fd055b851e29e2467b1602a51fdf726b3	corpus	application		Streaming replication for SQLite.
+poutine	https://github.com/boostsecurityio/poutine	5816b278bdf32f83d6d0983c7758808d02c48ad0	heldout	application		poutine, a supply chain vulnerability scanner for build pipelines
+go-anything	https://github.com/boracomet/go-anything	7c8b43bf9d5e3b49cd72fa9dc382ad7918b9c5b0	corpus	application		Rewrite your app in Go, piece by piece, checked against the original a
+scc	https://github.com/boyter/scc	339835b9e693b873a6fea9eafddda9e45bb715ba	heldout	application		Sloc, Cloc and Code: scc is a very fast accurate code counter with com
+tldx	https://github.com/brandonyoungdev/tldx	0f76a455017a5790965e1a0766ef2b9492a90db3	heldout	application		Bulk domain availability checking via RDAP, DNS, and WHOIS, with prefi
+substation	https://github.com/brexhq/substation	17611fa62c62b351cdc010df36303022733a8f2b	corpus	application		Substation is a toolkit for routing, normalizing, and enriching securi
+bifrost	https://github.com/brokercap/Bifrost	e071fadda73dc813884657065cf18d4ca2b8e888	corpus	application		Bifrost ---- MySQL,MariaDB,kafka Redis,MongoDB,ClickHouse,S
+sql_exporter	https://github.com/burningalchemist/sql_exporter	78ec7f9f1f78c14a445495b252101c935faa1bfd	heldout	application		Database-agnostic SQL Exporter for Prometheus
+ccload	https://github.com/caidaoli/ccLoad	cf5f48a333de25f2b73b5613553705cb28e0b5fd	heldout	application		Self-hosted AI API gateway for Claude Code, Codex and Gemini: pool API
+ytt	https://github.com/carvel-dev/ytt	d8ccd59bedacef024ab27e3c57d9e6bc931e61d4	heldout	application		YAML templating tool that works on YAML structure instead of text
+chai	https://github.com/chaisql/chai	e53516f8185cac23ea7437592022c5852adc01fd	heldout	application		Modern embedded SQL database
+chromedp	https://github.com/chromedp/chromedp	5c992a21b15b91d262abeb659074d212da0abdf7	corpus	application		Drive Chrome from Go over the Chrome DevTools Protocol: browser automa
+server	https://github.com/circled-me/server	d222e5dd9368cdd7a0292f1c28dd1519a29d5cc6	corpus	application		Video Calls, Chat, Photo and Sharing Community Server
+plugin-barman-cloud	https://github.com/cloudnative-pg/plugin-barman-cloud	1700a1fea87cd3144981821729568b266d8cba58	corpus	application		The reference CNPG-I backup/restore plugin for Barman Cloud.
+cloudprober	https://github.com/cloudprober/cloudprober	92d95a761fe4721b5e0238dcd0431a071ab53733	corpus	application		An active monitoring software to detect failures before your customers
+immudb	https://github.com/codenotary/immudb	87ca1003647c108ae172956f902cadba25bc6779	corpus	application		immudb - immutable database based on zero trust, SQL/Key-Value/Documen
+gickup	https://github.com/cooperspencer/gickup	cf8a78ea14d299319e23a026af8a4a3c647065cd	corpus	application		
+resticprofile	https://github.com/creativeprojects/resticprofile	9e1117fd367b78631b1acf353c037056066cefae	heldout	application		Configuration profiles manager and scheduler for restic backup
+dblab	https://github.com/danvergara/dblab	31f081cca071d14d1ce3838ef00a3e9a456c31bd	corpus	application		The database client every command line junkie deserves.
+textql	https://github.com/dinedal/textql	3ca14803ee6e51fa5e8a9997d92c1747607fb9df	corpus	application		Execute SQL against structured text like CSV or TSV
+distr	https://github.com/distr-sh/distr	7d8b0cbd6195413d428e924f1b69b82ed00c7f1b	heldout	application		Release, license, deploy, update and debug your app in customer enviro
+diffnav	https://github.com/dlvhdr/diffnav	bcb7d47026944f76bc426ee2dfa6857aaf61d2d9	heldout	application		A git diff pager based on delta but with a file tree, la GitHub.
+parse-dmarc	https://github.com/dmarcguardhq/parse-dmarc	6b2ff9dece98d18b34011703adb896c96ba6b938	heldout	application		DMARC aggregate report parser with a built-in dashboard. One Go binary
+dnote	https://github.com/dnote/dnote	c92135b98cbd49609f0cab0a568c7f35930e7618	corpus	application		A shared memory for you and your agents
+dbxcli	https://github.com/dropbox/dbxcli	fea1bf5cf271832cb474ac652ebc21847ce6a9c1	corpus	application		A scriptable Dropbox CLI for files, shared links, teams, and automatio
+callfs	https://github.com/ebogdum/callfs	0170638180169d42015eb42c341a74696917d46d	corpus	application		CallFS is an ultra-lightweight, high-performance REST API filesystem t
+monday	https://github.com/eko/monday	0cd70c7a979e0ea3711f628866d0320d2b08b5ec	corpus	application		A dev tool for microservice developers to run local applications an
+apm-agent-go	https://github.com/elastic/apm-agent-go	a92d1d3e3832149d8a7ba5e44ad455fbe100def9	corpus	application		
+artex	https://github.com/failsafe-security/artex	d97ca276f4c7c11072e9631b3e526755f1698984	corpus	application		Autonomous multi-agent AI pentester that proves real exploits the le
+filegator	https://github.com/filegator/filegator	52a1afffe6a54a884b6b0422283e9be6b222abf3	heldout	application		Powerful Multi-User File Manager
+shell-operator	https://github.com/flant/shell-operator	4df376c5623d210ce9bc559b0667ee183b54e201	corpus	application		Shell-operator is a tool for running event-driven scripts in a Kuberne
+gocron	https://github.com/flohoss/gocron	983ad2a5ee5620b42bcdc7712242062bf16ce703	corpus	application		A task scheduler built with Go and Vue.js that allows users to specify
+koito	https://github.com/gabehf/Koito	fadf104aefbe1a5453d680de9f45a9a856d19afb	heldout	application		Koito is a modern, themeable scrobbler that you can use with any progr
+minecraft-server-hibernation	https://github.com/gekware/minecraft-server-hibernation	fd8ca761ef4307c01acd50e69550f27f0cf737f2	heldout	application		Autostart and stop minecraft-server when players join/leave
+zenfeed	https://github.com/glidea/zenfeed	9490a6e5ba2a655f7bbe994b498b2d0377cc5409	corpus	application		Make RSS great again with AI !! glidea123 ()
+jet	https://github.com/go-jet/jet	84fc7c4501e4cc9fa97c1bb8430c8cb025ca82a3	heldout	application		Type safe SQL builder with code generation and automatic query result
+gobackup	https://github.com/gobackup/gobackup	62b74863e5760806b830c4c5d5e7561c351fb396	heldout	application		CLI tool for backup your databases, files to cloud storages in sched
+pop	https://github.com/gobuffalo/pop	61bc0e80ef9e57a34a83f178ad121e77ddaf3c92	heldout	application		A Tasty Treat For All Your Database Needs
+adk-go	https://github.com/google/adk-go	6b958d337e23abb78155f7f48628609de98b3359	heldout	application		An open-source, code-first Go toolkit for building, evaluating, and de
+gotify-server	https://github.com/gotify/server	7a747e80e8a82144920aa732bd947f799b39b17f	heldout	application		A simple server for sending and receiving messages in real-time per We
+carbon-relay-ng	https://github.com/grafana/carbon-relay-ng	e1c18bebf9f7c59ee2d092e34e6d8d3252fc4478	heldout	application		Fast carbon relay+aggregator with admin interfaces for making changes
+go-music-dl	https://github.com/guohuiyuan/go-music-dl	ad4383adb4e30f51dc921e72cd565c8914e64691	corpus	application		Go CLI Web QQBilibili
+zlib	https://github.com/heartleo/zlib	bc0b31728d7f58c2d64f1d782793821aedd63953	heldout	application		A command-line tool for Z-Library. Search, download, send to Kindle an
+hetznercloud-cli	https://github.com/hetznercloud/cli	46a0d01dd46b8b7a13c6aa32a49b5e0cc4dde4cd	heldout	application		A command-line interface for Hetzner Cloud
+go-sqlbuilder	https://github.com/huandu/go-sqlbuilder	4c6c45e848f660a82b908e7cda27786a1c5e6dd3	corpus	library		A flexible and powerful SQL string builder library plus a zero-config
+perfspect	https://github.com/intel/PerfSpect	1c411c60db320799d5d7d705c94d3ac3956edc46	heldout	application		Open-source Linux performance suite for engineersprofiling and tuning
+ipinfo-cli	https://github.com/ipinfo/cli	6b5c1cd66226d8a351782ea5aa7ae0b44e9f7442	corpus	application		Official Command Line Interface for the IPinfo API (IP geolocation and
+javinizer-go	https://github.com/javinizer/javinizer-go	dbdd8ce770fe00fb30b551cde3171c19bb9d26bf	corpus	application		Javinizer written in Go and Svelte. This is a modern replacement for t
+jaykwok-artex	https://github.com/jaykwok/ARTEX	5d99d0bc082e6f39aa81b48b9c70deac2342a8f9	heldout	application		ARTEXAI Go / Eino ADK + React / Vite SQLite Autumn-27
+axe	https://github.com/jrswab/axe	f77d26e54acb054e1b4b1dce0b1fd8125e0513e1	corpus	application		A lightweight cli for running single-purpose AI agents. Define focused
+runn	https://github.com/k1LoW/runn	31c16a482fcb6ab611a07b32dc80add0b3774ab3	heldout	application		runn is a package/tool for running operations following a scenario.
+openserp	https://github.com/karust/openserp	0f9eefd2691b47e5e77a8251aa8256b36ce869b2	corpus	application		Self-hosted web search for AI agents and SEO. Google, Bing, Yandex, Ba
+mcp2cli	https://github.com/knowsuchagency/mcp2cli	9f1ff825449ed98568c435f3a220330645371cc9	corpus	application		Turn any MCP, OpenAPI, or GraphQL server into a CLI at runtime, with
+comanda	https://github.com/kris-hansen/comanda	0a3cd8518ab311ab370bf503a66a6abf30c942a5	corpus	application		The CLI-native orchestrator for AI agent workflows. Run Claude Code, C
+cortexdb	https://github.com/liliang-cn/cortexdb	644b22f13b36560fbb16dfde6016892ba8042059	corpus	application		Local-first AI agent memory with a knowledge graph, ontology constrain
+multi-gitter	https://github.com/lindell/multi-gitter	ea5619a47c96fba46dade9193a647cbf6f033b87	heldout	application		Update multiple repositories in with one command
+bield	https://github.com/manasseh-fikadu/bield	7e3c9de09041f8638f04b8c5f679d73a960743fd	corpus	application		A simple, self-hosted control plane for every machine on your tailnet.
+mariadb-operator	https://github.com/mariadb-operator/mariadb-operator	930475b49e6ff675d1853f0b90e0fd9660a9dba1	heldout	application		Run and operate MariaDB in a cloud native way
+scrumboy	https://github.com/markrai/scrumboy	1b8bc00911c6425416824e03ae3b48c797806d23	heldout	application		Self-hosted project management Customizable boards Cross-project w
+docktail	https://github.com/marvinvr/docktail	b4eaa6b727c3e308bc1b24298d0d6127675c97e2	corpus	application		Label-based Tailscale Services for Docker containers
+guild	https://github.com/mathomhaus/guild	b0a0cd3ace4b07cd22f06432911224f081f926e3	heldout	application		Shared context, memory, and task coordination across AI coding agents.
+mcpjungle	https://github.com/mcpjungle/MCPJungle	632edcdd23db2825417d4a32f6a4a3b85c448263	heldout	application		One place to manage & connect to all your MCP servers
+easeprobe	https://github.com/megaease/easeprobe	fdc133cfef3a28a4aec17a8b438e2c633d62d5b3	corpus	application		A simple, standalone, and lightweight tool that can do health/status c
+metatube-sdk-go	https://github.com/metatube-community/metatube-sdk-go	662bd9f7f706def167632d355943d7c437e865e8	corpus	application		MetaTube SDK & API Server in Golang
+yq	https://github.com/mikefarah/yq	b7b49376488bac596107c20412f8a7f8f29d5763	corpus	application		yq is a portable command-line YAML, JSON, XML, CSV, TOML, HCL and pro
+late-cli	https://github.com/mlhher/late-cli	2fcecda0007660a01e80b2278c73c405bee7a0c4	corpus	application		Coding agent that orchestrates an entire dev team in under 5GB VRAM. S
+go-sdk	https://github.com/modelcontextprotocol/go-sdk	efaaa89e081427590ed1b6bb085666495a83c148	corpus	application		The official Go SDK for Model Context Protocol servers and clients. Ma
+mongo-go-driver	https://github.com/mongodb/mongo-go-driver	3cff445caa7cb59ef8d613db759a1afa81ad0077	corpus	library		The Official Golang driver for MongoDB
+wakapi	https://github.com/muety/wakapi	6292e1d9589adc274b3b91fe35d745fd0288ab7d	heldout	application		A minimalist, self-hosted WakaTime-compatible backend for coding sta
+filesql	https://github.com/nao1215/filesql	2f39bdb4bee4d878daa76914d6a9cd8282d7b4ee	heldout	library		loads CSV, TSV, LTSV, JSON, JSONL, Parquet, XLSX, ACH, and Fedwire fil
+nutsdb	https://github.com/nutsdb/nutsdb	f1e1fe7adff80fdde0dea22a3df0e6d19af8d033	corpus	library		A simple, fast, embeddable, persistent key/value store written in pure
+docker-volume-backup	https://github.com/offen/docker-volume-backup	6b12adf48d12e912f44c00bb877347ab86ca2e3d	corpus	application		Backup Docker volumes locally or to any S3, WebDAV, Azure Blob Storage
+wacli	https://github.com/openclaw/wacli	89c53c4c37f15d5fd8ca99ee013b52cb4f8e9e70	heldout	application		WhatsApp CLI: sync, search, send
+oras	https://github.com/oras-project/oras	544b720fca03ad0693fee974efcd4b78c5074460	corpus	application		OCI registry client - managing content like artifacts, images, package
+gnomock	https://github.com/orlangure/gnomock	ee5519d09eef88398ef567b88be367ed38066b6b	heldout	application		Test your code without writing mocks with ephemeral Docker containers
+leafwiki	https://github.com/perber/leafwiki	3414c5083e155e3ab365930c3869fa9bd4b77f44	heldout	application		LeafWiki - Self-hosted wiki. Single Go binary, SQLite, Markdown on dis
+collector	https://github.com/pganalyze/collector	3294ff80fda2e8bc6d557d63ba4b245f991727b8	heldout	application		pganalyze statistics collector for gathering PostgreSQL metrics and lo
+pgbot	https://github.com/pgrundev/pgbot	2d2ffd03915f56ff3ee69019d6d4f4d71eb2a485	heldout	application		Postgres intelligence for ai agents
+gorest	https://github.com/pilinux/gorest	256415518b81b9c72d3dd1abc58412ebe296d578	heldout	application		Go RESTful API starter kit with Gin, JWT, GORM (MySQL, PostgreSQL, SQL
+formae	https://github.com/platform-engineering-labs/formae	6c6401090cbca8d4aa0b30f0478fb4d585fe9e1e	heldout	application		Open-source Infrastructure As Code that starts from what already runs.
+frostdb	https://github.com/polarsignals/frostdb	9087d8f5622641d094b3b0c73fe83d23d4a0578e	heldout	application		Coolest database around Embeddable column database written in Go.
+goose	https://github.com/pressly/goose	816f48e95a58777a2344de1e253b94e262b184a9	corpus	application		A database migration tool. Supports SQL migrations and Go functions.
+prest	https://github.com/prest/prest	7d3b956ad09027ac850424476a160ba4ddf6cf0f	corpus	application		Instant REST and MCP APIs for PostgreSQL and MySQL, on existing or new
+pyrra	https://github.com/prometheus-community/pyrra	bee51f43aaf1bd3b27a79682f9925558fc96b8f0	heldout	application		Making SLOs with Prometheus manageable, accessible, and easy to use fo
+ramsql	https://github.com/proullon/ramsql	c0999a31e57a03b27f8c47f796801c7319afc07a	corpus	application		In-memory SQL engine in Go sql/driver for testing purpose
+uncloud	https://github.com/psviderski/uncloud	99ddce5754ef445895018202a63994097d5cb572	heldout	application		A lightweight tool for deploying and managing containerised applicatio
+goshop	https://github.com/quangdangfit/goshop	e0e20a50dda237337abb1ad8d0934df0ab42e0d1	heldout	application		E-Commerce system via Golang and ReactJS
+ecommerceapi	https://github.com/rasadov/EcommerceAPI	562e96a61347563c3a490aa5082bb6c94e4ffa77	corpus	application		Modular e-commerce backend with a GraphQL gateway and gRPC microservic
+mob	https://github.com/remotemobprogramming/mob	8b6ac4c56e753a13e686835c77691378106e304b	heldout	application		Tool for smooth git handover.
+reviewdog	https://github.com/reviewdog/reviewdog	a10db3fbdf37b6035011e757df4fb6517e76ba1c	corpus	application		Automated code review tool integrated with any code analysis tools r
+rulego	https://github.com/rulego/rulego	b9327a622903d779db4a107d675629ee5bbed9f6	heldout	application		RuleGo is a lightweight, high-performance, embedded, next-generation
+slackdump	https://github.com/rusq/slackdump	c53ebfc3bcab9a272c9679d96dacb048ef0c9eda	heldout	application		Save or export your private and public Slack messages, threads, files,
+skeema	https://github.com/skeema/skeema	8c9d8684a251fb8c5005cb2f492dea130aabd93a	heldout	application		Declarative pure-SQL schema management for MySQL and MariaDB
+sloth	https://github.com/slok/sloth	dfab41f326c042e75f9cf7262ef66d19a755cb54	heldout	application		Easy and simple Prometheus SLO (service level objectives) generator
+sqldef	https://github.com/sqldef/sqldef	fea6e6cdf8e921b38793bb4c4d55d20aecd0eccf	corpus	application		Idempotent schema management for MySQL, PostgreSQL, SQLite, and SQL Se
+stackql	https://github.com/stackql/stackql	2ac6d9a8becf5e939dbc170bf077f4a50d924298	heldout	application		Query, provision and operate Cloud, SaaS, API and Model Context Protoc
+bob	https://github.com/stephenafamo/bob	ef246fd58a76c55ea58c663df7e9a880753e98c3	corpus	application		SQL query builder and ORM/Factory generator for Go with support for Po
+syncyomi	https://github.com/syncyomi/syncyomi	0945561837362d9f767a5e3d608b3fd6100e4422	heldout	application		Self-hosted server that keeps your manga library and reading progress
+gpt-load	https://github.com/tbphp/gpt-load	d10066049c55db8bf4648ac39dac28ca4f0d2a9e	corpus	application		Self-hosted AI gateway for multi-channel, multi-credential setups AP
+opengist	https://github.com/thomiceli/opengist	69192cc0c1a96692ccbbb13fe02f248b4a38dc3f	heldout	application		Self-hosted pastebin powered by Git, open-source alternative to Github
+db	https://github.com/upper/db	a7a4fe9ac10afe45fc57d144f943cceb50cc6201	heldout	library		Data Access Layer (DAL) for PostgreSQL, CockroachDB, MySQL, SQLite and
+bun	https://github.com/uptrace/bun	7e1360cb24b924cb47fda97746fd7db6b8102505	corpus	library		SQL-first Golang ORM
+mpb	https://github.com/vbauerster/mpb	e599a06cd980fad430c6e1c38f9531ac5c90c0be	corpus	library		multi progress bar for Go cli applications
+csi-driver-rclone	https://github.com/veloxpack/csi-driver-rclone	f1e34856e20124fe32e834bb72d6dd47e3fc624c	heldout	application		CSI driver built on top of rclone bringing cloud storage mounts to you
+vfox	https://github.com/version-fox/vfox	84c6fd52b4d6f534aeeb5873f7a3ceb0b9435057	heldout	application		A cross-platform and extendable version manager with support for Java,
+hdfs	https://github.com/wgzhao/hdfs	2a1b8b515303c02c8f59dbe7cb68c997491e90e3	heldout	application		Native Go client and CLI for HDFS no JVM or Hadoop install required.
+cairn	https://github.com/xcosmosbox/Cairn	2ae4eef654e99e5d84de43b72e7dc65247c18bf1	heldout	application		Open-source GraphRAG domain knowledge layer: LLMs continuously distill
+akena-watch	https://github.com/xic17/akena-watch	2b667e062dfa66d67781fd25096489cd08c4609c	heldout	application		Monitor de disponibilidad en un solo binario esttico sin Docker, pa
+gemini-web2api-go	https://github.com/zexadev/gemini-web2api-go	56db53eac3fb45d290db4ece3e99b3c0c4c86b1a	heldout	application		Gemini web OpenAI-compatible + native Gemini API, self-hosted, no AP
+goploy	https://github.com/zhenorzz/goploy	40629b76f672c5aeb161008270b1d70445e3dd16	corpus	application		Devops, Deploy, CI/CD, Terminal, Sftp, Server monitor, Crontab Manager
+zk	https://github.com/zk-org/zk	6b290378f1fe95ca92f0cfaf4bf943778d60f809	heldout	application		A plain text note-taking assistant
+nali	https://github.com/zu1k/nali	1651b7a17cd6b4fce3942d024891af64d2bdac84	corpus	application		An offline tool for querying IP geographic information and CDN provide

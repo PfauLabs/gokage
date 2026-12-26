@@ -47,6 +47,7 @@ error[unwired-code]: `internal/cart.Cart.Remove` is only used by tests (1 test r
 - **Public API.** Exported names of packages that other modules can import are not reported. A note says how many of its functions and types have no use here. If nobody imports the module, set `public = "none"` under [`[api]`](../configuration.md#public-api): then they are reported as well.
 - **Generated files and code of others** get no findings, see [the rules page](../rules.md#files-without-findings). What they use counts as used.
 - **What the tests of another package use.** It cannot move to a `_test.go` file, where that package would not see it. Dead code with such a test stays hidden.
+- **Templates.** Exported helpers with tests, in a module whose path says starter, template, boilerplate, scaffold or skeleton. They are for the projects that start from it.
 - **Help for tests**, as long as a test uses it: functions that take a type of package `testing`, names and files with a word such as test, mock, fake, stub, dummy, noop or spy, and comments such as "for tests". What this code uses is not reported either.
 - **Getters for tests.** A method that only returns a field, and that a test calls on a type in use. The test would have to name the field instead.
 - **Mocks.** In a type whose name says mock or fake, a method that sets what another method gives back.

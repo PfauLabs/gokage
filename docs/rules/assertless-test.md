@@ -48,6 +48,8 @@ Compare the result with what it should be. If the test is only there to show tha
 - **Tests that are switched off** with `t.Skip` as a statement of its own, and empty ones.
 - **Tests that people run by hand**, which ask for a variable of the environment or for a flag, as in `if !*results { t.Skip() }`.
 - **Helpers that panic.** `must.Do(err)` and functions for tests that panic on purpose check something. `log.Fatal` in a test does too.
+- **Assertions that do not get the test**, such as those of goconvey and gomega. The list `tests.failing` takes more, see [the configuration](../configuration.md#models).
+- **Tests that `t.Run` gets from a variable.** What they check is written elsewhere.
 - **Checks that cannot fail**, such as `if got == nil && got != nil`, are not seen: a call of `t.Error` anywhere on the way is enough.
 - **Tests without any production code** belong to [`mock-only-test`](mock-only-test.md), also when they check nothing.
 - **Examples, benchmarks and fuzz targets** are not looked at.

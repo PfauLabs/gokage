@@ -1,6 +1,6 @@
 # `unset-field`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Dead & hollow layers
+**Profile:** architecture · **Severity:** warning · **Category:** Dead & hollow layers
 
 Reports struct fields that the code reads and that nothing ever sets, tests included. Such a field holds its zero value for good. A filter never filters, a hook is never called, and an error message ends with `<nil>`. Often the code that should set the field was forgotten.
 

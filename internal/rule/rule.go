@@ -87,7 +87,7 @@ var (
 		Help:    "read the setting where it should take effect, or delete it with its documentation",
 	}
 	SilentError = &Rule{
-		Name: "silent-error", Profile: Experimental, Category: errorDiscipline,
+		Name: "silent-error", Profile: Architecture, Category: errorDiscipline,
 		Summary: "Errors that are lost where the code does not show it, so that a result is wrong or data is gone.",
 		Help:    "return the error, handle it, or say in a comment why it does not matter",
 	}
@@ -102,12 +102,12 @@ var (
 		Help:    "wrap the error with `%w` instead of printing it into another",
 	}
 	StringlyMatchedError = &Rule{
-		Name: "stringly-matched-error", Profile: Experimental, Category: errorDiscipline,
+		Name: "stringly-matched-error", Profile: Architecture, Category: errorDiscipline,
 		Summary: "Code that tells the project's own errors apart by their text.",
 		Help:    "give the error a variable or a type, and ask with errors.Is or errors.As",
 	}
 	LogAndReturn = &Rule{
-		Name: "log-and-return", Profile: Experimental, Category: errorDiscipline,
+		Name: "log-and-return", Profile: Architecture, Category: errorDiscipline,
 		Summary: "Errors that a function logs and returns, and a caller logs again.",
 		Help:    "return the error with its context and log it once, where it is handled",
 	}
@@ -117,7 +117,7 @@ var (
 		Help:    "delete the parameter and the code that only another value reaches",
 	}
 	UnsetField = &Rule{
-		Name: "unset-field", Profile: Experimental, Category: hollowLayers,
+		Name: "unset-field", Profile: Architecture, Category: hollowLayers,
 		Summary: "Struct fields that the code reads and that nothing ever sets.",
 		Help:    "set the field where the struct is made, or delete it with the code that depends on it",
 	}

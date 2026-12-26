@@ -1,6 +1,6 @@
 # `silent-error`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Error discipline
+**Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
 Reports errors that production code loses where the code does not show it, so that a result is wrong or data is gone. The program goes on as if all had worked, and the trouble shows up later, somewhere else. What the code drops for everybody to see, with `_ =` or `return nil`, is the business of [`dropped-error`](dropped-error.md).
 

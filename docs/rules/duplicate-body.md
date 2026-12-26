@@ -51,6 +51,9 @@ Keep one copy and call it from the other places. The finding names a copy when t
 - Functions whose doc comment says that they are a copy on purpose, such as "copied from", "keep in sync with" or "a copy of `text.Slug`".
 - A copy in a file that only some build configurations include, by a `//go:build` line or a name such as `open_linux.go`, and one in a file for all of them. Two copies in files of the first kind are reported.
 - Commands below directories such as `scripts/`, `tools/`, `hack/`, `helpers/` or `examples/`. They often have to work on their own. Copies inside of one such command are reported.
+- **Examples**, in a directory `example` or `examples`. Each has to be complete.
+- **One for each kind:** functions such as `rubyComments` in `count_ruby.go` and `phpComments` in `count_php.go`, which are the same by chance.
+- **Steps of a database migration**, in files below `migrations` with a number in their names.
 - Packages of different versions, such as `api/v1` and `api/v2`. Each has to be able to stay as it is.
 - Lists and tables without logic.
 - Copies that were changed afterwards, even in one literal, belong to [`repeated-logic`](repeated-logic.md), as do methods of several types that use fields of the same names. Functions that do the same with parameters of different types are not found.

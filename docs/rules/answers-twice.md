@@ -43,7 +43,7 @@ Return right after the answer.
 - **Branches after which nothing answers.** A handler that only counts or logs from there on is fine.
 - **`w.WriteHeader(status)`** in a branch. The code after it writes the body.
 - **A comment** beside or inside of the branch.
-- **Other frameworks.** gokage knows `net/http` and gin. The lists `http.errors` and `http.answers` take more functions, see [the configuration](../configuration.md#library-functions-gokage-does-not-know).
+- **Other frameworks.** gokage knows `net/http` and gin. The lists `http.errors` and `http.answers` take more functions, see [the configuration](../configuration.md#models).
 - **Answers through an interface of the project** or a function value.
 - **Tests, packages for tests, generated files and [code of others](../rules.md#files-without-findings).**
 
