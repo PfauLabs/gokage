@@ -33,7 +33,7 @@ A rule is taken only if it needs the whole program or is clearly more precise th
 |---|---|---|---|---|
 | `unwired-code` | No path from `main`, `init`, or public API; only tests reach it, or nothing does | Reflection, templates, build tags, linkname, public API of libraries, test support packages | `deadcode` keeps methods of anything that meets an interface; `staticcheck` gives up on exported names | decl ref conv mset ifaces |
 | `duplicate-body` | Same signature and same resolved body | Twins behind build tags, versioned packages, methods an interface asks for | `dupl` found 44 of 229 groups | decl body |
-| `silent-error` | `_ = f()`, `v, _ := f()`, or `if err != nil` that returns success without using `err` | Errors that mean nothing (`Close` after reading, `strings.Builder`), documented fallbacks | `errcheck` with blanks: 731 findings on crush; `nilerr`: 2 of 18 real | err model |
+| `silent-error` | A loop without `rows.Err()`, a write or an archive whose error nobody looks at, a deferred call that gets `err` too early, `return tx.Rollback()` in place of the error | Errors that mean nothing (`Close` after reading, `strings.Builder`), documented fallbacks | `errcheck` with blanks: 731 findings on crush; `nilerr`: 2 of 18 real | err model |
 | `single-impl-interface` | One type implements it, no test double, and the implementation could be used directly | Interface that breaks an import cycle, plugin points, mocks generated elsewhere | `iface` per function | decl conv mset |
 | `inert-config-field` | The type is decoded, the field is never read | Encoded again, compared, printed, read by reflection or a template | None | decl ref tag conv |
 
@@ -130,7 +130,6 @@ Five rules were planned: `tangle`, `init-side-effect`, `field-leak`, `wide-direc
 | `lock-on-return` | A return between `Lock` and `Unlock`. 1 real finding in clickhouse-backup and 1 in 48 repositories, in a copy of code from Go. The other 13 unlocked elsewhere, kept the lock on purpose or had a lock that nobody else sees |
 | `canceled-context` | The context of an `errgroup` used after `Wait`, which cancels it. 1 real finding in clickhouse-backup; the others in 48 repositories only recorded a trace with it or used it before |
 | `partial-copy` | `T{A: x.A, B: x.B}` with an x of the same type that leaves fields out. 107 in 48 repositories, and those looked at left them out on purpose |
-
 | `unguarded-field` | Built and removed: a field that most code touches under a mutex and some without. 18 of 80 findings on 140 projects were right, and 3 of 17 with maps only. The code does not say which goroutines share a value: the others held the lock further up, ran before anybody else could see the value, or after everybody had left |
 | `uneven-copy` | Built and removed: two functions that are equal but for one check. 2 of 42 right. The check mostly belongs to what only one of them handles |
 | `unknown-context-key` | A context value that code asks for and nothing stores. All findings on 48 projects were stored by a library or a middleware elsewhere |

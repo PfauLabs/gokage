@@ -28,16 +28,20 @@ func incompleteCopy(c *context) []*diag.Finding {
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.Fieldwise {
 			w := &pkg.Fieldwise[i]
-			if pkg.TestSupport || !maintained(pkg, w.Pos.File) {
+			if !maintained(pkg, w.Pos.File) {
 				continue
 			}
 			fn := pkg.ID(w.Func)
 			var names []string
 			evidence := []string{fmt.Sprintf("it names %d fields one by one", w.Named)}
 			for _, k := range w.Missing {
-				if field := c.Symbols[pkg.ID(k)]; field.Decl != nil && custom[field.Decl.Name] < 2 && c.forgotten(field, fn, w.Compares) {
+				field := c.Symbols[pkg.ID(k)]
+				if field.Decl == nil || custom[field.Decl.Name] > 1 {
+					continue
+				}
+				if set, read := c.forgotten(field, fn, w.Compares); set != "" && read != "" {
 					names = append(names, "`"+field.Decl.Name+"`")
-					evidence = append(evidence, fmt.Sprintf("`%s` is set at %s and read at %s", field.Decl.Name, c.firstUse(field, fn, facts.Write), c.firstUse(field, fn, facts.Read)))
+					evidence = append(evidence, fmt.Sprintf("`%s` is set at %s and read at %s", field.Decl.Name, set, read))
 				}
 			}
 			if len(names) == 0 {
@@ -60,11 +64,11 @@ func incompleteCopy(c *context) []*diag.Finding {
 	return numbered(out)
 }
 
-// forgotten tells whether production code sets the field and reads it, elsewhere than in fn, and
-// whether nobody who calls fn takes care of the field.
-func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool) bool {
+// forgotten gives the first places where production code sets the field and reads it, elsewhere than
+// in fn. Both are empty if somebody who calls fn takes care of the field.
+func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool) (set, read string) {
 	if compares && slices.Contains([]string{"id", "name", "createdat", "updatedat"}, strings.ToLower(field.Decl.Name)) {
-		return false
+		return "", ""
 	}
 	called := map[program.ID]int32{} // the first line on which a function calls fn
 	for _, i := range c.Symbols[fn].In {
@@ -72,7 +76,6 @@ func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool)
 			called[r.From] = r.Line
 		}
 	}
-	written, read := false, false
 	for _, i := range field.In {
 		r := &c.Refs[i]
 		if r.From == fn || r.Test {
@@ -81,24 +84,19 @@ func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool)
 		switch r.Access {
 		case facts.Write, facts.Address:
 			if line := called[r.From]; line > 0 && r.Line >= line {
-				return false
+				return "", ""
 			}
-			written = true
+			if set == "" {
+				set = refPlace(r)
+			}
 		case facts.Read, facts.Call, facts.Compared, facts.Tested:
-			read = true
+			if read == "" {
+				read = refPlace(r)
+			}
 		case facts.InType, facts.Assertion:
 		}
 	}
-	return written && read
-}
-
-func (c *context) firstUse(field *program.Symbol, fn program.ID, access facts.Access) string {
-	for _, i := range field.In {
-		if r := &c.Refs[i]; !r.Test && r.From != fn && (r.Access == access || access == facts.Read && r.Access != facts.Write && r.Access != facts.Address || access == facts.Write && r.Access == facts.Address) {
-			return refPlace(r)
-		}
-	}
-	return ""
+	return set, read
 }
 
 // unfedMetric reports metrics that the code makes and registers and never updates.
@@ -114,8 +112,8 @@ func unfedMetric(c *context) []*diag.Finding {
 		if s.Decl == nil || s.Decl.Kind != facts.Var && s.Decl.Kind != facts.Field || fed[s.ID] || !s.Handwritten() || s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || c.IsPublic(s) || c.UsedUnseen(s) {
 			continue
 		}
-		kind, ok := strings.CutPrefix(strings.TrimPrefix(s.Decl.Type, "*"), "github.com/prometheus/client_golang/prometheus.")
-		if !ok || !slices.Contains([]string{"Counter", "Gauge", "Histogram", "Summary", "CounterVec", "GaugeVec", "HistogramVec", "SummaryVec"}, kind) {
+		kind, ok := strings.CutPrefix(strings.TrimPrefix(s.Decl.Type, "*"), facts.Prometheus+".")
+		if !ok || !slices.Contains(facts.Metrics, kind) {
 			continue
 		}
 		registered := ""

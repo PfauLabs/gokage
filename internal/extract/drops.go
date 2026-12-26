@@ -318,36 +318,35 @@ func (b *builder) writesMemory(fn *ast.FuncDecl, call *ast.CallExpr) bool {
 
 // checkedToo: `defer w.Close()` stands beside `if err := w.Close(); err != nil`, and only helps
 // when something else has failed.
-func (b *builder) checkedToo(fn ast.Node, deferred *ast.CallExpr) bool {
-	method := func(call *ast.CallExpr) (on, name types.Object) {
-		if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
-			if id, ok := sel.X.(*ast.Ident); ok {
-				return b.Info.Uses[id], b.Info.Uses[sel.Sel]
-			}
-		}
-		return nil, nil
+func (b *builder) checkedToo(fn *ast.FuncDecl, deferred *ast.CallExpr) bool {
+	sel, ok := deferred.Fun.(*ast.SelectorExpr)
+	if !ok {
+		return false
 	}
-	on, name := method(deferred)
-	found := false
-	ast.Inspect(fn, func(n ast.Node) bool {
-		var rhs []ast.Expr
+	id, ok := sel.X.(*ast.Ident)
+	return ok && b.Info.Uses[id] != nil && b.keepsError(fn, b.Info.Uses[id], sel.Sel.Name)
+}
+
+// keepsError tells whether the function assigns the error of a method of x, or returns it.
+func (b *builder) keepsError(fn *ast.FuncDecl, x types.Object, method string) bool {
+	calls := func(e ast.Expr) bool {
+		call, ok := ast.Unparen(e).(*ast.CallExpr)
+		if !ok {
+			return false
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		return ok && sel.Sel.Name == method && b.isVar(sel.X, x)
+	}
+	return contains(fn.Body, func(n ast.Node) bool {
 		switch n := n.(type) {
 		case *ast.AssignStmt:
-			if last, ok := n.Lhs[len(n.Lhs)-1].(*ast.Ident); !ok || last.Name != "_" {
-				rhs = n.Rhs
-			}
+			last, ok := n.Lhs[len(n.Lhs)-1].(*ast.Ident)
+			return !(ok && last.Name == "_") && slices.ContainsFunc(n.Rhs, calls)
 		case *ast.ReturnStmt:
-			rhs = n.Results
+			return slices.ContainsFunc(n.Results, calls)
 		}
-		for _, x := range rhs {
-			if call, ok := ast.Unparen(x).(*ast.CallExpr); ok {
-				o, m := method(call)
-				found = found || o != nil && o == on && m == name
-			}
-		}
-		return !found
+		return false
 	})
-	return found
 }
 
 // prints: os.Stdout.Write(text).

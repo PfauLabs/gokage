@@ -14,7 +14,7 @@ import (
 func adopt(s *Store, id string) error {
 	if id != "" {
 		_ = os.WriteFile("pid", []byte(id), 0o644)
-		return s.shut()
+		return s.Close()
 	}
 	return nil
 }

@@ -148,17 +148,12 @@ func unproducedVariant(c *context) []*diag.Finding {
 		if len(produced) == 0 {
 			continue // all values come from somewhere else, even if tests make some
 		}
-		missing := 0
-		for s := range checked {
-			if !isProduced[c.firstName(s)] {
-				missing++
-			}
-		}
-		if missing >= manyMissing {
+		maps.DeleteFunc(checked, func(s *program.Symbol, _ []string) bool { return isProduced[c.firstName(s)] })
+		if len(checked) >= manyMissing {
 			continue // a list of all there is outside, such as the kinds of files or of tokens
 		}
 		for _, s := range variants[name] {
-			if checks := checked[s]; checks != nil && !isProduced[c.firstName(s)] {
+			if checks := checked[s]; checks != nil {
 				out = append(out, c.unproduced(s, checks, produced))
 			}
 		}

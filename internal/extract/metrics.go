@@ -4,9 +4,9 @@ import (
 	"go/ast"
 	"go/types"
 	"slices"
-)
 
-const prometheus = "github.com/prometheus/client_golang/prometheus"
+	"github.com/PfauLabs/gokage/internal/facts"
+)
 
 // metrics notes the metrics of Prometheus that code does more with than to register them.
 func (b *builder) metrics(s *source) {
@@ -29,19 +29,17 @@ func (b *builder) metrics(s *source) {
 }
 
 func isMetric(t types.Type) bool {
-	return slices.ContainsFunc([]string{"Counter", "Gauge", "Histogram", "Summary", "CounterVec", "GaugeVec", "HistogramVec", "SummaryVec"},
-		func(name string) bool { return isNamed(t, prometheus, name) })
+	return slices.ContainsFunc(facts.Metrics, func(name string) bool { return isNamed(t, facts.Prometheus, name) })
 }
 
 // onlyRegisters tells whether a use of a metric gives it a value, registers it, lists it among the
 // collectors or lets it describe itself.
 func (b *builder) onlyRegisters(stack []ast.Node, id *ast.Ident) bool {
 	var x ast.Expr = id
-	i := len(stack) - 1
-	for ; i >= 0; i-- {
-		switch up := stack[i].(type) {
+	for _, n := range slices.Backward(stack) {
+		switch up := n.(type) {
 		case *ast.SelectorExpr:
-			if up.Sel == x || up.Sel == id && x == id { // m.requests
+			if up.Sel == x { // m.requests
 				x = up
 				continue
 			}
@@ -62,7 +60,7 @@ func (b *builder) onlyRegisters(stack []ast.Node, id *ast.Ident) bool {
 		case *ast.CompositeLit:
 			t := b.Info.TypeOf(up)
 			if list, ok := t.Underlying().(*types.Slice); ok {
-				return isNamed(list.Elem(), prometheus, "Collector")
+				return isNamed(list.Elem(), facts.Prometheus, "Collector")
 			}
 			return false
 		case *ast.CallExpr:

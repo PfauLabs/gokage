@@ -2,4 +2,4 @@ A comment for gokage that has a mistake does not count as an explanation. The ru
 --- internal/store/store.go
 		// Old stores have a file without quotes here.
 +++
-		//gokage:ignore silent-error
+		//gokage:ignore dropped-error

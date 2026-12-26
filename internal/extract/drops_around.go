@@ -172,10 +172,7 @@ func (b *builder) told(fn *ast.FuncDecl, rows *types.Var, made *ast.CallExpr) bo
 // function answers with nothing after the loop.
 func (b *builder) searches(stack []ast.Node, loop *ast.ForStmt) bool {
 	ret, ok := after(stack, loop).(*ast.ReturnStmt)
-	if !ok || slices.ContainsFunc(ret.Results, func(x ast.Expr) bool {
-		tv := b.Info.Types[x]
-		return !tv.IsNil() && (tv.Value == nil || !isZero(tv.Value))
-	}) {
+	if !ok || !b.allZero(ret.Results) {
 		return false
 	}
 	return contains(loop.Body, func(n ast.Node) bool {
@@ -244,17 +241,8 @@ func (b *builder) hasTag(sel *ast.SelectorExpr) bool {
 	if s == nil || s.Kind() != types.FieldVal {
 		return false
 	}
-	field := s.Obj()
 	st, ok := structOf(b.Info.TypeOf(sel.X))
-	if !ok {
-		return false
-	}
-	for i := range st.NumFields() {
-		if st.Field(i) == field {
-			return st.Tag(i) != ""
-		}
-	}
-	return false
+	return ok && len(s.Index()) == 1 && st.Tag(s.Index()[0]) != ""
 }
 
 // assignedTo gives the last single value that a function gives a variable, nil if there is none.

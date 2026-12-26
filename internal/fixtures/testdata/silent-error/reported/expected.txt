@@ -34,33 +34,13 @@ warning[silent-error]: `internal/store.export` does not look at the error of `(*
    = fix: in `internal/store.export`, return or handle the error of `(*archive/zip.Writer).Close`, or say in a comment why it does not matter
    = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
-warning[dropped-error]: `internal/store.Store.readLimit` reports success when `encoding/json.Unmarshal` fails
-  --> internal/store/store.go:39:2
-   |
-39 |     if err != nil {
-   |     ^^^^^^^^^^^^^^^
-   = evidence: `if err != nil { return nil }` does not use the error
-   = fix: in `internal/store.Store.readLimit`, return the error, or say in a comment why a failure of `encoding/json.Unmarshal` is fine
-   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore dropped-error <reason>`
-
-warning[dropped-error]: `main.run` drops the error of `internal/store.Store.Add`
-  --> main.go:22:2
-   |
-22 |     _ = s.Add("milk")
-   |     ^^^^^^^^^^^^^^^^^
-   = evidence: `_ = s.Add("milk")` assigns the error to `_`
-   = evidence: it can fail for a reason: `internal/store.Store.Add` -> `internal/store.Store.save` -> `net/http.Post`
-   = evidence: 2 other calls of it look at the error
-   = fix: in `main.run`, return or handle the error of `internal/store.Store.Add`, or say in a comment why it does not matter
-   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore dropped-error <reason>`
-
 warning[silent-error]: main.go does nothing when `os.MkdirAll` fails
-  --> main.go:41:2
+  --> main.go:36:2
    |
-41 |     if err := os.MkdirAll("notes", 0o755); err != nil {
+36 |     if err := os.MkdirAll("notes", 0o755); err != nil {
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = evidence: `if err := os.MkdirAll("notes", 0o755); err != nil { }` has an empty body
    = fix: in main.go, return or handle the error of `os.MkdirAll`, or say in a comment why it does not matter
    = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
-7 findings in 4 files
+5 findings in 3 files

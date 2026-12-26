@@ -61,10 +61,9 @@ func (b *builder) trusts(fn *ast.FuncDecl, resp *types.Var) (saved bool, where a
 		case *ast.SelectorExpr:
 			if id, ok := ast.Unparen(n.X).(*ast.Ident); ok && b.Info.Uses[id] == resp {
 				known[id] = true
-				switch n.Sel.Name {
-				case "Body":
+				if n.Sel.Name == "Body" {
 					bodies[n] = true
-				default:
+				} else {
 					other = true
 				}
 			}
@@ -212,7 +211,7 @@ func (b *builder) givesWhole(call *ast.CallExpr, v *types.Var) bool {
 	return false
 }
 
-// plainAnswer: a struct, or a list of them, without a field for a failure.
+// plainAnswer: a struct without a field for a failure.
 func (b *builder) plainAnswer(t types.Type, depth int) bool {
 	switch u := t.Underlying().(type) {
 	case *types.Pointer:

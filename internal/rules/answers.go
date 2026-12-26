@@ -22,7 +22,7 @@ func answersTwice(c *context) []*diag.Finding {
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.Answers {
 			a := &pkg.Answers[i]
-			if a.Explained || pkg.TestSupport || !maintained(pkg, a.Pos.File) {
+			if a.Explained || !maintained(pkg, a.Pos.File) {
 				continue
 			}
 			first := models.Match(m.Errors, a.First.Name) || a.Failure && a.First.Name != "(net/http.ResponseWriter).WriteHeader" && models.Match(m.Answers, a.First.Name)
@@ -38,10 +38,7 @@ func answersTwice(c *context) []*diag.Finding {
 				continue
 			}
 			where, code := holder(pkg, a.From), cutText(a.Code, 80)
-			name := pkg.Files[a.Pos.File].Path
-			if id := pkg.ID(a.From); id != program.None {
-				name = "`" + c.Display(id) + "`"
-			}
+			name := "`" + c.Short(where) + "`"
 			out = append(out, &diag.Finding{
 				Key: where + " " + a.Code, At: at,
 				Message:  name + " goes on after it has answered with a failure",

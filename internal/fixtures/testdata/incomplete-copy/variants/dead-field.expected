@@ -1,2 +1,0 @@
-- warning[incomplete-copy]: `main.config.clone` copies all fields of `main.config` but `trace`
-+ warning[write-only-field]: field `main.config.trace` is set but never read

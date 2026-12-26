@@ -33,7 +33,7 @@ func (b *builder) unasked(s *source, from facts.Key, fn *ast.FuncDecl, loop *ast
 	b.neverAsked(o, "Err", facts.Drop{Kind: facts.Unasked, From: from, Pos: b.span(loop.Cond.Pos(), loop.Cond.End()),
 		Code:      "for " + s.code(loop.Cond.Pos(), loop.Cond.End()),
 		Explained: s.explained(loop.Cond, loop.Cond) || s.namesErr(loop, id.Name), NilUsed: id.Name, Inside: inside,
-		Searches: searches, Told: b.told(fn, o, made), Closed: b.closeChecked(fn, o)})
+		Searches: searches, Told: b.told(fn, o, made), Closed: b.keepsError(fn, o, "Close")})
 }
 
 // inTransaction: `tx.Query()`, by the type or the name of tx. What ends the loop ends the transaction
@@ -46,34 +46,8 @@ func (b *builder) inTransaction(made *ast.CallExpr) bool {
 	if name := argName(sel.X); name == "tx" || name == "Tx" || name == "txn" {
 		return true
 	}
-	t := b.Info.TypeOf(sel.X)
-	if p, ok := t.(*types.Pointer); ok {
-		t = p.Elem()
-	}
-	named, ok := t.(*types.Named)
-	return ok && named.Obj().Name() == "Tx"
-}
-
-// closeChecked tells whether the function looks at the error of x.Close().
-func (b *builder) closeChecked(fn *ast.FuncDecl, x *types.Var) bool {
-	closes := func(e ast.Expr) bool {
-		call, ok := ast.Unparen(e).(*ast.CallExpr)
-		if !ok {
-			return false
-		}
-		sel, ok := call.Fun.(*ast.SelectorExpr)
-		return ok && sel.Sel.Name == "Close" && b.isVar(sel.X, x)
-	}
-	return contains(fn.Body, func(n ast.Node) bool {
-		switch n := n.(type) {
-		case *ast.AssignStmt:
-			last, ok := n.Lhs[len(n.Lhs)-1].(*ast.Ident)
-			return len(n.Rhs) == 1 && closes(n.Rhs[0]) && !(ok && last.Name == "_")
-		case *ast.ReturnStmt:
-			return slices.ContainsFunc(n.Results, closes)
-		}
-		return false
-	})
+	named := namedOf(b.Info.TypeOf(sel.X))
+	return named != nil && named.Obj().Name() == "Tx"
 }
 
 // neverAsked writes a drop down if the variable has a method that would have given the error.
@@ -183,17 +157,7 @@ func (b *builder) madeBy(fn *ast.FuncDecl, o *types.Var) *ast.CallExpr {
 	if o == nil {
 		return nil
 	}
-	var made *ast.CallExpr
-	ast.Inspect(fn.Body, func(n ast.Node) bool {
-		if a, ok := n.(*ast.AssignStmt); ok && len(a.Rhs) == 1 {
-			for _, left := range a.Lhs {
-				if id, ok := left.(*ast.Ident); ok && b.Info.ObjectOf(id) == o {
-					made, _ = ast.Unparen(a.Rhs[0]).(*ast.CallExpr)
-				}
-			}
-		}
-		return true
-	})
+	made, _ := ast.Unparen(b.assignedTo(fn, o)).(*ast.CallExpr)
 	return made
 }
 

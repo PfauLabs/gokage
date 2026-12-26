@@ -19,14 +19,14 @@ func uncheckedStatus(c *context) []*diag.Finding {
 		for _, k := range pkg.AsksStatus {
 			id := pkg.ID(k)
 			asks[id] = true
-			transport = transport || id != program.None && c.Symbols[id].Decl.Name == "RoundTrip" && !pkg.TestSupport && !c.Symbols[id].File.Test
+			transport = transport || id != program.None && c.Symbols[id].Decl.Name == "RoundTrip" && !pkg.TestSupport
 		}
 	}
 	var out []*diag.Finding
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.Responses {
 			r := &pkg.Responses[i]
-			if r.Explained || !maintained(pkg, r.Pos.File) || pkg.Files[r.Pos.File].Test || pkg.Files[r.Pos.File].Generated {
+			if r.Explained || !maintained(pkg, r.Pos.File) {
 				continue
 			}
 			callee := r.Callee
@@ -39,7 +39,7 @@ func uncheckedStatus(c *context) []*diag.Finding {
 			} else if !strings.HasPrefix(callee, "net/http.") && !strings.HasPrefix(callee, "(*net/http.Client).") || transport && strings.HasPrefix(callee, "(") {
 				continue
 			}
-			where := "`" + strings.TrimSuffix(c.holderName(pkg, r.From), ".init") + "`"
+			where := "`" + c.Short(holder(pkg, r.From)) + "`"
 			f := &diag.Finding{
 				Key: holder(pkg, r.From) + " " + r.Callee, At: program.Place(pkg, r.Use),
 				Message:  fmt.Sprintf("%s returns what it decodes from an HTTP answer without a look at the status", where),
@@ -73,11 +73,4 @@ func (c *context) looksAtStatus(id program.ID, asks map[program.ID]bool, depth i
 		}
 	}
 	return false
-}
-
-func (c *context) holderName(pkg *program.Package, from facts.Key) string {
-	if from == facts.None {
-		return pkg.Path + ".init"
-	}
-	return c.Display(pkg.ID(from))
 }
