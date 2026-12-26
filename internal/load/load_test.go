@@ -316,6 +316,13 @@ func Twice(n int) int { return helper(int(C.twice(C.int(n)))) }
 func Show(n int) { fmt.Println(size(C.twice(C.int(n)))) }
 
 func helper(n int) int { return n + int(start) }
+
+// limit has a value that only C knows, and a function that uses it touches no C.
+const limit = C.BLUE
+
+type row struct{ n int }
+
+func Limits() []row { return []row{{n: limit}, {n: 1}} }
 `,
 		"plain.go": "package m\n\nfunc Plain() int { return Twice(1) }\n",
 	})

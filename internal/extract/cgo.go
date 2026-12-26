@@ -23,8 +23,11 @@ func (b *builder) withoutC() ([]*ast.File, *types.Info) {
 	}
 	// Info.Types leaves out what it knows nothing about, but not the names in it.
 	for id, o := range b.Info.Uses {
-		if _, ok := o.(*types.Var); ok && isUnknown(o.Type()) {
-			unknown[id] = true
+		switch o.(type) {
+		case *types.Var, *types.Const: // `const limit = C.LIMIT` is one, also where the code touches no C
+			if isUnknown(o.Type()) {
+				unknown[id] = true
+			}
 		}
 	}
 	if len(unknown) == 0 && !slices.ContainsFunc(b.Files, importsC) {
