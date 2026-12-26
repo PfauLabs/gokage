@@ -410,7 +410,7 @@ func (g *registry) inert() []*diag.Finding {
 			continue
 		}
 		asked, others := g.isAsked(u)
-		if asked {
+		if asked || g.kind == "flag" && g.isDefault(u) {
 			continue
 		}
 		key := g.keyOf(u)
@@ -435,6 +435,24 @@ func (g *registry) keyOf(u named) string {
 		}
 	}
 	return u.pkg.Path + " " + u.Names[0]
+}
+
+// isDefault: `--session` stands beside `--global`, and the function that asks for the latter starts
+// with a constant called Session. The flag says what happens anyway.
+func (g *registry) isDefault(u named) bool {
+	asks := map[program.ID]bool{} // for a flag that is declared beside this one
+	for _, d := range g.declared {
+		if d.pkg == u.pkg && d.On == u.On && d.From == u.From && d.Names[0] != u.Names[0] {
+			for _, q := range g.asked[d.Names[0]] {
+				asks[q.pkg.ID(q.From)] = true
+			}
+		}
+	}
+	delete(asks, program.None)
+	return slices.ContainsFunc(g.Symbols, func(s *program.Symbol) bool {
+		return s.Decl != nil && s.Decl.Kind == facts.Const && strings.EqualFold(s.Decl.Name, u.Names[0]) &&
+			slices.ContainsFunc(s.In, func(i int32) bool { return asks[g.Refs[i].From] })
+	})
 }
 
 // isDeprecated: the project tells the library that the flag is deprecated.

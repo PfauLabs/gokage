@@ -39,7 +39,7 @@ func inertConfigField(c *context) []*diag.Finding {
 	var found []inert
 	isInert := map[program.ID]bool{}
 	for _, s := range c.Symbols {
-		if s.Decl == nil || s.Decl.Kind != facts.Field || !s.Handwritten() || s.Decl.Kept || s.Parent == program.None || c.IsPublic(s) || c.UsedUnseen(s) {
+		if s.Decl == nil || s.Decl.Kind != facts.Field || !s.Handwritten() || s.Decl.Kept || s.Decl.Unused || s.Parent == program.None || c.IsPublic(s) || c.UsedUnseen(s) {
 			continue
 		}
 		if remark.MatchString(s.Decl.Name) || strings.Contains(s.Decl.Tag, ",inline") || strings.Contains(s.Decl.Tag, ",remain") {
@@ -48,7 +48,7 @@ func inertConfigField(c *context) []*diag.Finding {
 		owner := c.structOf(s)
 		uses := c.fieldUses(s)
 		via := types.loaded[owner]
-		if uses.read || via == "" && uses.flag == "" || s.Decl.Embedded {
+		if c.Symbols[owner].Decl.Planned || uses.read || via == "" && uses.flag == "" || s.Decl.Embedded {
 			continue
 		}
 		if types.whole[owner] || types.written[owner] && !c.onlyDefaults(s) {
