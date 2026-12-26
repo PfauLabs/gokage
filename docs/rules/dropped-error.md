@@ -2,7 +2,7 @@
 
 **Profile:** experimental · **Severity:** warning · **Category:** Error discipline
 
-Reports errors that the code drops for everybody to see, with `_ =`, `v, _ :=` or `return nil`, where that may matter. Whoever writes this has mostly thought of it: of the findings judged so far two in five were worth a change. Read a finding as a question. [`silent-error`](silent-error.md) has the losses that the code does not show.
+Reports errors that the code drops for everybody to see, with `_ =`, `v, _ :=` or `return nil`, where that may matter. Whoever writes this has mostly thought of it: of the findings judged so far two in five were worth a change. Read a finding as a question. [`silent-error`](silent-error.md) has the losses that the code does not show, and [`false-success`](false-success.md) those after which it claims that all went well.
 
 ## What it catches
 
@@ -72,6 +72,8 @@ if err := json.Unmarshal(data, &tags); err != nil {
 - **Constant arguments** of a library function, as in `url.Parse("https://example.com")`.
 - **A new value on one path only.** Any assignment to the variable ends the search, also one inside of an `if`.
 - **Functions that never fail.** A function of the project whose every `return` gives a nil error, or the error of another such function, is not worth a check. The same goes for a call with a constant for which the function returns nil before anything can fail, as in `if id == NoID { return background, nil }`.
+- **Books about the work.** A function with a word such as history, cache, audit or last in its name, and `_ = store.SetDone(key, true)`: what is done is only done again.
+- **`ROLLBACK` and `CREATE INDEX`** given to `Exec`.
 - **State that is written again.** A status, a flag or a time stamp that the next run repairs looks like any other write. These are most of the findings that are wrong.
 - **Callbacks that walk through files.** In them, `return nil` means to go on with the next file.
 - **Comments a little further away.** The doc comment of the function counts when it promises to go on, with words like "ignores", "best effort" or "falls back", or for a decoder "malformed" or "corrupt". So does a comment about failure above an `if` around the statement. gokage does not judge what a comment says.

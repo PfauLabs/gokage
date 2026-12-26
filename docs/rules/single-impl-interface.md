@@ -43,8 +43,10 @@ Use the type in the places that name the interface, and delete the interface. Wh
 
 - Interfaces with a test double: a second type in a test file, or an only type whose name says mock, fake, stub, dummy, noop or spy.
 - Interfaces in another package than the type. They keep the two packages apart, which is what many Go programs use them for.
-- Interfaces whose comment says that another implementation is planned: "a future socket-based source", "a network source will implement it".
-- An interface that shows other packages an unexported type, or a small part of a large one, is reported. Judges found most of these worth a change, but it is a matter of taste: about one in five was not.
+- Interfaces whose comment says that another implementation is planned: "a future socket-based source", "a network source will implement it", "later cloud adapters".
+- Interfaces that show less than a sixth of the exported methods of an exported type. They keep whoever gets one from the rest.
+- Kinds of the same thing: an interface that extends one with at least three implementations, or that stands in a file with five others that have more than one.
+- An interface that shows other packages an unexported type is reported. Judges found most of these worth a change, but it is a matter of taste: about one in five was not.
 - Interfaces whose type is in a file for some systems only, or whose methods all appear in files that this run does not check.
 - Interfaces with an `Error` method. A nil pointer in an error is not nil, so a type cannot take their place.
 - Interfaces that code asks for with `x.(I)` or in a type switch.

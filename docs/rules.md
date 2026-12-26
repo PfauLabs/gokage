@@ -56,6 +56,7 @@ Tests are read, but no rule judges them unless its page says so.
 
 | Rule | Autofix | What it catches |
 |---|:---:|---|
+| [`false-success`](rules/false-success.md) | | Code that drops the error of a write and then says that it has worked. |
 | [`dropped-error`](rules/dropped-error.md) | | Errors that the code drops with `_ =` or `return nil` where it may matter. |
 | [`error-source-erasure`](rules/error-source-erasure.md) | | Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns. |
 | [`unchecked-status`](rules/unchecked-status.md) | | HTTP answers that the code saves or decodes without a look at the status. |

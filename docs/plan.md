@@ -44,6 +44,7 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 | Rule | Proof | False positives come from | Existing | Facts |
 |---|---|---|---|---|
 | `dropped-error` | `_ = f()`, `v, _ := f()`, or `if err != nil` that returns success without using `err`, where it may matter | Errors that mean nothing, documented fallbacks, state that is written again | `errcheck` finds every call, not which of them matter | cfg args ref |
+| `false-success` | The error of a write is dropped, and one of the next three statements prints, logs or returns a text that says it has worked | Texts about something else, notes about the work | None | cfg args ref |
 | `unchecked-status` | The body of an HTTP answer goes to a file, or is decoded and returned, and no function on the way reads the status | Clients that turn a bad status into an error, answers with a field for it | `bodyclose` looks at `Close` only | call ref |
 | `answers-twice` | A branch ends with an error answer, and code after it answers again | Helpers that write under a condition | None | call ref |
 | `error-source-erasure` | `%v` or `err.Error()`, and a caller up the stack uses `errors.Is`/`As` | Text for a user, boundary that hides the cause | `errorlint` flags every `%v` | err args ref |
@@ -138,4 +139,4 @@ Five rules were planned: `tangle`, `init-side-effect`, `field-leak`, `wide-direc
 | `unit-mismatch` | A number of seconds where milliseconds are meant, by names: 2 on 48 projects, none right |
 | `incomplete-merge` | Built and removed: a merge or a reset that leaves out a field, like `incomplete-copy`. 1 of 13 right |
 
-That leaves 26 rules: 5, 6, 7, 6 and 2 in waves 1 to 5.
+That leaves 27 rules: 5, 7, 7, 6 and 2 in waves 1 to 5.
