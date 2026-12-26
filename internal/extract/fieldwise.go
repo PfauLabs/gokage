@@ -55,7 +55,7 @@ func (b *builder) fieldwise(s *source) {
 
 var jobs = map[string]*regexp.Regexp{
 	"copy":  regexp.MustCompile(`^(?:[a-z]*)(?i:clone|copy|deepcopy|dup|duplicate)(?:[A-Z]\w*)?$`),
-	"equal": regexp.MustCompile(`^(?i:equals?|isequal|same|issame)(?:[A-Z]\w*)?$|(?:Equals?|Same)$`),
+	"equal": regexp.MustCompile(`^(?i:equals?|isequal)$|^(?i:equal)[A-Z]\w*$`),
 	"merge": regexp.MustCompile(`^(?i:merge|override|overlay|mergewith|applydefaults)(?:[A-Z]\w*)?$`),
 	"reset": regexp.MustCompile(`^(?i:reset|clear)$`),
 }
@@ -130,6 +130,9 @@ func (b *builder) leavesOut(s *source, fn *ast.FuncDecl, v *types.Var, n *types.
 	var missing []facts.Key
 	for f := range st.Fields() {
 		if named[f.Name()] || f.Name() == "_" {
+			continue
+		}
+		if job == "equal" && canon(f.Type()) == "time.Time" {
 			continue
 		}
 		if syncs(f.Type()) || strings.Contains(said, f.Name()) || f.Embedded() {

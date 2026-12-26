@@ -28,30 +28,34 @@ func incompleteCopy(c *context) []*diag.Finding {
 				continue
 			}
 			fn := pkg.ID(w.Func)
+			var names []string
+			evidence := []string{fmt.Sprintf("it names %d fields one by one", w.Named)}
 			for _, k := range w.Missing {
-				field := c.Symbols[pkg.ID(k)]
-				if field.Decl == nil || !c.matters(field, fn, w.Job) {
-					continue
+				if field := c.Symbols[pkg.ID(k)]; field.Decl != nil && c.forgotten(field, fn, w.Job) {
+					names = append(names, "`"+field.Decl.Name+"`")
+					evidence = append(evidence, fmt.Sprintf("`%s` is set at %s and read at %s", field.Decl.Name, c.firstUse(field, fn, facts.Write), c.firstUse(field, fn, facts.Read)))
 				}
-				words := jobWords[w.Job]
-				name, by := "`"+c.Display(field.ID)+"`", "`"+c.Display(fn)+"`"
-				out = append(out, &diag.Finding{
-					Key: c.Symbols[fn].Name + " " + field.Name, At: program.Place(pkg, w.Pos),
-					Message: fmt.Sprintf("%s %s all fields of `%s` but `%s`", by, words[0], c.Display(pkg.ID(w.Type)), field.Decl.Name),
-					Evidence: []string{fmt.Sprintf("it names %d fields one by one", w.Named),
-						fmt.Sprintf("%s is set at %s", name, c.firstUse(field, fn, facts.Write)), fmt.Sprintf("and read at %s", c.firstUse(field, fn, facts.Read))},
-					Fix:     fmt.Sprintf("handle %s in %s", name, by),
-					LegitIf: fmt.Sprintf("the %s must leave it out; then name the field in a comment", words[1]),
-				})
 			}
+			if len(names) == 0 {
+				continue
+			}
+			words := jobWords[w.Job]
+			missing, by := strings.Join(names, " and "), "`"+c.Display(fn)+"`"
+			out = append(out, &diag.Finding{
+				Key: c.Symbols[fn].Name, At: program.Place(pkg, w.Pos),
+				Message:  fmt.Sprintf("%s %s all fields of `%s` but %s", by, words[0], c.Display(pkg.ID(w.Type)), missing),
+				Evidence: evidence,
+				Fix:      fmt.Sprintf("handle %s in %s", missing, by),
+				LegitIf:  fmt.Sprintf("the %s must leave it out; then name the field in a comment in the function", words[1]),
+			})
 		}
 	}
 	return numbered(out)
 }
 
-// matters tells whether production code sets the field and reads it, elsewhere than in fn, and
+// forgotten tells whether production code sets the field and reads it, elsewhere than in fn, and
 // whether nobody who calls fn takes care of the field.
-func (c *context) matters(field *program.Symbol, fn program.ID, job string) bool {
+func (c *context) forgotten(field *program.Symbol, fn program.ID, job string) bool {
 	if job == "equal" && slices.Contains([]string{"id", "name", "createdat", "updatedat"}, strings.ToLower(field.Decl.Name)) {
 		return false
 	}
@@ -65,12 +69,13 @@ func (c *context) matters(field *program.Symbol, fn program.ID, job string) bool
 		if r.From == fn || r.Test {
 			continue
 		}
-		if callers[r.From] {
-			return false
-		}
 		switch r.Access {
 		case facts.Write, facts.Address:
-			written = true
+			if callers[r.From] {
+				return false
+			}
+			// What only the function that makes the value sets is a setting, and a reset keeps it.
+			written = written || job != "reset" || r.From != program.None && c.Symbols[r.From].Parent == field.Parent && !r.Fixed
 		case facts.Read, facts.Call, facts.Compared, facts.Tested:
 			read = true
 		}

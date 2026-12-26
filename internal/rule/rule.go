@@ -166,6 +166,11 @@ var (
 		Summary: "Functions that copy, merge, compare or reset a struct field by field and leave one out.",
 		Help:    "handle the field as well, or say in a comment why it is left out",
 	}
+	UncheckedStatus = &Rule{
+		Name: "unchecked-status", Profile: Experimental, Category: errorDiscipline,
+		Summary: "HTTP answers that the code saves or decodes without a look at the status.",
+		Help:    "return an error if the status is not the expected one, before the body is used",
+	}
 	UnfedMetric = &Rule{
 		Name: "unfed-metric", Profile: Experimental, Category: hollowLayers,
 		Summary: "Metrics that the code registers and never updates.",
@@ -201,7 +206,7 @@ var (
 // All lists every rule in report order.
 var All = []*Rule{SilentError, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn,
 	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnsetField, UnproducedVariant,
-	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, AnswersTwice, IncompleteCopy, UnfedMetric, PrintedPointer, UntypedJSON,
+	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, AnswersTwice, IncompleteCopy, UnfedMetric, UncheckedStatus, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 
 // ByName finds a rule.

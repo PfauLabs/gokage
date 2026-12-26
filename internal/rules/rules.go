@@ -61,6 +61,7 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.AnswersTwice:           answersTwice,
 	rule.IncompleteCopy:         incompleteCopy,
 	rule.UnfedMetric:            unfedMetric,
+	rule.UncheckedStatus:        uncheckedStatus,
 	rule.UntypedJSON:            untypedJSON,
 	rule.AssertlessTest:         assertlessTest,
 	rule.MockOnlyTest:           mockOnlyTest,

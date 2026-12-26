@@ -47,6 +47,9 @@ type Package struct {
 	Fieldwise []Fieldwise
 	// Fed lists the metrics that production code does more with than to register them.
 	Fed []Key
+	// AsksStatus lists the functions that look at the status of an HTTP response.
+	AsksStatus []Key
+	Responses  []Response
 	// Swaps and OpenMaps are about production files, as Bodies and Drops are, so Merge has
 	// nothing to move.
 	Swaps    []Swap
@@ -448,6 +451,9 @@ const (
 	// Stale: a branch returns an error variable that is nil there. Code is the condition, and
 	// NilUsed the variable.
 	Stale
+	// Once: `o.Do(func() { err = f() })` where the function around it returns err, which is NilUsed.
+	// Code is `o.Do`.
+	Once
 )
 
 // SafeArg is a constant for a parameter, the receiver not counted: the function begins with
@@ -465,6 +471,21 @@ type Fieldwise struct {
 	Job     string
 	Missing []Key
 	Named   int32
+}
+
+// Response is an HTTP response whose body the code uses without a look at the status.
+type Response struct {
+	From Key
+	// Callee is the full name of the function that gives the response, and Func its key if the
+	// project declares it.
+	Callee string
+	Func   Key
+	// Saved: the body goes to a file. Otherwise the function decodes it and returns the value.
+	Saved bool
+	// Pos is the call that gives the response, Use and Code the one that uses the body.
+	Pos, Use  Pos
+	Code      string
+	Explained bool
 }
 
 // Answer is a call at the end of a branch of an HTTP handler that gets the writer, when the code

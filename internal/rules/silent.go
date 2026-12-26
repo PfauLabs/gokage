@@ -371,6 +371,11 @@ func (c *context) dropped(pkg *program.Package, d *facts.Drop) *diag.Finding {
 		f.Evidence = []string{fmt.Sprintf("the code has left with every other value of `%s` before `if %s`, so the caller takes this for success", d.NilUsed, code)}
 		f.Fix = fmt.Sprintf("in %s, return an error that says what is wrong, or a plain nil if nothing is", where)
 		f.LegitIf = "nil is meant"
+	case facts.Once:
+		f.Message = fmt.Sprintf("%s returns the error of `%s` to the first caller only", where, code)
+		f.Evidence = []string{fmt.Sprintf("`%s` is a variable of the call: whoever calls again gets nil, though nothing has been set up", d.NilUsed)}
+		f.Fix = "keep the error beside the `sync.Once`, or use `sync.OnceValue` or `sync.OnceValues`"
+		f.LegitIf = "nobody calls it again after a failure"
 	case facts.Unflushed:
 		f.Message = fmt.Sprintf("%s never asks whether `%s` could write everything", where, d.NilUsed)
 		f.Evidence = []string{fmt.Sprintf("`%s` returns nothing, and nothing calls `%s.Error()`", code, d.NilUsed)}

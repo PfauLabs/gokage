@@ -22,6 +22,7 @@ func (b *builder) drops(s *source) {
 			s.docs[fn.Doc] = true
 		}
 		from := b.key(b.symbol(b.Info.Defs[fn.Name]))
+		b.responses(s, from, fn)
 		// Of the functions around the current node.
 		results := []*types.Tuple{b.Info.Defs[fn.Name].(*types.Func).Signature().Results()}
 		bodies := []*ast.BlockStmt{fn.Body}
@@ -45,6 +46,7 @@ func (b *builder) drops(s *source) {
 				b.unchecked(s, from, fn, n, n.X)
 				b.unflushed(s, from, fn, n, n.X)
 				b.unread(s, from, fn, n, n.X)
+				b.once(s, from, fn, n, bodies[len(bodies)-1], results[len(results)-1])
 			case *ast.DeferStmt:
 				if !b.checkedToo(fn, n.Call) {
 					b.unchecked(s, from, fn, n, n.Call)
