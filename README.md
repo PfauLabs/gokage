@@ -178,7 +178,7 @@ The GitHub Action installs the release, runs `gokage check`, and reports finding
 - uses: actions/setup-go@v7
   with:
     go-version-file: go.mod
-- uses: PfauLabs/gokage@v0.2.0
+- uses: PfauLabs/gokage@v0.3.0
   # with:
   #   path: .
   #   profile: slop
