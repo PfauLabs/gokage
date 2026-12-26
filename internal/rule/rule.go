@@ -96,6 +96,11 @@ var (
 		Summary: "Errors that the code drops with `_ =` or `return nil` where it may matter.",
 		Help:    "return the error, handle it, or say in a comment why it does not matter",
 	}
+	FalseSuccess = &Rule{
+		Name: "false-success", Profile: Experimental, Category: errorDiscipline,
+		Summary: "Code that drops the error of a write and then says that it has worked.",
+		Help:    "report the error, and say that it has worked only if it has",
+	}
 	ErrorSourceErasure = &Rule{
 		Name: "error-source-erasure", Profile: Experimental, Category: errorDiscipline,
 		Summary: "Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns.",
@@ -204,7 +209,7 @@ var (
 )
 
 // All lists every rule in report order.
-var All = []*Rule{SilentError, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
+var All = []*Rule{SilentError, FalseSuccess, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
 	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, UnproducedVariant,
 	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}

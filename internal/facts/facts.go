@@ -580,6 +580,10 @@ type Drop struct {
 	Shown bool
 	// Zero: a value is returned beside the nil error, whatever it is.
 	Zero bool
+	// Announces is the text with which the code says right after a dropped error that all went well,
+	// and AnnouncedAt the place of that statement.
+	Announces   string
+	AnnouncedAt Pos
 	// Consts holds the constants among the arguments of a function of the workspace.
 	Consts []SafeArg
 }

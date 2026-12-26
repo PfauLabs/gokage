@@ -19,6 +19,9 @@ func silentError(c *context) []*diag.Finding { return c.lost()[rule.SilentError]
 // droppedError reports errors that the code drops for everybody to see, where that may matter.
 func droppedError(c *context) []*diag.Finding { return c.lost()[rule.DroppedError] }
 
+// falseSuccess reports code that drops the error of a write and then says that it has worked.
+func falseSuccess(c *context) []*diag.Finding { return c.lost()[rule.FalseSuccess] }
+
 func lostErrors(c *context) map[*rule.Rule][]*diag.Finding {
 	serious, custom := c.serious(), c.customDrops()
 	out := map[*rule.Rule][]*diag.Finding{}
@@ -29,6 +32,10 @@ func lostErrors(c *context) map[*rule.Rule][]*diag.Finding {
 		habit := habits(pkg)
 		for i := range pkg.Drops {
 			d := &pkg.Drops[i]
+			if d.Announces != "" && !pkg.Files[d.Pos.File].Copied && serious.changes(pkg, d) {
+				out[rule.FalseSuccess] = append(out[rule.FalseSuccess], c.announced(pkg, d))
+				continue
+			}
 			own := dropsOwn(pkg, d) && !serious.named(pkg, d)
 			if pkg.Files[d.Pos.File].Copied || !own && !d.CanReturn && !c.anywhere(d) ||
 				habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] >= habitual && !d.Restores {
@@ -218,8 +225,9 @@ func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []strin
 // the number of a process.
 var copies = regexp.MustCompile(`^(_ = )?os\.WriteFile\((?i:[^,]*(cache|failure|debug|diagnos|pid(path|file)))`)
 
-// prunes finds `_ = db.Exec("DELETE ...")`: what is left over goes with the next try.
-var prunes = regexp.MustCompile("^_.*[(\"`]\\s*(?i:delete from)\\b")
+// prunes finds `_ = db.Exec("DELETE ...")`: what is left over goes with the next try. A rollback comes
+// after another failure, and without an index all is only slower.
+var prunes = regexp.MustCompile("^_.*[(\"`]\\s*(?i:delete from|rollback|create (unique )?index)\\b")
 
 func leadingWord(name string) string {
 	if all := words(name); len(all) > 0 {
