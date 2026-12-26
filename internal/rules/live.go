@@ -62,7 +62,7 @@ func (c *context) askedMethods() []bool {
 			continue
 		}
 		for _, m := range s.Type.Methods {
-			if m.Decl != facts.None && (errorMethod(m) || l.calledIn(s.ID, m.Name) || l.escaped[s.ID] && l.named(m)) {
+			if m.Decl != facts.None && (errorMethod(m) || l.calledIn(s.ID, m.Name) || slices.Contains(s.Type.Answers, m.Name) || l.escaped[s.ID] && l.named(m)) {
 				asked[s.Pkg.ID(m.Decl)] = true
 			}
 		}
@@ -167,7 +167,7 @@ func (l *liveness) follow(id program.ID) {
 // callable tells whether code can call the method without naming it. That takes an interface
 // that asks for it and that the type fits.
 func (l *liveness) callable(s *program.Symbol, m facts.Signature) bool {
-	if errorMethod(m) || l.calledIn(s.ID, m.Name) {
+	if errorMethod(m) || l.calledIn(s.ID, m.Name) || slices.Contains(s.Type.Answers, m.Name) {
 		return true
 	}
 	if !l.escaped[s.ID] && !l.IsPublic(s) { // other modules may put a public type into the interface

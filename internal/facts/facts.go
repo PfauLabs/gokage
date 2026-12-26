@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 79
+const Version = 80
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
@@ -268,6 +268,9 @@ type Type struct {
 	Reach []Key
 	// Holds lists those of them that no pointer or channel stands before.
 	Holds []Key
+	// Answers names the methods that an interface of a library asks for, when the type embeds another
+	// type of that library: a struct with ent.Schema in it is there for ent to call.
+	Answers []string
 }
 
 // Interface is a named interface type.

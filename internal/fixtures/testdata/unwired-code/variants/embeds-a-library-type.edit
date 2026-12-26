@@ -1,0 +1,51 @@
+A type that embeds one of a library and does what an interface of that library asks for is there for
+the library, as the schemas of ent are for its generator. What the interface does not ask for is not.
+--- go.mod
+go 1.24
++++
+go 1.24
+
+require entgo.io/ent v0.14.0
+
+replace entgo.io/ent => ./ent
+--- ent/go.mod
++++
+module entgo.io/ent
+
+go 1.24
+--- ent/ent.go
++++
+// Package ent has the part of the real one that the example needs.
+package ent
+
+// Interface is what the generator calls.
+type Interface interface {
+	Type()
+	Indexes() []string
+}
+
+// Schema is the default.
+type Schema struct{}
+
+// Type marks a schema.
+func (Schema) Type() {}
+
+// Indexes are none.
+func (Schema) Indexes() []string { return nil }
+--- internal/schema/book.go
++++
+// Package schema has the tables.
+package schema
+
+import "entgo.io/ent"
+
+// Book is a table.
+type Book struct{ ent.Schema }
+
+// Indexes makes the search by name fast.
+func (Book) Indexes() []string { return []string{"name"} }
+
+// Pages is left from another time.
+func (Book) Pages() int { return 0 }
+
+func init() { println(Book{} == Book{}) }

@@ -65,7 +65,40 @@ func (b *builder) typeFacts(o *types.TypeName) {
 	b.holds(o.Type().Underlying(), func(named *types.Named) { f.Holds = append(f.Holds, b.typeKey(named)) })
 	slices.Sort(f.Holds)
 	f.Holds = slices.Compact(f.Holds)
+	f.Answers = b.answersTo(o.Type())
 	b.out.Types = append(b.out.Types, f)
+}
+
+// answersTo lists the methods that the libraries of the embedded types ask for in an interface that the
+// type satisfies.
+func (b *builder) answersTo(t types.Type) []string {
+	st, ok := t.Underlying().(*types.Struct)
+	if !ok {
+		return nil
+	}
+	var out []string
+	for f := range st.Fields() {
+		named := namedOf(f.Type())
+		if !f.Embedded() || named == nil || named.Obj().Pkg() == nil || b.Own(named.Obj().Pkg()) || types.IsInterface(named) {
+			continue
+		}
+		scope := named.Obj().Pkg().Scope()
+		for _, name := range scope.Names() {
+			o, ok := scope.Lookup(name).(*types.TypeName)
+			if !ok || !o.Exported() {
+				continue
+			}
+			it, ok := o.Type().Underlying().(*types.Interface)
+			if !ok || it.NumMethods() == 0 || !it.IsMethodSet() || !types.Implements(types.NewPointer(t), it) {
+				continue
+			}
+			for m := range it.Methods() {
+				out = append(out, m.Name())
+			}
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 func (b *builder) signature(m *types.Func) facts.Signature {
