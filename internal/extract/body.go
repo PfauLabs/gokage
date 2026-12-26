@@ -53,19 +53,23 @@ func (b *builder) bodies(s *source) {
 		n.body.NilResults = b.nilResults(fn.Body)
 		n.body.Safe = b.safeArgs(fn)
 		n.body.Twin = fn.Doc != nil && twin.MatchString(fn.Doc.Text())
+		if s.line(fn.Body.End())-s.line(fn.Body.Pos()) <= shortBody {
+			n.body.Doc = fn.Doc.Text()
+		}
 		n.body.Hash = hex.EncodeToString(n.h.Sum(nil)[:16])
 		if n.body.Size >= minCode {
 			b.code(s, fn, &n.body)
 		}
 		if n.body.Size <= maxText && n.body.Logic > 0 {
-			if n.body.Text = b.text(s, fn); n.body.Text.Code != "" {
-				n.body.Doc = fn.Doc.Text()
-			}
+			n.body.Text = b.text(s, fn)
 		}
 		b.keyLists(s, fn, n.body.Func)
 		b.out.Bodies = append(b.out.Bodies, n.body)
 	}
 }
+
+// shortBody is how many lines a function can have for its doc comment to be of use to a rule.
+const shortBody = 8
 
 // twin finds remarks such as "keep in sync with" and "a copy of store.key".
 var twin = regexp.MustCompile(`(?i)\b(copied|duplicated|cloned)\s+(from|here|to avoid|because|so)\b|\bin sync with\b|\bkeep\b[^.]{0,40}\b(identical|in sync)\b` +

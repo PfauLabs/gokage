@@ -9,9 +9,9 @@ warning[inert-config-field]: flag `urgent` is accepted and has no effect
    = legit if: `urgent` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
 
 warning[inert-config-field]: flag `count` is accepted and has no effect
-  --> cmd/relayctl/main.go:48:22
+  --> cmd/relayctl/main.go:49:22
    |
-48 |     listCmd.Flags().Int("count", 10, "how many to show")
+49 |     listCmd.Flags().Int("count", 10, "how many to show")
    |                         ^^^^^^^
    = evidence: `(*github.com/spf13/pflag.FlagSet).Int` declares it, and no code reads the value
    = evidence: the code that asks for `count` belongs to other commands: cmd/relayctl/main.go:22:33
@@ -19,9 +19,9 @@ warning[inert-config-field]: flag `count` is accepted and has no effect
    = legit if: `count` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
 
 warning[inert-config-field]: flag `limit` is accepted and has no effect
-  --> cmd/relayctl/main.go:55:36
+  --> cmd/relayctl/main.go:56:36
    |
-55 |     listCmd.Flags().StringVar(&limit, "limit", "", "stop at this mail")
+56 |     listCmd.Flags().StringVar(&limit, "limit", "", "stop at this mail")
    |                                       ^^^^^^^
    = evidence: `(*github.com/spf13/pflag.FlagSet).StringVar` fills `cmd/relayctl.limit`, and no production code reads that
    = evidence: no code asks for `limit`
@@ -29,9 +29,9 @@ warning[inert-config-field]: flag `limit` is accepted and has no effect
    = legit if: `limit` is accepted only so that older scripts keep working; then add `//gokage:ignore inert-config-field <reason>`
 
 warning[inert-config-field]: flag `quiet` is accepted and has no effect
-  --> cmd/relayctl/main.go:67:30
+  --> cmd/relayctl/main.go:68:30
    |
-67 |     cmd.Flags().BoolVar(&quiet, "quiet", false, "print nothing")
+68 |     cmd.Flags().BoolVar(&quiet, "quiet", false, "print nothing")
    |                                 ^^^^^^^
    = evidence: `(*github.com/spf13/pflag.FlagSet).BoolVar` declares it, and no code reads the value
    = evidence: no code asks for `quiet`

@@ -20,13 +20,13 @@ All notable changes to `gokage` are documented here. The format follows
 
 - `silent-error` reports only what the code does not show, and far fewer findings of it are wrong. Suppressions for `_ = f()` have to name `dropped-error` now.
 - The key `errors.rows` of the configuration is gone. gokage recognizes loops with an `Err` method by their type.
-- `duplicate-body` wants seven lines for two copies in different packages when neither can serve the other.
+- `duplicate-body` wants seven lines for two copies in different packages that have nothing to do with each other: neither imports the other, and the comments differ.
 
 ### Fixed
 
 - `inert-config-field` knows flags that a program finds in `os.Args` itself, as in `arg == "--lang"`, and lists with a `Set` method that a loop reads.
 - `assertless-test` knows the assertions of goconvey and gomega, and tests that `t.Run` gets from a list.
-- `mock-only-test` leaves out files full of tests about a library, tests that build the project as a program, and tests about the layout of a type.
+- `mock-only-test` leaves out tests that build the project as a program, and tests about the layout of a type.
 - `swapped-arguments` leaves out functions that turn something around on purpose, such as `deriveInverse`.
 - `unproduced-variant` leaves out types with three or more values that nothing produces. They list what may come from outside.
 - `log-and-return` leaves out errors that only an example logs again.

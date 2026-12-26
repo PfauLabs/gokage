@@ -48,7 +48,8 @@ Add the field. A copy that starts with `d := *c` cannot forget one, and has to l
 - **Structs with a lock, a channel or an embedded field** among those that are left out.
 - **A caller that sets the field** after the copy.
 - **Copies for something**, such as `cloneForRange`.
-- **Comparisons:** a `time.Time`, fields called ID or name, and a field that two comparisons of the project leave out.
+- **A field with the same name that two such functions leave out,** as when all copies drop a cache.
+- **Comparisons:** a `time.Time`, and fields called ID or name.
 - **Merging and resetting.** Of such findings in real projects 1 of 13 was right: a reset keeps settings, and a merge has reasons.
 - **What the callers know.** The field may be zero wherever the function is called. gokage does not see that, and these are most of the findings that are wrong.
 - **Tests, packages for tests, generated files and [code of others](../rules.md#files-without-findings).**

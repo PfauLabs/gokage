@@ -333,9 +333,10 @@ type Body struct {
 	Safe []SafeArg
 	// Twin: a comment says that the function repeats another one on purpose.
 	Twin bool
-	// Text is the code of a short function in one line, and Doc its doc comment.
+	// Text is the code of a short function in one line.
 	Text Text
-	Doc  string
+	// Doc is the doc comment of a function of a few lines.
+	Doc string
 	// Stmts are the statements of all but the smallest bodies, each before those inside it.
 	Stmts []Stmt
 	// Leaves holds the names and literals in the order of Stmts: an index of Package.Atoms,

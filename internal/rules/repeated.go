@@ -31,7 +31,7 @@ func repeatedLogic(c *context) []*diag.Finding {
 	atoms := map[*program.Package][]uint64{}
 	copies := map[string]bool{}
 	for _, s := range c.Symbols {
-		if s.Body == nil || len(s.Body.Stmts) == 0 || !s.Handwritten() || s.File.Constrained || s.Body.Twin {
+		if s.Body == nil || len(s.Body.Stmts) == 0 || !s.Handwritten() || s.File.Constrained || s.Body.Twin || program.InExamples(s.File.Path) {
 			continue
 		}
 		if atoms[s.Pkg] == nil {

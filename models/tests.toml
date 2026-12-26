@@ -19,7 +19,7 @@ failing = [
 outside = [
     "*arshal*", "encoding/*code*", "(*encoding/*code*", "reflect.Type*", "os.Exit", "(*os/exec.Cmd).*", "os/exec.*", "os.Open*", "os.ReadFile", "os.ReadDir", "os.Stat", "os.StartProcess", "path/filepath.Walk*", "path/filepath.Glob", "io/fs.*", "(embed.FS).*", "(io/fs.FS).*",
     "(*net/http.Client).*", "net/http.Get", "net/http.Post*", "net.Dial*", "(*net.Dialer).*", "go/parser.*", "go/build.*", "golang.org/x/tools/go/packages.Load", "plugin.Open", "expvar.*", "(*net/http.ServeMux).Handler",
-    "*ginkgo*.RunSpecs*", "gopkg.in/check.v1.TestingT",
+    "database/sql.Drivers", "*/testscript.Run*", "*ginkgo*.RunSpecs*", "gopkg.in/check.v1.TestingT",
 ]
 # Functions with which a package tells a library about itself in init. A test that uses the same
 # library may reach the package through it, as sql.Open does.

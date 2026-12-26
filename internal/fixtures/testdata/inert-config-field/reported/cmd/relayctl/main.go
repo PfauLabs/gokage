@@ -43,7 +43,8 @@ func init() {
 	sendCmd.Flags().Bool("sign", false, "sign it (deprecated)")
 	sendCmd.Flags().Bool("seal", false, "seal it")
 	_ = sendCmd.Flags().MarkDeprecated("seal", "mail is always sealed")
-	_ = sendCmd.Flags().MarkHidden("urgent")
+	sendCmd.Flags().Bool("eapi", false, "use the new way, which is the only one")
+	_ = sendCmd.Flags().MarkHidden("eapi")
 
 	listCmd.Flags().Int("count", 10, "how many to show")
 	listCmd.Flags().Bool("all", false, "show all")

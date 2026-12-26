@@ -83,7 +83,7 @@ values = ["flag.Flag.Value", "github.com/spf13/pflag.Flag.Value"]
 builtin = ["help", "h", "version"]
 # Methods that give the flags of one command, which no other command has.
 commands = ["(*github.com/spf13/cobra.Command).Flags", "(*github.com/spf13/cobra.Command).LocalFlags"]
-deprecations = ["(*github.com/spf13/pflag.FlagSet).MarkDeprecated"]
+deprecations = ["(*github.com/spf13/pflag.FlagSet).MarkDeprecated", "(*github.com/spf13/pflag.FlagSet).MarkHidden"]
 settings = [
     "github.com/spf13/viper.SetDefault", "(*github.com/spf13/viper.Viper).SetDefault",
     "github.com/spf13/viper.BindEnv", "(*github.com/spf13/viper.Viper).BindEnv",

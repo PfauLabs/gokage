@@ -14,12 +14,12 @@ import (
 // field that other code sets and reads.
 func incompleteCopy(c *context) []*diag.Finding {
 	var out []*diag.Finding
-	// Two comparisons that leave out the same thing do so on purpose.
+	// Two functions that leave out the same thing do so on purpose.
 	custom := map[string]int{}
 	for _, pkg := range c.Sorted() {
 		for _, w := range pkg.Fieldwise {
 			for _, k := range w.Missing {
-				if field := c.Symbols[pkg.ID(k)]; w.Compares && field.Decl != nil {
+				if field := c.Symbols[pkg.ID(k)]; field.Decl != nil {
 					custom[field.Decl.Name]++
 				}
 			}
@@ -35,7 +35,7 @@ func incompleteCopy(c *context) []*diag.Finding {
 			var names []string
 			evidence := []string{fmt.Sprintf("it names %d fields one by one", w.Named)}
 			for _, k := range w.Missing {
-				if field := c.Symbols[pkg.ID(k)]; field.Decl != nil && !(w.Compares && custom[field.Decl.Name] > 1) && c.forgotten(field, fn, w.Compares) {
+				if field := c.Symbols[pkg.ID(k)]; field.Decl != nil && custom[field.Decl.Name] < 2 && c.forgotten(field, fn, w.Compares) {
 					names = append(names, "`"+field.Decl.Name+"`")
 					evidence = append(evidence, fmt.Sprintf("`%s` is set at %s and read at %s", field.Decl.Name, c.firstUse(field, fn, facts.Write), c.firstUse(field, fn, facts.Read)))
 				}

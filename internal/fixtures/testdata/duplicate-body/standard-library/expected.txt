@@ -23,7 +23,7 @@ warning[duplicate-body]: `internal/in.same`, `internal/out.same` have the same s
    |      ^^^^
    = evidence: here: `internal/in.same`
    = evidence: internal/out/out.go:38:6: `internal/out.same`
-   = fix: use `slices.Equal(a, b)` instead of all of them; for one that has to stay it is enough as the body
+   = fix: delete all of them and use `slices.Equal(a, b)` instead
    = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 
 warning[stdlib-reimplementation]: `internal/in.strange` does what `strings.ContainsFunc(name, unicode.IsControl)` does

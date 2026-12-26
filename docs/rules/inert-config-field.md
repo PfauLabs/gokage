@@ -62,7 +62,8 @@ For flags and settings with a name:
 - **Lookups without a constant name.** If the name is in a variable, as in `for _, name := range names`, the flags whose names the code around it mentions count as read. If it is computed in place, as in `GetBool(prefix + "x")`, or if all flags go to viper with `BindPFlags`, no flag of the library is reported. A flag without a variable also counts as read if some code gets the values of all flags, as in `f.Value.String()` in `Visit`.
 - **The same flag on two commands.** With cobra, a flag is reported although another command asks for one of its name, if only that command gets to the code that asks. Persistent flags belong to the commands below as well, and are taken for read. For other libraries any lookup counts for all.
 - **`for _, name := range c.FlagNames()`** and viper's `AllKeys` only go through what there is, for a log most of the time. They do not count, and the finding names the place.
-- **Flags that admit it**: the description or the comment above says deprecated, no-op, ignored or `(default)`, or the project calls `MarkDeprecated`.
+- **Flags that admit it**: the description or the comment above says deprecated, no-op, ignored or `(default)`, or the project calls `MarkDeprecated` or `MarkHidden`.
+- **Fields for people**, such as `note`, `comment`, `copyright` and `author`, and maps that collect what is left of a file.
 - **Flags that exclude each other** with `MarkFlagsMutuallyExclusive`: they have that effect.
 - A setting of viper counts as read if its name stands anywhere but in a map that the code only checks names against. `Unmarshal` and `AllSettings` read all settings.
 - The names of environment variables in `os.Getenv` are read by nature.

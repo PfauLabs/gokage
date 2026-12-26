@@ -165,16 +165,9 @@ func (c *context) assertlessFinding(t testFunc) *diag.Finding {
 // for tests that nothing else uses, mocks, and libraries.
 func mockOnlyTest(c *context) []*diag.Finding {
 	mockOnly := c.mockOnly()
-	// A file full of tests that call nothing but libraries writes down how these behave.
-	alone := map[string]int{}
-	for id, r := range mockOnly {
-		if len(r.own) == 0 && !r.data {
-			alone[c.Symbols[id].File.Path]++
-		}
-	}
 	var out []*diag.Finding
 	for _, t := range c.tests() {
-		if r, ok := mockOnly[t.symbol.ID]; ok && (len(r.own) > 0 || r.data || alone[t.symbol.File.Path] < 3) {
+		if r, ok := mockOnly[t.symbol.ID]; ok {
 			out = append(out, c.mockOnlyFinding(t, r))
 		}
 	}
@@ -242,8 +235,6 @@ type testReach struct {
 	production bool
 	// own is the code for tests.
 	own []program.ID
-	// data: it uses types of the production code that have no code of their own.
-	data bool
 }
 
 // isDouble tells whether a symbol is a mock or belongs to one.
@@ -271,7 +262,6 @@ func (c *context) testReach(t testFunc, imported map[string]bool) testReach {
 			if !to.File.Test && (!to.Pkg.TestSupport || to.Pkg.Path == base || to.File.Generated) {
 				// `x.(Plugin)` asks which types have the methods of the interface.
 				if c.isData(to) && c.Refs[i].Access != facts.Tested {
-					r.data = true
 					continue
 				}
 				return testReach{production: true}

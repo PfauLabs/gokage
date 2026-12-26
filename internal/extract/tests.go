@@ -17,6 +17,9 @@ import (
 var survives = regexp.MustCompile(`(?i)panic|crash|\brac(e|es|y)\b|compil|deadlock|\bhang|\bleak|smoke|coverage|\bblock(s|ed|ing)?\b|segfault|overflow|infinite|terminat` +
 	`|\bnil\b|\bidempotent|\bused to\b|no[- ]?ops?\b|no[- ]assert|\b(must|should|does|do|can|will)( not|n't) (fail|error|die|throw)|without (error|failing|dying)|\b(implement|intentional|informational|on purpose|without (any )?issue|callable)|just (runs?|calls?|makes? sure|exercises?)`)
 
+// ofType: such a test is about a type, and the compiler does most of it.
+var ofType = regexp.MustCompile(`\bComparable\b`)
+
 // tests writes down the tests of a file.
 func (b *builder) tests(s *source) {
 	if !s.test {
@@ -35,6 +38,7 @@ func (b *builder) tests(s *source) {
 		if !b.failsItself(fn.Body) { // else nobody asks what the test says about itself
 			t.Survives = b.saysSurvives(s, fn)
 		}
+		t.Compiles = ofType.MatchString(spaced(fn.Name.Name))
 		t.Idle = true
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
 			switch n := n.(type) {

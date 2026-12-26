@@ -3,6 +3,7 @@ package rules
 import (
 	"fmt"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -16,6 +17,9 @@ var configTags = []string{"json", "yaml", "toml", "mapstructure", "env", "envcon
 
 // configNames are endings of type names that mean configuration when the format does not.
 var configNames = []string{"config", "configuration", "settings", "options", "opts", "conf", "preferences", "prefs"}
+
+// remark finds fields of a file that are for people.
+var remark = regexp.MustCompile(`^(?i:notes?|copyright|licen[cs]e|comments?|info|authors?|maintainers?)$`)
 
 // inert is a setting that nothing reads.
 type inert struct {
@@ -37,6 +41,9 @@ func inertConfigField(c *context) []*diag.Finding {
 	for _, s := range c.Symbols {
 		if s.Decl == nil || s.Decl.Kind != facts.Field || !s.Handwritten() || s.Decl.Kept || s.Parent == program.None || c.IsPublic(s) || c.UsedUnseen(s) {
 			continue
+		}
+		if remark.MatchString(s.Decl.Name) || strings.Contains(s.Decl.Tag, ",inline") || strings.Contains(s.Decl.Tag, ",remain") {
+			continue // for whoever reads the file, or whatever else is in it
 		}
 		owner := c.structOf(s)
 		uses := c.fieldUses(s)

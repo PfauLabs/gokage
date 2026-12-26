@@ -17,7 +17,7 @@ Two bodies are the same when they do the same with the same things. The names of
 
 Shorter functions are not reported. A function with a single `return` or call is compared within its package only, unless it writes down another function over several lines, because an import costs more than the line.
 
-Copies in up to five packages need five lines when no copy can serve the others as it is, because a new package or a new exported name for less costs more than it saves. A copy can serve when it is exported and the other packages import its package directly. The shortest copy counts. If the copies as a whole are not worth a report, gokage looks at those that one copy can serve, and then at those within one package.
+Copies in up to five packages need five lines when no copy can serve the others as it is, because a new package or a new exported name for less costs more than it saves. Two copies need seven lines, unless one of the packages imports the other or the doc comments are the same: of shorter copies without such a tie two in five were worth a change. A copy can serve when it is exported and the other packages import its package directly. The shortest copy counts. If the copies as a whole are not worth a report, gokage looks at those that one copy can serve, and then at those within one package.
 
 ## Example
 
