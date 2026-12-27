@@ -526,7 +526,7 @@ func (b *builder) pickedKeys(s *source, picked map[string]bool) {
 					set[to] = true
 				}
 			case *ast.IndexExpr:
-				if key := b.Info.Types[n.Index].Value; !set[n] && key != nil && key.Kind() == constant.String && holdsAnything(b.Info.TypeOf(n.X)) {
+				if key := b.Info.Types[n.Index].Value; !set[n] && key != nil && key.Kind() == constant.String && isOpenMap(b.Info.TypeOf(n.X)) {
 					picked[constant.StringVal(key)] = true
 				}
 			case *ast.SelectorExpr:
@@ -543,12 +543,3 @@ func (b *builder) pickedKeys(s *source, picked map[string]bool) {
 
 // tagNames finds the names in `json:"name,omitempty" yaml:"name"`.
 var tagNames = regexp.MustCompile(`(\w+):"([^",]+)`)
-
-// holdsAnything tells whether a type is a map from text to values of any type.
-func holdsAnything(t types.Type) bool {
-	if t == nil {
-		return false
-	}
-	m, ok := t.Underlying().(*types.Map)
-	return ok && isString(m.Key()) && types.IsInterface(m.Elem())
-}

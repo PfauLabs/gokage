@@ -40,7 +40,7 @@ func singleImplInterface(c *context) []*diag.Finding {
 	inStructs := c.embeddedInStructs()
 	var out []*diag.Finding
 	for _, s := range c.Symbols {
-		if s.Iface == nil || !s.Handwritten() || s.Decl.Planned || examples.MatchString(s.File.Path) || len(s.Children) == 0 || isGeneric(s.Iface) ||
+		if s.Iface == nil || !s.Handwritten() || s.Decl.Planned || program.InExamples(s.File.Path) || len(s.Children) == 0 || isGeneric(s.Iface) ||
 			c.IsPublic(s) || len(embedders[s.ID]) > 0 || foreign[s.ID] || c.isTested(s) || listed[s.Name] || inStructs[s.ID] || custom[lastWord(s)] || c.implementedElsewhere(s) {
 			continue
 		}

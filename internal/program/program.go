@@ -194,7 +194,7 @@ func (p *Program) link(pkg *Package) {
 	for i := range pkg.Refs {
 		r := &pkg.Refs[i]
 		n := int32(len(p.Refs))
-		ref := Ref{Ref: r, From: pkg.ID(r.From), To: pkg.ID(r.To), Pkg: pkg, Test: pkg.Files[r.File].Test || pkg.TestSupport}
+		ref := Ref{Ref: r, From: pkg.ID(r.From), To: pkg.ID(r.To), Pkg: pkg, Test: pkg.IsTest(r.File)}
 		p.Refs = append(p.Refs, ref)
 		p.Symbols[ref.To].In = append(p.Symbols[ref.To].In, n)
 		if ref.From != None {
@@ -202,6 +202,9 @@ func (p *Program) link(pkg *Package) {
 		}
 	}
 }
+
+// IsTest tells whether a file of the package exists for tests.
+func (p *Package) IsTest(file int32) bool { return p.Files[file].Test || p.TestSupport }
 
 // findTestSupport marks packages of helpers for tests: no production package imports them, and
 // they import "testing", the tests of other packages import them, or their directory says so.

@@ -110,7 +110,7 @@ func unfedMetric(c *context) []*diag.Finding {
 	}
 	var out []*diag.Finding
 	for _, s := range c.Symbols {
-		if s.Decl == nil || s.Decl.Kind != facts.Var && s.Decl.Kind != facts.Field || fed[s.ID] || !s.Handwritten() || s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || c.IsPublic(s) || c.UsedUnseen(s) {
+		if s.Decl == nil || s.Decl.Kind != facts.Var && s.Decl.Kind != facts.Field || fed[s.ID] || c.leftAlone(s) {
 			continue
 		}
 		kind, ok := strings.CutPrefix(strings.TrimPrefix(s.Decl.Type, "*"), facts.Prometheus+".")

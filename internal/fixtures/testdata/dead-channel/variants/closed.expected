@@ -1,1 +1,0 @@
-- warning[dead-channel]: code waits for the channel `internal/pump.Pump.stop`, but nothing sends on it or closes it

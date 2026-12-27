@@ -25,6 +25,7 @@ var (
 	// command has. wrongFlag is the answer to a wrong one.
 	noSuch    = regexp.MustCompile(`(?i)^(help$|nope|bogus|foo|bar|invalid|unknown|no-such|not-a|does-not|nonexist)`)
 	wrongFlag = regexp.MustCompile(`(?i)(unknown|unrecognized|invalid|no such) (long )?(flag|option|argument)|flag provided but not defined`)
+	major     = regexp.MustCompile(`^v\d+$`)
 	fence     = regexp.MustCompile("^\\s*(```|~~~)")
 	quoted    = regexp.MustCompile(`"[^"]*"|'[^']*'|` + "`[^`]*`")
 	ends      = regexp.MustCompile(`\s--\s|\s--$|[|;#<>]|&&|\$\(`)
@@ -64,10 +65,11 @@ func (p *project) offers(tree []*treeFile, prog *facts.Program) *facts.Offered {
 		}
 		rel = filepath.ToSlash(rel)
 		isDoc := strings.HasSuffix(base, ".md") || strings.HasSuffix(base, ".mdx")
+		offering := envSample.MatchString(base) || isDoc && len(commands) > 0 && !notNow.MatchString(rel)
 		switch {
-		case (envSample.MatchString(base) || isDoc && len(commands) > 0 && !notNow.MatchString(rel)) && others.of(rel):
+		case offering && others.of(rel):
 			// Its settings are read by code that gokage does not know, or by the libraries of that.
-		case envSample.MatchString(base) || isDoc && len(commands) > 0 && !notNow.MatchString(rel):
+		case offering:
 			src, err := p.overlay.read(f.path)
 			if err != nil || len(src) > maxText {
 				continue
@@ -192,7 +194,7 @@ func (p *project) commands(prog *facts.Program) map[string]bool {
 			continue
 		}
 		name := path.Base(pkg.path())
-		if regexp.MustCompile(`^v\d+$`).MatchString(name) {
+		if major.MatchString(name) {
 			name = path.Base(path.Dir(pkg.path()))
 		}
 		switch name {
@@ -351,19 +353,16 @@ func (p *project) search(files []string, u *unknownNames) {
 			}
 		}
 		tokens(src, isGo, func(token string, computed, said bool) {
-			if !takesFlags && isGo {
-				similar = append(similar, derived[squeeze(token)]...)
+			if same := derived[squeeze(token)]; isGo {
+				similar = append(similar, same...)
+			} else if takesFlags {
+				known = append(known, same...)
 			}
 			if takesFlags {
 				dashed := strings.ReplaceAll(token, "_", "-")
 				s := strings.Trim(dashed, "-")
 				if said {
 					known = append(known, flags[s]...)
-				}
-				if same := derived[squeeze(token)]; isGo {
-					similar = append(similar, same...)
-				} else {
-					known = append(known, same...)
 				}
 				if begins := strings.HasSuffix(dashed, "-"); len(s) > 1 && (begins || computed) { // "log-" + name
 					for form, names := range flags {

@@ -1,7 +1,0 @@
-Both have their place now.
---- main.go
-	prometheus.MustRegister(sold)
-	rootCmd.AddCommand(sellCmd)
-+++
-	prometheus.MustRegister(sold, refunded)
-	rootCmd.AddCommand(sellCmd, refundCmd)

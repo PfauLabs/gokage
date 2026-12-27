@@ -92,7 +92,6 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 |---|---|
 | `errors.harmless` | Functions whose error may be dropped |
 | `errors.serious` | Functions that change something that lasts, so that even `_ = f()` needs a reason |
-| `errors.decoders` | Functions that read data, and fail when it is damaged or cannot be got |
 | `errors.ends` | `Err` methods of values whose loop method gives false after a failure, so that a question inside of the loop comes too soon |
 | `errors.seldom` | Those of `errors.ends` that read files and pipes, which fail seldom |
 | `errors.visible` | Functions that change something as well, but whose failure mostly shows up soon, such as `os.MkdirAll` |

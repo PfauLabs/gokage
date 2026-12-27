@@ -588,7 +588,6 @@ func (b *builder) ignored(s *source, from facts.Key, fn *ast.FuncDecl, list []as
 			if d := &b.out.Drops[len(b.out.Drops)-1]; kind == facts.Ignored {
 				d.Answers, d.Claims = b.answers(branch.Body), claims(branch.Body)
 				d.Hands = b.handsOver(branch.Body, call)
-				d.Shown = b.decodedAgain(fn, call)
 				d.Nearby = b.checkedNearby(fn, call)
 				d.Zero = len(branch.Body.List[0].(*ast.ReturnStmt).Results) > 1
 			}
@@ -596,65 +595,9 @@ func (b *builder) ignored(s *source, from facts.Key, fn *ast.FuncDecl, list []as
 	}
 }
 
-// decodedAgain tells whether every caller of an unexported function gives the data that failed
-// here to the same decoder, and looks at the error there.
-func (b *builder) decodedAgain(fn *ast.FuncDecl, call *ast.CallExpr) bool {
-	o, _ := b.Info.Defs[fn.Name].(*types.Func)
-	decoder := b.callee(call)
-	if o == nil || o.Exported() || decoder == nil {
-		return false
-	}
-	at := -1 // the parameter with the data
-	for i := range o.Signature().Params().Len() {
-		if slices.ContainsFunc(call.Args, func(arg ast.Expr) bool { return b.isVar(arg, o.Signature().Params().At(i)) }) {
-			at = i
-			break
-		}
-	}
-	if at < 0 {
-		return false
-	}
-	calls, again := 0, 0
-	for _, f := range b.Files {
-		for _, d := range f.Decls {
-			caller, ok := d.(*ast.FuncDecl)
-			if !ok || caller.Body == nil || strings.HasSuffix(b.Fset.File(f.FileStart).Name(), "_test.go") {
-				continue
-			}
-			ast.Inspect(caller.Body, func(n ast.Node) bool {
-				to, ok := n.(*ast.CallExpr)
-				if !ok || b.callee(to) != o || at >= len(to.Args) {
-					return true
-				}
-				calls++
-				id, ok := ast.Unparen(to.Args[at]).(*ast.Ident)
-				if v, isVar := b.Info.Uses[id].(*types.Var); ok && isVar && b.checksDecoder(caller, decoder, v) {
-					again++
-				}
-				return true
-			})
-		}
-	}
-	return calls > 0 && calls == again
-}
-
 func (b *builder) isVar(x ast.Expr, v types.Object) bool {
 	id, ok := ast.Unparen(x).(*ast.Ident)
 	return ok && b.Info.Uses[id] == v
-}
-
-// checksDecoder tells whether a function gives a variable to the decoder and keeps the error.
-func (b *builder) checksDecoder(fn *ast.FuncDecl, decoder *types.Func, data *types.Var) bool {
-	return contains(fn.Body, func(n ast.Node) bool {
-		a, ok := n.(*ast.AssignStmt)
-		if !ok || len(a.Rhs) != 1 {
-			return false
-		}
-		call, ok := ast.Unparen(a.Rhs[0]).(*ast.CallExpr)
-		last, named := a.Lhs[len(a.Lhs)-1].(*ast.Ident)
-		return ok && named && last.Name != "_" && b.callee(call) == decoder &&
-			slices.ContainsFunc(call.Args, func(arg ast.Expr) bool { return b.isVar(arg, data) })
-	})
 }
 
 // comparedToNil gives the error variable of `err != nil`.

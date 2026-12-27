@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 101
+const Version = 102
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
@@ -595,8 +595,7 @@ type Drop struct {
 	Inside bool
 	// Shadowed: a result of the function has the name of the variable, and is another one.
 	Shadowed bool
-	// Shown: a later call of the same function gets the same path or file and is checked, or all
-	// callers decode the same data again and check that.
+	// Shown: a later call of the same function gets the same path or file and is checked.
 	Shown bool
 	// Zero: a value is returned beside the nil error, whatever it is.
 	Zero bool

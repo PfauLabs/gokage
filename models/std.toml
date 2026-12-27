@@ -47,11 +47,6 @@ visible = ["os.Mkdir*", "(*os/exec.Cmd).Run", "(*os/exec.Cmd).Start"]
 finishes = [
     "(*archive/zip.Writer).Close", "(*archive/tar.Writer).Close", "(*compress/gzip.Writer).Close", "(*compress/zlib.Writer).Close", "(*compress/flate.Writer).Close",
 ]
-decoders = [
-    "(*database/sql.*).Query", "(*database/sql.*).QueryContext",
-    "encoding/json.Unmarshal", "(*encoding/json.Decoder).Decode", "encoding/json/v2.Unmarshal*", "encoding/xml.Unmarshal", "(*encoding/xml.Decoder).Decode",
-    "(*encoding/gob.Decoder).Decode", "encoding/binary.Read", "encoding/asn1.Unmarshal*",
-]
 ends = ["(*database/sql.Rows).Err", "(*bufio.Scanner).Err"]
 # These read files and pipes, which fail seldom.
 seldom = ["(*bufio.Scanner).Err"]

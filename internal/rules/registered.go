@@ -23,7 +23,7 @@ func neverRegistered(c *context) []*diag.Finding {
 			if all[id] == nil {
 				all[id] = &uses{}
 			}
-			u, test := all[id], pkg.Files[r.Pos.File].Test || pkg.TestSupport
+			u, test := all[id], pkg.IsTest(r.Pos.File)
 			switch {
 			case r.How == facts.Elsewhere && test:
 				u.tested = true
@@ -40,8 +40,7 @@ func neverRegistered(c *context) []*diag.Finding {
 	for _, s := range c.Symbols {
 		u := all[s.ID]
 		// Without a use, unwired-code and write-only-field know. An embedded one goes with its struct.
-		if u == nil || !u.made || u.elsewhere || u.used == "" || !s.Handwritten() || s.Decl.Embedded || s.Decl.Planned || s.Decl.Unused || s.Decl.Kept ||
-			c.IsPublic(s) || c.UsedUnseen(s) {
+		if u == nil || !u.made || u.elsewhere || u.used == "" || c.leftAlone(s) || s.Decl.Embedded {
 			continue
 		}
 		name := "`" + c.Display(s.ID) + "`"

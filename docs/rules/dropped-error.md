@@ -48,18 +48,15 @@ warning[dropped-error]: `main.run` drops the error of `internal/store.Store.Add`
 - If the failure does not matter, say why in a comment. Any comment right above, in or beside the statement ends the finding:
 
 ```go
-if err := json.Unmarshal(data, &tags); err != nil {
-	// Old stores have a file without quotes here.
-	return nil, nil
-}
+// The next run adds it again.
+_ = s.Add("milk")
 ```
 
 ## What is left alone and limits
 
 - **Data that does not decode.** `return nil` after `json.Unmarshal` and the like: the text was no JSON, or there was no error message in it. Of 25 such findings five were worth a change.
-- **Failures that are answers.** `return nil` after `os.Stat`, `os.ReadFile`, `exec.LookPath`, a parser or most other calls is not reported: of such findings in real projects about one in five was worth a change. After a decoder, a value that somebody has chosen for the failure is an answer as well: `return false, nil`, `return 0, nil`, `return "", nil` or `return &Usage{}, nil`. So is a return that hands out what the decoder has got.
+- **Failures that are answers.** `return nil` after `os.Stat`, `os.ReadFile`, `exec.LookPath`, a parser or most other calls is not reported: of such findings in real projects about one in five was worth a change. After a function of the project, a value that somebody has chosen for the failure is an answer as well: `return false, nil`, `return 0, nil`, `return "", nil` or `return &Usage{}, nil`. So is a return that hands out what the call was given.
 - **Rows that do not scan.** `if err := rows.Scan(&id); err != nil { continue }` leaves a row out. It takes a NULL or a wrong type to get there, and in real projects two of 21 were worth a change.
-- **Data that is decoded again.** Every caller of an unexported function gives the same data to the same decoder and looks at the error.
 - **No second opinion.** `_ = save()` is not reported when nobody else calls `save`, when a second place drops the error too, or when only one other function looks at it.
 - **Functions that log their error** have told somebody.
 - **Values that are only empty after a failure.** `n, _ := count()` with a number, a text, a slice or a struct, and a pointer that is only handed on. A nil `*os.File` gives errors and does not panic.

@@ -142,5 +142,3 @@ Five rules were planned: `tangle`, `init-side-effect`, `field-leak`, `wide-direc
 | `split-default` | Two defaults for one environment variable: 3 on 48 projects, 1 right |
 | `unit-mismatch` | A number of seconds where milliseconds are meant, by names: 2 on 48 projects, none right |
 | `incomplete-merge` | Built and removed: a merge or a reset that leaves out a field, like `incomplete-copy`. 1 of 13 right |
-
-That leaves 27 rules: 5, 7, 7, 6 and 2 in waves 1 to 5.

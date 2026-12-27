@@ -128,6 +128,12 @@ func firstOf(items []string, most int) string {
 	return strings.Join(items, ", ") + more
 }
 
+// leftAlone tells whether a rule about what the code does with a field or variable has nothing to say:
+// somebody plans, keeps or excuses the symbol, or it has uses that gokage does not see.
+func (c *context) leftAlone(s *program.Symbol) bool {
+	return !s.Handwritten() || s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || c.IsPublic(s) || c.UsedUnseen(s)
+}
+
 func (c *context) quoted(ids []program.ID) []string {
 	out := make([]string, len(ids))
 	for i, id := range ids {

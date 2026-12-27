@@ -85,7 +85,7 @@ func oneSidedContextKey(c *context) []*diag.Finding {
 }
 
 func (u *contextUses) note(pkg *program.Package, k facts.ContextKey) {
-	test := pkg.Files[k.Pos.File].Test || pkg.TestSupport
+	test := pkg.IsTest(k.Pos.File)
 	u.isFunc = u.isFunc || k.Func
 	switch at := posPlace(pkg, k.Pos); {
 	case test && k.Set:

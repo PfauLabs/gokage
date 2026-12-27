@@ -113,21 +113,38 @@ func (l *linker) nodes(pkg *Package, ts []facts.Target) []node {
 	return out
 }
 
-func (l *linker) resolve(site *Site, pkg *Package) {
-	site.Exact = len(site.Targets) == 1 && site.Targets[0].Method == 0 && site.Targets[0].Slot == 0
+// each visits the nodes, and in the place of a slot those that the code puts into it.
+func (l *linker) each(stack []node, visit func(node)) {
 	seen := map[string]bool{}
-	calls := map[ProcID]bool{}
-	stack := l.nodes(pkg, site.Targets)
 	for len(stack) > 0 {
 		n := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
+		if n.t.Slot == 0 {
+			visit(n)
+		} else if name := n.pkg.Slots[n.t.Slot-1]; !seen[name] {
+			seen[name] = true
+			stack = append(stack, l.slots[name]...)
+		}
+	}
+}
+
+// proc gives the code of a node that names a function or a literal.
+func (l *linker) proc(n node) (ProcID, bool) {
+	if n.t.Proc != 0 {
+		return l.base[n.pkg] + ProcID(n.t.Proc-1), true
+	}
+	if n.t.Func == 0 {
+		return 0, false
+	}
+	proc, ok := l.ByFunc[n.pkg.ID(n.t.Func-1)]
+	return proc, ok
+}
+
+func (l *linker) resolve(site *Site, pkg *Package) {
+	site.Exact = len(site.Targets) == 1 && site.Targets[0].Method == 0 && site.Targets[0].Slot == 0
+	calls := map[ProcID]bool{}
+	l.each(l.nodes(pkg, site.Targets), func(n node) {
 		switch t := n.t; {
-		case t.Func != 0:
-			if proc, ok := l.ByFunc[n.pkg.ID(t.Func-1)]; ok {
-				calls[proc] = true
-			}
-		case t.Proc != 0:
-			calls[l.base[n.pkg]+ProcID(t.Proc-1)] = true
 		case t.Foreign != 0:
 			site.Foreign = append(site.Foreign, n.pkg.Foreign[t.Foreign-1])
 		case t.Method != 0:
@@ -140,14 +157,12 @@ func (l *linker) resolve(site *Site, pkg *Package) {
 					calls[proc] = true
 				}
 			}
-		case t.Slot != 0:
-			name := n.pkg.Slots[t.Slot-1]
-			if !seen[name] {
-				seen[name] = true
-				stack = append(stack, l.slots[name]...)
+		default:
+			if proc, ok := l.proc(n); ok {
+				calls[proc] = true
 			}
 		}
-	}
+	})
 	if len(site.Foreign) > 0 {
 		site.Given = l.given(pkg, site.Args)
 	}
@@ -163,28 +178,15 @@ func (l *linker) resolve(site *Site, pkg *Package) {
 
 // given finds the functions among the arguments of a call, also those that come through a parameter.
 func (l *linker) given(pkg *Package, args []facts.Argument) (out []ProcID) {
-	seen := map[string]bool{}
-	var stack []node
+	var targets []node
 	for _, arg := range args {
-		stack = append(stack, l.nodes(pkg, arg.Targets)...)
+		targets = append(targets, l.nodes(pkg, arg.Targets)...)
 	}
-	for len(stack) > 0 {
-		n := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		switch t := n.t; {
-		case t.Func != 0:
-			if proc, ok := l.ByFunc[n.pkg.ID(t.Func-1)]; ok {
-				out = append(out, proc)
-			}
-		case t.Proc != 0:
-			out = append(out, l.base[n.pkg]+ProcID(t.Proc-1))
-		case t.Slot != 0:
-			if name := n.pkg.Slots[t.Slot-1]; !seen[name] {
-				seen[name] = true
-				stack = append(stack, l.slots[name]...)
-			}
+	l.each(targets, func(n node) {
+		if proc, ok := l.proc(n); ok {
+			out = append(out, proc)
 		}
-	}
+	})
 	slices.Sort(out)
 	return slices.Compact(out)
 }

@@ -10,12 +10,7 @@ import (
 
 // metrics notes the metrics of Prometheus that code does more with than to register them.
 func (b *builder) metrics(s *source) {
-	var stack []ast.Node
-	ast.Inspect(s.ast, func(n ast.Node) bool {
-		if n == nil {
-			stack = stack[:len(stack)-1]
-			return true
-		}
+	ast.PreorderStack(s.ast, nil, func(n ast.Node, stack []ast.Node) bool {
 		if id, ok := n.(*ast.Ident); ok {
 			if v, ok := b.Info.Uses[id].(*types.Var); ok && isMetric(v.Type()) && !b.onlyRegisters(stack, id) {
 				if symbol := b.symbol(v); symbol != "" {
@@ -23,7 +18,6 @@ func (b *builder) metrics(s *source) {
 				}
 			}
 		}
-		stack = append(stack, n)
 		return true
 	})
 }

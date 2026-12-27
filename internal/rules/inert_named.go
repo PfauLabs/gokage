@@ -44,8 +44,7 @@ type registry struct {
 	// fills lists the flags that fill a field or variable.
 	fills   map[program.ID][]named
 	reached map[program.ID]map[program.ID]bool
-	byName  map[string][]*program.Symbol // methods
-	asks    map[string][]program.ID      // see interfaceMethods
+	byName  map[method][]*program.Symbol // see methods
 	inits   map[*program.Package][]int
 	// commands are the symbols that the project declares flags on.
 	commands map[program.ID]bool
@@ -238,28 +237,15 @@ func (g *registry) leadTo(id program.ID) map[program.ID]bool {
 			}
 		}
 		if s.Decl != nil && s.Decl.Kind == facts.Method {
-			for _, m := range g.interfaceMethods()[s.Decl.Name] {
-				if !seen[m] {
-					seen[m] = true
-					stack = append(stack, m)
+			for _, m := range g.methods(facts.InterfaceMethod, s.Decl.Name) {
+				if !seen[m.ID] {
+					seen[m.ID] = true
+					stack = append(stack, m.ID)
 				}
 			}
 		}
 	}
 	return seen
-}
-
-// interfaceMethods lists the methods of the interfaces of the project by their names.
-func (g *registry) interfaceMethods() map[string][]program.ID {
-	if g.asks == nil {
-		g.asks = map[string][]program.ID{}
-		for _, s := range g.Symbols {
-			if s.Decl != nil && s.Decl.Kind == facts.InterfaceMethod {
-				g.asks[s.Decl.Name] = append(g.asks[s.Decl.Name], s.ID)
-			}
-		}
-	}
-	return g.asks
 }
 
 func (u named) place() string {
@@ -387,7 +373,7 @@ func (g *registry) reach(command program.ID) map[program.ID]bool {
 			visit(g.Refs[i].To)
 		}
 		if s.Decl != nil && s.Decl.Kind == facts.InterfaceMethod {
-			for _, m := range g.methods(s.Decl.Name) {
+			for _, m := range g.methods(facts.Method, s.Decl.Name) {
 				visit(m.ID)
 			}
 		}
@@ -409,16 +395,24 @@ func (g *registry) initRefs() map[*program.Package][]int {
 	return g.inits
 }
 
-func (g *registry) methods(name string) []*program.Symbol {
+// method is the name of a method of a type or of an interface.
+type method struct {
+	kind facts.Kind
+	name string
+}
+
+// methods finds the methods of types or those of interfaces with a name.
+func (g *registry) methods(kind facts.Kind, name string) []*program.Symbol {
 	if g.byName == nil {
-		g.byName = map[string][]*program.Symbol{}
+		g.byName = map[method][]*program.Symbol{}
 		for _, s := range g.Symbols {
-			if s.Decl != nil && s.Decl.Kind == facts.Method && !s.Test {
-				g.byName[s.Decl.Name] = append(g.byName[s.Decl.Name], s)
+			if s.Decl != nil && (s.Decl.Kind == facts.Method || s.Decl.Kind == facts.InterfaceMethod) && !s.Test {
+				m := method{s.Decl.Kind, s.Decl.Name}
+				g.byName[m] = append(g.byName[m], s)
 			}
 		}
 	}
-	return g.byName[name]
+	return g.byName[method{kind, name}]
 }
 
 // inert reports what goes nowhere. Flags that fill a field are findings about the field.

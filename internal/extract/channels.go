@@ -11,12 +11,7 @@ import (
 
 // channels notes what a file does with the channels in fields and package variables.
 func (b *builder) channels(s *source) {
-	var stack []ast.Node
-	ast.Inspect(s.ast, func(n ast.Node) bool {
-		if n == nil {
-			stack = stack[:len(stack)-1]
-			return true
-		}
+	ast.PreorderStack(s.ast, nil, func(n ast.Node, stack []ast.Node) bool {
 		if id, ok := n.(*ast.Ident); ok {
 			if v, ok := b.Info.Uses[id].(*types.Var); ok && isChannel(v.Type()) {
 				if symbol := b.symbol(v); symbol != "" {
@@ -39,7 +34,6 @@ func (b *builder) channels(s *source) {
 		case *ast.CallExpr:
 			b.convertedChannels(n)
 		}
-		stack = append(stack, n)
 		return true
 	})
 }
@@ -127,14 +121,12 @@ func (b *builder) onChannel(stack []ast.Node, id *ast.Ident) facts.ChannelHow {
 				return 0
 			}
 		case *ast.CallExpr:
-			if f, ok := up.Fun.(*ast.Ident); ok {
-				if _, ok := b.Info.Uses[f].(*types.Builtin); ok {
-					switch f.Name {
-					case "close":
-						return facts.ChannelClose
-					case "len", "cap":
-						return 0
-					}
+			if b.Info.Types[up.Fun].IsBuiltin() {
+				switch calleeName(up).Name {
+				case "close":
+					return facts.ChannelClose
+				case "len", "cap":
+					return 0
 				}
 			}
 		}
@@ -149,13 +141,5 @@ func (b *builder) isNewChannel(e ast.Expr) bool {
 		return true
 	}
 	call, ok := ast.Unparen(e).(*ast.CallExpr)
-	if !ok {
-		return false
-	}
-	f, ok := call.Fun.(*ast.Ident)
-	if !ok {
-		return false
-	}
-	_, ok = b.Info.Uses[f].(*types.Builtin)
-	return ok && f.Name == "make"
+	return ok && b.Info.Types[call.Fun].IsBuiltin() && calleeName(call).Name == "make"
 }

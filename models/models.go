@@ -25,8 +25,6 @@ type Models struct {
 		// Serious functions change something that lasts or that others see, so that even
 		// `_ = f()` needs a reason.
 		Serious []string `toml:"serious"`
-		// Decoders read data in a format, and fail when it is damaged.
-		Decoders []string `toml:"decoders"`
 		// Ends lists the Err methods of values whose loop method gives false after a failure.
 		Ends []string `toml:"ends"`
 		// Holders return a value that holds the error, which is lost when nobody reads the value.

@@ -3,7 +3,6 @@ package rules
 import (
 	"fmt"
 	"maps"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -19,9 +18,6 @@ type testFunc struct {
 	symbol *program.Symbol
 	proc   program.ProcID
 }
-
-// examples are there to be read, and their tests to be run and looked at.
-var examples = regexp.MustCompile(`(^|/)examples?/`)
 
 func (c *context) tests() []testFunc {
 	g := c.graph()
@@ -103,7 +99,7 @@ func assertlessTest(c *context) []*diag.Finding {
 	var out []*diag.Finding
 	for _, t := range c.tests() {
 		_, reported := mockOnly[t.symbol.ID] // by mock-only-test, and one finding is enough
-		if !t.Idle && !t.ByHand && !t.Survives && !t.Waits && !t.Compiles && !examples.MatchString(t.symbol.File.Path) && !fails[t.proc] && !reported {
+		if !t.Idle && !t.ByHand && !t.Survives && !t.Waits && !t.Compiles && !program.InExamples(t.symbol.File.Path) && !fails[t.proc] && !reported {
 			out = append(out, c.assertlessFinding(t))
 		}
 	}

@@ -33,7 +33,7 @@ func deadChannel(c *context) []*diag.Finding {
 				uses[id] = &channelUses{}
 			}
 			test := 0
-			if pkg.Files[u.Pos.File].Test || pkg.TestSupport {
+			if pkg.IsTest(u.Pos.File) {
 				test = 1
 			}
 			if uses[id].times[test][u.How]++; uses[id].times[test][u.How] == 1 {
@@ -44,8 +44,8 @@ func deadChannel(c *context) []*diag.Finding {
 	var out []*diag.Finding
 	for _, s := range c.Symbols {
 		u := uses[s.ID]
-		if u == nil || !s.Handwritten() || s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || c.IsPublic(s) || c.UsedUnseen(s) ||
-			u.any(facts.ChannelElsewhere) || u.times[1][facts.ChannelElsewhere] > 0 || c.isDouble(s.ID) || examples.MatchString(s.File.Path) {
+		if u == nil || c.leftAlone(s) ||
+			u.any(facts.ChannelElsewhere) || u.times[1][facts.ChannelElsewhere] > 0 || c.isDouble(s.ID) || program.InExamples(s.File.Path) {
 			continue
 		}
 		name := "`" + c.Display(s.ID) + "`"

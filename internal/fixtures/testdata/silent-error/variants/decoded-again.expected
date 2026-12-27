@@ -1,1 +1,0 @@
-+ warning[duplicate-body]: `internal/index.kindOf`, `internal/index.tagsOf`, `internal/index.versionOf` have the same signature and body

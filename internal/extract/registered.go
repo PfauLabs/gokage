@@ -18,12 +18,7 @@ func (b *builder) registered(s *source) {
 			b.out.Registered = append(b.out.Registered, facts.Registered{Var: b.key(symbol), How: how, Pos: b.span(n.Pos(), n.End())})
 		}
 	}
-	var stack []ast.Node
-	ast.Inspect(s.ast, func(n ast.Node) bool {
-		if n == nil {
-			stack = stack[:len(stack)-1]
-			return true
-		}
+	ast.PreorderStack(s.ast, nil, func(n ast.Node, stack []ast.Node) bool {
 		switch n := n.(type) {
 		case *ast.Ident:
 			if v, ok := b.Info.Uses[n].(*types.Var); ok && waits(v.Type()) {
@@ -40,7 +35,6 @@ func (b *builder) registered(s *source) {
 				}
 			}
 		}
-		stack = append(stack, n)
 		return true
 	})
 }

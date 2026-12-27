@@ -17,7 +17,7 @@ All notable changes to `gokage` are documented here. The format follows
 
 - `answers-twice`, `assertless-test`, `dead-channel` and `inert-config-field` run by default now, in the profile `architecture`. On projects that they had not been tuned on, they were right in 84 of 91 findings.
 - `inert-config-field` finds settings that it took for read before: when a service keeps the configuration in a field, and when a context or `kong.Bind` carries it.
-- `dropped-error` no longer reports `return nil` after a decoder. Four of five such findings were wrong.
+- `dropped-error` no longer reports `return nil` after a decoder. Four of five such findings were wrong. The key `errors.decoders` of the configuration is gone with that; remove it if you have set it.
 
 ### Fixed
 
