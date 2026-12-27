@@ -1,0 +1,14 @@
+A literal without the names of the fields gives one of them a channel from elsewhere.
+--- internal/pump/given.go
++++
+package pump
+
+type signals struct{ first, second chan int }
+
+func init() {
+	c := make(chan int, 1)
+	s := signals{c, make(chan int, 1)}
+	s.first <- 1
+	s.second <- 1
+	println(<-c)
+}

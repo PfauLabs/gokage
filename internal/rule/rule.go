@@ -186,6 +186,11 @@ var (
 		Summary: "Metrics that the code registers and never updates.",
 		Help:    "update the metric where the thing happens, or delete it",
 	}
+	DeadChannel = &Rule{
+		Name: "dead-channel", Profile: Experimental, Category: hollowLayers,
+		Summary: "Channels that the code waits for and nothing sends on or closes, and channels that nothing receives from.",
+		Help:    "close the channel or send on it where the thing happens, or delete it with the code that waits",
+	}
 	AnswersTwice = &Rule{
 		Name: "answers-twice", Profile: Experimental, Category: errorDiscipline,
 		Summary: "HTTP handlers that go on after they have answered with a failure.",
@@ -215,7 +220,7 @@ var (
 
 // All lists every rule in report order.
 var All = []*Rule{SilentError, FalseSuccess, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
-	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, UnproducedVariant,
+	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, DeadChannel, UnproducedVariant,
 	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 

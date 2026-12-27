@@ -1,0 +1,5 @@
+The comment says that the other side is not there yet.
+--- internal/pump/pump.go
+	// stop is made and waited for. Close has forgotten it.
++++
+	// stop is reserved for later.

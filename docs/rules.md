@@ -67,6 +67,7 @@ Tests are read, but no rule judges them unless its page says so.
 | [`phantom-setting`](rules/phantom-setting.md) | | Flags in the documentation and variables in examples of an environment that no code knows. |
 | [`incomplete-copy`](rules/incomplete-copy.md) | | Functions that copy or compare a struct field by field and leave one out. |
 | [`unfed-metric`](rules/unfed-metric.md) | | Metrics that the code registers and never updates. |
+| [`dead-channel`](rules/dead-channel.md) | | Channels that the code waits for and nothing sends on or closes, and channels that nothing receives from. |
 | [`unproduced-variant`](rules/unproduced-variant.md) | | Constants that the code checks for and that nothing ever produces. |
 | [`swapped-arguments`](rules/swapped-arguments.md) | | Calls in which two arguments carry the names of each other's parameters. |
 | [`untyped-json`](rules/untyped-json.md) | | Decoded data in a map[string]any that the code reads by three or more fixed keys. |

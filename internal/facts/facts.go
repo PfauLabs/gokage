@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 92
+const Version = 94
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
@@ -52,6 +52,8 @@ type Package struct {
 	Fieldwise []Fieldwise
 	// Fed lists the metrics that production code does more with than to register them.
 	Fed []Key
+	// Channels tells what the code does with the channels in fields and package variables.
+	Channels []ChannelUse
 	// AsksStatus lists the functions that look at the status of an HTTP response.
 	AsksStatus []Key
 	Responses  []Response

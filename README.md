@@ -88,9 +88,9 @@ warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keep
 
 </details>
 
-### 28 rules
+### 29 rules
 
-Fourteen rules run by default across `slop` and `architecture`, and fourteen stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Fourteen rules run by default across `slop` and `architecture`, and fifteen stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
 | Rule | Profile | What it catches |
 |---|---|---|
@@ -110,7 +110,7 @@ Fourteen rules run by default across `slop` and `architecture`, and fourteen sta
 | [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
 
 <details>
-<summary><b>14 experimental rules</b></summary>
+<summary><b>15 experimental rules</b></summary>
 
 <br>
 
@@ -121,6 +121,7 @@ Fourteen rules run by default across `slop` and `architecture`, and fourteen sta
 | [`phantom-setting`](docs/rules/phantom-setting.md) | Flags in the documentation and variables in `.env.example` that no code knows |
 | [`incomplete-copy`](docs/rules/incomplete-copy.md) | Functions that copy or compare a struct field by field and leave one out |
 | [`unfed-metric`](docs/rules/unfed-metric.md) | Prometheus metrics that the code registers and never updates |
+| [`dead-channel`](docs/rules/dead-channel.md) | Channels that the code waits for and nothing closes, or that nothing receives from |
 | [`unproduced-variant`](docs/rules/unproduced-variant.md) | Constants that the code checks for and nothing ever produces |
 | [`swapped-arguments`](docs/rules/swapped-arguments.md) | Calls in which two arguments carry the names of each other's parameters |
 | [`untyped-json`](docs/rules/untyped-json.md) | Decoded data in a `map[string]any` that the code reads by fixed keys |

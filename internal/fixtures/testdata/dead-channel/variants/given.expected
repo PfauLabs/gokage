@@ -1,0 +1,1 @@
++ warning[dead-channel]: code sends on the channel `internal/pump.signals.second`, but nothing receives from it

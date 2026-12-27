@@ -96,6 +96,11 @@ func Merge(prod, test *Package) *Package {
 		prod.Narrowings = append(prod.Narrowings, n)
 	}
 	prod.Opened = append(prod.Opened, test.Opened...)
+	for i := range test.Channels {
+		key(&test.Channels[i].Var)
+		test.Channels[i].Pos.File += files
+	}
+	prod.Channels = append(prod.Channels, test.Channels...)
 	keys(test.TestCompared)
 	prod.TestCompared = append(prod.TestCompared, test.TestCompared...)
 	for _, f := range test.Forwards {

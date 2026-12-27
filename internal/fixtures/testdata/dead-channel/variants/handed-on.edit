@@ -1,0 +1,16 @@
+The channel goes to a function, and gokage does not follow it.
+--- internal/pump/pump.go
+	defer close(p.done)
++++
+	defer close(p.done)
+	go watch(p.moved)
+--- internal/pump/pump.go
+// Close ends the work.
++++
+func watch(c <-chan string) {
+	for thing := range c {
+		println(thing)
+	}
+}
+
+// Close ends the work.

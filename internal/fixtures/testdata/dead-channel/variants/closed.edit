@@ -1,0 +1,8 @@
+Close tells the goroutine now.
+--- internal/pump/pump.go
+func (p *Pump) Close() { close(p.in) }
++++
+func (p *Pump) Close() {
+	close(p.stop)
+	close(p.in)
+}

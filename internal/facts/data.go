@@ -54,3 +54,22 @@ type MapArg struct {
 	Func  Key
 	Param int32
 }
+
+// ChannelUse is one use of a field or package variable that holds a channel.
+type ChannelUse struct {
+	Var Key
+	How ChannelHow
+	Pos Pos
+}
+
+// ChannelHow is what the code does with a channel.
+type ChannelHow uint8
+
+// ChannelElsewhere: it goes to other code or into another variable, or comes from there.
+const (
+	ChannelMake ChannelHow = iota + 1
+	ChannelReceive
+	ChannelSend
+	ChannelClose
+	ChannelElsewhere
+)
