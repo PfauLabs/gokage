@@ -32,25 +32,29 @@ type OpenMap struct {
 	Decoder string
 	// Keys are the constant keys whose value the code uses.
 	Keys []OpenKey
+	// Fallback: the code has tried to decode the same data into something else before, or a comment
+	// says that it takes what it finds.
+	Fallback bool
 	// Open: the code does something else with the map than to read constant keys, such as to
 	// range over it, change it or keep it.
 	Open bool
-	// Into lists the functions of the workspace that get the map as an argument.
+	// Into lists the functions of the workspace that get the map, or one inside of it, as an argument.
 	Into []MapArg
 }
 
-// OpenKey is a key of an OpenMap. The code may use it several times, but not for the presence
-// of the key alone.
+// OpenKey is a key of an OpenMap, which the code may use several times. A comparison of its value alone
+// does not count.
 type OpenKey struct {
 	// Path leads through nested maps as in "a.b". The elements of a list are at "a[]".
 	Path string
 	// Type is what the code asserts, empty if that is more than one type or none: the value goes
-	// into a type switch or to other code as it is.
+	// into a type switch or to other code as it is, or the code asks whether the key is there.
 	Type string
 }
 
-// MapArg is the place of an argument.
+// MapArg is the place of an argument. Path leads to the map inside of the followed one.
 type MapArg struct {
+	Path  string
 	Func  Key
 	Param int32
 }

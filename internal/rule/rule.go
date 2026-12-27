@@ -142,7 +142,7 @@ var (
 		Help:    "delete the field and the code that sets it, or read it where its value matters",
 	}
 	UnproducedVariant = &Rule{
-		Name: "unproduced-variant", Profile: Experimental, Category: hollowLayers,
+		Name: "unproduced-variant", Profile: Architecture, Category: hollowLayers,
 		Summary: "Constants that the code checks for and that nothing ever produces.",
 		Help:    "delete the constant with the branches that handle it, or use it where the case arises",
 	}
@@ -177,12 +177,12 @@ var (
 		Help:    "handle the field as well, or say in a comment why it is left out",
 	}
 	UncheckedStatus = &Rule{
-		Name: "unchecked-status", Profile: Experimental, Category: errorDiscipline,
+		Name: "unchecked-status", Profile: Architecture, Category: errorDiscipline,
 		Summary: "HTTP answers that the code saves or decodes without a look at the status.",
 		Help:    "return an error if the status is not the expected one, before the body is used",
 	}
 	UnfedMetric = &Rule{
-		Name: "unfed-metric", Profile: Experimental, Category: hollowLayers,
+		Name: "unfed-metric", Profile: Architecture, Category: hollowLayers,
 		Summary: "Metrics that the code registers and never updates.",
 		Help:    "update the metric where the thing happens, or delete it",
 	}
@@ -212,7 +212,7 @@ var (
 		Help:    "call the standard library instead of the helper, or in it",
 	}
 	UntypedJSON = &Rule{
-		Name: "untyped-json", Profile: Experimental, Category: untypedData,
+		Name: "untyped-json", Profile: Architecture, Category: untypedData,
 		Summary: "Decoded data in a map[string]any that the code reads by three or more fixed keys.",
 		Help:    "decode into a struct with a field for each key",
 	}

@@ -1,0 +1,28 @@
+A packet can hold any state.
+--- internal/job/job.go
+	"encoding/json"
+	"log"
++++
+	"bytes"
+	"encoding/binary"
+	"encoding/json"
+	"log"
+--- internal/job/job.go
+// Parse reads a file.
++++
+// Head begins a packet.
+type Head struct{ State State }
+
+// Unpack reads a packet.
+func Unpack(data []byte) (Head, error) {
+	var h Head
+	err := binary.Read(bytes.NewReader(data), binary.BigEndian, &h)
+	return h, err
+}
+
+// Parse reads a file.
+--- main.go
+	j.Run()
++++
+	j.Run()
+	log.Print(job.Unpack(nil))

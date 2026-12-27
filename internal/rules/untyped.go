@@ -33,13 +33,15 @@ type mapUses struct {
 	// decoded counts the calls of a function with a map that a decoder has filled or that came the
 	// same way.
 	decoded map[program.ID]int
+	// open has the parameters for which some caller gives a map that has to stay one.
+	open map[param]bool
 	// vars are the variables of packages.
 	vars map[program.ID][]openMap
 }
 
 // untypedJSON reports maps that a decoder fills and the code reads by fixed keys only.
 func untypedJSON(c *context) []*diag.Finding {
-	uses := &mapUses{context: c, params: map[param]openMap{}, decoded: map[program.ID]int{}, vars: map[program.ID][]openMap{}}
+	uses := &mapUses{context: c, params: map[param]openMap{}, decoded: map[program.ID]int{}, open: map[param]bool{}, vars: map[program.ID][]openMap{}}
 	var decoded []openMap
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.OpenMaps {
@@ -47,6 +49,9 @@ func untypedJSON(c *context) []*diag.Finding {
 			if m.Decoder != "" || m.Param >= 0 {
 				for _, into := range m.Into {
 					uses.decoded[pkg.ID(into.Func)]++
+					if m.Open && into.Path == "" {
+						uses.open[param{pkg.ID(into.Func), int(into.Param)}] = true
+					}
 				}
 			}
 			if m.Param >= 0 {
@@ -74,7 +79,7 @@ func untypedJSON(c *context) []*diag.Finding {
 			out = append(out, f)
 		}
 	}
-	return out
+	return numbered(out) // one function may do the same twice
 }
 
 // fixedKeys follows a map to all places that read it. The finding is nil if one of them needs
@@ -84,35 +89,44 @@ func (u *mapUses) fixedKeys(m openMap) *diag.Finding {
 	var through []string
 	open := false
 	seen := map[*facts.OpenMap]bool{}
-	var follow func(m openMap)
-	follow = func(m openMap) {
+	var follow func(m openMap, at string)
+	follow = func(m openMap, at string) {
 		if seen[m.OpenMap] {
 			return
 		}
 		seen[m.OpenMap] = true
-		open = open || m.Open
+		if at != "" && m.Open {
+			return // the field can be a map
+		}
+		open = open || m.Open || m.Fallback
 		for _, k := range m.Keys {
-			known, ok := types[k.Path]
+			known, ok := types[at+k.Path]
 			open = open || k.Type == "" || ok && known != k.Type
-			types[k.Path] = k.Type
+			types[at+k.Path] = k.Type
 		}
 		if len(seen) > 1 && len(m.Keys) > 0 {
 			through = append(through, "`"+u.Display(m.pkg.ID(m.Func))+"`")
 		}
 		for _, into := range m.Into {
 			next, ok := u.params[param{m.pkg.ID(into.Func), int(into.Param)}]
-			open = open || !ok || u.shared(m.pkg.ID(into.Func)) // it reads no key, is no function we know, or gets other maps too
+			if into.Path != "" {
+				if ok {
+					follow(next, at+into.Path+".")
+				}
+				continue
+			}
+			open = open || !ok || u.open[param{m.pkg.ID(into.Func), int(into.Param)}] || u.shared(m.pkg.ID(into.Func)) // it reads no key, is no function we know, or gets other maps too
 			if ok {
-				follow(next)
+				follow(next, at)
 			}
 		}
 		if m.Var != facts.None {
 			for _, other := range u.vars[m.pkg.ID(m.Var)] {
-				follow(other)
+				follow(other, at)
 			}
 		}
 	}
-	follow(m)
+	follow(m, "")
 	var keys []string
 	for _, path := range slices.Sorted(maps.Keys(types)) {
 		parts := strings.Split(strings.ReplaceAll(path, "[]", ""), ".")
@@ -120,7 +134,7 @@ func (u *mapUses) fixedKeys(m openMap) *diag.Finding {
 			keys = append(keys, path)
 		}
 	}
-	if open || len(keys) < minKeys {
+	if open || len(keys) < minKeys || severalShapes(keys) {
 		return nil
 	}
 	from := holder(m.pkg, m.Func)
@@ -135,6 +149,24 @@ func (u *mapUses) fixedKeys(m openMap) *diag.Finding {
 		f.Evidence = append(f.Evidence, "it is read in "+listed(sortedSet(through)))
 	}
 	return f
+}
+
+// severalShapes tells whether the code looks for the same things in several places, as in `email`, `user.email`
+// and `account.email`: at two names in an object and in one inside of it, or at one in three places.
+func severalShapes(keys []string) bool {
+	again := 0
+	for _, key := range keys {
+		dot := strings.LastIndexByte(key, '.')
+		at, name := key[:max(dot, 0)], key[dot+1:]
+		for at != "" && !strings.HasSuffix(at, "[]") { // the elements of a list are other things
+			at = at[:max(strings.LastIndexByte(at, '.'), 0)]
+			if slices.Contains(keys, strings.TrimPrefix(at+"."+name, ".")) {
+				again++
+				break
+			}
+		}
+	}
+	return again > 1
 }
 
 // shared tells whether a function gets maps that no decoder in the calling function has filled, so

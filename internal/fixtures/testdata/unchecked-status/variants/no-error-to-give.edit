@@ -1,0 +1,45 @@
+The function has no error to return, and says nothing about any failure.
+--- main.go
+	fmt.Println(latest())
++++
+	fmt.Println(latest())
+	fmt.Println(size())
+--- main.go
+func latest() (*release, error) {
+	resp, err := http.Get(host + "/latest")
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	var r release
+	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
+		return nil, err
+	}
+	return &r, nil
+}
++++
+func latest() *release {
+	resp, err := http.Get(host + "/latest")
+	if err != nil {
+		return nil
+	}
+	defer resp.Body.Close()
+	var r release
+	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
+		return nil
+	}
+	return &r
+}
+
+func size() (int, error) {
+	resp, err := http.Get(host + "/latest")
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+	var r release
+	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
+		return 0, err
+	}
+	return r.Size, nil
+}

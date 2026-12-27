@@ -1,6 +1,6 @@
 # `unproduced-variant`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Dead & hollow layers
+**Profile:** architecture · **Severity:** warning · **Category:** Dead & hollow layers
 
 Reports constants that code checks for and that nothing ever produces. The branch behind the check looks like a case that happens, and never runs.
 
@@ -43,8 +43,10 @@ Delete the constant with the branches that handle it. In a list that counts with
 
 - **Types whose values come from elsewhere**: a conversion such as `State(n)`, arithmetic, or `x++` anywhere in the project.
 - **Types that a decoder may fill.** A type counts as filled if it is part of a value whose pointer becomes an `any`. That is a wide net, and it hides some real findings.
+- **Types of settings:** a field has the type and a tag such as `yaml`, `toml`, `env` or `mapstructure`.
 - **The zero value**, which appears without any code.
 - **Constants that only `String` or a `Marshal` method of their type knows.** It puts all values into words, those included that are yet to come.
+- **Lists of what is allowed.** `case A, B:` without code or with `return true`, and `return x == A || x == B`. No branch belongs to the constant there. This hides a few constants that are dead.
 - **The ends of a range**, which the code only compares with `<` and the like, as in `tok > operatorBegin`.
 - **Constants that nothing checks for either.** They are unused, and lists of constants are often complete on purpose.
 - **Types with three or more values that nothing produces.** They list what there is outside, such as the kinds of files.

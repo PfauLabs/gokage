@@ -35,7 +35,7 @@ func (b *builder) responses(s *source, from facts.Key, fn *ast.FuncDecl) {
 			}
 			if v, ok := b.Info.ObjectOf(id).(*types.Var); ok && isNamed(v.Type(), "net/http", "Response") {
 				if saved, where := b.trusts(fn, v); where != nil {
-					b.out.Responses = append(b.out.Responses, facts.Response{From: from, Callee: callee.FullName(), Func: b.key(b.symbol(callee)), Saved: saved,
+					b.out.Responses = append(b.out.Responses, facts.Response{From: from, Callee: callee.FullName(), Func: b.key(b.symbol(callee)), Saved: saved, Mute: !returnsError(b.Info.Defs[fn.Name].Type().(*types.Signature).Results()),
 						Pos: b.span(call.Pos(), call.End()), Use: b.span(where.Pos(), where.End()), Code: s.code(where.Pos(), where.End()), Explained: s.excused(a, a) || s.explained(where, where)})
 				}
 			}
@@ -100,7 +100,7 @@ func (b *builder) trusts(fn *ast.FuncDecl, resp *types.Var) (saved bool, where a
 		case "os.CreateTemp": // whoever reads the file next will notice
 			other = true
 		case "io.Copy":
-			if len(call.Args) == 2 && bodies[ast.Unparen(call.Args[1])] && isNamed(b.Info.TypeOf(call.Args[0]), "os", "File") {
+			if len(call.Args) == 2 && bodies[ast.Unparen(call.Args[1])] && isNamed(b.Info.TypeOf(call.Args[0]), "os", "File") && !b.isTerminal(call.Args[0]) {
 				saved, where = true, call
 			}
 		case "(*encoding/json.Decoder).Decode", "(*encoding/xml.Decoder).Decode":
@@ -226,4 +226,14 @@ func (b *builder) plainAnswer(t types.Type, depth int) bool {
 		return u.NumFields() > 0
 	}
 	return false // a list does not decode from an object with an error
+}
+
+// isTerminal: os.Stdout and os.Stderr, where somebody sees what comes.
+func (b *builder) isTerminal(e ast.Expr) bool {
+	sel, ok := ast.Unparen(e).(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	v, ok := b.Info.Uses[sel.Sel].(*types.Var)
+	return ok && v.Pkg() != nil && v.Pkg().Path() == "os" && (v.Name() == "Stdout" || v.Name() == "Stderr")
 }

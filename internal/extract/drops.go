@@ -352,15 +352,7 @@ func (b *builder) keepsError(fn *ast.FuncDecl, x types.Object, method string) bo
 // prints: os.Stdout.Write(text).
 func (b *builder) prints(call *ast.CallExpr) bool {
 	sel, ok := ast.Unparen(call.Fun).(*ast.SelectorExpr)
-	if !ok {
-		return false
-	}
-	on, ok := ast.Unparen(sel.X).(*ast.SelectorExpr)
-	if !ok {
-		return false
-	}
-	o := b.Info.Uses[on.Sel]
-	return o != nil && o.Pkg() != nil && o.Pkg().Path() == "os" && (o.Name() == "Stdout" || o.Name() == "Stderr")
+	return ok && b.isTerminal(sel.X)
 }
 
 // leaving tells whether a statement runs because something else has failed: in a branch that

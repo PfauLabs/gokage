@@ -1,0 +1,1 @@
+- warning[unchecked-status]: `main.download` saves the body of an HTTP answer without a look at the status

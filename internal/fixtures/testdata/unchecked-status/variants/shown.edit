@@ -1,0 +1,14 @@
+Somebody sees the page that explains the failure.
+--- main.go
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(f, resp.Body); err != nil {
+		return errors.Join(err, f.Close())
+	}
+	return f.Close()
++++
+	println(path)
+	_, err = io.Copy(os.Stdout, resp.Body)
+	return err

@@ -1,0 +1,25 @@
+Code goes through the fields and registers them all. The one of the other struct is still on its own.
+--- stats.go
++++
+package main
+
+import (
+	"reflect"
+
+	"github.com/prometheus/client_golang/prometheus"
+)
+
+type stats struct{ Opened prometheus.Counter }
+
+type more struct{ Closed prometheus.Counter }
+
+func init() {
+	s := &stats{Opened: prometheus.NewCounter(prometheus.CounterOpts{Name: "opened"})}
+	m := &more{Closed: prometheus.NewCounter(prometheus.CounterOpts{Name: "closed"})}
+	fields := reflect.Indirect(reflect.ValueOf(s))
+	for i := range fields.NumField() {
+		prometheus.MustRegister(fields.Field(i).Interface().(prometheus.Collector))
+	}
+	s.Opened.Inc()
+	m.Closed.Inc()
+}

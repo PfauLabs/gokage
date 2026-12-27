@@ -8,9 +8,9 @@ warning[phantom-setting]: `.env.example` offers the variable `FERRY_SECRET`, whi
    = legit if: another program reads `FERRY_SECRET` from this environment; then add `# gokage:ignore phantom-setting <reason>`
 
 warning[phantom-setting]: `.env.example` offers the variable `FERRY_REGION`, which nothing reads
-  --> .env.example:8:8
+  --> .env.example:11:8
    |
- 8 | export FERRY_REGION=eu
+11 | export FERRY_REGION=eu
    |        ^^^^^^^^^^^^
    = evidence: no code, script or other file of the project has the name, and no dependency
    = fix: read `FERRY_REGION` where it should take effect, or delete it from the example

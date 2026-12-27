@@ -43,6 +43,7 @@ Register the metric beside the others, or add the command to its parent. If nobo
 ## What is left alone and limits
 
 - **Values that go anywhere else:** to a function, into a list or a map, into another variable, out of a function. gokage does not follow them.
+- **Fields of a struct that code may read as a whole**, such as with `reflect`: a loop over the fields can register them.
 - **Values that come from elsewhere**, such as a parameter, `promauto` or a function of the project. Whoever made them may have registered them.
 - **Commands that the code runs itself** with `Execute` or `Run`, and metrics that it collects itself with `Collect` or `Write`.
 - **Local variables.**

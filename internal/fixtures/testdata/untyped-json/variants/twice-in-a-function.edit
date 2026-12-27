@@ -1,0 +1,25 @@
+A function that does the same twice gets two findings, and each has a fingerprint of its own.
+--- internal/weather/weather.go
+// Name reads two keys,
++++
+// Both reads two answers.
+func Both(first, second []byte) string {
+	out := ""
+	{
+		var answer map[string]any
+		if json.Unmarshal(first, &answer) == nil {
+			out += text(answer["name"].(string), answer["place"].(string), answer["zone"].(string))
+		}
+	}
+	{
+		var answer map[string]any
+		if json.Unmarshal(second, &answer) == nil {
+			out += text(answer["name"].(string), answer["place"].(string), answer["zone"].(string))
+		}
+	}
+	return out
+}
+
+func init() { println(Both(nil, nil)) }
+
+// Name reads two keys,

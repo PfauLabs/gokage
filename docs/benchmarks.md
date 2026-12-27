@@ -8,41 +8,41 @@ A finding is right when a maintainer would accept a change that addresses it. It
 
 The rules are tested on held-out projects. A frozen build runs on repositories that had no part in the development, and a sample of its findings is judged. Once the rules are changed because of what it showed, those projects are used up and new ones take their place.
 
-The first set was quic-go, go-git, headscale, miniflux, restic, cc-fleet, sidecar and entire. The second was go-redis, k9s, AdGuard Home, flyctl, crit, trvl, helm-ai-kernel and fyne. The third was river, watermill, rqlite, distribution, step-ca (`certificates`), cloudflared, cli-printing-press, agentic-orchestrator, oh-my-agentic-coder and nova-sprint. The fourth was gqlgen, atlas, golangci-lint, nats-server, listmonk, loop, spirit, chroncal, minisql and acepanel. The fifth is 90 projects that a hash picked from the search results of GitHub; [scripts/corpus](../scripts/corpus/README.md#fifth-set) says how. The sixth is [150 more](../scripts/corpus/README.md#sixth-set), chosen in the same way, and the seventh [790 more](../scripts/corpus/README.md#seventh-set) in three groups.
+The first set was quic-go, go-git, headscale, miniflux, restic, cc-fleet, sidecar and entire. The second was go-redis, k9s, AdGuard Home, flyctl, crit, trvl, helm-ai-kernel and fyne. The third was river, watermill, rqlite, distribution, step-ca (`certificates`), cloudflared, cli-printing-press, agentic-orchestrator, oh-my-agentic-coder and nova-sprint. The fourth was gqlgen, atlas, golangci-lint, nats-server, listmonk, loop, spirit, chroncal, minisql and acepanel. The fifth is 90 projects that a hash picked from the search results of GitHub; [scripts/corpus](../scripts/corpus/README.md#fifth-set) says how. The sixth is [150 more](../scripts/corpus/README.md#sixth-set), chosen in the same way, the seventh [790 more](../scripts/corpus/README.md#seventh-set) in three groups, and the eighth [787 more](../scripts/corpus/README.md#eighth-set) in two.
 
-| Rule | First set | Second set | Third set | Fourth set | Fifth set | Sixth set | Seventh set | Last round | 95% interval of the last |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `answers-twice` | | | | | 1 of 1 | 11 of 11 | 4 of 8, then **12 of 12** | 1.00 | 0.76 to 1.00 |
-| `forwarding-wrapper` | | 13 of 16 | 9 of 11 | 1 of 1 | **12 of 12** | | | 1.00 | 0.76 to 1.00 |
-| `printed-pointer` | | | | | 5 of 7 | 14 of 14 | 5 of 5, then 7 of 7, then **12 of 12** | 1.00 | 0.76 to 1.00 |
-| `stdlib-reimplementation` | | 30 of 32 | 33 of 33 | not judged | **12 of 12** | | | 1.00 | 0.76 to 1.00 |
-| `dead-channel` | | | | | | | **10 of 10** | 1.00 | 0.72 to 1.00 |
-| `unfed-metric` | | | | | 1 of 1 | | 2 of 2, then 4 of 4, then **6 of 6** | 1.00 | 0.61 to 1.00 |
-| `never-registered` | | | | | | | **3 of 3** | 1.00 | 0.44 to 1.00 |
-| `unchecked-status` | | | | | 2 of 2 | 6 of 10 | 6 of 7, then 6 of 7, then **2 of 2** | 1.00 | 0.34 to 1.00 |
-| `repeated-logic` | | 39 of 40 | 30 of 40, then 36 of 40 | 23 of 30, then 30 of 33 | 16 of 20, then **24 of 25** | | | 0.96 | 0.80 to 0.99 |
-| `unset-field` | | | | | **47 of 49** | | | 0.96 | 0.86 to 0.99 |
-| `duplicate-body` | 23 of 30 | 32 of 39 | 30 of 37 | 13 of 16 | 18 of 25, then **38 of 40** | | | 0.95 | 0.83 to 0.99 |
-| `write-only-field` | | 32 of 40 | 39 of 40 | 23 of 25 | **19 of 20** | | | 0.95 | 0.76 to 0.99 |
-| `mock-only-test` | | 33 of 36 | | 1 of 5 | 7 of 11, then **16 of 17** | | | 0.94 | 0.73 to 0.99 |
-| `silent-error` | | | 13 of 28 | 6 of 9 | **60 of 64** | | | 0.94 | 0.85 to 0.98 |
-| `invariant-argument` | | 11 of 22 | 3 of 5 | 5 of 5 | **13 of 14** | | | 0.93 | 0.69 to 0.99 |
-| `unwired-code` | 28 of 36 | 34 of 39 | 30 of 40, then 36 of 40 | 26 of 40, then 29 of 35 | 18 of 25, then 35 of 40 | 17 of 25, then **37 of 40** | | 0.93 | 0.80 to 0.97 |
-| `log-and-return` | | | 8 of 11 | 1 of 2 | **24 of 26** | | | 0.92 | 0.76 to 0.98 |
-| `unused-interface-method` | | 25 of 29 | | 6 of 6 | **11 of 12** | | | 0.92 | 0.65 to 0.99 |
-| `assertless-test` | | 28 of 35 | | 3 of 8 | 27 of 34 | 29 of 41, then 16 of 22 | 25 of 45, then **36 of 40** | 0.90 | 0.77 to 0.96 |
-| `inert-config-field` | | | 5 of 9 | 1 of 8 | 3 of 8, then 11 of 17 | 13 of 20, then 16 of 21 | 26 of 44, then **26 of 29** | 0.90 | 0.74 to 0.96 |
-| `stringly-matched-error` | | | 7 of 12 | none found | **15 of 18** | | | 0.83 | 0.61 to 0.94 |
-| `unproduced-variant` | | 3 of 7 | 0 of 1 | 1 of 2 | 0 of 3 | 5 of 9 | 6 of 10, then 3 of 6, then **15 of 18** | 0.83 | 0.61 to 0.94 |
-| `untyped-json` | | 4 of 11 | none found | none found | 0 of 2 | 7 of 11 | 14 of 20, then 11 of 11, then **15 of 18** | 0.83 | 0.61 to 0.94 |
-| `phantom-setting` | | | | | | | 2 of 12, then 1 of 11, then **10 of 12** | 0.83 | 0.55 to 0.95 |
-| `one-sided-context-key` | | | | | | | **8 of 10** | 0.80 | 0.49 to 0.94 |
-| `single-impl-interface` | 4 of 6 | 3 of 6 | 5 of 9 | 0 of 3 | 5 of 12 | 17 of 22, then 17 of 21 | 25 of 34, then 19 of 24, then **33 of 45** | 0.73 | 0.59 to 0.84 |
-| `error-source-erasure` | | | 1 of 3 | 2 of 3 | 2 of 5, then 1 of 2 | 7 of 12 | 3 of 8, then 6 of 8, then **9 of 13** | 0.69 | 0.42 to 0.87 |
-| `dropped-error` | | | | | 15 of 25 | **11 of 20** | | 0.55 | 0.34 to 0.74 |
-| `false-success` | | | | | | 3 of 4, then 2 of 3 | 7 of 11, then 9 of 15, then **4 of 8** | 0.50 | 0.22 to 0.78 |
-| `swapped-arguments` | | 0 of 5 | none found | none found | 1, not judged | 1 of 1 | 1 of 3, then 1 of 1, then **2 of 4** | 0.50 | 0.15 to 0.85 |
-| `incomplete-copy` | | | | | 2 of 5, then none found | 0 of 3 | 2 of 6, then 2 of 2, then **4 of 10** | 0.40 | 0.17 to 0.69 |
+| Rule | First set | Second set | Third set | Fourth set | Fifth set | Sixth set | Seventh set | Eighth set | Last round | 95% interval of the last |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `unchecked-status` | | | | | 2 of 2 | 6 of 10 | 6 of 7, then 6 of 7, then 2 of 2 | 9 of 12, then **16 of 16** | 1.00 | 0.81 to 1.00 |
+| `answers-twice` | | | | | 1 of 1 | 11 of 11 | 4 of 8, then **12 of 12** | | 1.00 | 0.76 to 1.00 |
+| `forwarding-wrapper` | | 13 of 16 | 9 of 11 | 1 of 1 | **12 of 12** | | | | 1.00 | 0.76 to 1.00 |
+| `printed-pointer` | | | | | 5 of 7 | 14 of 14 | 5 of 5, then 7 of 7, then **12 of 12** | | 1.00 | 0.76 to 1.00 |
+| `stdlib-reimplementation` | | 30 of 32 | 33 of 33 | not judged | **12 of 12** | | | | 1.00 | 0.76 to 1.00 |
+| `dead-channel` | | | | | | | **10 of 10** | | 1.00 | 0.72 to 1.00 |
+| `repeated-logic` | | 39 of 40 | 30 of 40, then 36 of 40 | 23 of 30, then 30 of 33 | 16 of 20, then **24 of 25** | | | | 0.96 | 0.80 to 0.99 |
+| `unset-field` | | | | | **47 of 49** | | | | 0.96 | 0.86 to 0.99 |
+| `duplicate-body` | 23 of 30 | 32 of 39 | 30 of 37 | 13 of 16 | 18 of 25, then **38 of 40** | | | | 0.95 | 0.83 to 0.99 |
+| `write-only-field` | | 32 of 40 | 39 of 40 | 23 of 25 | **19 of 20** | | | | 0.95 | 0.76 to 0.99 |
+| `mock-only-test` | | 33 of 36 | | 1 of 5 | 7 of 11, then **16 of 17** | | | | 0.94 | 0.73 to 0.99 |
+| `silent-error` | | | 13 of 28 | 6 of 9 | **60 of 64** | | | | 0.94 | 0.85 to 0.98 |
+| `invariant-argument` | | 11 of 22 | 3 of 5 | 5 of 5 | **13 of 14** | | | | 0.93 | 0.69 to 0.99 |
+| `unwired-code` | 28 of 36 | 34 of 39 | 30 of 40, then 36 of 40 | 26 of 40, then 29 of 35 | 18 of 25, then 35 of 40 | 17 of 25, then **37 of 40** | | | 0.93 | 0.80 to 0.97 |
+| `log-and-return` | | | 8 of 11 | 1 of 2 | **24 of 26** | | | | 0.92 | 0.76 to 0.98 |
+| `unused-interface-method` | | 25 of 29 | | 6 of 6 | **11 of 12** | | | | 0.92 | 0.65 to 0.99 |
+| `assertless-test` | | 28 of 35 | | 3 of 8 | 27 of 34 | 29 of 41, then 16 of 22 | 25 of 45, then **36 of 40** | | 0.90 | 0.77 to 0.96 |
+| `unproduced-variant` | | 3 of 7 | 0 of 1 | 1 of 2 | 0 of 3 | 5 of 9 | 6 of 10, then 3 of 6, then 15 of 18 | **18 of 20**, then 8 of 8 | 0.90 | 0.70 to 0.97 |
+| `inert-config-field` | | | 5 of 9 | 1 of 8 | 3 of 8, then 11 of 17 | 13 of 20, then 16 of 21 | 26 of 44, then **26 of 29** | | 0.90 | 0.74 to 0.96 |
+| `unfed-metric` | | | | | 1 of 1 | | 2 of 2, then 4 of 4, then 6 of 6 | **26 of 30**, then none found | 0.87 | 0.70 to 0.95 |
+| `untyped-json` | | 4 of 11 | none found | none found | 0 of 2 | 7 of 11 | 14 of 20, then 11 of 11, then 15 of 18 | 24 of 30, then **25 of 30** | 0.83 | 0.66 to 0.93 |
+| `stringly-matched-error` | | | 7 of 12 | none found | **15 of 18** | | | | 0.83 | 0.61 to 0.94 |
+| `one-sided-context-key` | | | | | | | **8 of 10** | 6 of 6, then 2 of 2 | 0.80 | 0.49 to 0.94 |
+| `single-impl-interface` | 4 of 6 | 3 of 6 | 5 of 9 | 0 of 3 | 5 of 12 | 17 of 22, then 17 of 21 | 25 of 34, then 19 of 24, then **33 of 45** | | 0.73 | 0.59 to 0.84 |
+| `error-source-erasure` | | | 1 of 3 | 2 of 3 | 2 of 5, then 1 of 2 | 7 of 12 | 3 of 8, then 6 of 8, then **9 of 13** | | 0.69 | 0.42 to 0.87 |
+| `never-registered` | | | | | | | 3 of 3 | **8 of 12**, then 1 of 1 | 0.67 | 0.39 to 0.86 |
+| `dropped-error` | | | | | 15 of 25 | **11 of 20** | | | 0.55 | 0.34 to 0.74 |
+| `false-success` | | | | | | 3 of 4, then 2 of 3 | 7 of 11, then 9 of 15, then **4 of 8** | | 0.50 | 0.22 to 0.78 |
+| `swapped-arguments` | | 0 of 5 | none found | none found | 1, not judged | 1 of 1 | 1 of 3, then 1 of 1, then **2 of 4** | | 0.50 | 0.15 to 0.85 |
+| `incomplete-copy` | | | | | 2 of 5, then none found | 0 of 3 | 2 of 6, then 2 of 2, then **4 of 10** | | 0.40 | 0.17 to 0.69 |
+| `phantom-setting` | | | | | | | 2 of 12, then 1 of 11, then 10 of 12 | **5 of 14**, then 5 of 6 | 0.36 | 0.16 to 0.61 |
 
 To run by default, a rule needs 0.80 in its last round and also 0.80 on all current [labels](../scripts/corpus) together, with 30 judged findings in all. [precision.md](../scripts/corpus/results/precision.md) has the numbers for all labels. Some details:
 
@@ -51,6 +51,9 @@ To run by default, a rule needs 0.80 in its last round and also 0.80 on all curr
 - Two judges read the findings of `silent-error` and `unset-field` in the first half without knowing of each other, and agreed on all 58.
 - The sixth set is 95 projects from the end of the list that gave the fifth, and then 55 from another search, with topics such as networking, security, git and games. The rules in the column with two numbers were changed in between. The second number of `unwired-code` comes from the first 95, where nobody had looked at its findings.
 - The seventh set has three groups, and most rules were changed after each of them. `assertless-test` and `inert-config-field` failed on the first group and passed on the second. Nothing has been changed because of what they got wrong there apart from two small causes, so the third group was not judged for them. `dead-channel` found the same with the builds for the second and the third group, so it has the sum of both.
+- The eighth set has two groups, and only the seven rules in its column were judged on it. It was settled before the second group ran that it counts for a rule with at least ten findings there, and the first one for all others. So `untyped-json` and `unchecked-status` have the number of the second group, and `unproduced-variant` keeps its 18 of 20 although the second group gave 8 of 8. The labels of the smaller groups are with the others.
+- On the first group of the eighth set `phantom-setting` got 5 of 14. Four of the wrong ones are in a project that turns its arguments to lower case before it reads them, and four are variables that every job on GitHub has. The second group gave 5 of 6.
+- `never-registered` was wrong four times in one project, which registers its metrics by reflection. That is fixed, and the rule needs more findings.
 - `phantom-setting` was right in 3 of 23 findings on the first two groups. It did not know of flags that are put together from parts, that come from a specification in JSON or that belong to a program in another language. On the third group it was right in 10 of 12.
 - `single-impl-interface` had 0.81 on the sixth set and has 0.73 on the largest sample so far. Most of its wrong findings are a matter of taste and nothing that a fixed rule could see.
 - Up to 40 findings of each rule were judged in a round. They were picked in the order of their hashes, which is random but can be repeated, with a limit for each repository.

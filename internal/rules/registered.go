@@ -40,7 +40,9 @@ func neverRegistered(c *context) []*diag.Finding {
 	for _, s := range c.Symbols {
 		u := all[s.ID]
 		// Without a use, unwired-code and write-only-field know. An embedded one goes with its struct.
-		if u == nil || !u.made || u.elsewhere || u.used == "" || c.leftAlone(s) || s.Decl.Embedded {
+		if u == nil || !u.made || u.elsewhere || u.used == "" || c.leftAlone(s) || s.Decl.Embedded ||
+			s.Decl.Kind == facts.Field && c.whole().encoded[c.structOf(s)] { // code may go through the fields by reflection
+
 			continue
 		}
 		name := "`" + c.Display(s.ID) + "`"

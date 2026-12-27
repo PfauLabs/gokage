@@ -1,6 +1,6 @@
 # `unchecked-status`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Error discipline
+**Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
 Reports HTTP answers that the code saves or decodes while nobody looks at the status. For `net/http` a 404 or a 500 is no error. The page that explains the failure ends up in the file, or decodes to an empty value that looks like a real one.
 
@@ -45,7 +45,9 @@ Compare `resp.StatusCode` with what the server should give, and return an error 
 ## What is left alone and limits
 
 - **Answers that tell of a failure themselves.** The struct has a field whose name or tag has a word such as `error`, `code`, `message` or `status`.
+- **Answers that go to `os.Stdout` or `os.Stderr`.** Somebody sees the page.
 - **A look at the result.** An `if` or a loop over what was decoded, or a function that gets it.
+- **Functions without an error to return.** They give the same for every failure, on purpose or not. This hides a few that were worth a change.
 - **Lists and maps.** An object that explains a failure does not decode into a list, and that is an error already.
 - **Clients of others**, and wrappers around them. They may turn a bad status into an error.
 - **A `RoundTrip` method of the project** that reads the status covers all calls of `Do`.

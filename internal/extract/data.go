@@ -6,6 +6,7 @@ import (
 	"go/token"
 	"go/types"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -26,7 +27,7 @@ func (b *builder) data(s *source) {
 		from := b.key(b.symbol(b.Info.Defs[fn.Name]))
 		b.swaps(s, fn, from)
 		b.shown(s, fn, from)
-		b.openMaps(fn, from)
+		b.openMaps(s, fn, from)
 	}
 }
 
@@ -120,6 +121,8 @@ func holdsOpenMaps(t types.Type) bool {
 // mapReader follows the variables of type map[string]any through a function.
 type mapReader struct {
 	b     *builder
+	s     *source
+	fn    *ast.FuncDecl
 	from  facts.Key
 	index map[types.Object]int
 	maps  []facts.OpenMap
@@ -135,8 +138,8 @@ type mapPath struct {
 	path string
 }
 
-func (b *builder) openMaps(fn *ast.FuncDecl, from facts.Key) {
-	r := &mapReader{b: b, from: from, index: map[types.Object]int{}, nested: map[types.Object]mapPath{}}
+func (b *builder) openMaps(s *source, fn *ast.FuncDecl, from facts.Key) {
+	r := &mapReader{b: b, s: s, fn: fn, from: from, index: map[types.Object]int{}, nested: map[types.Object]mapPath{}}
 	i := int32(0)
 	for _, f := range fn.Type.Params.List {
 		for _, name := range f.Names {
@@ -233,8 +236,8 @@ func (r *mapReader) bind(to, from ast.Expr, element string) {
 		return
 	}
 	p, ok := r.value(from)
-	switch _, isIndex := ast.Unparen(from).(*ast.IndexExpr); {
-	case !ok, p.path == "" && !isIndex && (element == "" || isOpenMap(r.b.Info.TypeOf(from))):
+	switch {
+	case !ok, p.path == "" && !isIndex(from) && (element == "" || isOpenMap(r.b.Info.TypeOf(from))):
 		return // another name for the whole map is a use of its own
 	case p.path != "":
 		p.path += element
@@ -320,6 +323,10 @@ climb:
 		}
 		node = stack[up].(ast.Expr)
 	}
+	if a, ok := stack[up].(*ast.AssignStmt); ok && len(a.Lhs) == 2 && a.Rhs[0] == node && p.path != "" && isIndex(node) && r.asksPresence(a.Lhs[0]) {
+		r.found(p, "")
+		return
+	}
 	if a, ok := stack[up].(*ast.AssignStmt); ok && slices.Contains(a.Lhs, node) {
 		_, isVar := node.(*ast.Ident)
 		m.Open = m.Open || !isVar || p.path == "" && !r.b.isEmptyMap(a.Rhs[0])
@@ -332,6 +339,9 @@ climb:
 		r.whole(m, node, stack[:up+1])
 	case p.path != "" && isOpenMap(info.TypeOf(node)):
 		m.Open = m.Open || r.takesPart(stack[up], node)
+		if call, ok := stack[up].(*ast.CallExpr); ok {
+			r.into(m, call, node, p.path)
+		}
 	}
 }
 
@@ -391,6 +401,7 @@ func (r *mapReader) whole(m *facts.OpenMap, node ast.Expr, stack []ast.Node) {
 		if call, ok := stack[up-1].(*ast.CallExpr); ok && parent.Op == token.AND {
 			if fn := b.callee(call); fn != nil && b.symbol(fn) == "" && m.Decoder == "" {
 				m.Decoder = fn.Origin().FullName()
+				m.Fallback = r.fallsBack(call)
 				return
 			}
 		}
@@ -401,12 +412,94 @@ func (r *mapReader) whole(m *facts.OpenMap, node ast.Expr, stack []ast.Node) {
 			m.Open = m.Open || isOpenMap(b.Info.TypeOf(node)) && ok && !b.isZeroConst(against.X) && !b.isZeroConst(against.Y)
 			return
 		}
-		if fn := b.callee(parent); fn != nil && b.symbol(fn) != "" {
-			m.Into = append(m.Into, facts.MapArg{Func: b.key(b.symbol(fn)), Param: int32(slices.Index(parent.Args, node))})
+		if r.into(m, parent, node, "") {
 			return
 		}
 	}
 	m.Open = true
+}
+
+// into notes a call of a function of the workspace with the map at a path.
+func (r *mapReader) into(m *facts.OpenMap, call *ast.CallExpr, arg ast.Expr, path string) bool {
+	fn := r.b.callee(call)
+	if fn == nil || r.b.symbol(fn) == "" {
+		return false
+	}
+	m.Into = append(m.Into, facts.MapArg{Path: path, Func: r.b.key(r.b.symbol(fn)), Param: int32(slices.Index(call.Args, arg))})
+	return true
+}
+
+// asksPresence tells whether code that looks a key up tells a missing one from one with a value of another
+// type, which a struct does not: `_, ok := m["key"]`, or a value whose type it asks for in a way of its own.
+func (r *mapReader) asksPresence(value ast.Expr) bool {
+	id, ok := value.(*ast.Ident)
+	if !ok || id.Name == "_" {
+		return ok
+	}
+	o := r.b.Info.ObjectOf(id)
+	wrong := map[types.Object]bool{} // set when the value has the expected type
+	typed := contains(r.fn.Body, func(n ast.Node) bool {
+		as, ok := n.(*ast.TypeAssertExpr)
+		return ok && r.b.isVar(as.X, o)
+	})
+	return !typed || contains(r.fn.Body, func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.AssignStmt:
+			if len(n.Lhs) == 2 && len(n.Rhs) == 1 {
+				as, ok := ast.Unparen(n.Rhs[0]).(*ast.TypeAssertExpr)
+				if is, named := n.Lhs[1].(*ast.Ident); ok && named && r.b.isVar(as.X, o) {
+					wrong[r.b.Info.ObjectOf(is)] = is.Name != "_"
+				}
+			}
+		case *ast.UnaryExpr:
+			is, ok := ast.Unparen(n.X).(*ast.Ident)
+			return ok && n.Op == token.NOT && wrong[r.b.Info.Uses[is]]
+		case *ast.IfStmt:
+			as, ok := n.Init.(*ast.AssignStmt)
+			if !ok || n.Else == nil || len(as.Rhs) != 1 {
+				return false
+			}
+			t, ok := ast.Unparen(as.Rhs[0]).(*ast.TypeAssertExpr)
+			return ok && r.b.isVar(t.X, o)
+		}
+		return false
+	})
+}
+
+func isIndex(e ast.Expr) bool {
+	_, ok := ast.Unparen(e).(*ast.IndexExpr)
+	return ok
+}
+
+// lenient finds remarks of code that takes what it can get.
+var lenient = regexp.MustCompile(`(?i)\b(lenient\w*|tolera\w+|best[- ]effort|opportunistic\w*|shapes|whichever|mismatch\w*|loose(ly)?)\b`)
+
+// fallsBack tells whether a call that decodes data does so after another try with the same data, or whether
+// a comment says that the code takes what it finds.
+func (r *mapReader) fallsBack(call *ast.CallExpr) bool {
+	if lenient.MatchString(r.fn.Doc.Text()) || r.s.commented(call, call, lenient.MatchString) {
+		return true
+	}
+	callee := r.b.callee(call)
+	return contains(r.fn.Body, func(n ast.Node) bool {
+		before, ok := n.(*ast.CallExpr)
+		return ok && before.End() < call.Pos() && len(before.Args) == 2 && len(call.Args) == 2 && r.b.callee(before) == callee &&
+			r.sameValue(before.Args[0], call.Args[0])
+	})
+}
+
+// sameValue tells whether two expressions are written alike and speak of the same variables.
+func (r *mapReader) sameValue(x, y ast.Expr) bool {
+	names := func(e ast.Expr) (out []types.Object) {
+		ast.Inspect(e, func(n ast.Node) bool {
+			if id, ok := n.(*ast.Ident); ok {
+				out = append(out, r.b.Info.ObjectOf(id))
+			}
+			return true
+		})
+		return out
+	}
+	return types.ExprString(x) == types.ExprString(y) && slices.Equal(names(x), names(y))
 }
 
 // isEmptyMap: nil, map[string]any{} or make(map[string]any).

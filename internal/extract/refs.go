@@ -238,6 +238,9 @@ func (w *walker) ident(id *ast.Ident) {
 			access = facts.Read
 		case token.EQL, token.NEQ:
 			access = facts.Compared
+			if w.isListed() {
+				access = facts.Listed
+			}
 		}
 		w.add(o, id.Pos(), access, "")
 	case *types.Var:
@@ -291,6 +294,39 @@ func (w *walker) comparison() token.Token {
 			return token.ILLEGAL
 		default:
 			return token.ILLEGAL
+		}
+	}
+}
+
+// isListed tells whether the constant that the walk is at stands with others in a case that does nothing or
+// only gives an answer that is the same for all of them, or in `return x == A || x == B`.
+func (w *walker) isListed() bool {
+	either := false // one of several is enough
+	for i := 0; ; i++ {
+		switch p := w.parent(i).(type) {
+		case *ast.SelectorExpr, *ast.ParenExpr:
+		case *ast.BinaryExpr:
+			if p.Op == token.LOR {
+				either = true
+			} else if p.Op != token.EQL {
+				return false
+			}
+		case *ast.ReturnStmt:
+			return either
+		case *ast.CaseClause:
+			if len(p.List) < 2 || len(p.Body) > 1 {
+				return false
+			}
+			if len(p.Body) == 0 {
+				return true
+			}
+			answer, ok := p.Body[0].(*ast.ReturnStmt)
+			return ok && !slices.ContainsFunc(answer.Results, func(x ast.Expr) bool {
+				tv := w.b.Info.Types[x]
+				return !tv.IsNil() && (tv.Value == nil || tv.Value.Kind() != constant.Bool)
+			})
+		default:
+			return false
 		}
 	}
 }

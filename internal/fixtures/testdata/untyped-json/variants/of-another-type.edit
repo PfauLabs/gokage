@@ -1,0 +1,11 @@
+The code tells a missing value from one of another type.
+--- internal/weather/weather.go
+	place, _ := answer["place"].(string)
+	wind, ok
++++
+	where, known := answer["place"]
+	place, isText := where.(string)
+	if known && !isText {
+		return "the place is no text"
+	}
+	wind, ok

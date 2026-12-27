@@ -1,0 +1,28 @@
+The constant stands in lists of what is allowed, and no branch is its own.
+--- internal/job/job.go
+	case Paused:
+		return "paused"
+	case Done:
++++
+	case Done:
+--- internal/job/job.go
+// Color compares.
++++
+// Known tells whether there is such a state.
+func (j *Job) Known() bool {
+	switch j.state {
+	case Waiting, Running, Paused, Done:
+		return true
+	}
+	return false
+}
+
+// Rests tells whether nothing happens.
+func (j *Job) Rests() bool { return j.state == Waiting || j.state == Paused }
+
+// Color compares.
+--- main.go
+	j.Run()
++++
+	j.Run()
+	log.Print(j.Known(), j.Rests())

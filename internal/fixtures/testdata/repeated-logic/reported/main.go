@@ -25,6 +25,8 @@ func main() {
 	fmt.Println((&shop.Letter{}).Check(""), (&shop.Parcel{}).Check(""))
 	quiet(orders)
 	small(orders)
+	shop.Print("a")
+	shop.Send("a", "b")
 	shop.Push(&shop.Node{}, &shop.Node{})
 	shop.Pull(&shop.Node{}, &shop.Node{})
 	fmt.Println(shop.Bill(os.Stdout, [][]string{orders}), mail.Index(os.Stdout, [][]string{invoices}))

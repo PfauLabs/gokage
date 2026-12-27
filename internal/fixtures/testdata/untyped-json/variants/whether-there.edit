@@ -1,0 +1,10 @@
+A struct does not say whether a key was there.
+--- internal/weather/weather.go
+	place, _ := answer["place"].(string)
+	wind, ok
++++
+	if _, ok := answer["place"]; !ok {
+		return "nowhere"
+	}
+	place, _ := answer["place"].(string)
+	wind, ok

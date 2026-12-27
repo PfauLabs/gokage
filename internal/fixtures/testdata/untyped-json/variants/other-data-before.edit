@@ -1,0 +1,26 @@
+Another text was decoded before, and that says nothing about this one.
+--- internal/weather/weather.go
+func Report(data []byte) string {
+	var answer map[string]any
++++
+func Report(data []byte) string {
+	var typed struct{ Place string }
+	if json.Unmarshal([]byte("{}"), &typed) == nil {
+		println(typed.Place)
+	}
+	var answer map[string]any
+--- internal/weather/weather.go
+	speed, _ := wind["speed"].(float64)
++++
+	speed := fast(wind)
+--- internal/weather/weather.go
+// Stations lists the names
++++
+// fast reads a map that stands inside of another one.
+func fast(wind map[string]any) float64 {
+	gust, _ := wind["gust"].(float64)
+	speed, _ := wind["speed"].(float64)
+	return max(gust, speed)
+}
+
+// Stations lists the names

@@ -1,0 +1,8 @@
+The code looks a value up and prints it, whatever it is.
+--- internal/weather/weather.go
+	speed, _ := wind["speed"].(float64)
++++
+	if id, ok := answer["id"]; ok {
+		fmt.Println(id)
+	}
+	speed, _ := wind["speed"].(float64)

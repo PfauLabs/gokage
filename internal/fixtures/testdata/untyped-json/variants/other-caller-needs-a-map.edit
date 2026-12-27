@@ -1,0 +1,17 @@
+Another caller of the helper writes its map back.
+--- internal/weather/weather.go
+// Name reads two keys,
++++
+// Sell keeps what it does not know.
+func Sell(data []byte, to string) ([]byte, string) {
+	answer := map[string]any{}
+	if json.Unmarshal(data, &answer) != nil {
+		return nil, ""
+	}
+	from := owner(answer)
+	answer["owner"] = to
+	out, _ := json.Marshal(answer)
+	return out, from
+}
+
+// Name reads two keys,

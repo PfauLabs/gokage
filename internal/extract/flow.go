@@ -236,6 +236,9 @@ func (b *builder) taker(v ssa.Value) (facts.Key, int32) {
 		return facts.None, 0
 	}
 	if fn.Signature().Recv() != nil {
+		if i == 0 {
+			return facts.None, 0 // `shape.Area(square{})` calls a method of the value
+		}
 		i--
 	}
 	return b.key(b.symbol(fn)), int32(i)

@@ -58,6 +58,6 @@ prepares = ["os.Rename", "os.Symlink", "(*os.File).Write*"]
 decoders = ["(*flag.FlagSet).*Var", "flag.*Var"]
 formats = [
     "encoding/json.Unmarshal", "(*encoding/json.Decoder).Decode",
-    "encoding/json/v2.Unmarshal*", "encoding/xml.Unmarshal", "(*encoding/xml.Decoder).Decode",
+    "encoding/json/v2.Unmarshal*", "encoding/xml.Unmarshal", "(*encoding/xml.Decoder).Decode", "encoding/binary.Read",
 ]
 flags = ["flag.*Var", "(*flag.FlagSet).*Var"]

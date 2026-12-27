@@ -1,0 +1,12 @@
+A loop over a map gives the metric its value.
+--- main.go
+	add(lost)
+}
++++
+	add(lost)
+	for metric, n := range map[prometheus.Counter]int{failed: 3} {
+		for range n {
+			metric.Inc()
+		}
+	}
+}

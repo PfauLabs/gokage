@@ -35,6 +35,21 @@ A repository is used up for a rule once somebody has changed the rule after seei
 
 The first four sets were chosen on 2026-12-25, before gokage had run on any of their code. They are used up and belong to `corpus` now. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
 
+### Eighth set
+
+Chosen on 2026-12-27 for the rules that lacked findings. A hash put 1,050 projects from searches of GitHub in order: 42 topics around metrics, command lines, HTTP clients and servers, a push since 2026-10-20 and at least 60 stars. No owner has a project in the manifest or in an earlier set.
+
+| group | read | which | build | judged |
+| --- | ---: | --- | --- | ---: |
+| first | 441 | all that import the client of Prometheus, and the first 230 of the others | 38bf4d5 | 124 findings |
+| second | 346 | the rest, if they use an HTTP client | 579dee7 | 63 findings |
+
+- 80 more could not be read. Most of them do not build on macOS or lack generated code.
+- Before that, `untyped-json`, `unproduced-variant` and `unchecked-status` were tuned on the 143 projects that had labels of the seven rules.
+- The rules were changed after the first group. What each group gave is in [benchmarks.md](../../docs/benchmarks.md#precision).
+- The manifest has only the projects with a judged finding.
+- Two projects made gokage crash, and one with types of C could not be read. All three are fixed after 38bf4d5.
+
 ### Seventh set
 
 Chosen on 2026-12-27. Again a hash picked the projects from searches of GitHub, with other topics than before, a push within the last ten weeks, and at least 100 stars (150 in the first group). No owner of an earlier project is in it. Projects without a module at their root were left out, and those that do not build on macOS could not be read.

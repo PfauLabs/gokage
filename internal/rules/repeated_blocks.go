@@ -296,15 +296,15 @@ func (r *repeats) shared(g *blockGroup, least int) *diag.Finding {
 			g.blocks[i].start = g.blocks[i].after(g.blocks[i].start)
 		}
 	}
+	if g.blocks[0].total() < least {
+		return nil // it was hardly more than what the code does with an error
+	}
 	for g.blocks[0].endsWithMore(least) {
 		for i := range g.blocks {
 			g.blocks[i].end = g.blocks[i].last()
 		}
 	}
 	first := g.blocks[0]
-	if first.total() < least {
-		return nil
-	}
 	from, to := first.lines()
 	in, out := first.flow()
 	lines := int(to - from + 1)
