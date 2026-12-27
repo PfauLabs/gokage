@@ -1,11 +1,17 @@
-A literal without the names of the fields gives one of them a channel from elsewhere.
+A literal without the names of the fields gives one of them a channel from elsewhere. A variable gets its
+channel from a function.
 --- internal/pump/given.go
 +++
 package pump
 
+import "time"
+
 type signals struct{ first, second chan int }
 
+var tick = time.Tick(time.Second)
+
 func init() {
+	<-tick
 	c := make(chan int, 1)
 	s := signals{c, make(chan int, 1)}
 	s.first <- 1

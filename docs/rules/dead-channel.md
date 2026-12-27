@@ -12,7 +12,7 @@ The compiler and the usual linters see that the field is used and are content. I
 - **Nobody to receive:** `w.reconnect <- true` in a function that was copied from a type where another goroutine reads the channel.
 - **Never made:** the finding says so if nothing sets the channel either. To send on a nil channel or to receive from it blocks forever.
 
-A side that only tests use does not count, and the finding says that tests have it.
+If only tests close the channel or send on it, the finding says so.
 
 ## Example
 
@@ -42,6 +42,8 @@ Look for the place where the other side belongs: a method `Close` or `Stop`, or 
 
 - **Channels that go anywhere else**: to a function such as `signal.Notify`, out of a method, into another variable or into a struct with the same fields. gokage does not follow them.
 - **Local variables.** Both sides stand in one function, and mostly one of them is a function literal.
+- **Channels that tests receive from.** They tell a test that something has happened.
+- **Mocks and stubs**, by the names of their types, and code under `examples`.
 - **Channels that are closed and never received from**, and those that the code only makes.
 - **A comment** that says that the channel is not used yet or reserved for later.
 - **Public API**: exported names of packages that other modules can import, see [`[api] public`](../configuration.md#public-api).

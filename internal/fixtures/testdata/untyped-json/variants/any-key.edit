@@ -1,0 +1,55 @@
+The code goes through whatever is in a part of the answer, counts its keys, or keeps a part of it.
+--- internal/weather/more.go
++++
+package weather
+
+import "encoding/json"
+
+func rules(data []byte) (out []string) {
+	var r map[string]any
+	_ = json.Unmarshal(data, &r)
+	tags, _ := r["tags"].(map[string]any)
+	for name, v := range tags {
+		tag, _ := v.(map[string]any)
+		a, _ := tag["fg"].(string)
+		b, _ := tag["bg"].(string)
+		c, _ := tag["show"].(string)
+		out = append(out, name, a, b, c)
+	}
+	return out
+}
+
+func strict(data []byte) string {
+	var s map[string]any
+	_ = json.Unmarshal(data, &s)
+	a, _ := s["fg"].(string)
+	b, _ := s["bg"].(string)
+	c, _ := s["show"].(string)
+	if len(s) != 3 {
+		return ""
+	}
+	return a + b + c
+}
+
+func parts(data []byte) (string, []any) {
+	var p map[string]any
+	_ = json.Unmarshal(data, &p)
+	a, _ := p["fg"].(string)
+	b, _ := p["bg"].(string)
+	c, _ := p["show"].(map[string]any)
+	return a + b, append([]any{}, c)
+}
+
+func plain(data []byte) string {
+	var q map[string]any
+	_ = json.Unmarshal(data, &q)
+	a, _ := q["fg"].(string)
+	b, _ := q["bg"].(string)
+	c, _ := q["show"].(string)
+	return a + b + c
+}
+
+func init() {
+	println(len(rules(nil)), strict(nil), plain(nil))
+	parts(nil)
+}

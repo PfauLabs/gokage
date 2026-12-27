@@ -18,10 +18,11 @@ All notable changes to `gokage` are documented here. The format follows
 
 ### Fixed
 
+- Types of internal packages that a public package hands on, as in `type Context = internal.Context`, count as public API. `unused-interface-method` and others reported them.
 - Projects with a `default.pgo` beside a command had every package twice, and the findings changed from run to run.
 - `inert-config-field` reported settings that work: those that other code takes out of the same file with `options["name"]` or a struct inside a function, flags that code asks for through an interface of the project, flags that go to viper one by one with a computed name, and groups of commands of kong and go-flags.
 - `inert-config-field` reported fields that are no settings of the project: answers of servers, private types for the files of other programs, documents with `apiVersion` and `kind`, flags that Git gives to a program in the place of gpg, fields that only let a key pass a strict decoder, and flags that say they are ignored.
-- Fewer wrong findings of `single-impl-interface`, `untyped-json`, `error-source-erasure`, `swapped-arguments`, `unproduced-variant`, `assertless-test`, `unfed-metric` and `printed-pointer`. The pages of the rules say what they leave alone now.
+- Fewer wrong findings of `single-impl-interface`, `untyped-json`, `error-source-erasure`, `swapped-arguments`, `answers-twice`, `false-success`, `unproduced-variant`, `assertless-test`, `unfed-metric` and `printed-pointer`. The pages of the rules say what they leave alone now.
 
 ## [0.3.0] - 2026-12-26
 

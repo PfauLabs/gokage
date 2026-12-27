@@ -1,0 +1,11 @@
+A test below examples shows how things are used, and people look at what it prints.
+--- examples/lines_test.go
++++
+package examples
+
+import (
+	"fmt"
+	"testing"
+)
+
+func TestShow(t *testing.T) { fmt.Println(len("a b")) }

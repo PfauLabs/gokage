@@ -20,7 +20,7 @@ var (
 	envSample = regexp.MustCompile(`^\.?env[._-](example|sample|dist|template|default|tmpl)$|^\.env\.[\w.-]+\.(example|sample|dist|template)$|^(example|sample)\.env$`)
 	envLine   = regexp.MustCompile(`^\s*(?:export\s+)?([A-Z][A-Z0-9_]{3,})\s*=`)
 	// notNow finds texts about other versions than this one.
-	notNow = regexp.MustCompile(`(?i)change|release|history|roadmap|plan|design|proposal|rfc|\badr|spec|migrat|upgrad|version|archive|blog|legacy|deprecated|todo|v\d`)
+	notNow = regexp.MustCompile(`(?i)change|release|history|roadmap|plan|design|proposal|rfc|\badr|spec|migrat|upgrad|version|archive|blog|legacy|deprecat|todo|v\d`)
 	fence  = regexp.MustCompile("^\\s*(```|~~~)")
 	quoted = regexp.MustCompile(`"[^"]*"|'[^']*'|` + "`[^`]*`")
 	ends   = regexp.MustCompile(`\s--\s|\s--$|[|;#<>]|&&`)
@@ -51,6 +51,7 @@ func (p *project) offers(tree []*treeFile, prog *facts.Program) *facts.Offered {
 	found := map[use][]facts.Place{}
 	unknown := &unknownNames{names: map[name]bool{}, similar: map[name]bool{}}
 	var code []string
+	others := foreignParts(p.root, tree)
 	for _, f := range tree {
 		base := filepath.Base(f.path)
 		rel, err := filepath.Rel(p.root, f.path)
@@ -60,6 +61,8 @@ func (p *project) offers(tree []*treeFile, prog *facts.Program) *facts.Offered {
 		rel = filepath.ToSlash(rel)
 		isDoc := strings.HasSuffix(base, ".md") || strings.HasSuffix(base, ".mdx")
 		switch {
+		case (envSample.MatchString(base) || isDoc && len(commands) > 0 && !notNow.MatchString(rel)) && others.of(rel):
+			// Its settings are read by code that gokage does not know, or by the libraries of that.
 		case envSample.MatchString(base) || isDoc && len(commands) > 0 && !notNow.MatchString(rel):
 			src, err := p.overlay.read(f.path)
 			if err != nil || len(src) > maxText {
@@ -120,6 +123,43 @@ func (p *project) offers(tree []*treeFile, prog *facts.Program) *facts.Offered {
 		return cmp.Or(cmp.Compare(a.At[0].Path, b.At[0].Path), cmp.Compare(a.At[0].Line, b.At[0].Line), cmp.Compare(a.At[0].Column, b.At[0].Column), cmp.Compare(a.Command, b.Command))
 	})
 	return out
+}
+
+// parts are the directories of a project that hold a package of another language.
+type parts map[string]bool
+
+// foreignParts finds the directories with a manifest of another language and no Go file, such as a web
+// interface or a client in Python.
+func foreignParts(root string, tree []*treeFile) parts {
+	manifest, hasGo := map[string]bool{}, map[string]bool{}
+	for _, f := range tree {
+		dir, base := filepath.Split(f.path)
+		rel, err := filepath.Rel(root, filepath.Clean(dir))
+		if err != nil {
+			continue
+		}
+		switch rel = filepath.ToSlash(rel); {
+		case strings.HasSuffix(base, ".go"):
+			hasGo[rel] = true
+		case slices.Contains([]string{"package.json", "pyproject.toml", "requirements.txt", "setup.py", "Cargo.toml", "Gemfile", "composer.json", "build.gradle", "pom.xml"}, base):
+			manifest[rel] = true
+		}
+	}
+	out := parts{}
+	for dir := range manifest {
+		out[dir] = !hasGo[dir] && dir != "."
+	}
+	return out
+}
+
+// of tells whether a file is in one of them.
+func (p parts) of(rel string) bool {
+	for dir := path.Dir(rel); dir != "."; dir = path.Dir(dir) {
+		if p[dir] {
+			return true
+		}
+	}
+	return false
 }
 
 func place(rel string, lines []string, line, col int, name string) facts.Place {
@@ -241,6 +281,15 @@ type unknownNames struct {
 	similar map[name]bool
 }
 
+// isScript finds files that run commands.
+func isScript(name string) bool {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".sh", ".bash", ".zsh", ".fish", ".ps1", ".bat", ".cmd", ".yml", ".yaml", ".mk", ".tape", ".service", "":
+		return true
+	}
+	return false
+}
+
 // squeeze brings the ways to write a name together: log-level, log_level and LogLevel.
 func squeeze(name string) string { return strings.ToLower(dashes.Replace(name)) }
 
@@ -275,17 +324,28 @@ func (p *project) search(files []string, u *unknownNames) {
 		if err != nil || bytes.IndexByte(src[:min(len(src), 512)], 0) >= 0 {
 			return
 		}
-		takesFlags := len(flags) > 0 && strings.HasSuffix(file, ".go") && !strings.HasSuffix(file, "_test.go")
+		// A file in another language or a specification may name a flag too. A script with `--name` only
+		// calls the command.
+		isGo := strings.HasSuffix(file, ".go")
+		onlyCalls := !isGo && isScript(file)
+		takesFlags := len(flags) > 0 && !strings.HasSuffix(file, "_test.go")
 		if !within(p.root, file) || within(p.env.GOMODCACHE, file) { // a dependency adds a flag where it speaks of flags
 			takesFlags = takesFlags && bytes.Contains(src, []byte("flag"))
 		}
 		var known, similar []name
 		tokens(src, func(token string, computed bool) {
-			if takesFlags {
+			if !takesFlags && isGo {
+				similar = append(similar, derived[squeeze(token)]...)
+			}
+			if takesFlags && !(onlyCalls && strings.HasPrefix(token, "--")) {
 				dashed := strings.ReplaceAll(token, "_", "-")
 				s := strings.Trim(dashed, "-")
 				known = append(known, flags[s]...)
-				similar = append(similar, derived[squeeze(token)]...)
+				if same := derived[squeeze(token)]; isGo {
+					similar = append(similar, same...)
+				} else {
+					known = append(known, same...)
+				}
 				if begins := strings.HasSuffix(dashed, "-"); len(s) > 2 && (begins || computed && dashed[0] == '-') { // "log-" + name
 					for form, names := range flags {
 						if begins && strings.HasPrefix(form, s+"-") || !begins && strings.HasSuffix(form, "-"+s) {

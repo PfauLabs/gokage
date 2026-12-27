@@ -46,7 +46,7 @@ func singleImplInterface(c *context) []*diag.Finding {
 		}
 		impls := implementing(s, implementers)
 		// A constrained file stands for others that this build leaves out.
-		if len(impls) != 1 || impls[0].Test || impls[0].File.Generated || impls[0].File.Constrained || impls[0].Decl.Generic || isMock(impls[0].Decl.Name) {
+		if len(impls) != 1 || impls[0].Test || impls[0].File.Generated || impls[0].File.Constrained || impls[0].Decl.Generic || strings.HasPrefix(impls[0].Decl.Type, "func(") || isMock(impls[0].Decl.Name) {
 			continue
 		}
 		impl := impls[0]
@@ -120,7 +120,10 @@ func (c *context) isKind(iface *program.Symbol, implementers map[string][]*progr
 	several := func(s *program.Symbol, n int) bool {
 		return s.Iface != nil && len(s.Iface.Methods) > 0 && len(implementing(s, implementers)) >= n
 	}
-	if slices.ContainsFunc(iface.Iface.Embeds, func(k facts.Key) bool { return several(c.Symbols[iface.Pkg.ID(k)], 3) }) {
+	if slices.ContainsFunc(iface.Iface.Embeds, func(k facts.Key) bool {
+		base := c.Symbols[iface.Pkg.ID(k)]
+		return several(base, 3) || base.Decl != nil && c.IsPublic(base)
+	}) {
 		return true
 	}
 	siblings := 0

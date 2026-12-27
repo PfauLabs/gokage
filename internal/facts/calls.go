@@ -9,6 +9,8 @@ type Proc struct {
 	File  int32
 	// GivesUp: the code itself calls panic, or skips a test whatever happens.
 	GivesUp bool
+	// Endless: no way through the code comes to a return, because it panics or goes on forever.
+	Endless bool
 	// Tests: a parameter is a *testing.T or something else that makes a test fail, or the code
 	// keeps one in a field.
 	Tests bool

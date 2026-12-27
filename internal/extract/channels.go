@@ -27,6 +27,13 @@ func (b *builder) channels(s *source) {
 			}
 		}
 		switch n := n.(type) {
+		case *ast.ValueSpec: // a variable may start with what time.Tick returns
+			for i, name := range n.Names {
+				if v, ok := b.Info.Defs[name].(*types.Var); ok && isChannel(v.Type()) && b.symbol(v) != "" && len(n.Values) > 0 &&
+					(len(n.Values) != len(n.Names) || !b.isNewChannel(n.Values[i])) {
+					b.out.Channels = append(b.out.Channels, facts.ChannelUse{Var: b.key(b.symbol(v)), How: facts.ChannelElsewhere, Pos: b.span(name.Pos(), name.End())})
+				}
+			}
 		case *ast.CompositeLit:
 			b.givenChannels(n)
 		case *ast.CallExpr:

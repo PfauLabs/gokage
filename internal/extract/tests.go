@@ -58,6 +58,13 @@ func (b *builder) tests(s *source) {
 				if v, ok := b.Info.Defs[n].(*types.Var); ok {
 					t.Survives = t.Survives || b.keepsTest(v.Type())
 				}
+			case *ast.AssignStmt: // another test reads the variable
+				for _, to := range n.Lhs {
+					if id, ok := to.(*ast.Ident); ok && n.Tok == token.ASSIGN {
+						v, ok := b.Info.Uses[id].(*types.Var)
+						t.Survives = t.Survives || ok && packageLevel(v) && v.Pkg() == b.Types && s.tok == b.Fset.File(v.Pos())
+					}
+				}
 			case *ast.UnaryExpr:
 				t.Waits = t.Waits || n.Op == token.ARROW
 			case *ast.BasicLit: // the path of the module, for a program that the test builds
@@ -154,7 +161,7 @@ func (b *builder) saysSurvives(s *source, fn *ast.FuncDecl) bool {
 }
 
 // notThere finds names of tests about something that is not there.
-var notThere = regexp.MustCompile(`(?i)\b(non|not|doesnt) ?exist|\bnon ?existent\b|\b(unknown|missing|inactive|null|without|before|uninitiali[sz]ed|unset|unregistered)\b`)
+var notThere = regexp.MustCompile(`(?i)\b(non|not|doesnt) ?exist|\bnon ?existent\b|\b(unknown|missing|inactive|null|without|before|uninitiali[sz]ed|unset|unregistered|no)\b`)
 
 // meetsNothing: the last thing that the test does is to call a function of the project that returns
 // nothing, with a nil or when its name says that something is not there. The guard in that function
@@ -280,4 +287,12 @@ func takesHandle(f *ssa.Function) bool {
 				return field && isTestHandle(s.Val.Type())
 			})
 		})
+}
+
+// endless tells whether no way through the code of f comes to a return.
+func endless(f *ssa.Function) bool {
+	return len(f.Blocks) > 0 && !slices.ContainsFunc(f.Blocks, func(b *ssa.BasicBlock) bool {
+		_, ok := b.Instrs[len(b.Instrs)-1].(*ssa.Return)
+		return ok && b != f.Recover
+	})
 }

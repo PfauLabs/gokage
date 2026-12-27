@@ -149,17 +149,7 @@ func (l *linker) resolve(site *Site, pkg *Package) {
 		}
 	}
 	if len(site.Foreign) > 0 {
-		for _, arg := range site.Args {
-			for _, t := range arg.Targets {
-				if t.Func != 0 {
-					if proc, ok := l.ByFunc[pkg.ID(t.Func-1)]; ok {
-						site.Given = append(site.Given, proc)
-					}
-				} else if t.Proc != 0 {
-					site.Given = append(site.Given, l.base[pkg]+ProcID(t.Proc-1))
-				}
-			}
-		}
+		site.Given = l.given(pkg, site.Args)
 	}
 	if !site.Exact && len(calls)+len(site.Foreign) > maxTargets {
 		site.Foreign = nil
@@ -169,6 +159,34 @@ func (l *linker) resolve(site *Site, pkg *Package) {
 		site.Calls = append(site.Calls, proc)
 	}
 	slices.Sort(site.Calls)
+}
+
+// given finds the functions among the arguments of a call, also those that come through a parameter.
+func (l *linker) given(pkg *Package, args []facts.Argument) (out []ProcID) {
+	seen := map[string]bool{}
+	var stack []node
+	for _, arg := range args {
+		stack = append(stack, l.nodes(pkg, arg.Targets)...)
+	}
+	for len(stack) > 0 {
+		n := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		switch t := n.t; {
+		case t.Func != 0:
+			if proc, ok := l.ByFunc[n.pkg.ID(t.Func-1)]; ok {
+				out = append(out, proc)
+			}
+		case t.Proc != 0:
+			out = append(out, l.base[n.pkg]+ProcID(t.Proc-1))
+		case t.Slot != 0:
+			if name := n.pkg.Slots[t.Slot-1]; !seen[name] {
+				seen[name] = true
+				stack = append(stack, l.slots[name]...)
+			}
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 // implementations lists the methods of types that become interface values, by name and type.

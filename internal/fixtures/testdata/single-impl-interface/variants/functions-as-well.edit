@@ -1,0 +1,26 @@
+Any function can be a Counter. Another one is a struct.
+--- internal/store/count.go
++++
+package store
+
+// Counter counts.
+type Counter interface{ Count(name string) int }
+
+// CounterFunc makes one of a function.
+type CounterFunc func(string) int
+
+// Count calls it.
+func (f CounterFunc) Count(name string) int { return f(name) }
+
+// Weigher weighs.
+type Weigher interface{ Weigh(name string) int }
+
+// Scale does it.
+type Scale struct{ off int }
+
+// Weigh weighs.
+func (s *Scale) Weigh(name string) int { return s.off + len(name) }
+
+func total(c Counter, w Weigher) int { return c.Count("a") + w.Weigh("a") }
+
+func init() { println(total(CounterFunc(func(s string) int { return len(s) }), &Scale{})) }

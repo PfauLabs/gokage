@@ -95,7 +95,7 @@ env_sweeps = [
     "github.com/alecthomas/kong.DefaultEnvars", "github.com/peterbourgon/ff*.Parse", "github.com/ilyakaznacheev/cleanenv.*",
 ]
 # These name a flag after a field, such as log-level after LogLevel.
-flag_namers = ["github.com/alecthomas/kong.Parse", "github.com/alecthomas/kong.New", "github.com/alexflint/go-arg.*", "github.com/urfave/sflags*", "github.com/octago/sflags*"]
+flag_namers = ["github.com/alecthomas/kong.Parse", "github.com/alecthomas/kong.New", "github.com/alexflint/go-arg.*", "github.com/urfave/sflags*", "github.com/octago/sflags*", "cosmossdk.io/client/v2/autocli*", "(*cosmossdk.io/client/v2/autocli*"]
 # These give a flag to code that asks for it by the name in the call.
 binders = ["github.com/spf13/viper.BindPFlag", "(*github.com/spf13/viper.Viper).BindPFlag"]
 values = ["flag.Flag.Value", "github.com/spf13/pflag.Flag.Value"]

@@ -1,0 +1,10 @@
+The function looks at the error of the first write, and the text is about that one.
+--- main.go
+	_ = s.Save(name, "a new book")
+	fmt.Println("Book saved.")
++++
+	if err := s.Save(name, "a new book"); err != nil {
+		return
+	}
+	_ = s.Save("last", name)
+	fmt.Println("Book saved.")

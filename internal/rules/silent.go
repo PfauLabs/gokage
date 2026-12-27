@@ -40,7 +40,7 @@ func lostErrors(c *context) map[*rule.Rule][]*diag.Finding {
 			if d.Restores || habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] < habitual {
 				r, why = serious.judge(pkg, d, custom)
 			}
-			if r != rule.SilentError && d.Announces != "" && serious.changes(pkg, d) {
+			if r != rule.SilentError && d.Announces != "" && serious.changes(pkg, d) && !serious.checkedNearby(pkg, d) {
 				out[rule.FalseSuccess] = append(out[rule.FalseSuccess], c.announced(pkg, d))
 			} else if r != nil {
 				f := c.dropped(pkg, d)

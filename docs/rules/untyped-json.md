@@ -43,7 +43,7 @@ Decode into a struct with a field for each key, and with structs for nested obje
 
 ## What is left alone and limits
 
-- **Open data.** The rule is silent when the code ranges over the map, reads a key that is not constant, changes the map, stores or returns it, or passes it to a function that reads no fixed key of it. For nested maps this does not count: they can be a field of type `map[string]any`.
+- **Open data.** The rule is silent when the code ranges over the map, reads a key that is not constant, changes the map, stores or returns it, compares the number of its keys, or passes it to a function that reads no fixed key of it. For nested maps only the first two count, and `append`: apart from that they can be a field of type `map[string]any`.
 - **Maps that nobody decodes here,** such as a parameter whose callers are unknown, and those from a decoder that gokage does not know. More decoders can be named under [`decoding.maps`](../configuration.md#models).
 - **Helpers that others use too.** If the map goes to a function that also gets maps which no decoder has filled in its caller, a struct would not do for all of them.
 - **Values of several types.** One key that is asserted to two types, goes into a type switch, or reaches other code without an assertion makes the rule silent about the whole map. Printing it with a function such as `fmt.Println` does not.

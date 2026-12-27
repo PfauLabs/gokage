@@ -1,0 +1,15 @@
+The interface beside the program is written in another language and has its own settings.
+--- web/package.json
++++
+{"name": "ferry-web"}
+--- web/.env.example
++++
+FERRY_WEB_PORT=3000
+--- web/README.md
++++
+```sh
+ferry --watch
+```
+--- tools/.env.example
++++
+FERRY_TOOLS_PORT=3000

@@ -1,0 +1,30 @@
+Two helpers run the function that they get as a test. The one that gets checkLevel can fail.
+--- internal/lines/levels_test.go
++++
+package lines
+
+import "testing"
+
+func eachLevel(t *testing.T, f func(t *testing.T)) {
+	for _, level := range []string{"low", "high"} {
+		t.Run(level, f)
+	}
+}
+
+func TestLevels(t *testing.T) { eachLevel(t, checkLevel) }
+
+func checkLevel(t *testing.T) {
+	if Count("a") != 1 {
+		t.Fatal("not one")
+	}
+}
+
+func eachNumber(t *testing.T, f func(t *testing.T)) {
+	for _, n := range []string{"1", "2"} {
+		t.Run(n, f)
+	}
+}
+
+func TestDigits(t *testing.T) { eachNumber(t, showNumber) }
+
+func showNumber(t *testing.T) { t.Log(Count("a")) }

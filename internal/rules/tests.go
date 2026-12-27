@@ -3,6 +3,7 @@ package rules
 import (
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -18,6 +19,9 @@ type testFunc struct {
 	symbol *program.Symbol
 	proc   program.ProcID
 }
+
+// examples are there to be read, and their tests to be run and looked at.
+var examples = regexp.MustCompile(`(^|/)examples?/`)
 
 func (c *context) tests() []testFunc {
 	g := c.graph()
@@ -87,7 +91,8 @@ func assertlessTest(c *context) []*diag.Finding {
 		if proc.GivesUp && (proc.Test || c.isMust(proc.Symbol)) || proc.Unseen && (proc.Test || proc.Tests) ||
 			slices.ContainsFunc(proc.Sites, func(s *program.Site) bool {
 				return c.canFail(proc, s) || proc.Test && s.Exact && slices.ContainsFunc(s.Calls, func(id program.ProcID) bool {
-					return slices.ContainsFunc(g.Procs[id].Sites, c.exitsHere) // main() ends the test with it
+					// main() ends the test with os.Exit. A function that returns nothing says what is wrong with a panic.
+					return slices.ContainsFunc(g.Procs[id].Sites, c.exitsHere) || c.panicsOnly(g, id)
 				})
 			}) {
 			seeds = append(seeds, program.ProcID(id))
@@ -98,12 +103,27 @@ func assertlessTest(c *context) []*diag.Finding {
 	var out []*diag.Finding
 	for _, t := range c.tests() {
 		_, reported := mockOnly[t.symbol.ID] // by mock-only-test, and one finding is enough
-		if !t.Idle && !t.ByHand && !t.Survives && !t.Waits && !t.Compiles && !fails[t.proc] && !reported {
+		if !t.Idle && !t.ByHand && !t.Survives && !t.Waits && !t.Compiles && !examples.MatchString(t.symbol.File.Path) && !fails[t.proc] && !reported {
 			out = append(out, c.assertlessFinding(t))
 		}
 	}
 	return out
 }
+
+// panicsOnly tells whether a function returns nothing and panics on purpose, itself or in a function
+// that it calls.
+func (c *context) panicsOnly(g *program.Graph, id program.ProcID) bool {
+	proc := g.Procs[id]
+	if proc.Symbol == program.None || !returnsNothing(c.Symbols[proc.Symbol].Decl.Type) {
+		return false
+	}
+	return proc.GivesUp || slices.ContainsFunc(proc.Sites, func(s *program.Site) bool {
+		return s.Exact && slices.ContainsFunc(s.Calls, func(id program.ProcID) bool { return g.Procs[id].GivesUp })
+	})
+}
+
+// returnsNothing reads the type of a function, such as "func(int,)()".
+func returnsNothing(typ string) bool { return strings.HasSuffix(typ, ")()") }
 
 // exitsHere tells whether a call ends the program.
 func (c *context) exitsHere(s *program.Site) bool {

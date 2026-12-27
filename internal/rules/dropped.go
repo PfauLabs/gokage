@@ -95,6 +95,13 @@ func (s *seriousCalls) changes(pkg *program.Package, d *facts.Drop) bool {
 	return len(chain) > 0 && !runsCommand(chain)
 }
 
+// checkedNearby: the same function looks at the error of another such call, which the text is about. This
+// one keeps books on the side.
+func (s *seriousCalls) checkedNearby(pkg *program.Package, d *facts.Drop) bool {
+	h, from := s.handled[pkg.ID(d.Func)], pkg.ID(d.From)
+	return h != nil && from != program.None && h.callers[from] > 0
+}
+
 func deletes(name string) bool {
 	return slices.Contains([]string{"delete", "remove", "revoke"}, leadingWord(name))
 }

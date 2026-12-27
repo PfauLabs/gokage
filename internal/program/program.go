@@ -30,6 +30,8 @@ type Program struct {
 	// exposed marks types that code outside the project gets from public functions, fields
 	// and aliases, wherever they are declared.
 	exposed map[ID]bool
+	// aliased marks types that a public package hands on under a name of its own.
+	aliased map[ID]bool
 	// Guessed: nobody has said which packages are public.
 	Guessed bool
 	private bool

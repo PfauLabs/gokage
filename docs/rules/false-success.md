@@ -50,6 +50,7 @@ fmt.Println("Book saved.")
 - **Texts that say something else**, with a word such as "not", "failed" or "if", and debug logs.
 - **Text in other languages** than English, and texts that stand in a constant or a catalog.
 - **Books about the work.** The error of a function with a word such as history, cache, audit or last in its name.
+- **Calls beside a checked one.** If the function looks at the error of another call of the same function, the text is about that one.
 - **Closing and stopping**, starting a process, and deleting something when the text does not speak of it.
 - **Functions that log their error** or never fail.
 - **Longer ways.** The text has to come within three statements. A `for` or a `select` in between ends the search, as it may wait for the result.

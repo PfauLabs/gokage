@@ -90,7 +90,7 @@ func reversible(params [2]string) bool {
 	}
 	x, y := only(first, second), only(second, first)
 	// Two of a kind: `y.sameAs(y, x)` turns the question of `x.sameAs(x, y)` around.
-	short := func(w string) bool { return len(w) == 1 || w == "other" }
+	short := func(w string) bool { return len(w) <= 2 && w != "id" || w == "other" }
 	if len(x)+len(y) == 0 || slices.ContainsFunc(x, short) || slices.ContainsFunc(y, short) {
 		return true
 	}

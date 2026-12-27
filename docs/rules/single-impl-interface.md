@@ -46,9 +46,10 @@ Use the type in the places that name the interface, and delete the interface. Wh
 - Interfaces whose comment says that another implementation is planned: "a future socket-based source", "a network source will implement it", "later cloud adapters". The same goes for a comment that says why it is an interface, or that this is the only implementation.
 - Interfaces that show less than a sixth of the exported methods of an exported type. They keep whoever gets one from the rest.
 - Unexported interfaces with one method, if the type has three exported ones or more. They say what one user needs of it.
+- Interfaces that a function type implements, as `http.HandlerFunc` does. Every function can be one.
 - Interfaces that a struct embeds to have their methods.
 - A custom of the project: at least five interfaces share the last word of their names, such as `Service` or `Provider`, and one of them has several implementations or a test double.
-- Kinds of the same thing: an interface that extends one with at least three implementations, or that stands in a file with five others that have more than one.
+- Kinds of the same thing: an interface that extends one of the public API or one with at least three implementations, or that stands in a file with five others that have more than one.
 - An interface that shows other packages an unexported type is reported. Judges found most of these worth a change, but it is a matter of taste: about one in five was not.
 - Interfaces whose type is in a file for some systems only, or whose methods all appear in files that this run does not check.
 - Interfaces with an `Error` method. A nil pointer in an error is not nil, so a type cannot take their place.
@@ -56,7 +57,7 @@ Use the type in the places that name the interface, and delete the interface. Wh
 - Interfaces that are the elements of a slice or a map, as in `[]Check` or `map[string]Codec`, or that the functions in a map with names return, as in `map[string]func() Codec`. Such a list has room for more.
 - Interfaces whose only type is generic. It is one type for each argument.
 - Interfaces that another interface embeds, that a type of the standard library or a dependency is used as, that have type parameters or list types, and those without methods.
-- Public API of a library, see [`[api] public`](../configuration.md#public-api).
+- Public API of a library, also under another name as in `type Context = internal.Context`, see [`[api] public`](../configuration.md#public-api).
 - Generated interfaces, interfaces whose only type is generated, and [code of others](../rules.md#files-without-findings).
 - gokage counts every type of the project that has the methods, used as the interface or not. Two types that share a method such as `Name() string` by chance hide the finding.
 - A second implementation in another repository is not seen.

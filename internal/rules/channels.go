@@ -45,32 +45,29 @@ func deadChannel(c *context) []*diag.Finding {
 	for _, s := range c.Symbols {
 		u := uses[s.ID]
 		if u == nil || !s.Handwritten() || s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || c.IsPublic(s) || c.UsedUnseen(s) ||
-			u.any(facts.ChannelElsewhere) || u.times[1][facts.ChannelElsewhere] > 0 {
+			u.any(facts.ChannelElsewhere) || u.times[1][facts.ChannelElsewhere] > 0 || c.isDouble(s.ID) || examples.MatchString(s.File.Path) {
 			continue
 		}
 		name := "`" + c.Display(s.ID) + "`"
 		f := &diag.Finding{Key: s.Name, At: c.At(s.ID), LegitIf: "the code for the other side is about to come"}
 		const receive, send, closes = facts.ChannelReceive, facts.ChannelSend, facts.ChannelClose
-		var test int // how often tests use the other side
 		switch {
 		case u.any(receive) && !u.any(send, closes):
 			f.Message = fmt.Sprintf("code waits for the channel %s, but nothing sends on it or closes it", name)
 			f.Evidence = []string{"it waits at " + u.first[0][receive]}
 			f.Fix = fmt.Sprintf("close %s or send on it where the thing happens that the code waits for, or delete it with that code", name)
-			test = u.times[1][send] + u.times[1][closes]
-		case u.any(send) && !u.any(receive):
+			if u.times[1][send]+u.times[1][closes] > 0 {
+				f.Evidence = append(f.Evidence, "only tests do")
+			}
+		case u.any(send) && !u.any(receive) && u.times[1][receive] == 0: // tests that receive wait for the code
 			f.Message = fmt.Sprintf("code sends on the channel %s, but nothing receives from it", name)
 			f.Evidence = []string{"it sends at " + u.first[0][send]}
 			f.Fix = fmt.Sprintf("receive from %s where the values matter, or delete it with the code that sends", name)
-			test = u.times[1][receive]
 		default:
 			continue
 		}
 		if !u.any(facts.ChannelMake) {
 			f.Evidence = append(f.Evidence, "nothing makes the channel either, and a nil channel blocks forever")
-		}
-		if test > 0 {
-			f.Evidence = append(f.Evidence, "only tests do")
 		}
 		out = append(out, f)
 	}
