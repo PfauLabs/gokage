@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 104
+const Version = 105
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
@@ -509,6 +509,8 @@ type Response struct {
 	Func   Key
 	// Saved: the body goes to a file. Otherwise the function decodes it and returns the value.
 	Saved bool
+	// Mute: the function has no error to return, and gives the same for every failure.
+	Mute bool
 	// Pos is the call that gives the response, Use and Code the one that uses the body.
 	Pos, Use  Pos
 	Code      string

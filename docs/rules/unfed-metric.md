@@ -40,7 +40,7 @@ Update the metric where the thing happens that it counts. If nobody needs it, de
 
 ## What is left alone and limits
 
-- **Metrics that go anywhere else:** to a function, into a map, into another variable, out of a function. gokage does not follow them.
+- **Metrics that go anywhere else:** to a function, into a map as a value or a key, into another variable, out of a function. gokage does not follow them.
 - **Metrics that come from a parameter or another variable.** Whoever made them may update them as well.
 - **Metrics with a function**, such as `NewGaugeFunc`. They get their value from it.
 - **Metrics that nobody registers.** [`never-registered`](never-registered.md) finds those that the code updates, [`unwired-code`](unwired-code.md) and [`write-only-field`](write-only-field.md) most of the others.

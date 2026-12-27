@@ -9,6 +9,7 @@ ferry --from ./files \
 $ sudo ./bin/ferry --no-cache --Keep-Going
 go run example.com/ferry --dry-run "--quoted" -- --theirs
 rsync --archive files there
+ferry --your-favourite-flags
 ```
 
 <!-- gokage:ignore phantom-setting the next version has it -->

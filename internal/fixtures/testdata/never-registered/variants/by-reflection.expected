@@ -1,0 +1,1 @@
++ warning[never-registered]: the code updates the metric `main.more.Closed`, but nothing ever registers it

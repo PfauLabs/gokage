@@ -1,0 +1,1 @@
+- warning[unfed-metric]: the metric `main.failed` is registered, but nothing ever updates it

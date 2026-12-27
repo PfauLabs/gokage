@@ -35,7 +35,7 @@ func (b *builder) responses(s *source, from facts.Key, fn *ast.FuncDecl) {
 			}
 			if v, ok := b.Info.ObjectOf(id).(*types.Var); ok && isNamed(v.Type(), "net/http", "Response") {
 				if saved, where := b.trusts(fn, v); where != nil {
-					b.out.Responses = append(b.out.Responses, facts.Response{From: from, Callee: callee.FullName(), Func: b.key(b.symbol(callee)), Saved: saved,
+					b.out.Responses = append(b.out.Responses, facts.Response{From: from, Callee: callee.FullName(), Func: b.key(b.symbol(callee)), Saved: saved, Mute: !returnsError(b.Info.Defs[fn.Name].Type().(*types.Signature).Results()),
 						Pos: b.span(call.Pos(), call.End()), Use: b.span(where.Pos(), where.End()), Code: s.code(where.Pos(), where.End()), Explained: s.excused(a, a) || s.explained(where, where)})
 				}
 			}

@@ -1,0 +1,15 @@
+The tag says that a file fills the field, and gokage does not know the library that does it.
+--- internal/job/job.go
+// Parse reads a file.
++++
+// Setup is what the file says.
+type Setup struct {
+	State State `yaml:"state"`
+}
+
+// Parse reads a file.
+--- main.go
+	j.Run()
++++
+	j.Run()
+	log.Print(job.Setup{State: job.Done}.State)

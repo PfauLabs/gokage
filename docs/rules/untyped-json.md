@@ -50,6 +50,7 @@ Decode into a struct with a field for each key, and with structs for nested obje
 - **A second try.** The code has decoded the same data into something else before, and the map takes what did not fit.
 - **Several shapes.** The code looks for the same two names in an object and in one inside of it, or for one name in three such places.
 - **Code that says it is lenient:** a comment at the decoder or that of the function speaks of a lenient or tolerant reading, of a best effort or of shapes.
+- **Helpers whose other callers need a map,** because they change it, keep it or read other keys.
 - **Values of several types.** One key that is asserted to two types, goes into a type switch, or reaches other code without an assertion makes the rule silent about the whole map. Printing it with a function such as `fmt.Println` does not.
 - **Keys that say nothing about a type** do not count: those that are only compared or tested for presence, and those that are no name, such as the path of a package.
 - **Several objects that share one map**, each with keys of its own, get a finding, although a struct with all fields may read worse.

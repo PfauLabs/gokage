@@ -46,6 +46,9 @@ func (b *builder) onlyRegisters(stack []ast.Node, id *ast.Ident) bool {
 			return i >= 0 && !(len(up.Lhs) == len(up.Rhs) && b.isGiven(up.Rhs[i]))
 		case *ast.KeyValueExpr:
 			if up.Key == x {
+				if b.Info.Types[up.Key].IsValue() {
+					return false // a key of a map, not the name of a field
+				}
 				return !b.isGiven(up.Value)
 			}
 			x = up

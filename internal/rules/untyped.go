@@ -33,13 +33,15 @@ type mapUses struct {
 	// decoded counts the calls of a function with a map that a decoder has filled or that came the
 	// same way.
 	decoded map[program.ID]int
+	// open has the parameters for which some caller gives a map that has to stay one.
+	open map[param]bool
 	// vars are the variables of packages.
 	vars map[program.ID][]openMap
 }
 
 // untypedJSON reports maps that a decoder fills and the code reads by fixed keys only.
 func untypedJSON(c *context) []*diag.Finding {
-	uses := &mapUses{context: c, params: map[param]openMap{}, decoded: map[program.ID]int{}, vars: map[program.ID][]openMap{}}
+	uses := &mapUses{context: c, params: map[param]openMap{}, decoded: map[program.ID]int{}, open: map[param]bool{}, vars: map[program.ID][]openMap{}}
 	var decoded []openMap
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.OpenMaps {
@@ -47,6 +49,9 @@ func untypedJSON(c *context) []*diag.Finding {
 			if m.Decoder != "" || m.Param >= 0 {
 				for _, into := range m.Into {
 					uses.decoded[pkg.ID(into.Func)]++
+					if m.Open && into.Path == "" {
+						uses.open[param{pkg.ID(into.Func), int(into.Param)}] = true
+					}
 				}
 			}
 			if m.Param >= 0 {
@@ -110,7 +115,7 @@ func (u *mapUses) fixedKeys(m openMap) *diag.Finding {
 				}
 				continue
 			}
-			open = open || !ok || u.shared(m.pkg.ID(into.Func)) // it reads no key, is no function we know, or gets other maps too
+			open = open || !ok || u.open[param{m.pkg.ID(into.Func), int(into.Param)}] || u.shared(m.pkg.ID(into.Func)) // it reads no key, is no function we know, or gets other maps too
 			if ok {
 				follow(next, at)
 			}

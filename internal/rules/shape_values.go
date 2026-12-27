@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"go/token"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -106,6 +107,9 @@ func (c *context) writtenField(s *program.Symbol, writes []string) *diag.Finding
 	return f
 }
 
+// settingTag finds fields that somebody fills from a configuration, whatever the library.
+var settingTag = regexp.MustCompile(`\b(yaml|toml|env|envconfig|mapstructure|koanf|hcl|ini):"[^-"]`)
+
 // manyMissing: a type without so many of its values is a list of what may come from outside.
 const manyMissing = 3
 
@@ -120,6 +124,11 @@ func unproducedVariant(c *context) []*diag.Finding {
 	}
 	variants := map[string][]*program.Symbol{} // by type
 	for _, s := range c.Symbols {
+		if s.Decl != nil && s.Decl.Kind == facts.Field && settingTag.MatchString(s.Decl.Tag) {
+			if typ, ok := c.ByName[strings.TrimLeft(s.Decl.Type, "[]*")]; ok {
+				made[typ] = true
+			}
+		}
 		if s.Decl != nil && s.Decl.Kind == facts.Const {
 			variants[s.Decl.Type] = append(variants[s.Decl.Type], s)
 		}

@@ -26,7 +26,7 @@ func uncheckedStatus(c *context) []*diag.Finding {
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.Responses {
 			r := &pkg.Responses[i]
-			if r.Explained || !maintained(pkg, r.Pos.File) {
+			if r.Explained || r.Mute && !r.Saved || !maintained(pkg, r.Pos.File) {
 				continue
 			}
 			callee := r.Callee

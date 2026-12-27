@@ -438,7 +438,11 @@ func (r *mapReader) asksPresence(value ast.Expr) bool {
 	}
 	o := r.b.Info.ObjectOf(id)
 	wrong := map[types.Object]bool{} // set when the value has the expected type
-	return contains(r.fn.Body, func(n ast.Node) bool {
+	typed := contains(r.fn.Body, func(n ast.Node) bool {
+		as, ok := n.(*ast.TypeAssertExpr)
+		return ok && r.b.isVar(as.X, o)
+	})
+	return !typed || contains(r.fn.Body, func(n ast.Node) bool {
 		switch n := n.(type) {
 		case *ast.AssignStmt:
 			if len(n.Lhs) == 2 && len(n.Rhs) == 1 {

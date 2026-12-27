@@ -23,7 +23,9 @@ var (
 	notNow = regexp.MustCompile(`(?i)change|release|history|roadmap|plan|design|proposal|rfc|\badr|spec|migrat|upgrad|version|archive|blog|legacy|deprecat|todo|research|draft|idea|v\d`)
 	// noSuch finds flags that an example gives to show what a wrong one does, and --help, which every
 	// command has. wrongFlag is the answer to a wrong one.
-	noSuch    = regexp.MustCompile(`(?i)^(help$|nope|bogus|foo|bar|invalid|unknown|no-such|not-a|does-not|nonexist)`)
+	noSuch = regexp.MustCompile(`(?i)^(help$|nope|bogus|foo|bar|your-|my-|some-|invalid|unknown|no-such|not-a|does-not|nonexist)`)
+	// runner finds the variables that every job on GitHub has.
+	runner    = regexp.MustCompile(`^(GITHUB_(ACTIONS?|ACTOR|API_URL|BASE_REF|ENV|EVENT_NAME|EVENT_PATH|HEAD_REF|JOB|OUTPUT|PATH|REF|REF_NAME|REF_TYPE|REPOSITORY|REPOSITORY_OWNER|RUN_ATTEMPT|RUN_ID|RUN_NUMBER|SERVER_URL|SHA|STEP_SUMMARY|WORKFLOW|WORKSPACE)|RUNNER_\w+)$`)
 	wrongFlag = regexp.MustCompile(`(?i)(unknown|unrecognized|invalid|no such) (long )?(flag|option|argument)|flag provided but not defined`)
 	major     = regexp.MustCompile(`^v\d+$`)
 	fence     = regexp.MustCompile("^\\s*(```|~~~)")
@@ -82,10 +84,12 @@ func (p *project) offers(tree []*treeFile, prog *facts.Program) *facts.Offered {
 				})
 			} else {
 				for i, l := range lines {
-					if m := envLine.FindStringSubmatchIndex(l); m != nil {
-						u := use{name{false, l[m[2]:m[3]]}, ""}
-						found[u] = append(found[u], place(rel, lines, i, m[2], u.text))
+					m := envLine.FindStringSubmatchIndex(l)
+					if len(m) == 0 || runner.MatchString(l[m[2]:m[3]]) {
+						continue
 					}
+					u := use{name{false, l[m[2]:m[3]]}, ""}
+					found[u] = append(found[u], place(rel, lines, i, m[2], u.text))
 				}
 			}
 			out.Comments = append(out.Comments, spoken(rel, lines)...)
