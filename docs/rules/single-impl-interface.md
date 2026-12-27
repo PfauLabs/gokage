@@ -57,7 +57,7 @@ Use the type in the places that name the interface, and delete the interface. Wh
 - Code below `example` or `examples`.
 - Interfaces that are the elements of a slice, a map or a channel, as in `[]Check` or `map[string]Codec`, or that the functions in a map with names return, as in `map[string]func() Codec`. Such a list has room for more.
 - Interfaces whose only type is generic. It is one type for each argument.
-- Interfaces that another interface embeds, that a type of the standard library or a dependency is used as, that have type parameters or list types, and those without methods.
+- Interfaces that another interface embeds, that a type of the standard library or a dependency is used as, that have type parameters or list types, and those without methods of their own.
 - Public API of a library, also under another name as in `type Context = internal.Context`, see [`[api] public`](../configuration.md#public-api).
 - Generated interfaces, interfaces whose only type is generated, and [code of others](../rules.md#files-without-findings).
 - gokage counts every type of the project that has the methods, used as the interface or not. Two types that share a method such as `Name() string` by chance hide the finding.
