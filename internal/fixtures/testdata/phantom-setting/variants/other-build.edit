@@ -1,5 +1,5 @@
 A file for another system has the flag.
---- other_windows.go
+--- other_plan9.go
 +++
 package main
 
