@@ -3,7 +3,7 @@ package frame
 import "strings"
 
 // Customer has a frame made.
-type Customer struct{ ID, Street string }
+type Customer struct{ ID string }
 
 // Shop makes frames.
 type Shop struct{ ID, Street string }
@@ -26,10 +26,7 @@ func NewOrder(customer Customer, shop *Shop, glass, wood string) *Order {
 	println(place(customer.ID, shop.ID))
 	println(place(shop.ID, customer.ID+"x"))
 	send(shop.GetTown(), strings.TrimSpace(shop.Street))
-	o := &Order{CustomerID: shop.ID, ShopID: customer.ID, Glass: glass}
-	o.Glass = wood
-	o.Wood = glass
-	return o
+	return &Order{CustomerID: shop.ID, ShopID: customer.ID, Glass: wood, Wood: glass}
 }
 
 // parts gives the name of the glass and that of the wood.
@@ -46,15 +43,5 @@ func (o *Order) price() (net, tax int) {
 func (o *Order) Label() string {
 	wood, glass := o.parts()
 	tax, net := o.price()
-	return wood + glass + strings.Repeat("*", net+tax)
-}
-
-// turn takes the parts for each other.
-func (o *Order) turn() { o.Glass, o.Wood = o.Wood, o.Glass }
-
-// Again is the order the other way round.
-func (o *Order) Again() *Order {
-	o.turn()
-	o.CustomerID = o.ShopID
-	return &Order{CustomerID: o.CustomerID, ShopID: o.ShopID, Glass: o.Glass, Wood: o.Wood}
+	return o.CustomerID + o.ShopID + wood + glass + strings.Repeat("*", net+tax)
 }

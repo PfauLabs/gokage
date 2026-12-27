@@ -8,16 +8,6 @@ warning[swapped-arguments]: `internal/frame.Picture.hang` gets `p.Title` for its
    = fix: swap the two: `wall` belongs to `wall`, and `p.Title` to `title`
    = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
-warning[write-only-field]: field `internal/frame.Customer.Street` is set but never read
-  --> internal/frame/shop.go:6:27
-   |
- 6 | type Customer struct{ ID, Street string }
-   |                           ^^^^^^
-   = evidence: set at main.go:18:50
-   = evidence: no code reads it, tests included
-   = fix: delete `internal/frame.Customer.Street` with the code that only computes its value; or read it where the value matters
-   = legit if: something reads `internal/frame.Customer.Street` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
-
 warning[swapped-arguments]: `internal/frame.place` gets `customer.ID` for its parameter `shopID`, and `shop.ID` for `customerID`
   --> internal/frame/shop.go:26:16
    |
@@ -39,22 +29,22 @@ warning[swapped-arguments]: `internal/frame.send` gets `shop.GetTown()` for its 
    = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
 warning[swapped-arguments]: `internal/frame.Order.price` returns `tax` as its result `net`, and `net` as `tax`
-  --> internal/frame/shop.go:42:9
+  --> internal/frame/shop.go:39:9
    |
-42 |     return tax, net
+39 |     return tax, net
    |            ^^^
    = evidence: both results have the type `int`, so the compiler does not notice
-   = evidence: internal/frame/shop.go:39:17: `internal/frame.Order.price`
+   = evidence: internal/frame/shop.go:36:17: `internal/frame.Order.price`
    = fix: swap the two: `net` belongs to `net`, and `tax` to `tax`
    = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
 warning[swapped-arguments]: `internal/frame.Order.parts` is called with `wood` for its result `glass`, and `glass` for `wood`
-  --> internal/frame/shop.go:47:2
+  --> internal/frame/shop.go:44:2
    |
-47 |     wood, glass := o.parts()
+44 |     wood, glass := o.parts()
    |     ^^^^
    = evidence: both results have the type `string`, so the compiler does not notice
-   = evidence: internal/frame/shop.go:36:17: `internal/frame.Order.parts`
+   = evidence: internal/frame/shop.go:33:17: `internal/frame.Order.parts`
    = fix: swap the two: `glass` belongs to `glass`, and `wood` to `wood`
    = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
@@ -67,4 +57,4 @@ warning[swapped-arguments]: `net.JoinHostPort` gets `port` for its parameter `ho
    = fix: swap the two: `host` belongs to `host`, and `port` to `port`
    = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
-7 findings in 3 files
+6 findings in 3 files

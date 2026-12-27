@@ -38,7 +38,7 @@ func (b *builder) swaps(s *source, fn *ast.FuncDecl, from facts.Key) {
 		switch n := n.(type) {
 		case *ast.CallExpr:
 			if callee := b.callee(n); callee != nil {
-				r.compare(facts.ToParams, callee.Origin(), n, r.tuple(callee.Origin().Signature().Params(), n.Args))
+				r.compare(facts.ToParams, callee.Origin(), n, callee.Origin().Signature().Params(), n.Args)
 			}
 		case *ast.AssignStmt:
 			if len(n.Rhs) != 1 || len(n.Lhs) < 2 {
@@ -46,12 +46,12 @@ func (b *builder) swaps(s *source, fn *ast.FuncDecl, from facts.Key) {
 			}
 			if call, ok := ast.Unparen(n.Rhs[0]).(*ast.CallExpr); ok {
 				if callee := b.callee(call); callee != nil {
-					r.compare(facts.OfResults, callee.Origin(), n, r.tuple(callee.Origin().Signature().Results(), n.Lhs))
+					r.compare(facts.OfResults, callee.Origin(), n, callee.Origin().Signature().Results(), n.Lhs)
 				}
 			}
 		case *ast.ReturnStmt:
 			if !slices.ContainsFunc(stack, func(n ast.Node) bool { _, ok := n.(*ast.FuncLit); return ok }) && len(n.Results) > 1 {
-				r.compare(facts.ToResults, own, n, r.tuple(own.Signature().Results(), n.Results))
+				r.compare(facts.ToResults, own, n, own.Signature().Results(), n.Results)
 			}
 		}
 		return true
@@ -62,36 +62,29 @@ func (b *builder) swaps(s *source, fn *ast.FuncDecl, from facts.Key) {
 	b.out.Swaps = append(b.out.Swaps, r.found...)
 }
 
-// tuple gives the values for parameters or results in their order.
-func (r *swapReader) tuple(vars *types.Tuple, values []ast.Expr) []target {
-	var out []target
+// compare goes through parameters or results with the values that they get, and looks for two of one type of which each gets
+// what has the name of the other.
+func (r *swapReader) compare(kind facts.SwapKind, fn *types.Func, at ast.Node, vars *types.Tuple, values []ast.Expr) {
+	var targets []target
 	for i := range min(vars.Len(), len(values)) {
-		if v := vars.At(i); v.Name() != "" && v.Name() != "_" {
-			out = append(out, target{v: v, value: values[i]})
+		v := vars.At(i)
+		if v.Name() == "" || v.Name() == "_" {
+			continue
+		}
+		if names := r.b.namesOf(values[i]); len(names) > 0 {
+			targets = append(targets, target{v, values[i], names})
 		}
 	}
-	return out
-}
-
-// compare looks for two targets of one type of which each gets what has the name of the other.
-func (r *swapReader) compare(kind facts.SwapKind, fn *types.Func, at ast.Node, targets []target) {
-	for i := range targets {
-		targets[i].names = r.b.namesOf(targets[i].value)
-	}
-	targets = slices.DeleteFunc(targets, func(t target) bool { return len(t.names) == 0 })
 	for i, x := range targets {
 		for _, y := range targets[i+1:] {
 			if !types.Identical(x.v.Type(), y.v.Type()) {
 				continue
 			}
 			pair := [2]*types.Var{x.v, y.v}
-			if x.fits(x.v) || y.fits(y.v) {
-				if x.fits(x.v) && y.fits(y.v) {
-					r.straight[pair] = true
-				}
-				continue
+			if x.fits(x.v) && y.fits(y.v) {
+				r.straight[pair] = true
 			}
-			if !x.fits(y.v) || !y.fits(x.v) {
+			if x.fits(x.v) || y.fits(y.v) || !x.fits(y.v) || !y.fits(x.v) {
 				continue
 			}
 			code := func(e ast.Expr) string { return r.s.code(e.Pos(), e.End()) }
