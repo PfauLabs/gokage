@@ -15,6 +15,8 @@ func main() {
 	pic := frame.Picture{Width: 40, Height: 30, Title: "Harbour"}
 	pic.Turn()
 	pic.Lend("hall", "corner shop")
+	order := frame.NewOrder(frame.Customer{ID: "1"}, &frame.Shop{ID: "2", Street: "Hill"}, "clear", "oak")
+	fmt.Println(order.Label())
 	if err := pic.Save(os.Args[0]); err != nil {
 		fmt.Println(err)
 	}

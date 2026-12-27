@@ -102,7 +102,7 @@ var (
 		Help:    "return the error, handle it, or say in a comment why it does not matter",
 	}
 	FalseSuccess = &Rule{
-		Name: "false-success", Profile: Experimental, Category: errorDiscipline,
+		Name: "false-success", Profile: Architecture, Category: errorDiscipline,
 		Summary: "Code that drops the error of a write and then says that it has worked.",
 		Help:    "report the error, and say that it has worked only if it has",
 	}
@@ -218,8 +218,8 @@ var (
 	}
 	SwappedArguments = &Rule{
 		Name: "swapped-arguments", Profile: Experimental, Category: calls,
-		Summary: "Calls in which two arguments carry the names of each other's parameters.",
-		Help:    "put the arguments in the order of the parameters",
+		Summary: "Two values of one type in each other's place, going by the names of arguments and results.",
+		Help:    "put the two in each other's place",
 	}
 	PrintedPointer = &Rule{
 		Name: "printed-pointer", Profile: Architecture, Category: calls,

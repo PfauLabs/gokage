@@ -5,8 +5,48 @@ warning[swapped-arguments]: `internal/frame.Picture.hang` gets `p.Title` for its
    |            ^^^^^^^
    = evidence: both parameters have the type `string`, so the compiler does not notice
    = evidence: internal/frame/frame.go:39:19: `internal/frame.Picture.hang`
-   = fix: swap the two: `wall` goes to `wall`, and `p.Title` to `title`
-   = legit if: the call exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+   = fix: swap the two: `wall` belongs to `wall`, and `p.Title` to `title`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+warning[swapped-arguments]: `internal/frame.place` gets `customer.ID` for its parameter `shopID`, and `shop.ID` for `customerID`
+  --> internal/frame/shop.go:26:16
+   |
+26 |     println(place(customer.ID, shop.ID))
+   |                   ^^^^^^^^^^^
+   = evidence: both parameters have the type `string`, so the compiler does not notice
+   = evidence: internal/frame/shop.go:20:6: `internal/frame.place`
+   = fix: swap the two: `shop.ID` belongs to `shopID`, and `customer.ID` to `customerID`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+warning[swapped-arguments]: `internal/frame.send` gets `shop.GetTown()` for its parameter `street`, and `strings.TrimSpace(shop.Street)` for `town`
+  --> internal/frame/shop.go:28:7
+   |
+28 |     send(shop.GetTown(), strings.TrimSpace(shop.Street))
+   |          ^^^^^^^^^^^^^^
+   = evidence: both parameters have the type `string`, so the compiler does not notice
+   = evidence: internal/frame/shop.go:22:6: `internal/frame.send`
+   = fix: swap the two: `strings.TrimSpace(shop.Street)` belongs to `street`, and `shop.GetTown()` to `town`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+warning[swapped-arguments]: `internal/frame.Order.price` returns `tax` as its result `net`, and `net` as `tax`
+  --> internal/frame/shop.go:39:9
+   |
+39 |     return tax, net
+   |            ^^^
+   = evidence: both results have the type `int`, so the compiler does not notice
+   = evidence: internal/frame/shop.go:36:17: `internal/frame.Order.price`
+   = fix: swap the two: `net` belongs to `net`, and `tax` to `tax`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+warning[swapped-arguments]: `internal/frame.Order.parts` is called with `wood` for its result `glass`, and `glass` for `wood`
+  --> internal/frame/shop.go:44:2
+   |
+44 |     wood, glass := o.parts()
+   |     ^^^^
+   = evidence: both results have the type `string`, so the compiler does not notice
+   = evidence: internal/frame/shop.go:33:17: `internal/frame.Order.parts`
+   = fix: swap the two: `glass` belongs to `glass`, and `wood` to `wood`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
 warning[swapped-arguments]: `net.JoinHostPort` gets `port` for its parameter `host`, and `host` for `port`
   --> main.go:14:31
@@ -14,7 +54,7 @@ warning[swapped-arguments]: `net.JoinHostPort` gets `port` for its parameter `ho
 14 |     fmt.Println(net.JoinHostPort(port, host))
    |                                  ^^^^
    = evidence: both parameters have the type `string`, so the compiler does not notice
-   = fix: swap the two: `host` goes to `host`, and `port` to `port`
-   = legit if: the call exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+   = fix: swap the two: `host` belongs to `host`, and `port` to `port`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
-2 findings in 2 files
+6 findings in 3 files

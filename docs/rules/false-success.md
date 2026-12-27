@@ -1,6 +1,6 @@
 # `false-success`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Error discipline
+**Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
 Reports code that drops the error of a write and then says that it has worked. The user reads "Session cleared.", closes the program, and finds the old session there the next day.
 
@@ -50,7 +50,7 @@ fmt.Println("Book saved.")
 - **Texts that say something else**, with a word such as "not", "failed" or "if", and debug logs.
 - **Text in other languages** than English, and texts that stand in a constant or a catalog.
 - **Books about the work.** The error of a function with a word such as history, cache, audit or last in its name, or in that of its package.
-- **What comes after the work.** If the function leaves with a `return` when an earlier call fails, and this error is dropped with `_ =`, somebody has decided that it is on the side. [`dropped-error`](dropped-error.md) may still report it.
+- **What comes after the work.** If the function leaves with a `return`, `continue` or `break` when an earlier call fails, and this error is dropped with `_ =`, somebody has decided that it is on the side. [`dropped-error`](dropped-error.md) may still report it.
 - **Calls beside a checked one.** If the function looks at the error of another call of the same function, the text is about that one.
 - **Closing and stopping**, starting a process, and deleting something when the text does not speak of it.
 - **Functions that log their error** or never fail.

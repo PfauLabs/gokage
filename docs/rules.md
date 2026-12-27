@@ -40,6 +40,7 @@ Tests are read, but no rule judges them unless its page says so.
 | Rule | Autofix | What it catches |
 |---|:---:|---|
 | [`silent-error`](rules/silent-error.md) | | Errors that are lost where the code does not show it, so that a result is wrong or data is gone. |
+| [`false-success`](rules/false-success.md) | | Code that drops the error of a write and then says that it has worked. |
 | [`stringly-matched-error`](rules/stringly-matched-error.md) | | Code that tells the project's own errors apart by their text. |
 | [`log-and-return`](rules/log-and-return.md) | | Errors that a function logs and returns, and a caller logs again. |
 | [`unchecked-status`](rules/unchecked-status.md) | | HTTP answers that the code saves or decodes without a look at the status. |
@@ -65,7 +66,6 @@ Tests are read, but no rule judges them unless its page says so.
 
 | Rule | Autofix | What it catches |
 |---|:---:|---|
-| [`false-success`](rules/false-success.md) | | Code that drops the error of a write and then says that it has worked. |
 | [`dropped-error`](rules/dropped-error.md) | | Errors that the code drops with `_ =` or `return nil` where it may matter. |
 | [`error-source-erasure`](rules/error-source-erasure.md) | | Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns. |
 | [`single-impl-interface`](rules/single-impl-interface.md) | | Internal interfaces with one implementation and no test double. |
@@ -73,4 +73,4 @@ Tests are read, but no rule judges them unless its page says so.
 | [`incomplete-copy`](rules/incomplete-copy.md) | | Functions that copy or compare a struct field by field and leave one out. |
 | [`never-registered`](rules/never-registered.md) | | Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds. |
 | [`one-sided-context-key`](rules/one-sided-context-key.md) | | Values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for. |
-| [`swapped-arguments`](rules/swapped-arguments.md) | | Calls in which two arguments carry the names of each other's parameters. |
+| [`swapped-arguments`](rules/swapped-arguments.md) | | Two values of one type in each other's place, going by the names of arguments and results. |

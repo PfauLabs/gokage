@@ -123,6 +123,10 @@ func (b *builder) leavesOut(s *source, fn *ast.FuncDecl, v *types.Var, n *types.
 		if syncs(f.Type()) || strings.Contains(said.String(), f.Name()) || f.Embedded() {
 			return false
 		}
+		// `case KindReminder: return false` and copyUnused have thought of the fields Reminder and used.
+		if len(f.Name()) > 5 && strings.Contains(s.code(fn.Pos(), fn.End()), f.Name()) || strings.Contains(strings.ToLower(fn.Name.Name), strings.ToLower(f.Name())) {
+			return false
+		}
 		if symbol := b.symbol(f); symbol != "" {
 			missing = append(missing, b.key(symbol))
 		}

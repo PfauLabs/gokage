@@ -229,3 +229,14 @@ func (b *builder) onMemory(fn *ast.FuncDecl, made *ast.CallExpr) bool {
 		return held
 	})
 }
+
+// argName is the name of a variable or field.
+func argName(e ast.Expr) string {
+	switch e := ast.Unparen(e).(type) {
+	case *ast.Ident:
+		return e.Name
+	case *ast.SelectorExpr:
+		return e.Sel.Name
+	}
+	return ""
+}

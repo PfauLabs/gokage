@@ -17,7 +17,8 @@ var opposites = [][]string{
 	{"left", "right"}, {"lhs", "rhs"}, {"start", "end", "begin", "finish", "stop"}, {"first", "last", "second"},
 	{"before", "after"}, {"parent", "child"}, {"min", "max"}, {"low", "high", "lo", "hi"}, {"local", "remote"},
 	{"departure", "arrival"}, {"in", "out"}, {"input", "output"}, {"original", "expected", "actual", "want", "got"}, {"upper", "lower"}, {"outer", "inner"},
-	{"width", "height"}, {"row", "rows", "col", "cols", "column", "columns"},
+	{"subject", "reply"}, {"request", "response", "reply", "req", "resp"}, {"sender", "receiver", "recipient"}, {"key", "value", "val"}, {"numerator", "denominator"},
+	{"client", "server"}, {"buyer", "seller"}, {"base", "quote"}, {"ask", "bid"}, {"caller", "callee"}, {"debit", "credit"}, {"width", "height"}, {"row", "rows", "col", "cols", "column", "columns"},
 }
 
 // swappedArguments reports calls such as net.JoinHostPort(port, host).
@@ -25,29 +26,34 @@ func swappedArguments(c *context) []*diag.Finding {
 	var out []*diag.Finding
 	// The same exchange in several calls is how the function is meant, whatever its parameters are called.
 	type exchange struct {
-		callee string
-		params [2]string
+		kind    facts.SwapKind
+		callee  string
+		targets [2]string
 	}
+	of := func(s *facts.Swap) exchange { return exchange{s.Kind, s.Callee, s.Targets} }
 	calls := map[exchange]int{}
+	misnamed := map[string]bool{} // functions that return their results in the other order themselves
 	for _, pkg := range c.Sorted() {
 		for i := range pkg.Swaps {
-			calls[exchange{pkg.Swaps[i].Callee, pkg.Swaps[i].Params}]++
+			calls[of(&pkg.Swaps[i])]++
+			misnamed[pkg.Swaps[i].Callee] = misnamed[pkg.Swaps[i].Callee] || pkg.Swaps[i].Kind == facts.ToResults
 		}
 	}
 	for _, pkg := range c.Sorted() {
 		times := map[string]int{}
 		for i := range pkg.Swaps {
 			s := &pkg.Swaps[i]
-			if s.Return || s.Explained || calls[exchange{s.Callee, s.Params}] > 1 || !maintained(pkg, s.Pos.File) || reversible(s.Params) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
+			if s.Return || s.Explained || s.Kind == facts.OfResults && misnamed[s.Callee] || calls[of(s)] > 1 || !maintained(pkg, s.Pos.File) || reversible(s.Targets) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
 				continue
 			}
 			key := fmt.Sprintf("%s %s %s %s", holder(pkg, s.From), s.Callee, s.First, s.Second)
 			times[key]++
+			w := swapWords[s.Kind]
 			f := &diag.Finding{
 				Key: fmt.Sprintf("%s %d", key, times[key]), At: program.Place(pkg, s.Pos),
-				Evidence: []string{fmt.Sprintf("both parameters have the type `%s`, so the compiler does not notice", c.Short(s.Type))},
-				Fix:      fmt.Sprintf("swap the two: `%s` goes to `%s`, and `%s` to `%s`", s.Second, s.Params[0], s.First, s.Params[1]),
-				LegitIf:  "the call exchanges the two on purpose",
+				Evidence: []string{fmt.Sprintf("both %s have the type `%s`, so the compiler does not notice", w.many, c.Short(s.Type))},
+				Fix:      fmt.Sprintf("swap the two: `%s` belongs to `%s`, and `%s` to `%s`", s.Second, s.Targets[0], s.First, s.Targets[1]),
+				LegitIf:  "the code exchanges the two on purpose",
 			}
 			callee := s.Callee
 			if s.Func != facts.None {
@@ -55,11 +61,18 @@ func swappedArguments(c *context) []*diag.Finding {
 				callee = c.Display(id)
 				f.Evidence = append(f.Evidence, c.declPlace(id)+": `"+callee+"`")
 			}
-			f.Message = fmt.Sprintf("`%s` gets `%s` for its parameter `%s`, and `%s` for `%s`", callee, s.First, s.Params[0], s.Second, s.Params[1])
+			f.Message = fmt.Sprintf(w.message, callee, s.First, s.Targets[0], s.Second, s.Targets[1])
 			out = append(out, f)
 		}
 	}
 	return out
+}
+
+// swapWords has the words for each kind of swap.
+var swapWords = map[facts.SwapKind]struct{ many, message string }{
+	facts.ToParams:  {"parameters", "`%s` gets `%s` for its parameter `%s`, and `%s` for `%s`"},
+	facts.OfResults: {"results", "`%s` is called with `%s` for its result `%s`, and `%s` for `%s`"},
+	facts.ToResults: {"results", "`%s` returns `%s` as its result `%s`, and `%s` as `%s`"},
 }
 
 // turnsAround finds the words of functions that go the other way on purpose.

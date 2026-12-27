@@ -35,6 +35,12 @@ A repository is used up for a rule once somebody has changed the rule after seei
 
 The first four sets were chosen on 2026-12-25, before gokage had run on any of their code. They are used up and belong to `corpus` now. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
 
+### Ninth set
+
+Chosen on 2026-12-27 for the experimental rules that lacked findings. A hash put 1,691 projects from searches of GitHub in order: topics such as APIs, databases, bots, self-hosted software, security and game servers, a push since 2026-10-20 and at least 60 stars. No owner has a project in the manifest or in an earlier set. The first 1,200 were fetched, 139 had no module at their root and 118 could not be read, most of them because they do not build on macOS or lack generated code. The other 943 ran with the build of 089a455.
+
+At most 4 findings of a rule from one project were judged, 126 in all. Before that, the rules were tuned on the 144 projects that had labels of `false-success`, `swapped-arguments`, `incomplete-copy` or `dropped-error`. The manifest has only the projects with a judged finding.
+
 ### Eighth set
 
 Chosen on 2026-12-27 for the rules that lacked findings. A hash put 1,050 projects from searches of GitHub in order: 42 topics around metrics, command lines, HTTP clients and servers, a push since 2026-10-20 and at least 60 stars. No owner has a project in the manifest or in an earlier set.

@@ -1,1 +1,5 @@
+- warning[swapped-arguments]: `internal/frame.Order.parts` is called with `wood` for its result `glass`, and `glass` for `wood`
+- warning[swapped-arguments]: `internal/frame.Order.price` returns `tax` as its result `net`, and `net` as `tax`
 - warning[swapped-arguments]: `internal/frame.Picture.hang` gets `p.Title` for its parameter `wall`, and `wall` for `title`
+- warning[swapped-arguments]: `internal/frame.place` gets `customer.ID` for its parameter `shopID`, and `shop.ID` for `customerID`
+- warning[swapped-arguments]: `internal/frame.send` gets `shop.GetTown()` for its parameter `street`, and `strings.TrimSpace(shop.Street)` for `town`

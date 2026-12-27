@@ -1,0 +1,1 @@
+- warning[swapped-arguments]: `internal/frame.send` gets `shop.GetTown()` for its parameter `street`, and `strings.TrimSpace(shop.Street)` for `town`

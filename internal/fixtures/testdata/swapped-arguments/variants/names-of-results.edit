@@ -1,0 +1,5 @@
+If the function names its results in the order in which it returns them, the callers are wrong.
+--- internal/frame/shop.go
+	return tax, net
++++
+	return net, tax

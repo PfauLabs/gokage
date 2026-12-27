@@ -100,14 +100,18 @@ func (b *builder) drops(s *source) {
 	}
 }
 
-// checkedBefore finds `if err != nil { ...; return }` in front of a place.
+// checkedBefore finds `if err != nil { ...; return }` in front of a place, or one that goes on with the next round.
 func (b *builder) checkedBefore(body *ast.BlockStmt, before token.Pos) bool {
 	return contains(body, func(n ast.Node) bool {
 		branch, ok := n.(*ast.IfStmt)
 		if !ok || branch.End() > before || len(branch.Body.List) == 0 {
 			return false
 		}
-		_, leaves := branch.Body.List[len(branch.Body.List)-1].(*ast.ReturnStmt)
+		leaves := false
+		switch branch.Body.List[len(branch.Body.List)-1].(type) {
+		case *ast.ReturnStmt, *ast.BranchStmt:
+			leaves = true
+		}
 		cond, ok := branch.Cond.(*ast.BinaryExpr)
 		return leaves && ok && cond.Op == token.NEQ && isError(b.Info.TypeOf(cond.X)) && b.Info.Types[cond.Y].IsNil()
 	})

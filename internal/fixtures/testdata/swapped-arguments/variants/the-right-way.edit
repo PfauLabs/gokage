@@ -1,0 +1,5 @@
+Values that go where their names say, by way of a getter too.
+--- internal/frame/shop.go
+	send(shop.GetTown(), strings.TrimSpace(shop.Street))
++++
+	send(strings.TrimSpace(shop.Street), shop.GetTown())
