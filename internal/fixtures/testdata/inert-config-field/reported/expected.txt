@@ -153,6 +153,16 @@ warning[inert-config-field]: configuration field `internal/panel.Config.PageSize
    = fix: read `internal/panel.Config.PageSize` where the setting should take effect, or delete the field and its documentation
    = legit if: `internal/panel.Config.PageSize` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
 
+warning[single-impl-interface]: interface `internal/panel.shape` has one implementation and no test double
+  --> internal/panel/shape.go:5:6
+   |
+ 5 | type shape interface{ area() int }
+   |      ^^^^^
+   = evidence: internal/panel/shape.go:7:6: `internal/panel.square` is the only type that implements it, tests included
+   = evidence: a change of 1 method has to be made in both places
+   = fix: use `internal/panel.square` where `internal/panel.shape` is used now, and delete the interface
+   = legit if: a second implementation or a test double is about to come; then add `//gokage:ignore single-impl-interface <reason>`
+
 warning[inert-config-field]: configuration field `internal/profile.Profile.Shell` is filled in but never read
   --> internal/profile/profile.go:15:2
    |
@@ -228,4 +238,4 @@ warning[write-only-field]: field `main.options.started` is set but never read
    = fix: delete `main.options.started` with the code that only computes its value; or read it where the value matters
    = legit if: something reads `main.options.started` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
 
-24 findings in 8 files
+25 findings in 9 files
