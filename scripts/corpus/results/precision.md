@@ -8,8 +8,6 @@ Written by precision.py.
 | assertless-test | heldout | 36 | 4 | 0 | 0.90 | 0.77-0.96 | 21 |
 | dead-channel | corpus | 19 | 1 | 0 | 0.95 | 0.76-0.99 | 14 |
 | dead-channel | heldout | 10 | 0 | 0 | 1.00 | 0.72-1.00 | 7 |
-| dropped-error | corpus | 44 | 62 | 2 | 0.42 | 0.33-0.51 | 59 |
-| dropped-error | heldout | 11 | 9 | 0 | 0.55 | 0.34-0.74 | 16 |
 | duplicate-body | corpus | 172 | 24 | 1 | 0.88 | 0.82-0.92 | 60 |
 | duplicate-body | heldout | 38 | 2 | 0 | 0.95 | 0.83-0.99 | 17 |
 | error-source-erasure | corpus | 36 | 15 | 0 | 0.71 | 0.57-0.81 | 36 |
@@ -18,8 +16,6 @@ Written by precision.py.
 | false-success | heldout | 25 | 5 | 0 | 0.83 | 0.66-0.93 | 18 |
 | forwarding-wrapper | corpus | 44 | 5 | 0 | 0.90 | 0.78-0.96 | 24 |
 | forwarding-wrapper | heldout | 12 | 0 | 0 | 1.00 | 0.76-1.00 | 7 |
-| incomplete-copy | corpus | 16 | 6 | 0 | 0.73 | 0.52-0.87 | 19 |
-| incomplete-copy | heldout | 5 | 10 | 0 | 0.33 | 0.15-0.58 | 14 |
 | inert-config-field | corpus | 116 | 23 | 0 | 0.83 | 0.76-0.89 | 67 |
 | inert-config-field | heldout | 26 | 3 | 0 | 0.90 | 0.74-0.96 | 19 |
 | invariant-argument | corpus | 48 | 5 | 0 | 0.91 | 0.80-0.96 | 32 |

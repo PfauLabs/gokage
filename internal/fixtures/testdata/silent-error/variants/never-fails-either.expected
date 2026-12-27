@@ -1,1 +1,1 @@
-+ warning[dropped-error]: `internal/index.both` uses the nil that `internal/index.more` gives when it fails
++ warning[silent-error]: `internal/index.both` does nothing when `internal/index.more` fails

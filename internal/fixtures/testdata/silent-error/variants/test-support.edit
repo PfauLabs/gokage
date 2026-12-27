@@ -1,24 +1,38 @@
-A package for tests may be careless.
---- internal/index/index.go
-	"strconv"
-	"strings"
-)
+A package for tests may be careless. Another one may not.
+--- internal/careless/careless.go
 +++
-	"strconv"
-	"strings"
+// Package careless helps tests.
+package careless
+
+import (
+	"os"
 	"testing"
 )
 
-func helper(t *testing.T) { t.Helper() }
+// Prepare makes a file.
+func Prepare(t *testing.T) error {
+	t.Helper()
+	os.WriteFile("careless", nil, 0o644)
+	return nil
+}
+--- internal/careful/careful.go
++++
+// Package careful helps nobody in particular.
+package careful
+
+import "os"
+
+// Prepare makes a file.
+func Prepare() error {
+	os.WriteFile("careful", nil, 0o644)
+	return nil
+}
 --- main.go
 	"example.com/notes/internal/index"
-	"example.com/notes/internal/store"
 +++
-	"example.com/notes/internal/store"
+	"example.com/notes/internal/careful"
+	"example.com/notes/internal/index"
 --- main.go
-	words, err := index.Words("a b")
 	fmt.Println(count, words)
-	return err
 +++
-	fmt.Println(count)
-	return nil
+	fmt.Println(count, words, careful.Prepare())

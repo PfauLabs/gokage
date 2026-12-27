@@ -1,1 +1,0 @@
-+ warning[incomplete-copy]: `main.target.copy` copies all fields of `main.target` but `color`

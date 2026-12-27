@@ -13,8 +13,12 @@ All notable changes to `gokage` are documented here. The format follows
 
 ### Fixed
 
-- `incomplete-copy` leaves fields alone that a test of the function names, that only cache something, that hold a function or a logger, or that the function mentions in another name.
+- `silent-error` missed a lost write of an empty file, `os.WriteFile(name, nil, 0o644)`, in functions that return nil.
 - `false-success` knows that `continue` and `break` leave as `return` does.
+
+### Removed
+
+- `dropped-error` and `incomplete-copy`, two experimental rules. Less than half of their findings were right on projects that they had not been tuned on. If your configuration names one of them, remove it, since gokage does not start with a rule that it does not know. A `//gokage:ignore` comment for them gets a note.
 
 ## [0.4.1] - 2026-12-27
 

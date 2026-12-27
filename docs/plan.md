@@ -44,7 +44,6 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 
 | Rule | Proof | False positives come from | Existing | Facts |
 |---|---|---|---|---|
-| `dropped-error` | `_ = f()`, `v, _ := f()`, or `if err != nil` that returns success without using `err`, where it may matter | Errors that mean nothing, documented fallbacks, state that is written again | `errcheck` finds every call, not which of them matter | cfg args ref |
 | `false-success` | The error of a write is dropped, and one of the next three statements prints, logs or returns a text that says it has worked | Texts about something else, notes about the work | None | cfg args ref |
 | `unchecked-status` | The body of an HTTP answer goes to a file, or is decoded and returned, and no function on the way reads the status | Clients that turn a bad status into an error, answers with a field for it | `bodyclose` looks at `Close` only | call ref |
 | `answers-twice` | A branch ends with an error answer, and code after it answers again | Helpers that write under a condition | None | call ref |
@@ -72,7 +71,6 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 | Rule | Proof | False positives come from | Existing | Facts |
 |---|---|---|---|---|
 | `repeated-logic` | Bodies equal but for a few places, code that repeats a function, shared blocks | Tables, command boilerplate, copies that must stay apart | `dupl` ignores names, so tables win | body (tree) |
-| `incomplete-copy` | A function called clone or equal names all fields of a struct but one or two that matter elsewhere | Fields that are zero wherever it is called | `exhaustruct` wants every field everywhere | ref |
 | `stdlib-reimplementation` | A whole helper equals a function of `slices`, `maps` or `cmp` | Older Go version | modernizers, in part | body |
 | `swapped-arguments` | Argument names match the parameters in another order | Symmetric functions | None | args |
 | `printed-pointer` | A `*string`, `*int` or `*bool` among the arguments of `fmt` or of a function that hands them on | Addresses that are meant | `go vet` for `%s` only | args ref |
@@ -142,3 +140,5 @@ Five rules were planned: `tangle`, `init-side-effect`, `field-leak`, `wide-direc
 | `split-default` | Two defaults for one environment variable: 3 on 48 projects, 1 right |
 | `unit-mismatch` | A number of seconds where milliseconds are meant, by names: 2 on 48 projects, none right |
 | `incomplete-merge` | Built and removed: a merge or a reset that leaves out a field, like `incomplete-copy`. 1 of 13 right |
+| `incomplete-copy` | Built and removed: a function called clone or equal that names all fields of a struct but one or two that matter elsewhere. 5 of 15 right on the last held-out projects, and four of them without an effect so far. A field that must stay behind looks like one that was forgotten. The same between two types, with another place that takes the field over, was right in 14 of 50 |
+| `dropped-error` | Built and removed: `_ = f()`, `v, _ := f()` or `return nil` for an error that may matter. 54 of 125 right. Whoever writes this has thought of the error, and whether it matters depends on what a file or a table means to the program. `false-success` and `silent-error` keep the cases in which the code shows the harm, and `errcheck` with `check-blank` finds every `_ =` |

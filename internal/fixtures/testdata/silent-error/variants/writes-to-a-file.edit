@@ -4,5 +4,5 @@ loss.
 	_ = s.Refresh()
 +++
 	_ = s.Refresh()
-	_ = os.WriteFile("last", nil, 0o644)
-	_ = os.Chmod("last", 0o600)
+	os.WriteFile("last", nil, 0o644)
+	os.Chmod("last", 0o600)

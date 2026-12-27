@@ -1,1 +1,1 @@
-+ warning[dropped-error]: `internal/store.move` drops the error of `os.Symlink`
++ warning[silent-error]: `internal/store.move` does not look at the error of `os.Symlink`

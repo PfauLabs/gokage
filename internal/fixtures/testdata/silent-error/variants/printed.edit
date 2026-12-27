@@ -2,10 +2,10 @@ Writing to the terminal is like printing. Writing to a file is not.
 --- main.go
 	count, _ := s.Load()
 +++
-	_, _ = os.Stdout.Write([]byte("notes\n"))
+	os.Stdout.Write([]byte("notes\n"))
 	f, err := os.Create("log")
 	if err != nil {
 		return err
 	}
-	_, _ = f.Write([]byte("notes\n"))
+	f.Write([]byte("notes\n"))
 	count, _ := s.Load()

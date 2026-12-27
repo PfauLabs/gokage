@@ -1,1 +1,3 @@
-- warning[dropped-error]: `internal/index.Words` uses the nil that `internal/index.decode` gives when it fails
++ warning[silent-error]: `internal/store.beside` does not look at the error of `os.WriteFile`
++ warning[silent-error]: `internal/store.branch` does not look at the error of `os.Truncate`
++ warning[silent-error]: `internal/store.returns` does not look at the error of `os.Symlink`

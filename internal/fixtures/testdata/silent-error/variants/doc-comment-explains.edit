@@ -1,10 +1,11 @@
-The comment of the function says what happens on failure.
+The comment of the function says what happens on failure. That rows are skipped says nothing about the
+connection, so the loop above keeps its finding.
 --- internal/store/rows.go
 // titles stops at a broken connection and calls the rest of the table missing. A row that does
 // not fit is left out.
 +++
 // titles lists what it can read. Rows that do not fit are skipped.
---- internal/index/index.go
-// Words counts them.
+--- internal/store/rows.go
+// export writes an archive, whose end is written by Close.
 +++
-// Words counts them. It falls back to an empty entry and ignores malformed text.
+// export writes an archive. That is best effort.

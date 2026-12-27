@@ -66,11 +66,9 @@ Tests are read, but no rule judges them unless its page says so.
 
 | Rule | Autofix | What it catches |
 |---|:---:|---|
-| [`dropped-error`](rules/dropped-error.md) | | Errors that the code drops with `_ =` or `return nil` where it may matter. |
 | [`error-source-erasure`](rules/error-source-erasure.md) | | Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns. |
 | [`single-impl-interface`](rules/single-impl-interface.md) | | Internal interfaces with one implementation and no test double. |
 | [`phantom-setting`](rules/phantom-setting.md) | | Flags in the documentation and variables in examples of an environment that no code knows. |
-| [`incomplete-copy`](rules/incomplete-copy.md) | | Functions that copy or compare a struct field by field and leave one out. |
 | [`never-registered`](rules/never-registered.md) | | Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds. |
 | [`one-sided-context-key`](rules/one-sided-context-key.md) | | Values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for. |
 | [`swapped-arguments`](rules/swapped-arguments.md) | | Two values of one type in each other's place, going by the names of arguments and results. |

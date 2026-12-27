@@ -5,7 +5,7 @@ import "os"
 
 // Run drops an error.
 func Run() error {
-	_ = os.Truncate("run", 0)
+	os.Truncate("run", 0)
 	return os.Remove("lock")
 }
 

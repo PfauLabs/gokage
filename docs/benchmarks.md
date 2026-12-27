@@ -39,9 +39,7 @@ The first set was quic-go, go-git, headscale, miniflux, restic, cc-fleet, sideca
 | `error-source-erasure` | | | 1 of 3 | 2 of 3 | 2 of 5, then 1 of 2 | 7 of 12 | 3 of 8, then 6 of 8, then **9 of 13** | | | 0.69 | 0.42 to 0.87 |
 | `never-registered` | | | | | | | 3 of 3 | **8 of 12**, then 1 of 1 | | 0.67 | 0.39 to 0.86 |
 | `phantom-setting` | | | | | | | 2 of 12, then 1 of 11, then 10 of 12 | 5 of 14, then 5 of 6 | **28 of 42** | 0.67 | 0.52 to 0.79 |
-| `dropped-error` | | | | | 15 of 25 | **11 of 20** | | | | 0.55 | 0.34 to 0.74 |
 | `one-sided-context-key` | | | | | | | 8 of 10 | 6 of 6, then 2 of 2 | **6 of 13** | 0.46 | 0.23 to 0.71 |
-| `incomplete-copy` | | | | | 2 of 5, then none found | 0 of 3 | 2 of 6, then 2 of 2, then 4 of 10 | | **5 of 15** | 0.33 | 0.15 to 0.58 |
 | `swapped-arguments` | | 0 of 5 | none found | none found | 1, not judged | 1 of 1 | 1 of 3, then 1 of 1, then 2 of 4 | | **6 of 26** | 0.23 | 0.11 to 0.42 |
 
 To run by default, a rule needs 0.80 in its last round and also 0.80 on all current [labels](../scripts/corpus) together, with 30 judged findings in all. [precision.md](../scripts/corpus/results/precision.md) has the numbers for all labels. Some details:
@@ -56,7 +54,7 @@ To run by default, a rule needs 0.80 in its last round and also 0.80 on all curr
 - The ninth set was one group and one frozen build. It counts for the five rules in its column.
 - `false-success` was wrong twice in lessons whose next line panics when the write has failed, once where the database deletes the rows by itself, once about a log file and once about a function that never fails.
 - `swapped-arguments` had learned to look at the fields of structs shortly before. All 14 findings of that kind were wrong, because code builds the other end of a transfer or a reply on purpose. That part is gone again. Of the other 12 findings 6 were right.
-- `incomplete-copy` and `one-sided-context-key` were wrong about fields that a constructor fills again and about values that only tests put into a context. Not much of that can be read from the code.
+- `one-sided-context-key` was wrong about values that only tests put into a context, or that a part of the program outside of the repository reads.
 - `never-registered` was wrong four times in one project, which registers its metrics by reflection. That is fixed, and the rule needs more findings.
 - `phantom-setting` was right in 3 of 23 findings on the first two groups. It did not know of flags that are put together from parts, that come from a specification in JSON or that belong to a program in another language. On the third group it was right in 10 of 12.
 - `single-impl-interface` had 0.81 on the sixth set and has 0.73 on the largest sample so far. Most of its wrong findings are a matter of taste and nothing that a fixed rule could see.
@@ -68,7 +66,7 @@ To run by default, a rule needs 0.80 in its last round and also 0.80 on all curr
 - `forwarding-wrapper` got its number before exported functions were left out of it. Of the labels about unexported functions 28 of 29 are right, of those about exported ones 2 of 10.
 - 18 of the 33 findings of `stdlib-reimplementation` are of one kind: a loop that collects the keys of a map, and a sort.
 - The two rules about tests got most of their right findings in trvl and helm-ai-kernel. Without these two projects, `mock-only-test` was at 9 of 12 in its second set.
-- Seven rules were deleted after their round: `any-with-one-type` (0 of 2, then 0 of 7), `context-dropped` (3 of 17, then 10 of 36), `query-in-loop` (5 of 18), `resource-recreated-per-call` (8 of 23), `unclosed-owner` (1 of 6), `lock-held-across-blocking` (1 of 5) and `must-on-input` (0 of 1). Their labels are no longer kept.
+- Nine rules were deleted after their round: `dropped-error` (11 of 20, and 54 of 125 with all labels), `incomplete-copy` (4 of 10, then 5 of 15), `any-with-one-type` (0 of 2, then 0 of 7), `context-dropped` (3 of 17, then 10 of 36), `query-in-loop` (5 of 18), `resource-recreated-per-call` (8 of 23), `unclosed-owner` (1 of 6), `lock-held-across-blocking` (1 of 5) and `must-on-input` (0 of 1). Their labels are no longer kept.
 
 ## What gokage misses
 

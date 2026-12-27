@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"example.com/gateway/audit"
+	"example.com/gateway/notes"
 	"example.com/gateway/old"
 	"example.com/gateway/sdk"
 )
@@ -28,10 +29,12 @@ func run() error {
 	if err := gob.NewDecoder(f).Decode(&l); err != nil {
 		return err
 	}
-	n, _ := audit.Note(l.Rate)
-	m, _ := audit.Count(n.Size)
-	_ = audit.Record(m.Size)
-	_ = os.Setenv("LEVEL", fmt.Sprint(m.Size))
+	notes.Note(l.Rate)
+	fmt.Println("Note saved.")
+	notes.Count(l.Rate)
+	fmt.Println("Count saved.")
+	audit.Record(l.Rate)
+	os.Setenv("LEVEL", fmt.Sprint(l.Rate))
 	fmt.Println(sdk.Version, extra())
 	return old.Run()
 }

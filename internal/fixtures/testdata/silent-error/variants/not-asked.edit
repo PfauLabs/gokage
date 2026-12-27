@@ -1,6 +1,0 @@
-Nothing looks at the result before it is used.
---- internal/index/index.go
-	if first == nil {
-		return n, nil
-	}
-+++

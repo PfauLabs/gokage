@@ -1,1 +1,0 @@
-+ warning[dropped-error]: `internal/store.undone` drops the error of `(*database/sql.DB).ExecContext`
