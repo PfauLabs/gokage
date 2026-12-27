@@ -8,6 +8,7 @@ All notable changes to `gokage` are documented here. The format follows
 
 ### Fixed
 
+- `repeated-logic` crashed when two functions ended with the same long `if err != nil`, and with it the whole run.
 - `untyped-json` leaves maps alone where a struct would lose something: the code asks whether a key is there, has tried a struct before, looks for one thing in several places or says that it is lenient. It follows maps inside of the map into functions now, so the list of keys is complete.
 - `unproduced-variant` leaves constants alone that only stand in a list of what is allowed, and types that `binary.Read` fills.
 - `unchecked-status` does not report answers that go to `os.Stdout`.
