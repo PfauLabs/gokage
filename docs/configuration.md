@@ -122,6 +122,8 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `config.named` | Functions and types that declare a flag by its name |
 | `config.lookups` | Functions and fields with which code asks for a flag by its name |
 | `config.sweeps` | Functions that bring all flags to code that finds them by other names |
+| `config.env_sweeps` | Functions that find a setting such as `port` in a variable with a longer name, such as `APP_PORT` |
+| `config.flag_namers` | Functions that name a flag after a field, such as `log-level` after `LogLevel` |
 | `config.binders` | Functions that give a flag to code that asks for it by the name in the call |
 | `config.values` | Fields that hold the value of a flag, whichever it is |
 | `config.builtin` | Names of flags that a library looks at itself |
@@ -163,6 +165,7 @@ func restore() {
 - The rest is the reason. Without one the comment does nothing.
 - On a line of its own the comment covers the next line of code. In a doc comment it covers the whole declaration, with the body of a function. At the end of a line it covers that line.
 - `//gokage:ignore-file <rule> <reason>` anywhere in a file covers the file.
+- [`phantom-setting`](rules/phantom-setting.md) reports files that are not Go. They take the comment as `# gokage:ignore ...` or `<!-- gokage:ignore ... -->`.
 
 A comment that does not work gets a note: one without a reason, with an unknown rule, in the wrong form, or one that no longer silences anything.
 

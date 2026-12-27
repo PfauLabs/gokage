@@ -46,6 +46,7 @@ Print what the pointer points to. If it may be nil, ask for that first, or use a
 - **`%p`, `%T` and `%x`**, which ask for the address or the type.
 - **Types that say how they are printed**, with a method `String`, `Error` or `Format`. `fmt` calls it through the pointer as well.
 - **Pointers to structs, slices and maps.** `fmt` prints `&{...}`.
+- **Pointers that are nil there**, in the else branch of `if p != nil` and inside of `if p == nil`.
 - **`&n` in a call**, which is there to be filled, as in `fmt.Sscan(text, &n)`.
 - **Structured logs**, such as `slog.Info("zone", "name", z.Name)`. What becomes of the pointer depends on the handler.
 - **Pointers inside of a struct** that is printed as a whole.

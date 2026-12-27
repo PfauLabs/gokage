@@ -35,6 +35,7 @@ func mustLoad(t *testing.T, dir string, tags ...string) *facts.Program {
 	if err != nil {
 		t.Fatal(err)
 	}
+	res.Program.Offered = nil // a function is equal to nothing
 	return res.Program
 }
 
@@ -68,6 +69,24 @@ func TestCacheGivesTheSameFacts(t *testing.T) {
 	}
 	if again := mustLoad(t, dir); !reflect.DeepEqual(first, again) {
 		t.Errorf("the second run gives other facts:\n%+v\ninstead of\n%+v", again, first)
+	}
+}
+
+// With a profile beside a command, `go list` names every package that it needs a second time.
+func TestProfileOfACommand(t *testing.T) {
+	dir := testproject.New(t, files{
+		"go.mod":              "module example.com/m\n\ngo 1.24\n",
+		"cmd/run/main.go":     "package main\n\nimport \"example.com/m/b\"\n\nfunc main() { b.B() }\n",
+		"cmd/run/default.pgo": "",
+		"b/b.go":              "package b\n\nfunc B() {}\n",
+		"b/b_test.go":         "package b\n\nimport \"testing\"\n\nfunc TestB(t *testing.T) { B() }\n",
+	})
+	var paths []string
+	for _, pkg := range mustLoad(t, dir).Packages {
+		paths = append(paths, pkg.Path)
+	}
+	if want := []string{"example.com/m/b", "example.com/m/cmd/run"}; !slices.Equal(paths, want) {
+		t.Errorf("packages %q instead of %q", paths, want)
 	}
 }
 

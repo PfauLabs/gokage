@@ -41,6 +41,9 @@ func (b *builder) shown(s *source, fn *ast.FuncDecl, from facts.Key) {
 			if u, ok := ast.Unparen(arg).(*ast.UnaryExpr); to == nil || ok && u.Op == token.AND {
 				continue // `&n` is there to be filled
 			}
+			if b.isNilAt(fn.Body, arg) {
+				continue
+			}
 			if verbs != nil && !strings.ContainsRune("vsdqtfge", verbs[i]) {
 				continue
 			}
@@ -95,4 +98,21 @@ func simplePointer(t types.Type) types.Type {
 		}
 	}
 	return p.Elem()
+}
+
+// isNilAt: the pointer stands where a check has found it nil, as in the else branch of `if p != nil`.
+func (b *builder) isNilAt(body *ast.BlockStmt, arg ast.Expr) bool {
+	text := types.ExprString(arg)
+	within := func(n ast.Node) bool { return n.Pos() <= arg.Pos() && arg.End() <= n.End() }
+	return contains(body, func(n ast.Node) bool {
+		branch, ok := n.(*ast.IfStmt)
+		if !ok || !within(branch) {
+			return false
+		}
+		check, ok := ast.Unparen(branch.Cond).(*ast.BinaryExpr)
+		if !ok || !b.Info.Types[check.Y].IsNil() || types.ExprString(check.X) != text {
+			return false
+		}
+		return check.Op == token.EQL && within(branch.Body) || check.Op == token.NEQ && branch.Else != nil && within(branch.Else)
+	})
 }

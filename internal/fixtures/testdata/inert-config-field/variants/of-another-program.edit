@@ -7,11 +7,18 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+
+	"gopkg.in/yaml.v3"
 )
 
 type brewConfig struct {
 	Cellar string `json:"cellar"`
 	Taps   string `json:"taps"`
+}
+
+type tapConfig struct {
+	Remote string `yaml:"remote"`
+	Pinned bool   `yaml:"pinned"`
 }
 
 type cellarConfig struct {
@@ -21,8 +28,9 @@ type cellarConfig struct {
 
 func others(data []byte) {
 	var b brewConfig
+	var t tapConfig
 	c := cellarConfig{Folder: "cellar"}
-	fmt.Println(json.Unmarshal(data, &b), json.Unmarshal(data, &c), b.Cellar, c.Folder)
+	fmt.Println(json.Unmarshal(data, &b), json.Unmarshal(data, &c), b.Cellar, c.Folder, yaml.Unmarshal(data, &t), t.Remote)
 }
 
 func init() { others(nil) }

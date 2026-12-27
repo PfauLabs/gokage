@@ -1,0 +1,11 @@
+The helper gets another map too, which nobody has decoded here.
+--- internal/weather/more.go
++++
+package weather
+
+// Made reads the names of an answer that the program has made itself.
+func Made() []string {
+	return names(map[string]any{"stations": []any{}})
+}
+
+func init() { println(len(Made())) }

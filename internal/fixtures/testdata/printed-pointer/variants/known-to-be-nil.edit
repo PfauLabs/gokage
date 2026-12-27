@@ -1,0 +1,17 @@
+In the else branch the pointer is nil, and comes out as one.
+--- internal/report/report.go
+// Check forgets that Name is a pointer.
++++
+// Say prints what there is.
+func (z *Zone) Say() {
+	if z.Name != nil {
+		logf("name %v", z.Name)
+	} else {
+		logf("no name: %v", z.Name)
+	}
+	if z.Port == nil {
+		logf("no port: %v", z.Port)
+	}
+}
+
+// Check forgets that Name is a pointer.

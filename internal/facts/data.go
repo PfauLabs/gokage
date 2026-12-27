@@ -15,6 +15,8 @@ type Swap struct {
 	// Return: the same function also has the call with the two names in the right order, so this
 	// one is the way back.
 	Return bool
+	// Explained: a comment at the call speaks of an exchange.
+	Explained bool
 }
 
 // OpenMap is a variable of type map[string]any, or a slice of such maps, as one function uses it.

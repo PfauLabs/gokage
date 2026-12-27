@@ -1,0 +1,2 @@
+- warning[unproduced-variant]: code checks for `internal/job.Paused`, but nothing ever has that value
++ error[unwired-code]: `internal/job.State.String` is never used

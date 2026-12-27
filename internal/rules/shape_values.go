@@ -185,7 +185,7 @@ func (c *context) constantUses(s *program.Symbol) (checks []string, used, inProd
 		switch r.Access {
 		case facts.Assertion:
 		case facts.Compared:
-			if !r.Test {
+			if !r.Test && !c.describes(r.From, s) {
 				checks = append(checks, refPlace(r))
 			}
 		default:
@@ -194,6 +194,15 @@ func (c *context) constantUses(s *program.Symbol) (checks []string, used, inProd
 		}
 	}
 	return checks, used, inProduction
+}
+
+// describes tells whether a function is the String method of the type of a constant, or another one
+// that puts its values into words. It has to know all of them.
+func (c *context) describes(fn program.ID, s *program.Symbol) bool {
+	if fn == program.None || c.Symbols[fn].Parent == program.None || c.Symbols[c.Symbols[fn].Parent].Name != s.Decl.Type {
+		return false
+	}
+	return slices.Contains([]string{"String", "GoString", "MarshalText", "MarshalJSON", "MarshalYAML"}, c.Symbols[fn].Decl.Name)
 }
 
 func (c *context) unproduced(s *program.Symbol, checks []string, produced []program.ID) *diag.Finding {

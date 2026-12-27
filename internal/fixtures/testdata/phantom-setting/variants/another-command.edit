@@ -1,0 +1,9 @@
+The text calls a program that the project does not have.
+--- README.md
+ferry --from ./files --dry-run
++++
+barge --from ./files --dry-run
+--- README.md
+go run example.com/ferry --dry-run "--quoted"
++++
+go run example.com/barge --dry-run "--quoted"

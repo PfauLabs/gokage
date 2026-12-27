@@ -1,0 +1,17 @@
+The constructor gets the metric, so whoever made it may update it as well.
+--- main.go
+func newMetrics() *metrics {
++++
+type monitor struct{ all, own *prometheus.CounterVec }
+
+func newMonitor(all *prometheus.CounterVec) *monitor {
+	all.WithLabelValues("x").Inc()
+	return &monitor{all: all, own: prometheus.NewCounterVec(prometheus.CounterOpts{Name: "own"}, nil)}
+}
+
+func (m *monitor) Collect() {
+	m.all.Collect()
+	m.own.Collect()
+}
+
+func newMetrics() *metrics {

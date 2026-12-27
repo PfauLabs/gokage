@@ -64,6 +64,7 @@ Tests are read, but no rule judges them unless its page says so.
 | [`answers-twice`](rules/answers-twice.md) | | HTTP handlers that go on after they have answered with a failure. |
 | [`single-impl-interface`](rules/single-impl-interface.md) | | Internal interfaces with one implementation and no test double. |
 | [`inert-config-field`](rules/inert-config-field.md) | | Settings and flags that the program accepts and nothing reads. |
+| [`phantom-setting`](rules/phantom-setting.md) | | Flags in the documentation and variables in examples of an environment that no code knows. |
 | [`incomplete-copy`](rules/incomplete-copy.md) | | Functions that copy or compare a struct field by field and leave one out. |
 | [`unfed-metric`](rules/unfed-metric.md) | | Metrics that the code registers and never updates. |
 | [`unproduced-variant`](rules/unproduced-variant.md) | | Constants that the code checks for and that nothing ever produces. |

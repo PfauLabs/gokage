@@ -1,1 +1,0 @@
-+ warning[dropped-error]: main.go reports success when `encoding/json.Unmarshal` fails

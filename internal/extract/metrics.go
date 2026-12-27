@@ -48,10 +48,11 @@ func (b *builder) onlyRegisters(stack []ast.Node, id *ast.Ident) bool {
 			x = up
 			continue
 		case *ast.AssignStmt:
-			return slices.Contains(up.Lhs, x)
+			i := slices.Index(up.Lhs, x)
+			return i >= 0 && !(len(up.Lhs) == len(up.Rhs) && b.isGiven(up.Rhs[i]))
 		case *ast.KeyValueExpr:
 			if up.Key == x {
-				return true
+				return !b.isGiven(up.Value)
 			}
 			x = up
 			continue
@@ -73,4 +74,14 @@ func (b *builder) onlyRegisters(stack []ast.Node, id *ast.Ident) bool {
 		}
 	}
 	return false
+}
+
+// isGiven: the value is a variable, so that whoever made it may update it as well.
+func (b *builder) isGiven(e ast.Expr) bool {
+	id, ok := ast.Unparen(e).(*ast.Ident)
+	if !ok {
+		return false
+	}
+	_, ok = b.Info.Uses[id].(*types.Var)
+	return ok
 }

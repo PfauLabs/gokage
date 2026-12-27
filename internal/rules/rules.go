@@ -49,6 +49,7 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.LogAndReturn:           logAndReturn,
 	rule.SingleImplInterface:    singleImplInterface,
 	rule.InertConfigField:       inertConfigField,
+	rule.PhantomSetting:         phantomSetting,
 	rule.UnusedInterfaceMethod:  unusedInterfaceMethod,
 	rule.WriteOnlyField:         writeOnlyField,
 	rule.UnsetField:             unsetField,

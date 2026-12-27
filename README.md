@@ -88,9 +88,9 @@ warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keep
 
 </details>
 
-### 27 rules
+### 28 rules
 
-Fourteen rules run by default across `slop` and `architecture`, and thirteen stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Fourteen rules run by default across `slop` and `architecture`, and fourteen stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
 | Rule | Profile | What it catches |
 |---|---|---|
@@ -110,7 +110,7 @@ Fourteen rules run by default across `slop` and `architecture`, and thirteen sta
 | [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
 
 <details>
-<summary><b>13 experimental rules</b></summary>
+<summary><b>14 experimental rules</b></summary>
 
 <br>
 
@@ -118,6 +118,7 @@ Fourteen rules run by default across `slop` and `architecture`, and thirteen sta
 |---|---|
 | [`single-impl-interface`](docs/rules/single-impl-interface.md) | Internal interfaces with one implementation and no test double |
 | [`inert-config-field`](docs/rules/inert-config-field.md) | Settings and flags that the program accepts and nothing reads |
+| [`phantom-setting`](docs/rules/phantom-setting.md) | Flags in the documentation and variables in `.env.example` that no code knows |
 | [`incomplete-copy`](docs/rules/incomplete-copy.md) | Functions that copy or compare a struct field by field and leave one out |
 | [`unfed-metric`](docs/rules/unfed-metric.md) | Prometheus metrics that the code registers and never updates |
 | [`unproduced-variant`](docs/rules/unproduced-variant.md) | Constants that the code checks for and nothing ever produces |

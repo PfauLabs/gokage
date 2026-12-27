@@ -19,7 +19,7 @@ var survives = regexp.MustCompile(`(?i)panic|crash|\brac(e|es|y)\b|compil|deadlo
 
 // harmless does the same in names and comments. In a string such words complain about a result, as
 // in t.Logf("got %s twice", subject).
-var harmless = regexp.MustCompile(`(?i)\bsafe(ly)?\b|\btwice\b|\brobust|\btolera|\bsurviv|\bswallow|\bunsupported\b|\bcompat|\bmust not\b|\bnot (stop|break)\b`)
+var harmless = regexp.MustCompile(`(?i)\bsafe(ly)?\b|\btwice\b|\brobust|\btolera|\bsurviv|\bswallow|\bunsupported\b|\brepeatabl|\bstress\b|\bdegenerate\b|\bcompat|\bmust not\b|\bnot (stop|break)\b`)
 
 // ofType: such a test is about a type, and the compiler does most of it.
 var ofType = regexp.MustCompile(`\bComparable\b`)
@@ -54,6 +54,10 @@ func (b *builder) tests(s *source) {
 				t.Compiles = t.Compiles || n.Names[0].Name == "_"
 			case *ast.IfStmt:
 				t.ByHand = t.ByHand || b.asksFlag(n)
+			case *ast.Ident: // a mock that keeps the test in a field ends it when something is wrong
+				if v, ok := b.Info.Defs[n].(*types.Var); ok {
+					t.Survives = t.Survives || b.keepsTest(v.Type())
+				}
 			case *ast.UnaryExpr:
 				t.Waits = t.Waits || n.Op == token.ARROW
 			case *ast.BasicLit: // the path of the module, for a program that the test builds
@@ -78,6 +82,24 @@ func (b *builder) tests(s *source) {
 		t.Idle = t.Idle || b.skips(fn.Body.List)
 		b.out.Tests = append(b.out.Tests, t)
 	}
+}
+
+// keepsTest tells whether a struct of the project has a field that can make a test fail.
+func (b *builder) keepsTest(t types.Type) bool {
+	named := namedOf(t)
+	if named == nil || named.Obj().Pkg() == nil || !b.Own(named.Obj().Pkg()) { // error has no package
+		return false
+	}
+	fields, ok := named.Underlying().(*types.Struct)
+	if !ok {
+		return false
+	}
+	for f := range fields.Fields() {
+		if isTestHandle(f.Type()) {
+			return true
+		}
+	}
+	return false
 }
 
 // runsVariable finds `t.Run(name, test)`: what test does is written elsewhere.

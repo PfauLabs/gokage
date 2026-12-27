@@ -212,7 +212,9 @@ func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []strin
 		if d.Nearby && d.Func != facts.None && !d.Answers && !d.Hands {
 			return []string{besides}, true
 		}
-		return nil, !d.Hands && (d.Claims && d.Func != facts.None || !d.Answers && !d.Shown && d.Tells && (direct || s.decodes(pkg, d)))
+		// Without such a call beside it, `return nil` is an answer more often than a loss: the text was no
+		// JSON, or there is no error in it.
+		return nil, !d.Hands && d.Claims && d.Func != facts.None
 	case facts.Unread:
 		// To show too little does no harm. To decide by it does.
 		e := &s.models.Errors
@@ -255,14 +257,6 @@ var removes = regexp.MustCompile(`"-*(kill|stop|remove|rm|delete|abort|prune|cle
 func (s *seriousCalls) cleansUpIn(pkg *program.Package, d *facts.Drop) bool {
 	id := pkg.ID(d.From)
 	return id != program.None && endsSomething(s.Symbols[id].Decl.Name)
-}
-
-// decodes tells whether the call reads data that somebody else has written.
-func (s *seriousCalls) decodes(pkg *program.Package, d *facts.Drop) bool {
-	if id := pkg.ID(d.Func); id != program.None {
-		return slices.Contains([]string{"decode", "unmarshal", "deserialize"}, leadingWord(s.Symbols[id].Decl.Name))
-	}
-	return models.Match(s.models.Errors.Decoders, d.Callee)
 }
 
 // chain gives the calls from a function of the project to the one that matters, nil if there is

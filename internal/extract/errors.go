@@ -409,6 +409,9 @@ func (e *errorFacts) question(call *ssa.Call) question {
 			return question{by: "errors.AsType", err: args[0], targets: e.errorType(t[0])}
 		}
 	case "os.IsNotExist", "os.IsExist", "os.IsPermission":
+		if inner, ok := args[0].(*ssa.Call); ok && slices.ContainsFunc(inner.Call.Args, func(v ssa.Value) bool { return isError(v.Type()) }) {
+			break // `os.IsNotExist(rootCause(err))` has taken the error out
+		}
 		name := calledName(call.Common())
 		return question{by: name, err: args[0], targets: []facts.Origin{{Kind: facts.Variable, Name: "io/fs.Err" + strings.TrimPrefix(name, "os.Is")}}}
 	}

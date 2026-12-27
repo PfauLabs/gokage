@@ -88,6 +88,14 @@ sweeps = [
     "github.com/spf13/viper.BindPFlags", "(*github.com/spf13/viper.Viper).BindPFlags", "github.com/knadh/koanf/providers/*flag.Provider*",
     "github.com/cosmos/cosmos-sdk/client.ReadPersistentCommandFlags", "github.com/cosmos/cosmos-sdk/server.InterceptConfigsPreRunHandler",
 ]
+# These find a setting such as port in a variable with another name, such as APP_PORT.
+env_sweeps = [
+    "github.com/spf13/viper.AutomaticEnv", "(*github.com/spf13/viper.Viper).AutomaticEnv", "github.com/kelseyhightower/envconfig.*Process",
+    "github.com/knadh/koanf/providers/env*.Provider*", "github.com/caarlos0/env*.Parse*", "github.com/sethvargo/go-envconfig.Process*",
+    "github.com/alecthomas/kong.DefaultEnvars", "github.com/peterbourgon/ff*.Parse", "github.com/ilyakaznacheev/cleanenv.*",
+]
+# These name a flag after a field, such as log-level after LogLevel.
+flag_namers = ["github.com/alecthomas/kong.Parse", "github.com/alecthomas/kong.New", "github.com/alexflint/go-arg.*", "github.com/urfave/sflags*", "github.com/octago/sflags*"]
 # These give a flag to code that asks for it by the name in the call.
 binders = ["github.com/spf13/viper.BindPFlag", "(*github.com/spf13/viper.Viper).BindPFlag"]
 values = ["flag.Flag.Value", "github.com/spf13/pflag.Flag.Value"]

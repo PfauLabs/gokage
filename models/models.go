@@ -92,6 +92,10 @@ type Models struct {
 		Named []string `toml:"named"`
 		// Sweeps bring all flags to code that finds them by other names.
 		Sweeps []string `toml:"sweeps"`
+		// EnvSweeps find a setting in a variable of the environment with a longer name.
+		EnvSweeps []string `toml:"env_sweeps"`
+		// FlagNamers name a flag after the field that it fills.
+		FlagNamers []string `toml:"flag_namers"`
 		// Binders give a flag to code that asks for it by the name in the call.
 		Binders []string `toml:"binders"`
 		// Settings declare a setting of a configuration by its name, SettingLookups read one, and

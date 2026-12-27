@@ -13,6 +13,9 @@ harmless = [
     "io.Copy", "io.ReadAll",
     # A second registration or a missing flag is a bug that shows on the first run.
     "(*flag.FlagSet).*", "flag.Set", "mime.AddExtensionType",
+    # Only a constant that is no level, no curve or no size fails.
+    "compress/gzip.NewWriterLevel*", "compress/zlib.NewWriterLevel*", "compress/flate.NewWriter*", "crypto/ecdsa.GenerateKey", "crypto/ed25519.GenerateKey",
+    "crypto/cipher.NewGCM*",
     # An empty string is a fine answer.
     "os.Hostname", "os.UserHomeDir", "os.Getwd",
     # The zero value is the wanted fallback.

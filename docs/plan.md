@@ -36,6 +36,7 @@ A rule is taken only if it needs the whole program or is clearly more precise th
 | `silent-error` | A loop without `rows.Err()`, a write or an archive whose error nobody looks at, a deferred call that gets `err` too early, `return tx.Rollback()` in place of the error | Errors that mean nothing (`Close` after reading, `strings.Builder`), documented fallbacks | `errcheck` with blanks: 731 findings on crush; `nilerr`: 2 of 18 real | err model |
 | `single-impl-interface` | One type implements it, no test double, and the implementation could be used directly | Interface that breaks an import cycle, plugin points, mocks generated elsewhere | `iface` per function | decl conv mset |
 | `inert-config-field` | The type is decoded, the field is never read | Encoded again, compared, printed, read by reflection or a template | None | decl ref tag conv |
+| `phantom-setting` | A flag in a block of code of the documentation, or a variable in `.env.example`, whose name stands in no code | Other programs, names that are put together, texts about other versions | None | text |
 
 ## Wave 2: errors
 

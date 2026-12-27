@@ -103,8 +103,8 @@ func (r *nameReader) walk() {
 func (r *nameReader) mentioned(e ast.Expr, text string) {
 	above, _ := r.above(len(r.stack) - 1).(ast.Expr) // of x.Const
 	m := facts.Mention{From: r.from, Name: text, Member: r.isMember(e)}
-	if flag, ok := strings.CutPrefix(text, "--"); ok && r.isCompared() {
-		text = strings.TrimSuffix(flag, "=")
+	if strings.HasPrefix(text, "-") && r.isCompared() {
+		text = strings.TrimSuffix(strings.TrimLeft(text, "-"), "=")
 		m.Name, m.Argument = text, true
 	}
 	if last := strings.LastIndexAny(text, ".-") == len(text)-1; last && !r.isAdded() {
@@ -116,7 +116,7 @@ func (r *nameReader) mentioned(e ast.Expr, text string) {
 	}
 }
 
-// isCompared: `arg == "--lang"` and `strings.HasPrefix(arg, "--lang=")` look through os.Args.
+// isCompared: `arg == "--lang"`, `arg == "-v"` and `strings.HasPrefix(arg, "--lang=")` look through os.Args.
 func (r *nameReader) isCompared() bool {
 	switch up := r.above(len(r.stack) - 1).(type) {
 	case *ast.BinaryExpr:

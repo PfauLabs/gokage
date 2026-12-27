@@ -67,7 +67,13 @@ func RunOverlay(project *load.Project, selection config.Selection, tags []string
 	for _, x := range selected {
 		ran[x] = true
 	}
-	suppress.Apply(r, comments(res.Program, conf), ran)
+	texts := comments(res.Program, conf)
+	if ran[rule.PhantomSetting] {
+		for _, c := range res.Program.Offered().Comments {
+			texts = append(texts, suppress.Comment{File: c.Path, Comment: c.Comment})
+		}
+	}
+	suppress.Apply(r, texts, ran)
 	r.Sort()
 	return r, res, nil
 }

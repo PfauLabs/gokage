@@ -288,9 +288,9 @@ func (c *context) findConfigTypes() configTypes {
 
 // foreign tells whether a setting may be there for another program: the project says that it
 // leaves some of the file alone, writes the key for others, or does nothing that would make the
-// format its own. A private type for JSON is mostly there to read what another program keeps.
+// format its own. A private type for a file is mostly there to read what another program keeps.
 func (t *configTypes) foreign(c *context, owner program.ID, setting string) bool {
-	private := !c.Exported(c.Symbols[owner]) && models.Match(c.models.Config.Formats, t.loaded[owner])
+	private := !c.Exported(c.Symbols[owner]) && models.Match(slices.Concat(c.models.Config.Formats, c.models.Config.Documents), t.loaded[owner])
 	return t.partial[owner] || !t.ours[owner] && (!t.named[owner] || t.answered[owner] || private || c.isAssigned(setting) || c.isDocument(owner))
 }
 

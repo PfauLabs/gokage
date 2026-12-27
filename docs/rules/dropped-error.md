@@ -9,7 +9,7 @@ Reports errors that the code drops for everybody to see, with `_ =`, `v, _ :=` o
 - **A lost write.** `_ = f()`, when a library function changes something that lasts or that others see, such as `os.WriteFile`, `sql.Tx.Commit` or an HTTP request.
 - **A write that everybody else checks.** `f()` or `_ = f()` for a function of the project that ends in such a call, a few calls further on. The project has to show that the error matters: at least two other functions look at it and nobody else drops it, or nine of ten calls look at it and there are five of them, or the same function looks at the error of another such call. The finding says how many do.
 - **A directory or a command.** `os.MkdirAll` or `exec.Cmd.Run`, when the same function returns the error of another such call.
-- **Data that does not decode.** `if err != nil { return nil }` or `return nil, nil` after `json.Unmarshal` and the like, after a query of `database/sql`, or after a function of the project whose name starts with `decode`, `unmarshal` or `deserialize`. The function has to return other errors: one that never does has made up its mind. Any function of the project counts when the same function returns the error of another call of it.
+- **A failure that looks like success.** `if err != nil { return nil }` or `return nil, nil` after a function of the project, when the same function returns the error of another call of it.
 - **A query for one row** whose `Scan` fails, when the function returns a value with a nil error and has not asked for `sql.ErrNoRows` before that. A database that is down looks like a row that is missing.
 - **A nil that is used.** `v, _ := f()`, when `v` is a pointer, an interface or a function that is nil after a failure, and the code goes on to use it: `v.Name`, `v.Close()`, `*v` or `v()`. Unless `v` has a method that accepts nil, the program panics there. If the library function takes a text, that has to be a parameter, a field with a struct tag, an element of a list, or one that the function has put together.
 
@@ -56,6 +56,7 @@ if err := json.Unmarshal(data, &tags); err != nil {
 
 ## What is left alone and limits
 
+- **Data that does not decode.** `return nil` after `json.Unmarshal` and the like: the text was no JSON, or there was no error message in it. Of 25 such findings five were worth a change.
 - **Failures that are answers.** `return nil` after `os.Stat`, `os.ReadFile`, `exec.LookPath`, a parser or most other calls is not reported: of such findings in real projects about one in five was worth a change. After a decoder, a value that somebody has chosen for the failure is an answer as well: `return false, nil`, `return 0, nil`, `return "", nil` or `return &Usage{}, nil`. So is a return that hands out what the decoder has got.
 - **Rows that do not scan.** `if err := rows.Scan(&id); err != nil { continue }` leaves a row out. It takes a NULL or a wrong type to get there, and in real projects two of 21 were worth a change.
 - **Data that is decoded again.** Every caller of an unexported function gives the same data to the same decoder and looks at the error.
@@ -75,8 +76,7 @@ if err := json.Unmarshal(data, &tags); err != nil {
 - **Books about the work.** A function with a word such as history, cache, audit or last in its name, and `_ = store.SetDone(key, true)`: what is done is only done again.
 - **`ROLLBACK` and `CREATE INDEX`** given to `Exec`.
 - **State that is written again.** A status, a flag or a time stamp that the next run repairs looks like any other write. These are most of the findings that are wrong.
-- **Callbacks that walk through files.** In them, `return nil` means to go on with the next file.
-- **Comments a little further away.** The doc comment of the function counts when it promises to go on, with words like "ignores", "best effort" or "falls back", or for a decoder "malformed" or "corrupt". So does a comment about failure above an `if` around the statement. gokage does not judge what a comment says.
+- **Comments a little further away.** The doc comment of the function counts when it promises to go on, with words like "ignores", "best effort" or "falls back". So does a comment about failure above an `if` around the statement. gokage does not judge what a comment says.
 - **Tests, packages for tests, generated files and [code of others](../rules.md#files-without-findings).**
 
 ## When the finding is wrong

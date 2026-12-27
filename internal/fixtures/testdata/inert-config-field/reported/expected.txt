@@ -182,14 +182,14 @@ warning[write-only-field]: field `internal/profile.session.folder` is set but ne
    = fix: delete `internal/profile.session.folder` with the code that only computes its value; or read it where the value matters
    = legit if: something reads `internal/profile.session.folder` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
 
-warning[inert-config-field]: configuration field `internal/profile.peerConfig.Region` is filled in but never read
+warning[inert-config-field]: configuration field `internal/profile.PeerConfig.Region` is filled in but never read
   --> internal/profile/profile.go:60:2
    |
 60 |     Region  string `yaml:"region"`
    |     ^^^^^^
    = evidence: `gopkg.in/yaml.v3.Unmarshal` fills it, and no production code reads it
-   = fix: read `internal/profile.peerConfig.Region` where the setting should take effect, or delete the field and its documentation
-   = legit if: `internal/profile.peerConfig.Region` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+   = fix: read `internal/profile.PeerConfig.Region` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/profile.PeerConfig.Region` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
 
 warning[inert-config-field]: configuration field `internal/profile.rules.Allow` is filled in but never read
   --> internal/profile/profile.go:72:2

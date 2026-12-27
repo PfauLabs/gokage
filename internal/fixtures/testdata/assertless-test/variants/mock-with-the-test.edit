@@ -1,0 +1,36 @@
+The mock keeps the test and ends it when it is called with something else. The recorder keeps nothing.
+--- internal/lines/mock_test.go
++++
+package lines
+
+import "testing"
+
+type caller struct {
+	*testing.T
+	want string
+}
+
+func (c *caller) Call(text string) {
+	if text != c.want {
+		c.Errorf("called with %q", text)
+	}
+}
+
+type recorder struct{ all []string }
+
+func (r *recorder) Call(text string) { r.all = append(r.all, text) }
+
+type calls interface{ Call(text string) }
+
+func each(c calls) { c.Call(Strip("foo")) }
+
+func TestCalls(t *testing.T) {
+	c := &caller{t, "foo"}
+	each(c)
+}
+
+func TestRecords(t *testing.T) {
+	r := &recorder{}
+	each(r)
+	t.Log(r.all)
+}

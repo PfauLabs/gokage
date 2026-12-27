@@ -6,6 +6,7 @@ import (
 	"go/token"
 	"go/types"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -66,7 +67,8 @@ func (b *builder) swaps(s *source, fn *ast.FuncDecl, from facts.Key) {
 				pairs = append(pairs, pair{callee.Origin(), i, j})
 				found = append(found, facts.Swap{From: from, Callee: callee.Origin().FullName(), Func: b.key(b.symbol(callee)),
 					Pos: b.span(call.Args[i].Pos(), call.Args[i].End()), First: s.code(call.Args[i].Pos(), call.Args[i].End()),
-					Second: s.code(call.Args[j].Pos(), call.Args[j].End()), Params: [2]string{p.Name(), q.Name()}, Type: canon(p.Type())})
+					Second: s.code(call.Args[j].Pos(), call.Args[j].End()), Params: [2]string{p.Name(), q.Name()}, Type: canon(p.Type()),
+					Explained: s.commented(call, call, onPurpose.MatchString)})
 			}
 		}
 		return true
@@ -401,3 +403,6 @@ func (b *builder) isEmptyMap(e ast.Expr) bool {
 	}
 	return b.Info.Types[e].IsNil()
 }
+
+// onPurpose finds comments that speak of an exchange.
+var onPurpose = regexp.MustCompile(`(?i)\b(revers\w*|swap\w*|invert\w*|mirror\w*|opposite|perspective|the other way|on purpose|deliberate\w*|intentional\w*)\b`)

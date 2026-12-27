@@ -86,6 +86,11 @@ var (
 		Summary: "Settings and flags that the program accepts and nothing reads.",
 		Help:    "read the setting where it should take effect, or delete it with its documentation",
 	}
+	PhantomSetting = &Rule{
+		Name: "phantom-setting", Profile: Experimental, Category: hollowLayers,
+		Summary: "Flags in the documentation and variables in examples of an environment that no code knows.",
+		Help:    "correct the text, or add the setting that it promises",
+	}
 	SilentError = &Rule{
 		Name: "silent-error", Profile: Architecture, Category: errorDiscipline,
 		Summary: "Errors that are lost where the code does not show it, so that a result is wrong or data is gone.",
@@ -210,7 +215,7 @@ var (
 
 // All lists every rule in report order.
 var All = []*Rule{SilentError, FalseSuccess, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
-	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, UnproducedVariant,
+	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, UnproducedVariant,
 	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 

@@ -77,9 +77,7 @@ func (b *builder) drops(s *source) {
 				if d.Kind == facts.Unasked || d.Kind == facts.Deferred { // the literal around it has the result
 					d.CanReturn = returnsError(results[len(results)-1])
 				}
-				d.Explained = d.Explained || fn.Doc != nil && tolerant.MatchString(fn.Doc.Text()) || s.branchExplained(stack) ||
-					d.Kind == facts.Ignored && damaged.MatchString(fn.Doc.Text()) ||
-					d.Kind == facts.Ignored && b.visitsFiles(stack)
+				d.Explained = d.Explained || fn.Doc != nil && tolerant.MatchString(fn.Doc.Text()) || s.branchExplained(stack)
 				var late bool
 				d.Leaving, late = b.leaving(stack)
 				d.Late = d.Late && late
@@ -110,23 +108,6 @@ var failure = regexp.MustCompile(`(?i)\b(err|errors?|fail\w*|ignor\w+|best[- ]ef
 // tolerant finds promises of a function to go on after a failure. "Returns an error if" is none.
 var tolerant = regexp.MustCompile(`(?i)\b(ignor\w+|best[- ]effort|falls? back|fallback|non-?fatal|optional(ly)?|expected to fail|may fail)\b`)
 
-// damaged: the doc comment knows that the data may not decode.
-var damaged = regexp.MustCompile(`(?i)\b(malformed|corrupt\w*|unparsable|undecodable|garbage|damaged)\b`)
-
-// visitsFiles tells whether the innermost function is a callback of filepath.WalkDir, where
-// nil means to go on with the next file.
-func (b *builder) visitsFiles(stack []ast.Node) bool {
-	for _, n := range slices.Backward(stack) {
-		if lit, ok := n.(*ast.FuncLit); ok {
-			return slices.ContainsFunc(lit.Type.Params.List, func(f *ast.Field) bool {
-				t := b.Info.TypeOf(f.Type)
-				return isNamed(t, "io/fs", "DirEntry") || isNamed(t, "io/fs", "FileInfo")
-			})
-		}
-	}
-	return false
-}
-
 // branchExplained looks at the comments above the if statements around a statement.
 func (s *source) branchExplained(stack []ast.Node) bool {
 	for _, n := range stack {
@@ -135,7 +116,7 @@ func (s *source) branchExplained(stack []ast.Node) bool {
 			continue
 		}
 		for _, g := range s.ast.Comments {
-			if s.line(g.End()) == s.line(branch.Pos())-1 && s.alone(g) && failure.MatchString(g.Text()) {
+			if s.line(g.End()) == s.line(branch.Pos())-1 && s.alone(g) && (failure.MatchString(g.Text()) || tolerant.MatchString(g.Text())) {
 				return true
 			}
 		}

@@ -23,11 +23,22 @@ var opposites = [][]string{
 // swappedArguments reports calls such as net.JoinHostPort(port, host).
 func swappedArguments(c *context) []*diag.Finding {
 	var out []*diag.Finding
+	// The same exchange in several calls is how the function is meant, whatever its parameters are called.
+	type exchange struct {
+		callee string
+		params [2]string
+	}
+	calls := map[exchange]int{}
+	for _, pkg := range c.Sorted() {
+		for i := range pkg.Swaps {
+			calls[exchange{pkg.Swaps[i].Callee, pkg.Swaps[i].Params}]++
+		}
+	}
 	for _, pkg := range c.Sorted() {
 		times := map[string]int{}
 		for i := range pkg.Swaps {
 			s := &pkg.Swaps[i]
-			if s.Return || !maintained(pkg, s.Pos.File) || reversible(s.Params) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
+			if s.Return || s.Explained || calls[exchange{s.Callee, s.Params}] > 1 || !maintained(pkg, s.Pos.File) || reversible(s.Params) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
 				continue
 			}
 			key := fmt.Sprintf("%s %s %s %s", holder(pkg, s.From), s.Callee, s.First, s.Second)

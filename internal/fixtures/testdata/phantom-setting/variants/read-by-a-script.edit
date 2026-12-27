@@ -1,0 +1,5 @@
+A script reads the variable.
+--- deploy.sh
++++
+#!/bin/sh
+curl -H "X-Secret: $FERRY_SECRET" https://ferry.example.com

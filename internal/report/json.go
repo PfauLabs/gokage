@@ -77,7 +77,7 @@ func JSON(w io.Writer, r *diag.Report, version string) error {
 			Evidence:    append([]string{}, f.Evidence...),
 			Fix:         f.Fix,
 			LegitIf:     legitIf(f),
-			Suppress:    f.Rule.Suppression(),
+			Suppress:    f.Suppression(),
 			DocsURL:     f.Rule.Docs(),
 		})
 	}

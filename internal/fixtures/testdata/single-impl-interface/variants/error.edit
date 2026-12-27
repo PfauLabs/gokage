@@ -8,7 +8,8 @@ type coded interface {
 	Code() int
 }
 
-type level interface{ Level() int }
+// Grade is no error.
+type Grade interface{ Level() int }
 
 type full struct{}
 
@@ -16,7 +17,7 @@ func (full) Error() string { return "full" }
 func (full) Code() int     { return 507 }
 func (full) Level() int    { return 1 }
 
-func explain(c coded, l level) string {
+func explain(c coded, l Grade) string {
 	if c.Code() > 500 && l.Level() > 0 {
 		return c.Error()
 	}
