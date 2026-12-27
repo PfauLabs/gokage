@@ -71,4 +71,4 @@ Tests are read, but no rule judges them unless its page says so.
 | [`phantom-setting`](rules/phantom-setting.md) | | Flags in the documentation and variables in examples of an environment that no code knows. |
 | [`never-registered`](rules/never-registered.md) | | Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds. |
 | [`one-sided-context-key`](rules/one-sided-context-key.md) | | Values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for. |
-| [`swapped-arguments`](rules/swapped-arguments.md) | | Two values of one type in each other's place, going by the names of arguments and results. |
+| [`swapped-arguments`](rules/swapped-arguments.md) | | Two values of one type in each other's place, going by the names of arguments, results and columns. |

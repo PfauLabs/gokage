@@ -43,7 +43,7 @@ func swappedArguments(c *context) []*diag.Finding {
 		times := map[string]int{}
 		for i := range pkg.Swaps {
 			s := &pkg.Swaps[i]
-			if s.Return || s.Explained || s.Kind == facts.OfResults && misnamed[s.Callee] || calls[of(s)] > 1 || !maintained(pkg, s.Pos.File) || reversible(s.Targets) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
+			if s.Return || s.Asks || s.Explained || s.Kind == facts.OfResults && misnamed[s.Callee] || declared(s.Kind) && calls[of(s)] > 1 || !maintained(pkg, s.Pos.File) || reversible(s.Targets, declared(s.Kind)) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
 				continue
 			}
 			key := fmt.Sprintf("%s %s %s %s", holder(pkg, s.From), s.Callee, s.First, s.Second)
@@ -68,11 +68,16 @@ func swappedArguments(c *context) []*diag.Finding {
 	return out
 }
 
+// declared: the names are those of a function, which may have been given for another use than that of the call.
+func declared(kind facts.SwapKind) bool { return kind <= facts.ToResults }
+
 // swapWords has the words for each kind of swap.
 var swapWords = map[facts.SwapKind]struct{ many, message string }{
 	facts.ToParams:  {"parameters", "`%s` gets `%s` for its parameter `%s`, and `%s` for `%s`"},
 	facts.OfResults: {"results", "`%s` is called with `%s` for its result `%s`, and `%s` for `%s`"},
 	facts.ToResults: {"results", "`%s` returns `%s` as its result `%s`, and `%s` as `%s`"},
+	facts.ToNames:   {"values", "`%s` gets `%s` under the name `%s`, and `%s` under `%s`"},
+	facts.ToColumns: {"values", "`%s` gets `%s` for the column `%s`, and `%s` for `%s`"},
 }
 
 // turnsAround finds the words of functions that go the other way on purpose.
@@ -96,7 +101,7 @@ func holder(pkg *program.Package, from facts.Key) string {
 
 // reversible tells whether two parameters are the ends of one thing, or have names that say
 // too little: one letter, or the same word with another number.
-func reversible(params [2]string) bool {
+func reversible(params [2]string, declared bool) bool {
 	first, second := words(params[0]), words(params[1])
 	only := func(own, other []string) []string {
 		return slices.DeleteFunc(slices.Clone(own), func(w string) bool { return slices.Contains(other, w) })
@@ -104,12 +109,29 @@ func reversible(params [2]string) bool {
 	x, y := only(first, second), only(second, first)
 	// Two of a kind: `y.sameAs(y, x)` turns the question of `x.sameAs(x, y)` around.
 	short := func(w string) bool { return len(w) <= 2 && w != "id" || w == "other" }
+	if declared && (qualified(first, second) || qualified(second, first)) || sameKind(first, second) {
+		return true
+	}
 	if len(x)+len(y) == 0 || slices.ContainsFunc(x, short) || slices.ContainsFunc(y, short) {
 		return true
 	}
 	return slices.ContainsFunc(x, func(v string) bool {
 		return slices.ContainsFunc(y, func(w string) bool { return opposite(v, w) })
 	})
+}
+
+// qualified: displayName is a name as well, and groupTile a tile. Whoever hands one on in place of the other may well
+// mean it. A userID is no id, though.
+func qualified(short, long []string) bool {
+	n := len(long) - len(short)
+	return n > 0 && short[len(short)-1] != "id" && slices.Equal(short, long[n:])
+}
+
+// sameKind: ownerUserId and contactUserId are two of a kind, and what holds for one side is often written down for the
+// other side too.
+func sameKind(first, second []string) bool {
+	n, m := len(first), len(second)
+	return n > 2 && m > 2 && slices.Equal(first[n-2:], second[m-2:])
 }
 
 // opposite compares two words, also those with a common end such as oldpath and newpath.

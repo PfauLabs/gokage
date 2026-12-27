@@ -9,7 +9,7 @@ All notable changes to `gokage` are documented here. The format follows
 ### Changed
 
 - `false-success` runs by default now, in the profile `architecture`. On projects that it had not been tuned on, it was right in 25 of 30 findings.
-- `swapped-arguments` also looks at named results and at what a function returns, and knows more names of a value: `shop.ID` and `shop.GetID()` are a `shopID`.
+- `swapped-arguments` also looks at named results, at what a function returns, at the columns of a query, and at the names in a log call or a format, as in `slog.Info("up", "host", port, "port", host)`. It knows more names of a value: `shop.ID` and `shop.GetID()` are a `shopID`. Questions such as `olderThan(want, have)` are left alone.
 
 ### Fixed
 

@@ -208,7 +208,7 @@ var (
 	}
 	SwappedArguments = &Rule{
 		Name: "swapped-arguments", Profile: Experimental, Category: calls,
-		Summary: "Two values of one type in each other's place, going by the names of arguments and results.",
+		Summary: "Two values of one type in each other's place, going by the names of arguments, results and columns.",
 		Help:    "put the two in each other's place",
 	}
 	PrintedPointer = &Rule{

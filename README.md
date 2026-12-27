@@ -129,7 +129,7 @@ Twenty-three rules run by default across `slop` and `architecture`, and six stay
 | [`phantom-setting`](docs/rules/phantom-setting.md) | Flags in the documentation and variables in `.env.example` that no code knows |
 | [`one-sided-context-key`](docs/rules/one-sided-context-key.md) | Values that the code asks a context for and nothing puts there, or the other way round |
 | [`never-registered`](docs/rules/never-registered.md) | Prometheus metrics that the code updates and never registers, and cobra commands that it never adds |
-| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Two values of one type in each other's place, going by the names of arguments and results |
+| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Two values of one type in each other's place, going by the names of arguments, results and columns |
 | [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |
 
 </details>

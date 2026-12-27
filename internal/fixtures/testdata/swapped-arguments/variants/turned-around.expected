@@ -1,1 +1,1 @@
-+ warning[swapped-arguments]: `internal/frame.over` gets `board` for its parameter `picture`, and `picture` for `board`
++ warning[swapped-arguments]: `internal/frame.left` gets `board` for its parameter `picture`, and `picture` for `board`

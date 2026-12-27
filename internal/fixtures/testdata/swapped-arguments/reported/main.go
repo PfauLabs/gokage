@@ -17,6 +17,9 @@ func main() {
 	pic.Lend("hall", "corner shop")
 	order := frame.NewOrder(frame.Customer{ID: "1"}, &frame.Shop{ID: "2", Street: "Hill"}, "clear", "oak")
 	fmt.Println(order.Label())
+	ledger := frame.NewLedger(nil)
+	room, owner, err := ledger.Where("Harbour")
+	fmt.Println(room, owner, err, ledger.Lent("Harbour", room, 3), ledger.Rename("hall", "Harbour"), ledger.Copy("a", "b"))
 	if err := pic.Save(os.Args[0]); err != nil {
 		fmt.Println(err)
 	}

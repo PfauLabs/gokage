@@ -3,8 +3,13 @@ One letter says nothing about its meaning. Longer names do.
 	if larger(b, a) {
 +++
 	limit, area := b, a
-	if larger(limit, area) {
+	println(excess(limit, area), rest(b, a))
+	if larger(b, a) {
 --- internal/frame/frame.go
 func larger(a, b int) bool { return a > b }
 +++
-func larger(area, limit int) bool { return area > limit }
+func larger(a, b int) bool { return a > b }
+
+func excess(area, limit int) int { return area - limit }
+
+func rest(a, b int) int { return a - 2*b }
