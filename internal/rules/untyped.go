@@ -79,7 +79,7 @@ func untypedJSON(c *context) []*diag.Finding {
 			out = append(out, f)
 		}
 	}
-	return out
+	return numbered(out) // one function may do the same twice
 }
 
 // fixedKeys follows a map to all places that read it. The finding is nil if one of them needs

@@ -1,6 +1,6 @@
 # `unfed-metric`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Dead & hollow layers
+**Profile:** architecture · **Severity:** warning · **Category:** Dead & hollow layers
 
 Reports Prometheus metrics that the code makes and registers and never updates. They show up in every scrape and stay at zero, so a graph looks calm and an alert never fires.
 

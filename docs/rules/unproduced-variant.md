@@ -1,6 +1,6 @@
 # `unproduced-variant`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Dead & hollow layers
+**Profile:** architecture · **Severity:** warning · **Category:** Dead & hollow layers
 
 Reports constants that code checks for and that nothing ever produces. The branch behind the check looks like a case that happens, and never runs.
 

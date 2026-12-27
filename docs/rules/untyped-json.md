@@ -1,6 +1,6 @@
 # `untyped-json`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Untyped data
+**Profile:** architecture · **Severity:** warning · **Category:** Untyped data
 
 Reports data that is decoded into a `map[string]any` and then read by fixed keys only. Each key needs a type assertion and an answer to what happens if it fails. A struct says the same in one line, and the decoder reports wrong types.
 

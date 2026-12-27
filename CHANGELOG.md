@@ -6,12 +6,17 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `unchecked-status`, `unfed-metric`, `unproduced-variant` and `untyped-json` run by default now, in the profile `architecture`. On projects that they had not been tuned on, they were right in 85 of 96 findings.
+
 ### Fixed
 
 - `repeated-logic` crashed when two functions ended with the same long `if err != nil`, and with it the whole run.
 - `inert-config-field` crashed on code that calls a method with the value as its first argument, as in `shape.Area(square{})`.
 - gokage gave up on a project in which Go code makes a value of a type that is one of C, as in `type Uint128 C.uint128_t`.
 - `untyped-json` leaves maps alone where a struct would lose something: the code asks whether a key is there, has tried a struct before, looks for one thing in several places or says that it is lenient. It follows maps inside of the map into functions now, so the list of keys is complete.
+- Findings of `untyped-json` about equal code in one function had the same fingerprint, so a baseline took them for one.
 - `unproduced-variant` leaves constants alone that only stand in a list of what is allowed, and types that `binary.Read` fills.
 - `unchecked-status` does not report answers that go to `os.Stdout`, nor functions that have no error to return.
 - `unfed-metric` reported metrics that are the key of a map, `never-registered` those that code registers by reflection, `phantom-setting` the variables of GitHub's runner, and `unproduced-variant` values that come from a configuration.

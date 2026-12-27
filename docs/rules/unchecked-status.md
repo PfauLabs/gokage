@@ -1,6 +1,6 @@
 # `unchecked-status`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Error discipline
+**Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
 Reports HTTP answers that the code saves or decodes while nobody looks at the status. For `net/http` a 404 or a 500 is no error. The page that explains the failure ends up in the file, or decodes to an empty value that looks like a real one.
 
