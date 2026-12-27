@@ -7,6 +7,7 @@ import (
 	"go/ast"
 	"go/build"
 	"go/build/constraint"
+	"go/constant"
 	"go/token"
 	"go/types"
 	"io"
@@ -445,8 +446,11 @@ var assignments = regexp.MustCompile(`(?m)(?:^|["` + "`" + `{,\s]|\\[nt])([A-Za-
 
 // names collects users of our code that references cannot show.
 func (b *builder) names(sources []*source) {
-	found, linked, assigned := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	found, linked, assigned, picked := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, s := range sources {
+		if !s.test {
+			b.pickedKeys(s, picked)
+		}
 		ast.Inspect(s.ast, func(n ast.Node) bool {
 			lit, ok := n.(*ast.BasicLit)
 			if !ok || lit.Kind != token.STRING {
@@ -478,4 +482,54 @@ func (b *builder) names(sources []*source) {
 	b.out.Names = slices.Sorted(maps.Keys(found))
 	b.out.Linked = slices.Sorted(maps.Keys(linked))
 	b.out.Assigned = slices.Sorted(maps.Keys(assigned))
+	b.out.Picked = slices.Sorted(maps.Keys(picked))
+}
+
+// pickedKeys collects what the production code of a file takes out of decoded data by its key.
+func (b *builder) pickedKeys(s *source, picked map[string]bool) {
+	local := map[*types.Var]string{} // fields of structs inside functions, with their tags
+	set := map[ast.Expr]bool{}
+	for _, d := range s.ast.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Body == nil {
+			continue
+		}
+		ast.Inspect(fn.Body, func(n ast.Node) bool {
+			switch n := n.(type) {
+			case *ast.StructType:
+				if t, ok := b.Info.TypeOf(n).(*types.Struct); ok {
+					for i := range t.NumFields() {
+						local[t.Field(i)] = t.Tag(i)
+					}
+				}
+			case *ast.AssignStmt:
+				for _, to := range n.Lhs {
+					set[to] = true
+				}
+			case *ast.IndexExpr:
+				if key := b.Info.Types[n.Index].Value; !set[n] && key != nil && key.Kind() == constant.String && holdsAnything(b.Info.TypeOf(n.X)) {
+					picked[constant.StringVal(key)] = true
+				}
+			case *ast.SelectorExpr:
+				if v, ok := b.Info.Uses[n.Sel].(*types.Var); ok && !set[n] && local[v] != "" {
+					for _, m := range tagNames.FindAllStringSubmatch(local[v], -1) {
+						picked[m[1]+":"+m[2]] = true
+					}
+				}
+			}
+			return true
+		})
+	}
+}
+
+// tagNames finds the names in `json:"name,omitempty" yaml:"name"`.
+var tagNames = regexp.MustCompile(`(\w+):"([^",]+)`)
+
+// holdsAnything tells whether a type is a map from text to values of any type.
+func holdsAnything(t types.Type) bool {
+	if t == nil {
+		return false
+	}
+	m, ok := t.Underlying().(*types.Map)
+	return ok && isString(m.Key()) && types.IsInterface(m.Elem())
 }

@@ -144,6 +144,15 @@ warning[inert-config-field]: setting `ui.sound` is accepted and has no effect
    = fix: read `ui.sound` where it should take effect, or delete it with its documentation
    = legit if: `ui.sound` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
 
+warning[inert-config-field]: configuration field `internal/panel.Config.PageSize` is filled in but never read
+  --> internal/panel/panel.go:18:2
+   |
+18 |     PageSize int `json:"page_size"`
+   |     ^^^^^^^^
+   = evidence: `encoding/json.Unmarshal` fills it, and no production code reads it
+   = fix: read `internal/panel.Config.PageSize` where the setting should take effect, or delete the field and its documentation
+   = legit if: `internal/panel.Config.PageSize` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
+
 warning[inert-config-field]: configuration field `internal/profile.Profile.Shell` is filled in but never read
   --> internal/profile/profile.go:15:2
    |
@@ -219,4 +228,4 @@ warning[write-only-field]: field `main.options.started` is set but never read
    = fix: delete `main.options.started` with the code that only computes its value; or read it where the value matters
    = legit if: something reads `main.options.started` by reflection, or it keeps a value alive; then add `//gokage:ignore write-only-field <reason>`
 
-23 findings in 7 files
+24 findings in 8 files

@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 80
+const Version = 82
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
@@ -83,6 +83,10 @@ type Package struct {
 	// Assigned holds the keys that string literals of production code give a value, as in
 	// "retries = %d\n": the code writes a file with them.
 	Assigned []string
+	// Picked holds the keys that production code takes out of decoded data without a type that has
+	// a name: retries for `options["retries"]` of a map with values of any type, and toml:retries for
+	// a field with this tag that it reads from a struct written inside a function.
+	Picked []string
 	// Asked holds the methods of each interface that the code writes in place or inside a
 	// function, as in `v.(interface{ Flush() })`.
 	Asked      [][]Signature

@@ -41,6 +41,11 @@ encoders = [
     "gopkg.in/yaml.v*.Marshal", "(*gopkg.in/yaml.v*.Encoder).Encode", "go.yaml.in/yaml/v*.Marshal", "(*go.yaml.in/yaml/v*.Encoder).Encode",
     "github.com/goccy/go-yaml.Marshal", "(*github.com/goccy/go-yaml.Encoder).Encode", "sigs.k8s.io/yaml.Marshal",
 ]
+# These write a value in a format that is configuration only if the function writes a file.
+general_encoders = ["encoding/json.Marshal*", "(*encoding/json.Encoder).Encode", "encoding/json/v2.Marshal*"]
+writers = ["os.WriteFile", "os.Create*", "os.OpenFile", "io/ioutil.WriteFile", "github.com/google/renameio*.*", "github.com/natefinch/atomic.WriteFile"]
+# These look at the fields of a type and not at what a value has in them.
+shapes = ["reflect.TypeFor", "reflect.TypeOf"]
 flags = [
     "(*github.com/spf13/pflag.FlagSet).*Var*", "github.com/spf13/pflag.*Var*", "(*github.com/alecthomas/kingpin*.parserMixin).*Var",
     "github.com/urfave/cli*Flag.Destination", "github.com/urfave/cli/v3.FlagBase.Destination",
@@ -74,6 +79,9 @@ lookups = [
     "(*github.com/urfave/cli/v3.Command).String*", "(*github.com/urfave/cli/v3.Command).Timestamp", "(*github.com/urfave/cli/v3.Command).Uint*",
     "(*github.com/urfave/cli/v3.Command).Value",
 ]
+# A program with the flag status-fd stands in for gpg. Git calls it with these, whether it needs them or not.
+gpg_marks = ["status-fd"]
+gpg_flags = ["local-user", "u", "sign", "s", "detach-sign", "b", "armor", "a", "bsau", "verify", "keyid-format"]
 # These bring all flags to code that finds them by other names.
 sweeps = [
     "github.com/spf13/viper.BindPFlags", "(*github.com/spf13/viper.Viper).BindPFlags", "github.com/knadh/koanf/providers/*flag.Provider*",

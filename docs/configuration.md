@@ -115,6 +115,11 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `config.documents` | Those of `config.decoders` that read a file which may belong to another program |
 | `config.strict` | Functions that make a decoder refuse unknown keys |
 | `config.encoders` | Functions that write a value in a format for configuration |
+| `config.general_encoders` | Functions that do so if a function of `config.writers` is called beside them |
+| `config.writers` | Functions that write a file |
+| `config.shapes` | Functions that look at the fields of a type and not at the values in them |
+| `config.gpg_marks` | Flags that only a program in the place of gpg has |
+| `config.gpg_flags` | Flags that Git gives to such a program |
 | `config.named` | Functions and types that declare a flag by its name |
 | `config.lookups` | Functions and fields with which code asks for a flag by its name |
 | `config.sweeps` | Functions that bring all flags to code that finds them by other names |

@@ -35,6 +35,9 @@ func (makeCmd) Run() error { return nil }
 
 type options struct {
 	Make  makeCmd `cmd:"" help:"make one"`
+	Show  struct {
+		All makeCmd `cmd:"" help:"show all of it"`
+	} `cmd:"" help:"show something"`
 	Force bool    `help:"even if there is one"`
 }
 

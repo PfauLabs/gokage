@@ -75,6 +75,15 @@ type Models struct {
 		Strict []string `toml:"strict"`
 		// Encoders write a value in a format for configuration.
 		Encoders []string `toml:"encoders"`
+		// GeneralEncoders do so too when the function writes a file with one of Writers.
+		GeneralEncoders []string `toml:"general_encoders"`
+		Writers         []string `toml:"writers"`
+		// GPGFlags are the flags that Git gives to a program in the place of gpg, which is one
+		// that declares a flag of GPGMarks.
+		GPGMarks []string `toml:"gpg_marks"`
+		GPGFlags []string `toml:"gpg_flags"`
+		// Shapes look at the fields of a type and not at the values in them.
+		Shapes []string `toml:"shapes"`
 		// Flags store a command line flag through a pointer.
 		Flags []string `toml:"flags"`
 		// Lookups read a flag by its name.

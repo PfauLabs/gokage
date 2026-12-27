@@ -252,8 +252,11 @@ func (g *registry) isAsked(u named) (asked bool, others []string) {
 	if lib := u.library; g.open[""] || g.open[lib] || g.kind == "flag" && g.visited[lib] && !models.Match(g.models.Config.Flags, u.Callee) {
 		return true, nil
 	}
+	forGit := slices.ContainsFunc(g.models.Config.GPGMarks, func(name string) bool {
+		return slices.ContainsFunc(g.declaredBy[name], func(o named) bool { return o.pkg == u.pkg })
+	})
 	for _, name := range g.namesOf(u) {
-		if g.UncheckedTexts[name] || slices.Contains(g.models.Config.Builtin, name) {
+		if forGit && slices.Contains(g.models.Config.GPGFlags, name) || g.UncheckedTexts[name] || slices.Contains(g.models.Config.Builtin, name) {
 			return true, nil
 		}
 		for _, part := range g.partsOf(name) {

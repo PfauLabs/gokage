@@ -13,13 +13,13 @@ import (
 	"github.com/PfauLabs/gokage/models"
 )
 
-var configTags = []string{"json", "yaml", "toml", "mapstructure", "env", "envconfig", "koanf", "hcl", "ini", "long", "help", "cmd", "arg"}
+var configTags = []string{"json", "yaml", "toml", "mapstructure", "env", "envconfig", "koanf", "hcl", "ini", "long", "help", "arg"}
 
 // configNames are endings of type names that mean configuration when the format does not.
 var configNames = []string{"config", "configuration", "settings", "options", "opts", "conf", "preferences", "prefs"}
 
 // remark finds fields of a file that are for people.
-var remark = regexp.MustCompile(`^(?i:notes?|copyright|licen[cs]e|comments?|info|authors?|maintainers?)$`)
+var remark = regexp.MustCompile(`^(?i:notes?|description|copyright|licen[cs]e|comments?|info|authors?|maintainers?)$`)
 
 // inert is a setting that nothing reads.
 type inert struct {
@@ -42,7 +42,7 @@ func inertConfigField(c *context) []*diag.Finding {
 		if s.Decl == nil || s.Decl.Kind != facts.Field || !s.Handwritten() || s.Decl.Kept || s.Decl.Unused || s.Parent == program.None || c.IsPublic(s) || c.UsedUnseen(s) {
 			continue
 		}
-		if remark.MatchString(s.Decl.Name) || strings.Contains(s.Decl.Tag, ",inline") || strings.Contains(s.Decl.Tag, ",remain") || c.isCommand(s) {
+		if remark.MatchString(s.Decl.Name) || strings.Contains(s.Decl.Tag, ",inline") || strings.Contains(s.Decl.Tag, ",remain") || isCommand(s.Decl) {
 			continue // for whoever reads the file, whatever else is in it, or a command that the library runs
 		}
 		owner := c.structOf(s)
@@ -51,7 +51,7 @@ func inertConfigField(c *context) []*diag.Finding {
 		if c.Symbols[owner].Decl.Planned || uses.read || via == "" && uses.flag == "" || s.Decl.Embedded {
 			continue
 		}
-		if types.whole[owner] || types.written[owner] && !c.onlyDefaults(s) {
+		if types.whole[owner] || types.written[owner] && (types.filled[owner] || !c.onlyDefaults(s)) {
 			continue
 		}
 		if uses.flag == "" && !filledByName(s.Decl) || hasOwnFields(c, s) {
@@ -62,8 +62,8 @@ func inertConfigField(c *context) []*diag.Finding {
 				continue // `cmd.Flags().GetString("name")` reads the flag and not the field
 			}
 			via = uses.flag
-		} else if types.foreign(c, owner, settingName(s.Decl)) || readInTwin(owner, settingName(s.Decl)) {
-			continue // the same file is decoded into another type too, and read there
+		} else if types.foreign(c, owner, settingName(s.Decl)) || readInTwin(owner, settingName(s.Decl)) || c.isPicked(s) {
+			continue // the same data is also decoded elsewhere, and read there
 		}
 		found = append(found, inert{s, owner, via, uses, types.strict[owner]})
 		isInert[s.ID] = true
@@ -79,13 +79,11 @@ func inertConfigField(c *context) []*diag.Finding {
 	return out
 }
 
-// isCommand: the library runs what the field holds, as kong does with the commands of a program.
-func (c *context) isCommand(s *program.Symbol) bool {
-	return slices.ContainsFunc(s.Decl.Exposes, func(k facts.Key) bool {
-		id := s.Pkg.ID(k)
-		t := c.Symbols[id].Type
-		return t != nil && slices.ContainsFunc(t.Methods, func(m facts.Signature) bool { return c.inProduction().calledIn(id, m.Name) })
-	})
+// isCommand: the library runs what the field holds or one of its commands, as kong and go-flags do.
+func isCommand(d *facts.Decl) bool {
+	_, kong := reflect.StructTag(d.Tag).Lookup("cmd")
+	_, goFlags := reflect.StructTag(d.Tag).Lookup("command")
+	return kong || goFlags
 }
 
 // holders lists the fields that a value of a type can be in. A struct that holds itself says
@@ -167,15 +165,20 @@ func (c *context) holds(id program.ID) map[program.ID]bool {
 
 // settingName is the name of a field in the configuration.
 func settingName(d *facts.Decl) string {
-	tag := reflect.StructTag(d.Tag)
+	_, name := setting(d)
+	return name
+}
+
+// setting gives the tag of a field that decides, such as "json", and the name there.
+func setting(d *facts.Decl) (tag, name string) {
 	for _, key := range configTags {
-		if value, ok := tag.Lookup(key); ok {
+		if value, ok := reflect.StructTag(d.Tag).Lookup(key); ok {
 			if name, _, _ := strings.Cut(value, ","); name != "" {
-				return name
+				return key, name
 			}
 		}
 	}
-	return d.Name
+	return "", d.Name
 }
 
 // structOf finds the named type that a field belongs to, also through structs written in place.
@@ -196,6 +199,8 @@ type configTypes struct {
 	// written marks types that go back into a file, whole those that something else reads in
 	// full: prints, compares or hands to code that gokage does not know.
 	written, whole map[program.ID]bool
+	// filled marks types that data in a general format fills, such as the answer of a server.
+	filled map[program.ID]bool
 	// ours marks types of a format that the project decides about: it sets settings, writes the
 	// file or refuses unknown keys. named marks types that say that they are configuration, and
 	// partial those that say that the code leaves some of it alone.
@@ -204,8 +209,8 @@ type configTypes struct {
 
 func (c *context) findConfigTypes() configTypes {
 	set := func() map[program.ID]bool { return map[program.ID]bool{} }
-	t := configTypes{map[program.ID]string{}, set(), set(), set(), set(), set(), set()}
-	var roots []program.ID
+	t := configTypes{map[program.ID]string{}, set(), set(), set(), set(), set(), set(), set()}
+	var roots, behind []program.ID
 	known := c.models.Config
 	opened := c.openedInterfaces()
 	for _, pkg := range c.Sorted() {
@@ -237,11 +242,22 @@ func (c *context) findConfigTypes() configTypes {
 					t.ours[id] = t.ours[id] || own
 				}
 			case all(known.Formats):
-			case all(known.Encoders):
+				c.markHeld(id, t.filled, false)
+			case all(known.Encoders) || all(known.GeneralEncoders) && c.writesFile(pkg.ID(v.From)):
 				c.markHeld(id, t.written, false)
-			case (v.Empty || v.TypeArg) && !c.carried(v) || c.isOpened(pkg, v, opened):
+			case all(known.Shapes):
+			case (v.Empty || v.TypeArg) && !c.carried(v):
 				c.markHeld(id, t.whole, false)
+			case c.isOpened(pkg, v, opened):
+				behind = append(behind, id)
 			}
+		}
+	}
+	// What stands behind an interface may be printed. A service that keeps its configuration in a
+	// field is no reason to take that for read.
+	for _, id := range behind {
+		if t.loaded[id] != "" {
+			c.markHeld(id, t.whole, false)
 		}
 	}
 	for _, root := range roots {
@@ -408,6 +424,10 @@ func (c *context) onlyDefaults(s *program.Symbol) bool {
 	})
 }
 
+func (c *context) writesFile(fn program.ID) bool {
+	return fn != program.None && slices.ContainsFunc(c.foreignCalls()[fn], func(name string) bool { return models.Match(c.models.Config.Writers, name) })
+}
+
 // decodesStrictly tells whether a function that calls the decoder makes it refuse unknown keys.
 func (c *context) decodesStrictly(fn program.ID, decoder string) bool {
 	return fn != program.None && slices.ContainsFunc(c.foreignCalls()[fn], func(name string) bool {
@@ -431,5 +451,18 @@ func (c *context) isAssigned(key string) bool {
 	return slices.ContainsFunc(c.Packages, func(pkg *facts.Package) bool {
 		_, found := slices.BinarySearch(pkg.Assigned, key)
 		return found
+	})
+}
+
+// isPicked tells whether some code takes the setting out of decoded data without a named type.
+// Many maps have a key such as "name", so that a single word counts in the package of the field only.
+func (c *context) isPicked(s *program.Symbol) bool {
+	tag, name := setting(s.Decl)
+	return slices.ContainsFunc(c.Sorted(), func(pkg *program.Package) bool {
+		has := func(key string) bool {
+			_, found := slices.BinarySearch(pkg.Picked, key)
+			return found
+		}
+		return !pkg.TestSupport && (has(tag+":"+name) || (pkg == s.Pkg || len(words(name)) > 1) && has(name))
 	})
 }
