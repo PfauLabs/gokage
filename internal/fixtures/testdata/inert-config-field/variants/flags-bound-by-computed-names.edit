@@ -1,0 +1,23 @@
+Each flag becomes a setting with a longer name, for which code can ask without naming the flag.
+--- cmd/relayctl/bind.go
++++
+package main
+
+import (
+	"github.com/spf13/pflag"
+	"github.com/spf13/viper"
+)
+
+func bind(prefix string) {
+	keys := viper.New()
+	root.Flags().Visit(func(f *pflag.Flag) { _ = keys.BindPFlag(prefix+f.Name, f) })
+}
+
+func init() { bind("global-") }
+--- lib/viper/viper.go
+// BindPFlags makes
++++
+// BindPFlag makes a setting of a flag.
+func (v *Viper) BindPFlag(key string, flag any) error { return nil }
+
+// BindPFlags makes

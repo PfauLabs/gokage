@@ -204,6 +204,8 @@ type configTypes struct {
 	written, whole map[program.ID]bool
 	// filled marks types that data in a general format fills, such as the answer of a server.
 	filled map[program.ID]bool
+	// answered marks types that data fills in a function that asks a server through others.
+	answered map[program.ID]bool
 	// ours marks types of a format that the project decides about: it sets settings, writes the
 	// file or refuses unknown keys. named marks types that say that they are configuration, and
 	// partial those that say that the code leaves some of it alone.
@@ -212,7 +214,7 @@ type configTypes struct {
 
 func (c *context) findConfigTypes() configTypes {
 	set := func() map[program.ID]bool { return map[program.ID]bool{} }
-	t := configTypes{map[program.ID]string{}, set(), set(), set(), set(), set(), set(), set()}
+	t := configTypes{map[program.ID]string{}, set(), set(), set(), set(), set(), set(), set(), set()}
 	var roots, behind []program.ID
 	known := c.models.Config
 	opened := c.openedInterfaces()
@@ -233,7 +235,12 @@ func (c *context) findConfigTypes() configTypes {
 				return len(into) > 0 && !slices.ContainsFunc(into, func(name string) bool { return !models.Match(patterns, name) })
 			}
 			switch {
-			case all(known.Decoders) || all(known.Formats) && namedLikeConfig(c.Symbols[id]) && !c.callsOneOf(pkg.ID(v.From), known.Servers):
+			case (all(known.Formats) || all(known.Documents)) && c.callsOneOf(pkg.ID(v.From), known.Servers):
+				c.markHeld(id, t.filled, false)
+			case all(known.Decoders) || all(known.Formats) && namedLikeConfig(c.Symbols[id]):
+				if all(known.Formats) && c.asksServer(pkg.ID(v.From), 2) {
+					c.markHeld(id, t.answered, false)
+				}
 				strict := c.decodesStrictly(pkg.ID(v.From), into[0]) || c.decodesStrictly(pkg.ID(v.Taker), into[0])
 				roots = append(roots, id)
 				own := all(known.Decoders) && !all(known.Documents)
@@ -246,7 +253,7 @@ func (c *context) findConfigTypes() configTypes {
 				}
 			case all(known.Formats):
 				c.markHeld(id, t.filled, false)
-			case all(known.Encoders) || all(known.GeneralEncoders) && c.callsOneOf(pkg.ID(v.From), known.Writers):
+			case all(known.Encoders):
 				c.markHeld(id, t.written, false)
 			case all(known.Shapes):
 			case (v.Empty || v.TypeArg) && !c.carried(v):
@@ -284,7 +291,7 @@ func (c *context) findConfigTypes() configTypes {
 // format its own. A private type for JSON is mostly there to read what another program keeps.
 func (t *configTypes) foreign(c *context, owner program.ID, setting string) bool {
 	private := !c.Exported(c.Symbols[owner]) && models.Match(c.models.Config.Formats, t.loaded[owner])
-	return t.partial[owner] || !t.ours[owner] && (!t.named[owner] || private || c.isAssigned(setting) || c.isDocument(owner))
+	return t.partial[owner] || !t.ours[owner] && (!t.named[owner] || t.answered[owner] || private || c.isAssigned(setting) || c.isDocument(owner))
 }
 
 // isDocument: with apiVersion and kind, the type follows the format of Kubernetes.
@@ -442,6 +449,15 @@ func (c *context) onlyDefaults(s *program.Symbol) bool {
 // callsOneOf tells whether a function calls one of these of a library.
 func (c *context) callsOneOf(fn program.ID, patterns []string) bool {
 	return fn != program.None && slices.ContainsFunc(c.foreignCalls()[fn], func(name string) bool { return models.Match(patterns, name) })
+}
+
+// asksServer tells whether a function gets the answer of a server, from a library or from other
+// functions of the project.
+func (c *context) asksServer(fn program.ID, depth int) bool {
+	return c.callsOneOf(fn, c.models.Config.Servers) || depth > 0 && fn != program.None && slices.ContainsFunc(c.Symbols[fn].Out, func(i int32) bool {
+		to := c.Symbols[c.Refs[i].To]
+		return to.Decl != nil && (to.Decl.Kind == facts.Func || to.Decl.Kind == facts.Method) && c.asksServer(to.ID, depth-1)
+	})
 }
 
 // decodesStrictly tells whether a function that calls the decoder makes it refuse unknown keys.

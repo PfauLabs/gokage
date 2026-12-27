@@ -1,0 +1,2 @@
+- warning[inert-config-field]: flag `urgent` is accepted and has no effect
++ warning[single-impl-interface]: interface `cmd/relayctl.asker` has one implementation and no test double

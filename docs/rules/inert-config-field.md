@@ -47,12 +47,12 @@ Read the setting where it should take effect. That is often what somebody meant 
 For fields:
 
 - **Formats of other programs.** A type counts if it is named like configuration, or if the project has a say in the format: it gives a setting a value, writes the file, or decodes it strictly. A private type that the code only fills from JSON does not count, even with such a name: it reads the file of another program most of the time. A Compose file, a `package.json` or the metadata of another tool that the code only reads is left alone, and so is a format of your own where none of this is true.
-- **Answers of servers**, which are JSON in a function that calls an HTTP client.
+- **Answers of servers**: the function that decodes a file format calls an HTTP client. For JSON the call may also stand in a function that it uses.
 - **Fields of type `any` for a strict decoder.** They let a key pass that other code looks at.
 - **Types that hold other data too.** If JSON from elsewhere fills a type that is not named like configuration, and the project writes it to a file such as YAML, the file only keeps what a server said.
 - **Documents with `apiVersion` and `kind`**, unless the project has a say in them.
 - **Files for other programs**: a comment says that the code leaves some fields alone, as in "other fields are tolerated". Or the code writes text with the key, such as `token: %s`, and does nothing else that makes the format its own.
-- **Values that are used as a whole.** If the type is printed, compared, encoded as JSON or handed to code that gokage does not know, every field counts as read. A context that carries it, or a service that keeps it in a field, reads nothing. If the project writes it in a format for configuration, such as YAML, or as JSON in a function that writes a file, only a field with other values than fixed ones counts as read: it is a record for people.
+- **Values that are used as a whole.** If the type is printed, compared, encoded as JSON or handed to code that gokage does not know, every field counts as read. A context that carries it, or a service that keeps it in a field, reads nothing. If the project writes it in a format for configuration, such as YAML, only a field with other values than fixed ones counts as read: it is a record for people.
 - **Fields without a tag**, unless a flag fills them. JSON finds them by their names, gokage does not.
 - **Fields tagged `-`** and `$schema`. When a field has several tags, only the first that gokage knows counts, with `json` before `yaml` and `toml`.
 - **Settings that other code takes out of the data by their names**: with `all["page_size"]` from a map with values of any type, or with a struct written inside a function that has the same tag. A name of one word, such as `mode`, counts in a map only in the package of the field.
@@ -61,13 +61,13 @@ For fields:
 - **Public API** of a library, see [`[api] public`](../configuration.md#public-api).
 - **Deprecated fields**, by a comment that starts a line with "Deprecated" or says that the field is deprecated.
 - **Fields that wait for their code.** The comment of the field says "reserved for later" or "currently unused", or that of the type names a future module.
-- **Old formats**: a package that says it contains a copy of an old version, as programs keep it to convert files.
+- **Old formats**: a package that says it contains a copy of an old version, as programs keep it to convert files, or a type whose comment speaks of the old style or format.
 - **Commands of kong and go-flags**, which are fields with the tag `cmd` or `command`. The library runs them or one of the commands below.
 - Decoding inside of a generic function of the project is not followed.
 
 For flags and settings with a name:
 
-- **Lookups without a constant name.** If the name is in a variable, as in `for _, name := range names`, the flags whose names the code around it mentions count as read. If it is computed in place, as in `GetBool(prefix + "x")`, or if all flags go to viper with `BindPFlags`, no flag of the library is reported. A flag without a variable also counts as read if some code gets the values of all flags, as in `f.Value.String()` in `Visit`.
+- **Lookups without a constant name.** If the name is in a variable, as in `for _, name := range names`, the flags whose names the code around it mentions count as read. If it is computed in place, as in `GetBool(prefix + "x")`, or if all flags go to viper, with `BindPFlags` or with `BindPFlag` and a computed name, no flag of the library is reported. A flag without a variable also counts as read if some code gets the values of all flags, as in `f.Value.String()` in `Visit`.
 - **The same flag on two commands.** With cobra, a flag is reported although another command asks for one of its name, if only that command gets to the code that asks. Persistent flags belong to the commands below as well, and are taken for read. For other libraries any lookup counts for all.
 - **`for _, name := range c.FlagNames()`** and viper's `AllKeys` only go through what there is, for a log most of the time. They do not count, and the finding names the place.
 - **Flags that admit it**: the description or the comment above says deprecated, no-op, ignored, accepted for symmetry or `(default)`, or the project calls `MarkDeprecated` or `MarkHidden`.

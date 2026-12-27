@@ -47,3 +47,37 @@ func local(data []byte) string {
 }
 
 func init() { fmt.Println(local(nil)) }
+--- internal/panel/region.go
++++
+package panel
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+)
+
+// RegionConfig is what another service calls configuration.
+type RegionConfig struct {
+	Name string `json:"name"`
+	Zone string `json:"zone"`
+}
+
+func get(url string) []byte {
+	resp, err := http.Get(url)
+	if err != nil || resp.StatusCode != http.StatusOK {
+		return nil
+	}
+	defer resp.Body.Close()
+	data, _ := io.ReadAll(resp.Body)
+	return data
+}
+
+func region() string {
+	var r RegionConfig
+	fmt.Println(json.Unmarshal(get("http://localhost"), &r))
+	return r.Name
+}
+
+func init() { fmt.Println(region()) }

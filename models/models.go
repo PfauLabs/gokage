@@ -73,13 +73,10 @@ type Models struct {
 		Documents []string `toml:"documents"`
 		// Strict functions make a decoder refuse keys that the type does not have.
 		Strict []string `toml:"strict"`
-		// Servers ask a server, whose answer in one of Formats is no configuration.
+		// Servers ask a server, whose answer in one of Formats or Documents is no configuration.
 		Servers []string `toml:"servers"`
 		// Encoders write a value in a format for configuration.
 		Encoders []string `toml:"encoders"`
-		// GeneralEncoders do so too when the function writes a file with one of Writers.
-		GeneralEncoders []string `toml:"general_encoders"`
-		Writers         []string `toml:"writers"`
 		// GPGFlags are the flags that Git gives to a program in the place of gpg, which is one
 		// that declares a flag of GPGMarks.
 		GPGMarks []string `toml:"gpg_marks"`
@@ -95,6 +92,8 @@ type Models struct {
 		Named []string `toml:"named"`
 		// Sweeps bring all flags to code that finds them by other names.
 		Sweeps []string `toml:"sweeps"`
+		// Binders give a flag to code that asks for it by the name in the call.
+		Binders []string `toml:"binders"`
 		// Settings declare a setting of a configuration by its name, SettingLookups read one, and
 		// SettingSweeps bring all settings to code that finds them by other names.
 		Settings       []string `toml:"settings"`

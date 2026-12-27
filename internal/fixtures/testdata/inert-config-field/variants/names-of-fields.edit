@@ -13,9 +13,9 @@ type key struct{}
 	"reflect"
 )
 --- internal/panel/panel.go
-	// PageSize gets a default, which goes into a new file. The pages are as long as they like.
+	// PageSize gets a default. The pages are as long as they like.
 +++
 	// Columns is never looked at.
 	Columns int `json:"columns"`
 
-	// PageSize gets a default, which goes into a new file. The pages are as long as they like.
+	// PageSize gets a default. The pages are as long as they like.

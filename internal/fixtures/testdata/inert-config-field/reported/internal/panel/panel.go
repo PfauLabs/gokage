@@ -14,29 +14,21 @@ type Config struct {
 	// Description is for whoever opens the file.
 	Description string `json:"description"`
 
-	// PageSize gets a default, which goes into a new file. The pages are as long as they like.
+	// PageSize gets a default. The pages are as long as they like.
 	PageSize int `json:"page_size"`
 }
 
-// Load reads the file, and writes one if there is none.
+// Load reads the file, if there is one.
 func Load(path string) (*Config, error) {
 	c := &Config{Title: "relay", PageSize: 20}
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
-		return c, save(path, c)
+		return c, nil
 	}
 	if err != nil {
 		return nil, err
 	}
 	return c, json.Unmarshal(data, c)
-}
-
-func save(path string, c *Config) error {
-	data, err := json.Marshal(c)
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(path, data, 0o600)
 }
 
 type key struct{}

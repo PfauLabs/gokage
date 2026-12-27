@@ -96,9 +96,9 @@ func deprecated(comments ...*ast.CommentGroup) bool {
 }
 
 // isPartial finds "Other fields are tolerated but not enforced" and "mirrors the format of Docker
-// Compose".
+// Compose", and "for parsing old-style metadata".
 var isPartial = regexp.MustCompile(`(?i)\b(fields?|keys?|settings?|properties|rest|others?)\b[^.]{0,60}\b(tolerated|ignored|not\s+(enforced|used|read|needed|checked|validated)|unused)\b` +
-	`|\bfor\s+completeness\b|\b(mirrors?|subset\s+of|matches|follows)\b[^.]{0,40}\b(format|schema|spec|specification|layout|config|configuration|file)\b`)
+	`|\bfor\s+completeness\b|\b(old|legacy|previous)[\s-]+(style|format|version|schema|layout)\b|\b(mirrors?|subset\s+of|matches|follows)\b[^.]{0,40}\b(format|schema|spec|specification|layout|config|configuration|file)\b`)
 
 // isPlanned finds "a future socket-based source" and "a network time source will implement it".
 var isPlanned = regexp.MustCompile(`(?i)\b(future|planned|upcoming|later)\s+(\w+,?[\s-]+){0,5}(implementations?|implementors?|implementers?|backends?|providers?|sources?|drivers?|adapters?|modules?)\b|\bwill\s+implement\b`)

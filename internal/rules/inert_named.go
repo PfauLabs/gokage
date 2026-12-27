@@ -45,6 +45,7 @@ type registry struct {
 	fills   map[program.ID][]named
 	reached map[program.ID]map[program.ID]bool
 	byName  map[string][]*program.Symbol // methods
+	asks    map[string][]program.ID      // see interfaceMethods
 	inits   map[*program.Package][]int
 	// commands are the symbols that the project declares flags on.
 	commands map[program.ID]bool
@@ -94,6 +95,8 @@ func (c *context) newRegistry(kind string, declare, lookups, sweeps []string) *r
 		for i := range pkg.NameUses {
 			u := named{NameUse: &pkg.NameUses[i], pkg: pkg, on: program.None, library: library(pkg.NameUses[i].Callee)}
 			switch {
+			case kind == "flag" && u.Computed && models.Match(c.models.Config.Binders, u.Callee):
+				g.open[""] = true
 			case models.Match(c.models.Config.Values, u.Callee):
 				g.visited[u.library] = true
 			case models.Match(lookups, u.Callee):
@@ -221,7 +224,8 @@ func (g *registry) followNames(loose []named) {
 	}
 }
 
-// leadTo finds the production code that names a symbol, directly or not.
+// leadTo finds the production code that names a symbol, directly, through other code or through a
+// method of an interface with the name of one.
 func (g *registry) leadTo(id program.ID) map[program.ID]bool {
 	seen := map[program.ID]bool{id: true}
 	for stack := []program.ID{id}; len(stack) > 0; {
@@ -233,8 +237,29 @@ func (g *registry) leadTo(id program.ID) map[program.ID]bool {
 				stack = append(stack, r.From)
 			}
 		}
+		if s.Decl != nil && s.Decl.Kind == facts.Method {
+			for _, m := range g.interfaceMethods()[s.Decl.Name] {
+				if !seen[m] {
+					seen[m] = true
+					stack = append(stack, m)
+				}
+			}
+		}
 	}
 	return seen
+}
+
+// interfaceMethods lists the methods of the interfaces of the project by their names.
+func (g *registry) interfaceMethods() map[string][]program.ID {
+	if g.asks == nil {
+		g.asks = map[string][]program.ID{}
+		for _, s := range g.Symbols {
+			if s.Decl != nil && s.Decl.Kind == facts.InterfaceMethod {
+				g.asks[s.Decl.Name] = append(g.asks[s.Decl.Name], s.ID)
+			}
+		}
+	}
+	return g.asks
 }
 
 func (u named) place() string {

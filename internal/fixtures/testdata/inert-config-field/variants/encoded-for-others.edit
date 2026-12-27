@@ -1,6 +1,9 @@
 The JSON goes to whoever asks for it, who sees every field.
 --- internal/panel/panel.go
-	return os.WriteFile(path, data, 0o600)
+		return c, nil
+	}
 +++
-	fmt.Println(path, string(data))
-	return nil
+		shown, err := json.Marshal(c)
+		fmt.Println(string(shown), err)
+		return c, nil
+	}

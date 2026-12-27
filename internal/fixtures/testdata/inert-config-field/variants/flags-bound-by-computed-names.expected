@@ -1,0 +1,8 @@
+- warning[inert-config-field]: configuration field `main.options.wait` is filled in but never read
+- warning[inert-config-field]: flag `count` is accepted and has no effect
+- warning[inert-config-field]: flag `format` is accepted and has no effect
+- warning[inert-config-field]: flag `limit` is accepted and has no effect
+- warning[inert-config-field]: flag `quiet` is accepted and has no effect
+- warning[inert-config-field]: flag `until` is accepted and has no effect
+- warning[inert-config-field]: flag `urgent` is accepted and has no effect
+- warning[inert-config-field]: flag `wide` is accepted and has no effect
