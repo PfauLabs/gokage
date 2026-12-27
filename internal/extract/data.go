@@ -236,8 +236,8 @@ func (r *mapReader) bind(to, from ast.Expr, element string) {
 		return
 	}
 	p, ok := r.value(from)
-	switch _, isIndex := ast.Unparen(from).(*ast.IndexExpr); {
-	case !ok, p.path == "" && !isIndex && (element == "" || isOpenMap(r.b.Info.TypeOf(from))):
+	switch {
+	case !ok, p.path == "" && !isIndex(from) && (element == "" || isOpenMap(r.b.Info.TypeOf(from))):
 		return // another name for the whole map is a use of its own
 	case p.path != "":
 		p.path += element
@@ -480,16 +480,12 @@ func (r *mapReader) fallsBack(call *ast.CallExpr) bool {
 	if lenient.MatchString(r.fn.Doc.Text()) || r.s.commented(call, call, lenient.MatchString) {
 		return true
 	}
-	callee, again := r.b.callee(call), false
-	ast.Inspect(r.fn.Body, func(n ast.Node) bool {
+	callee := r.b.callee(call)
+	return contains(r.fn.Body, func(n ast.Node) bool {
 		before, ok := n.(*ast.CallExpr)
-		if ok && before.End() < call.Pos() && len(before.Args) == 2 && len(call.Args) == 2 && r.b.callee(before) == callee &&
-			r.sameValue(before.Args[0], call.Args[0]) {
-			again = true
-		}
-		return !again
+		return ok && before.End() < call.Pos() && len(before.Args) == 2 && len(call.Args) == 2 && r.b.callee(before) == callee &&
+			r.sameValue(before.Args[0], call.Args[0])
 	})
-	return again
 }
 
 // sameValue tells whether two expressions are written alike and speak of the same variables.

@@ -305,9 +305,6 @@ func (r *repeats) shared(g *blockGroup, least int) *diag.Finding {
 		}
 	}
 	first := g.blocks[0]
-	if first.total() < least {
-		return nil
-	}
 	from, to := first.lines()
 	in, out := first.flow()
 	lines := int(to - from + 1)

@@ -158,11 +158,9 @@ func severalShapes(keys []string) bool {
 	for _, key := range keys {
 		dot := strings.LastIndexByte(key, '.')
 		at, name := key[:max(dot, 0)], key[dot+1:]
-		for ; at != ""; at = at[:max(strings.LastIndexByte(at, '.'), 0)] {
-			if strings.HasSuffix(at, "[]") {
-				break // the elements of a list are other things
-			}
-			if slices.Contains(keys, strings.TrimPrefix(at[:max(strings.LastIndexByte(at, '.'), 0)]+"."+name, ".")) {
+		for at != "" && !strings.HasSuffix(at, "[]") { // the elements of a list are other things
+			at = at[:max(strings.LastIndexByte(at, '.'), 0)]
+			if slices.Contains(keys, strings.TrimPrefix(at+"."+name, ".")) {
 				again++
 				break
 			}
