@@ -89,7 +89,7 @@ func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool)
 			if set == "" {
 				set = refPlace(r)
 			}
-		case facts.Read, facts.Call, facts.Compared, facts.Tested:
+		case facts.Read, facts.Call, facts.Compared, facts.Ordered, facts.Tested:
 			if read == "" {
 				read = refPlace(r)
 			}

@@ -1,0 +1,14 @@
+The text shows what happens with a wrong flag. Research looks at what could be.
+--- docs/errors.md
++++
+```sh
+$ ferry --nope
+$ ferry --frm ./files
+ferry: unknown flag: --frm
+$ ferry --until
+```
+--- docs/research/flags.md
++++
+```sh
+ferry --sometimes
+```

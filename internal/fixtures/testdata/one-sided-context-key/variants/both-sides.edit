@@ -1,0 +1,11 @@
+Each side has the other one now, one of them with a conversion in the place of the constant.
+--- internal/desk/desk.go
+		next.ServeHTTP(w, r.WithContext(ctx))
++++
+		ctx = context.WithValue(ctx, key("stream"), true)
+		ctx = context.WithValue(ctx, tenantKey{}, "us")
+		next.ServeHTTP(w, r.WithContext(ctx))
+--- internal/desk/desk.go
+	fmt.Fprintln(w, user,
++++
+	fmt.Fprintln(w, user, r.Context().Value(startedKey),

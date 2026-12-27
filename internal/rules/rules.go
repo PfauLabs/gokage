@@ -64,6 +64,7 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.IncompleteCopy:         incompleteCopy,
 	rule.UnfedMetric:            unfedMetric,
 	rule.NeverRegistered:        neverRegistered,
+	rule.OneSidedContextKey:     oneSidedContextKey,
 	rule.DeadChannel:            deadChannel,
 	rule.UncheckedStatus:        uncheckedStatus,
 	rule.UntypedJSON:            untypedJSON,

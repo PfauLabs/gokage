@@ -175,8 +175,10 @@ func (c *context) canGo(s *program.Symbol) bool {
 }
 
 // constantUses lists the places where production code compares something with a constant, and
-// tells whether any code uses it as a value, and whether production code does.
+// tells whether any code uses it as a value, and whether production code does. If all of them ask for more
+// or less, as in `tok > operatorBegin`, the constant is the end of a range, and there is none.
 func (c *context) constantUses(s *program.Symbol) (checks []string, used, inProduction bool) {
+	exact := false
 	for _, i := range s.In {
 		r := &c.Refs[i]
 		if from := r.From; from != program.None && c.Symbols[from].Decl != nil && c.Symbols[from].Decl.Same != facts.None {
@@ -184,14 +186,18 @@ func (c *context) constantUses(s *program.Symbol) (checks []string, used, inProd
 		}
 		switch r.Access {
 		case facts.Assertion:
-		case facts.Compared:
+		case facts.Compared, facts.Ordered:
 			if !r.Test && !c.describes(r.From, s) {
+				exact = exact || r.Access == facts.Compared
 				checks = append(checks, refPlace(r))
 			}
 		default:
 			used = true
 			inProduction = inProduction || !r.Test
 		}
+	}
+	if !exact {
+		checks = nil
 	}
 	return checks, used, inProduction
 }

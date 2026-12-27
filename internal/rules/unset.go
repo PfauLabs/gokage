@@ -93,7 +93,7 @@ func (c *context) readsOfUnset(s *program.Symbol) (places []string) {
 	for _, i := range s.In {
 		switch r := &c.Refs[i]; r.Access {
 		case facts.Assertion:
-		case facts.Read, facts.Call, facts.Compared, facts.Tested:
+		case facts.Read, facts.Call, facts.Compared, facts.Ordered, facts.Tested:
 			if !r.Test {
 				places = append(places, refPlace(r))
 				copied = copied && r.For != facts.None && c.setOtherwise(r.Pkg.ID(r.For), s)

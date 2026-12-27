@@ -1,0 +1,11 @@
+A function puts any key into the context, and another one gets the constant. gokage does not follow them.
+--- internal/desk/desk.go
+// Answer asks for it.
++++
+func with(ctx context.Context, k key, value any) context.Context {
+	return context.WithValue(ctx, k, value)
+}
+
+func init() { with(context.Background(), streamKey, true) }
+
+// Answer asks for it.

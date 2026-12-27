@@ -186,6 +186,11 @@ var (
 		Summary: "Metrics that the code registers and never updates.",
 		Help:    "update the metric where the thing happens, or delete it",
 	}
+	OneSidedContextKey = &Rule{
+		Name: "one-sided-context-key", Profile: Experimental, Category: hollowLayers,
+		Summary: "Values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for.",
+		Help:    "put the value into the context, or delete the side that is left",
+	}
 	NeverRegistered = &Rule{
 		Name: "never-registered", Profile: Experimental, Category: hollowLayers,
 		Summary: "Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds.",
@@ -225,7 +230,7 @@ var (
 
 // All lists every rule in report order.
 var All = []*Rule{SilentError, FalseSuccess, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
-	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, NeverRegistered, DeadChannel, UnproducedVariant,
+	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, NeverRegistered, OneSidedContextKey, DeadChannel, UnproducedVariant,
 	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 

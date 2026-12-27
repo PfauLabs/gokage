@@ -121,6 +121,7 @@ func Package(in *Input) (*facts.Package, error) {
 		b.refs(s)
 		b.channels(s)
 		b.registered(s)
+		b.contextKeys(s)
 		b.tests(s)
 	}
 	b.types(sources)

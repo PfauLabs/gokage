@@ -54,7 +54,7 @@ Compare the result with what it should be. If the test is only there to show tha
 - **Functions that say it with a panic.** If a function of the project returns nothing and panics on purpose, itself or in a function that it calls, a test that only calls it does check something.
 - **Tests that fill a variable** of the test file. Another test looks at it.
 - **Files below `example` or `examples`.** People run them to see what they print.
-- **Mocks that keep the test**: a variable of a type of the project with a `*testing.T` or the like in a field. The mock can end the test when it is called in another way than expected.
+- **Mocks that keep the test**: a variable or a literal of a type of the project with a `*testing.T` or the like in a field. The mock can end the test when it is called in another way than expected.
 - **Assertions that do not get the test**, such as those of goconvey and gomega. The list `tests.failing` takes more, see [the configuration](../configuration.md#models).
 - **Tests that `t.Run` gets from a variable.** What they check is written elsewhere. If the variable is a parameter of a helper, gokage looks at the functions that the helper gets.
 - **Checks that cannot fail**, such as `if got == nil && got != nil`, are not seen: a call of `t.Error` anywhere on the way is enough.

@@ -106,6 +106,12 @@ func Merge(prod, test *Package) *Package {
 		test.Registered[i].Pos.File += files
 	}
 	prod.Registered = append(prod.Registered, test.Registered...)
+	for i := range test.ContextKeys {
+		key(&test.ContextKeys[i].Type)
+		key(&test.ContextKeys[i].Named)
+		test.ContextKeys[i].Pos.File += files
+	}
+	prod.ContextKeys = append(prod.ContextKeys, test.ContextKeys...)
 	keys(test.TestCompared)
 	prod.TestCompared = append(prod.TestCompared, test.TestCompared...)
 	for _, f := range test.Forwards {

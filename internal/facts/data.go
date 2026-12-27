@@ -91,3 +91,13 @@ const (
 	Used
 	Elsewhere
 )
+
+// ContextKey is the key in `context.WithValue(ctx, key, value)` or `ctx.Value(key)`.
+type ContextKey struct {
+	// ID is the same for equal keys, and empty when the code computes the key.
+	ID string
+	// Type is the type of the key, Named the constant or variable that holds it.
+	Type, Named Key
+	Set         bool
+	Pos         Pos
+}

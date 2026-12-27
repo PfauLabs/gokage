@@ -1,0 +1,30 @@
+warning[one-sided-context-key]: code asks a context for `internal/desk.streamKey`, but nothing ever puts it there
+  --> internal/desk/desk.go:17:2
+   |
+17 |     streamKey key = "stream"
+   |     ^^^^^^^^^
+   = evidence: asked for at internal/desk/desk.go:44:36
+   = evidence: the answer is always nil
+   = fix: put the value into the context with `internal/desk.streamKey` where it is known, or delete the code that asks for it
+   = legit if: the code for the other side is about to come; then add `//gokage:ignore one-sided-context-key <reason>`
+
+warning[one-sided-context-key]: code puts `internal/desk.startedKey` into a context, but nothing ever asks for it
+  --> internal/desk/desk.go:19:2
+   |
+19 |     startedKey key = "started"
+   |     ^^^^^^^^^^
+   = evidence: put there at internal/desk/desk.go:34:32
+   = fix: read `internal/desk.startedKey` where the value matters, or do not put it there
+   = legit if: the code for the other side is about to come; then add `//gokage:ignore one-sided-context-key <reason>`
+
+warning[one-sided-context-key]: code asks a context for `internal/desk.tenantKey`, but nothing ever puts it there
+  --> internal/desk/desk.go:23:6
+   |
+23 | type tenantKey struct{}
+   |      ^^^^^^^^^
+   = evidence: asked for at internal/desk/desk.go:47:42
+   = evidence: the answer is always nil
+   = fix: put the value into the context with `internal/desk.tenantKey` where it is known, or delete the code that asks for it
+   = legit if: the code for the other side is about to come; then add `//gokage:ignore one-sided-context-key <reason>`
+
+3 findings in 1 file

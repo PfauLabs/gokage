@@ -29,6 +29,8 @@ func TestCalls(t *testing.T) {
 	each(c)
 }
 
+func TestCallsAtOnce(t *testing.T) { each(&caller{t, "foo"}) }
+
 func TestRecords(t *testing.T) {
 	r := &recorder{}
 	each(r)

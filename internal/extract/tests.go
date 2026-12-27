@@ -58,6 +58,8 @@ func (b *builder) tests(s *source) {
 				if v, ok := b.Info.Defs[n].(*types.Var); ok {
 					t.Survives = t.Survives || b.keepsTest(v.Type())
 				}
+			case *ast.CompositeLit:
+				t.Survives = t.Survives || b.keepsTest(b.Info.TypeOf(n))
 			case *ast.AssignStmt: // another test reads the variable
 				for _, to := range n.Lhs {
 					if id, ok := to.(*ast.Ident); ok && n.Tok == token.ASSIGN {

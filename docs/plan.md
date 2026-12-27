@@ -62,6 +62,7 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 | `write-only-field` | A field that is set and never read, exported ones included | Reflection, `==`, map keys, printing | `unused`, unexported only | ref conv tag |
 | `unset-field` | A field that is read and never set, tests included | Reflection, decoders, containers | None | ref conv tag |
 | `unfed-metric` | A Prometheus metric that is registered and never updated | Metrics handed on | None | ref |
+| `one-sided-context-key` | A key that is only read from a context, or only put into one | Keys handed on, plain strings | None | ref |
 | `never-registered` | A Prometheus metric that is updated and not registered, a cobra command that is set up and not added | Values handed on | None | ref |
 | `dead-channel` | A channel in a field or variable that the code only receives from, or only sends on | Channels handed on | None | ref |
 | `unproduced-variant` | A constant that is checked for but never produced | Zero value, conversion from integers, decoding | None | ref args |

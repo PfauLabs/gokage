@@ -235,6 +235,9 @@ func (w *walker) ident(id *ast.Ident) {
 		access := facts.Read
 		if w.isCompared() {
 			access = facts.Compared
+			if w.isOrdered() {
+				access = facts.Ordered
+			}
 		}
 		w.add(o, id.Pos(), access, "")
 	case *types.Var:
@@ -286,6 +289,19 @@ func (w *walker) isCompared() bool {
 				return true
 			}
 			return false
+		default:
+			return false
+		}
+	}
+}
+
+// isOrdered tells whether the comparison asks for more or less, as in `tok > operatorBegin`.
+func (w *walker) isOrdered() bool {
+	for i := 0; ; i++ {
+		switch p := w.parent(i).(type) {
+		case *ast.SelectorExpr, *ast.ParenExpr:
+		case *ast.BinaryExpr:
+			return p.Op != token.EQL && p.Op != token.NEQ
 		default:
 			return false
 		}

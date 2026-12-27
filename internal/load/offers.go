@@ -20,12 +20,16 @@ var (
 	envSample = regexp.MustCompile(`^\.?env[._-](example|sample|dist|template|default|tmpl)$|^\.env\.[\w.-]+\.(example|sample|dist|template)$|^(example|sample)\.env$`)
 	envLine   = regexp.MustCompile(`^\s*(?:export\s+)?([A-Z][A-Z0-9_]{3,})\s*=`)
 	// notNow finds texts about other versions than this one.
-	notNow = regexp.MustCompile(`(?i)change|release|history|roadmap|plan|design|proposal|rfc|\badr|spec|migrat|upgrad|version|archive|blog|legacy|deprecat|todo|v\d`)
-	fence  = regexp.MustCompile("^\\s*(```|~~~)")
-	quoted = regexp.MustCompile(`"[^"]*"|'[^']*'|` + "`[^`]*`")
-	ends   = regexp.MustCompile(`\s--\s|\s--$|[|;#<>]|&&`)
-	long   = regexp.MustCompile(`(?:^|\s)--([A-Za-z][\w-]*\w)`)
-	speaks = regexp.MustCompile(`(?:#|<!--)\s*(gokage:ignore\S*\s[^\n]*)`)
+	notNow = regexp.MustCompile(`(?i)change|release|history|roadmap|plan|design|proposal|rfc|\badr|spec|migrat|upgrad|version|archive|blog|legacy|deprecat|todo|research|draft|idea|v\d`)
+	// noSuch finds flags that an example gives to show what a wrong one does, and --help, which every
+	// command has. wrongFlag is the answer to a wrong one.
+	noSuch    = regexp.MustCompile(`(?i)^(help$|nope|bogus|foo|bar|invalid|unknown|no-such|not-a|does-not|nonexist)`)
+	wrongFlag = regexp.MustCompile(`(?i)(unknown|unrecognized|invalid|no such) (long )?(flag|option|argument)|flag provided but not defined`)
+	fence     = regexp.MustCompile("^\\s*(```|~~~)")
+	quoted    = regexp.MustCompile(`"[^"]*"|'[^']*'|` + "`[^`]*`")
+	ends      = regexp.MustCompile(`\s--\s|\s--$|[|;#<>]|&&|\$\(`)
+	long      = regexp.MustCompile(`(?:^|\s)--([A-Za-z][\w-]*\w)`)
+	speaks    = regexp.MustCompile(`(?:#|<!--)\s*(gokage:ignore\S*\s[^\n]*)`)
 )
 
 // maxText is the size up to which a file is searched. Larger ones are data.
@@ -226,7 +230,11 @@ func usages(lines []string, commands map[string]bool, add func(command, flag str
 		if end := ends.FindStringIndex(rest); end != nil {
 			rest, goesOn = rest[:end[0]], false
 		}
+		wrong := i+1 < len(lines) && wrongFlag.MatchString(lines[i+1])
 		for _, m := range long.FindAllStringSubmatchIndex(rest, -1) {
+			if wrong || noSuch.MatchString(rest[m[2]:m[3]]) {
+				continue
+			}
 			if m[3] < len(rest) && !strings.ContainsRune("= \t\r\\)]", rune(rest[m[3]])) {
 				continue // --server.port has parts
 			}
@@ -281,10 +289,12 @@ type unknownNames struct {
 	similar map[name]bool
 }
 
-// isScript finds files that run commands.
-func isScript(name string) bool {
+// mayDeclare finds files other than those in Go that a flag may come from: programs in other languages,
+// and specifications that are built into a command. A script or a sample of a configuration only uses what
+// it hopes is there.
+func mayDeclare(name string) bool {
 	switch strings.ToLower(filepath.Ext(name)) {
-	case ".sh", ".bash", ".zsh", ".fish", ".ps1", ".bat", ".cmd", ".yml", ".yaml", ".mk", ".tape", ".service", "":
+	case ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".rs", ".rb", ".java", ".kt", ".swift", ".c", ".cc", ".cpp", ".php", ".json", ".proto":
 		return true
 	}
 	return false
@@ -324,29 +334,35 @@ func (p *project) search(files []string, u *unknownNames) {
 		if err != nil || bytes.IndexByte(src[:min(len(src), 512)], 0) >= 0 {
 			return
 		}
-		// A file in another language or a specification may name a flag too. A script with `--name` only
-		// calls the command.
 		isGo := strings.HasSuffix(file, ".go")
-		onlyCalls := !isGo && isScript(file)
-		takesFlags := len(flags) > 0 && !strings.HasSuffix(file, "_test.go")
+		takesFlags := len(flags) > 0 && !strings.HasSuffix(file, "_test.go") && (isGo || mayDeclare(file))
 		if !within(p.root, file) || within(p.env.GOMODCACHE, file) { // a dependency adds a flag where it speaks of flags
-			takesFlags = takesFlags && bytes.Contains(src, []byte("flag"))
+			takesFlags = takesFlags && !within(p.env.GOROOT, file) && bytes.Contains(src, []byte("flag"))
 		}
 		var known, similar []name
-		tokens(src, func(token string, computed bool) {
+		if m := onlyVerbs.Find(src); m != nil && takesFlags && isGo && bytes.Contains(src, []byte("lag")) {
+			for form, names := range flags {
+				if strings.Count(form, "-") >= bytes.Count(m, []byte("-")) {
+					known = append(known, names...)
+				}
+			}
+		}
+		tokens(src, isGo, func(token string, computed, said bool) {
 			if !takesFlags && isGo {
 				similar = append(similar, derived[squeeze(token)]...)
 			}
-			if takesFlags && !(onlyCalls && strings.HasPrefix(token, "--")) {
+			if takesFlags {
 				dashed := strings.ReplaceAll(token, "_", "-")
 				s := strings.Trim(dashed, "-")
-				known = append(known, flags[s]...)
+				if said {
+					known = append(known, flags[s]...)
+				}
 				if same := derived[squeeze(token)]; isGo {
 					similar = append(similar, same...)
 				} else {
 					known = append(known, same...)
 				}
-				if begins := strings.HasSuffix(dashed, "-"); len(s) > 2 && (begins || computed && dashed[0] == '-') { // "log-" + name
+				if begins := strings.HasSuffix(dashed, "-"); len(s) > 1 && (begins || computed) { // "log-" + name
 					for form, names := range flags {
 						if begins && strings.HasPrefix(form, s+"-") || !begins && strings.HasSuffix(form, "-"+s) {
 							known = append(known, names...)
@@ -379,13 +395,40 @@ func (p *project) search(files []string, u *unknownNames) {
 	})
 }
 
-// tokens gives the words of a text, with dashes and underscores. After a verb of a format, as in
-// "%s-dir", the word is computed.
-func tokens(src []byte, visit func(token string, computed bool)) {
+// onlyVerbs finds formats that put a name together of nothing else, as in "%s-%s".
+var onlyVerbs = regexp.MustCompile(`"(--)?%[sv](-%[sv])+"`)
+
+// addedTo finds the end of `prefix + "`.
+var addedTo = regexp.MustCompile(`[\w)\]]\s*\+\s*"$`)
+
+// tokens gives the words of a text, with dashes and underscores. A word is computed when it comes after a
+// verb of a format, as in "%s-dir", or after a variable, as in `prefix + "dir"`. It is said when it stands
+// in a text of a Go file, and always in other files.
+func tokens(src []byte, isGo bool, visit func(token string, computed, said bool)) {
 	isPart := func(c byte) bool {
 		return c == '_' || c == '-' || '0' <= c && c <= '9' || 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z'
 	}
+	var in byte // what ends the text or the comment around the place, 0 in code
 	for i := 0; i < len(src); {
+		if isGo {
+			switch c := src[i]; {
+			case in == 0 && c == '/' && i+1 < len(src) && (src[i+1] == '/' || src[i+1] == '*'):
+				in = map[byte]byte{'/': '\n', '*': '/'}[src[i+1]]
+				i += 2
+				continue
+			case in == 0 && (c == '"' || c == '`' || c == '\''):
+				in = c
+				i++
+				continue
+			case c == '\\' && (in == '"' || in == '\''):
+				i += 2
+				continue
+			case in != 0 && c == in && (in != '/' || src[i-1] == '*'), c == '\n' && in == '"':
+				in = 0
+				i++
+				continue
+			}
+		}
 		computed := false
 		if src[i] == '%' && i+2 < len(src) && (src[i+1] == 's' || src[i+1] == 'v') && isPart(src[i+2]) {
 			i += 2
@@ -396,7 +439,7 @@ func tokens(src []byte, visit func(token string, computed bool)) {
 			i++
 		}
 		if i > start {
-			visit(string(src[start:i]), computed)
+			visit(string(src[start:i]), computed && src[start] == '-' || addedTo.Match(src[max(0, start-20):start]), !isGo || in == '"' || in == '`')
 		} else {
 			i++
 		}

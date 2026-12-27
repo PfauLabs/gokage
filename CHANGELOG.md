@@ -8,6 +8,7 @@ All notable changes to `gokage` are documented here. The format follows
 
 ### Added
 
+- New experimental rule `one-sided-context-key`: values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for.
 - New experimental rule `never-registered`: Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds.
 - New experimental rule `dead-channel`: channels in fields and variables that the code waits for and nothing sends on or closes, and channels that nothing receives from.
 - New experimental rule `phantom-setting`: flags in the documentation and variables in `.env.example` that no code of the project or its dependencies knows.

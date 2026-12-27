@@ -88,6 +88,7 @@ func (b *builder) drops(s *source) {
 				}
 				d.Tells = b.tellsErrors(bodies[len(bodies)-1])
 				if d.Kind == facts.Blank || d.Kind == facts.Unchecked {
+					d.CheckedBefore = b.checkedBefore(bodies[len(bodies)-1], n.Pos())
 					if text, at := b.announced(stack, n); at != nil {
 						d.Announces, d.AnnouncedAt = text, b.span(at.Pos(), at.End())
 					}
@@ -97,6 +98,19 @@ func (b *builder) drops(s *source) {
 			return true
 		})
 	}
+}
+
+// checkedBefore finds `if err != nil { ...; return }` in front of a place.
+func (b *builder) checkedBefore(body *ast.BlockStmt, before token.Pos) bool {
+	return contains(body, func(n ast.Node) bool {
+		branch, ok := n.(*ast.IfStmt)
+		if !ok || branch.End() > before || len(branch.Body.List) == 0 {
+			return false
+		}
+		_, leaves := branch.Body.List[len(branch.Body.List)-1].(*ast.ReturnStmt)
+		cond, ok := branch.Cond.(*ast.BinaryExpr)
+		return leaves && ok && cond.Op == token.NEQ && isError(b.Info.TypeOf(cond.X)) && b.Info.Types[cond.Y].IsNil()
+	})
 }
 
 func returnsError(results *types.Tuple) bool {

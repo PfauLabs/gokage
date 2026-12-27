@@ -68,6 +68,7 @@ Tests are read, but no rule judges them unless its page says so.
 | [`incomplete-copy`](rules/incomplete-copy.md) | | Functions that copy or compare a struct field by field and leave one out. |
 | [`unfed-metric`](rules/unfed-metric.md) | | Metrics that the code registers and never updates. |
 | [`never-registered`](rules/never-registered.md) | | Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds. |
+| [`one-sided-context-key`](rules/one-sided-context-key.md) | | Values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for. |
 | [`dead-channel`](rules/dead-channel.md) | | Channels that the code waits for and nothing sends on or closes, and channels that nothing receives from. |
 | [`unproduced-variant`](rules/unproduced-variant.md) | | Constants that the code checks for and that nothing ever produces. |
 | [`swapped-arguments`](rules/swapped-arguments.md) | | Calls in which two arguments carry the names of each other's parameters. |

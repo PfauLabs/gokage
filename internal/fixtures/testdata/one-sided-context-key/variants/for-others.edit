@@ -1,0 +1,29 @@
+Code outside of the project can put a value there with an exported key, but not with one that has no
+exported name.
+--- gokage.toml
++++
+[api]
+public = ["api"]
+--- api/api.go
++++
+// Package api is public.
+package api
+
+import "context"
+
+// UserKey is for others.
+type UserKey struct{}
+
+type roomKey struct{}
+
+// User gives the user.
+func User(ctx context.Context) string {
+	user, _ := ctx.Value(UserKey{}).(string)
+	return user
+}
+
+// Room gives the room.
+func Room(ctx context.Context) string {
+	room, _ := ctx.Value(roomKey{}).(string)
+	return room
+}

@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 98
+const Version = 100
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
@@ -59,6 +59,8 @@ type Package struct {
 	Channels []ChannelUse
 	// Registered tells what the code does with the metrics and commands in fields and package variables.
 	Registered []Registered
+	// ContextKeys lists the keys with which the code puts values into a context or asks for them.
+	ContextKeys []ContextKey
 	// AsksStatus lists the functions that look at the status of an HTTP response.
 	AsksStatus []Key
 	Responses  []Response
@@ -242,6 +244,8 @@ const (
 	Compared
 	// Assertion: the target occurs only in `var _ I = T`, which uses nothing.
 	Assertion
+	// Ordered: a constant beside < or another comparison that asks for more or less.
+	Ordered
 )
 
 // Ref is a use of a symbol of the workspace.
@@ -575,6 +579,8 @@ type Drop struct {
 	Told bool
 	// Tells: another return of the same function gives an error.
 	Tells bool
+	// CheckedBefore: before the statement, the function leaves when another call has failed.
+	CheckedBefore bool
 	// Claims: the function returns a text that says "not found", whatever the failure was.
 	Claims bool
 	// Hands: the function returns something that the call has got.

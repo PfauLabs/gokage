@@ -40,7 +40,7 @@ func singleImplInterface(c *context) []*diag.Finding {
 	inStructs := c.embeddedInStructs()
 	var out []*diag.Finding
 	for _, s := range c.Symbols {
-		if s.Iface == nil || !s.Handwritten() || s.Decl.Planned || len(s.Iface.Methods) == 0 || isGeneric(s.Iface) ||
+		if s.Iface == nil || !s.Handwritten() || s.Decl.Planned || examples.MatchString(s.File.Path) || len(s.Iface.Methods) == 0 || isGeneric(s.Iface) ||
 			c.IsPublic(s) || len(embedders[s.ID]) > 0 || foreign[s.ID] || c.isTested(s) || listed[s.Name] || inStructs[s.ID] || custom[lastWord(s)] || c.implementedElsewhere(s) {
 			continue
 		}
@@ -148,14 +148,14 @@ func (c *context) typesByMethod() map[string][]*program.Symbol {
 	return out
 }
 
-var listElement = regexp.MustCompile(`\]([\w./-]+)|map\[string\]func\([^()]*\)\(([\w./-]+)`)
+var listElement = regexp.MustCompile(`(?:\]|\bchan )([\w./-]+)|map\[string\]func\([^()]*\)\(([\w./-]+)`)
 
-// inLists finds interfaces that are the elements of a slice or a map, or what its functions make: a registry with room for
+// inLists finds interfaces that are the elements of a slice, a map or a channel, or what its functions make: a registry with room for
 // more, even if it holds one kind at the moment.
 func (c *context) inLists() map[string]bool {
 	out := map[string]bool{}
 	for _, s := range c.Symbols {
-		if s.Decl == nil || !strings.Contains(s.Decl.Type, "]") {
+		if s.Decl == nil || !strings.Contains(s.Decl.Type, "]") && !strings.Contains(s.Decl.Type, "chan ") {
 			continue
 		}
 		for _, m := range listElement.FindAllStringSubmatch(s.Decl.Type, -1) {

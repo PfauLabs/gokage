@@ -1,0 +1,36 @@
+Events go through a channel, which has room for more kinds of them. The code below examples is there to
+be read.
+--- internal/store/events.go
++++
+package store
+
+import "fmt"
+
+// Event is what happens.
+type Event interface{ Type() string }
+
+// Opened is the first one.
+type Opened struct{ dir string }
+
+// Type names it.
+func (o *Opened) Type() string { return "opened " + o.dir }
+
+var events = make(chan Event, 1)
+
+func init() {
+	events <- &Opened{dir: "a"}
+	fmt.Println((<-events).Type())
+}
+--- examples/count/main.go
++++
+package main
+
+type publisher interface{ Publish(text string) }
+
+type quiet struct{ n int }
+
+func (q *quiet) Publish(text string) { q.n += len(text) }
+
+func publish(p publisher) { p.Publish("a") }
+
+func main() { publish(&quiet{}) }

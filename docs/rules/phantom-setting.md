@@ -38,11 +38,12 @@ Find out what has become of the setting. If it has a new name, write that. If it
 
 ## What is left alone and limits
 
-- **Names that the code may put together**: `os.Getenv("FERRY_" + name)` keeps all variables with this beginning, and `"log-" + side` and `"%s-dir"` do the same for flags.
+- **Names that the code may put together**: `os.Getenv("FERRY_" + name)` keeps all variables with this beginning, and `"log-" + side`, `prefix + "dir"` and `"%s-dir"` do the same for flags. With `"%s-%s"`, all flags with a dash may be there.
+- **Flags that are wrong on purpose**, such as `--nope`, or with an answer such as "unknown flag" in the next line.
 - **Names that a library makes up.** With viper's `AutomaticEnv`, envconfig and others the setting `port` may come from `APP_PORT`, and kong makes `--log-level` from a field `LogLevel`. If the project uses one of them, a name of that kind is enough.
-- **Names in other files of the project.** A flag may come from a specification that is built into the command, or belong to a program in another language. Scripts do not count for flags: they only call the command.
+- **Names in other files of the project.** A flag may come from a specification in JSON that is built into the command, or belong to a program in another language. Scripts and samples of a configuration do not count: they only use what they hope is there.
 - **Packages of another language**: files below a directory with a `package.json`, a `pyproject.toml` or the like and no Go file.
-- **Texts about another time**: files whose path speaks of changes, releases, versions, plans, designs, proposals, migrations and the like.
+- **Texts about another time**: files whose path speaks of changes, releases, versions, plans, designs, research, proposals, migrations and the like.
 - **Commands with a name that says nothing**, such as `server`, `cli` or `app`, and flags with one dash.
 - **Flags in running text and in tables.** In real projects they belong to other programs more often than not.
 - **Variables in running text** and in the documentation. The same goes for them.

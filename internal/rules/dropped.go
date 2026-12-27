@@ -2,6 +2,7 @@ package rules
 
 import (
 	"fmt"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -84,7 +85,7 @@ func (s *seriousCalls) changes(pkg *program.Package, d *facts.Drop) bool {
 		return models.Match(s.models.Errors.Serious, d.Callee)
 	}
 	decl := s.Symbols[id].Decl
-	if decl == nil || keepsBooks(decl.Name) || slices.Contains([]string{"close", "stop", "quit", "shutdown", "cancel", "flush", "sync"}, leadingWord(decl.Name)) ||
+	if decl == nil || keepsBooks(decl.Name) || keepsBooks(path.Base(s.Symbols[id].Pkg.Path)) || slices.Contains([]string{"close", "stop", "quit", "shutdown", "cancel", "flush", "sync"}, leadingWord(decl.Name)) ||
 		deletes(decl.Name) && !gone.MatchString(d.Announces) {
 		return false
 	}
