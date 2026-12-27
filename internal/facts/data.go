@@ -1,23 +1,36 @@
 package facts
 
-// Swap is a call in which two arguments have the names of each other's parameters.
+// Swap is a place where two values have the names of each other's targets.
 type Swap struct {
+	Kind SwapKind
 	From Key
-	// Callee names the function as in Foreign, and Func is its key if the workspace declares it.
+	// Callee names the function as in Foreign, or the type of a struct, and Func is its key if the workspace
+	// declares it.
 	Callee string
 	Func   Key
 	Pos    Pos
-	// First and Second are the arguments as written, Params the names of their parameters.
+	// First and Second are the values as written, Targets the names of the parameters, fields or
+	// results that they go to.
 	First, Second string
-	Params        [2]string
-	// Type of both parameters.
+	Targets       [2]string
+	// Type of both targets.
 	Type string
-	// Return: the same function also has the call with the two names in the right order, so this
-	// one is the way back.
+	// Return: the same function also has the two in the right order, so this one is the way back.
 	Return bool
-	// Explained: a comment stands at the call.
+	// Explained: a comment stands there.
 	Explained bool
 }
+
+// SwapKind says what the targets of a Swap are.
+type SwapKind int8
+
+// The kinds of swaps.
+const (
+	ToParams  SwapKind = iota // f(port, host)
+	ToFields                  // T{Host: port, Port: host}
+	OfResults                 // port, host := split(), where split names its results
+	ToResults                 // return port, host
+)
 
 // OpenMap is a variable of type map[string]any, or a slice of such maps, as one function uses it.
 type OpenMap struct {

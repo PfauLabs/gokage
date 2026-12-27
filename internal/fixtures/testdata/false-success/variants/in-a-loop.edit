@@ -1,0 +1,41 @@
+In a loop, `continue` leaves too. What is dropped on purpose after the checked call is on the side, and a
+text behind `break` is not about what came before it. The last function forgets the error.
+--- main.go
+	s := shelf.Open(os.Args[1])
++++
+	s := shelf.Open(os.Args[1])
+	names := []string{"b"}
+	all(s, names)
+	first(s, names)
+	each(s, names)
+--- main.go
+func main() {
++++
+func all(s *shelf.Shelf, names []string) {
+	for _, name := range names {
+		if err := s.SaveHistory(name); err != nil {
+			continue
+		}
+		_ = s.Save(name, "moved")
+		fmt.Println("Book moved and saved.")
+	}
+}
+
+func first(s *shelf.Shelf, names []string) {
+	for _, name := range names {
+		if name == "" {
+			_ = s.Save(name, "none")
+			break
+		}
+		fmt.Println("Book saved.")
+	}
+}
+
+func each(s *shelf.Shelf, names []string) {
+	for _, name := range names {
+		_ = s.Save(name, "copied")
+		fmt.Println("Book copied and saved.")
+	}
+}
+
+func main() {

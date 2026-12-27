@@ -8,7 +8,6 @@ import (
 	"maps"
 	"regexp"
 	"slices"
-	"strings"
 
 	"github.com/PfauLabs/gokage/internal/facts"
 )
@@ -29,65 +28,6 @@ func (b *builder) data(s *source) {
 		b.shown(s, fn, from)
 		b.openMaps(s, fn, from)
 	}
-}
-
-func (b *builder) swaps(s *source, fn *ast.FuncDecl, from facts.Key) {
-	// straight has the pairs of arguments that stand where their names say.
-	type pair struct {
-		callee *types.Func
-		p, q   int
-	}
-	straight := map[pair]bool{}
-	var found []facts.Swap
-	var pairs []pair
-	ast.Inspect(fn.Body, func(n ast.Node) bool {
-		call, ok := n.(*ast.CallExpr)
-		if !ok {
-			return true
-		}
-		callee := b.callee(call)
-		if callee == nil {
-			return true
-		}
-		params := callee.Signature().Params()
-		last := min(params.Len(), len(call.Args))
-		for i := range last {
-			for j := i + 1; j < last; j++ {
-				p, q := params.At(i), params.At(j)
-				x, y := argName(call.Args[i]), argName(call.Args[j])
-				if x == "" || y == "" || !types.Identical(p.Type(), q.Type()) {
-					continue
-				}
-				if strings.EqualFold(x, p.Name()) && strings.EqualFold(y, q.Name()) {
-					straight[pair{callee.Origin(), i, j}] = true
-				}
-				if !strings.EqualFold(x, q.Name()) || !strings.EqualFold(y, p.Name()) {
-					continue
-				}
-				pairs = append(pairs, pair{callee.Origin(), i, j})
-				found = append(found, facts.Swap{From: from, Callee: callee.Origin().FullName(), Func: b.key(b.symbol(callee)),
-					Pos: b.span(call.Args[i].Pos(), call.Args[i].End()), First: s.code(call.Args[i].Pos(), call.Args[i].End()),
-					Second: s.code(call.Args[j].Pos(), call.Args[j].End()), Params: [2]string{p.Name(), q.Name()}, Type: canon(p.Type()),
-					Explained: s.explained(call, call)})
-			}
-		}
-		return true
-	})
-	for i := range found {
-		found[i].Return = straight[pairs[i]]
-	}
-	b.out.Swaps = append(b.out.Swaps, found...)
-}
-
-// argName is the name of a variable or field.
-func argName(e ast.Expr) string {
-	switch e := ast.Unparen(e).(type) {
-	case *ast.Ident:
-		return e.Name
-	case *ast.SelectorExpr:
-		return e.Sel.Name
-	}
-	return ""
 }
 
 func isOpenMap(t types.Type) bool {

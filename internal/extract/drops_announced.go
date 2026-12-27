@@ -49,7 +49,7 @@ func (b *builder) announced(stack []ast.Node, n ast.Node) (text string, at ast.N
 			return text, next
 		}
 		switch next.(type) {
-		case *ast.ReturnStmt, *ast.SelectStmt, *ast.ForStmt: // the latter two wait and see
+		case *ast.ReturnStmt, *ast.BranchStmt, *ast.SelectStmt, *ast.ForStmt: // the latter two wait and see
 			return "", nil
 		}
 		stmt = next

@@ -6,6 +6,15 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `swapped-arguments` also looks at the fields of a struct, at named results and at what a function returns, and knows more names of a value: `shop.ID` and `shop.GetID()` are a `shopID`.
+
+### Fixed
+
+- `incomplete-copy` leaves fields alone that a test of the function names, that only cache something, that hold a function or a logger, or that the function mentions in another name.
+- `false-success` knows that `continue` and `break` leave as `return` does.
+
 ## [0.4.1] - 2026-12-27
 
 ### Changed

@@ -50,6 +50,10 @@ Add the field. A copy that starts with `d := *c` cannot forget one, and has to l
 - **Copies for something**, such as `cloneForRange`.
 - **A field with the same name that two such functions leave out,** as when all copies drop a cache.
 - **Comparisons:** a `time.Time`, and fields called ID, name or hash. **Copies:** fields called ID or password.
+- **What a test knows.** A test that calls the function and names the field.
+- **Caches.** A field that is not exported and that only methods of the struct set, which read it as well.
+- **A name that the function mentions,** as in `case KindReminder: return false` for the field `Reminder`, or `copyUnused` for `used`.
+- **Loggers,** and for comparisons fields that hold a function.
 - **A comment at the function** that says that something is missing, with a word such as excluding, except or omits.
 - **Merging and resetting.** Of such findings in real projects 1 of 13 was right: a reset keeps settings, and a merge has reasons.
 - **What the callers know.** The field may be zero wherever the function is called. gokage does not see that, and these are most of the findings that are wrong.

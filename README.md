@@ -129,7 +129,7 @@ Twenty-two rules run by default across `slop` and `architecture`, and nine stay 
 | [`incomplete-copy`](docs/rules/incomplete-copy.md) | Functions that copy or compare a struct field by field and leave one out |
 | [`one-sided-context-key`](docs/rules/one-sided-context-key.md) | Values that the code asks a context for and nothing puts there, or the other way round |
 | [`never-registered`](docs/rules/never-registered.md) | Prometheus metrics that the code updates and never registers, and cobra commands that it never adds |
-| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Calls in which two arguments carry the names of each other's parameters |
+| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Two values of one type in each other's place, going by the names of arguments, fields and results |
 | [`false-success`](docs/rules/false-success.md) | Code that drops the error of a write and then says that it has worked |
 | [`dropped-error`](docs/rules/dropped-error.md) | Errors dropped with `_ =` or `return nil` where it may matter |
 | [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |

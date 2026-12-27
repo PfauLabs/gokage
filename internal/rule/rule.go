@@ -218,8 +218,8 @@ var (
 	}
 	SwappedArguments = &Rule{
 		Name: "swapped-arguments", Profile: Experimental, Category: calls,
-		Summary: "Calls in which two arguments carry the names of each other's parameters.",
-		Help:    "put the arguments in the order of the parameters",
+		Summary: "Two values of one type in each other's place, going by the names of arguments, fields and results.",
+		Help:    "put the two in each other's place",
 	}
 	PrintedPointer = &Rule{
 		Name: "printed-pointer", Profile: Architecture, Category: calls,

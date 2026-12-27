@@ -2,6 +2,8 @@ package rules
 
 import (
 	"fmt"
+	"go/token"
+	"maps"
 	"slices"
 	"strings"
 
@@ -71,14 +73,21 @@ func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool)
 	if compares && slices.Contains([]string{"id", "name", "hash", "createdat", "updatedat"}, name) || !compares && (name == "id" || name == "password") {
 		return "", ""
 	}
+	if compares && strings.HasPrefix(field.Decl.Type, "func(") || strings.HasSuffix(name, "logger") {
+		return "", "" // not a part of the value
+	}
 	called := map[program.ID]int32{} // the first line on which a function calls fn
 	for _, i := range c.Symbols[fn].In {
 		if r := &c.Refs[i]; called[r.From] == 0 || r.Line < called[r.From] {
 			called[r.From] = r.Line
 		}
 	}
+	writers, readers := map[program.ID]bool{}, map[program.ID]bool{}
 	for _, i := range field.In {
 		r := &c.Refs[i]
+		if r.Test && called[r.From] > 0 {
+			return "", "" // a test of fn that names the field knows that it is left out
+		}
 		if r.From == fn || r.Test {
 			continue
 		}
@@ -87,14 +96,24 @@ func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool)
 			if line := called[r.From]; line > 0 && r.Line >= line {
 				return "", ""
 			}
+			writers[r.From] = true
 			if set == "" {
 				set = refPlace(r)
 			}
 		case facts.Read, facts.Call, facts.Compared, facts.Ordered, facts.Listed, facts.Tested:
+			readers[r.From] = true
 			if read == "" {
 				read = refPlace(r)
 			}
 		case facts.InType, facts.Assertion:
+		}
+	}
+	if !token.IsExported(field.Decl.Name) {
+		maps.DeleteFunc(writers, func(from program.ID, _ bool) bool {
+			return from != program.None && readers[from] && c.Symbols[from].Parent == field.Parent
+		})
+		if len(writers) == 0 {
+			return "", "" // a method makes the value when somebody asks for it
 		}
 	}
 	return set, read

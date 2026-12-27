@@ -1,0 +1,1 @@
++ warning[incomplete-copy]: `main.duplicate` copies all fields of `main.house` but `room`
