@@ -3,6 +3,4 @@
 - warning[swapped-arguments]: `internal/frame.Picture.hang` gets `p.Title` for its parameter `wall`, and `wall` for `title`
 - warning[swapped-arguments]: `internal/frame.place` gets `customer.ID` for its parameter `shopID`, and `shop.ID` for `customerID`
 - warning[swapped-arguments]: `internal/frame.send` gets `shop.GetTown()` for its parameter `street`, and `strings.TrimSpace(shop.Street)` for `town`
-- warning[swapped-arguments]: a `internal/frame.Order` gets `shop.ID` for its field `CustomerID`, and `customer.ID` for `ShopID`
-- warning[swapped-arguments]: a `internal/frame.Order` gets `wood` for its field `Glass`, and `glass` for `Wood`
 - warning[write-only-field]: field `internal/frame.Customer.Street` is set but never read

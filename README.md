@@ -90,12 +90,13 @@ warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keep
 
 ### 31 rules
 
-Twenty-two rules run by default across `slop` and `architecture`, and nine stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Twenty-three rules run by default across `slop` and `architecture`, and eight stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
 | Rule | Profile | What it catches |
 |---|---|---|
 | [`unwired-code`](docs/rules/unwired-code.md) | `slop` | Production code that nothing reaches, or only tests do |
 | [`silent-error`](docs/rules/silent-error.md) | `architecture` | Errors lost where the code does not show it, such as a loop without `rows.Err()` |
+| [`false-success`](docs/rules/false-success.md) | `architecture` | Code that drops the error of a write and then says that it has worked |
 | [`answers-twice`](docs/rules/answers-twice.md) | `architecture` | HTTP handlers that go on after they have answered with a failure |
 | [`unchecked-status`](docs/rules/unchecked-status.md) | `architecture` | HTTP answers saved or decoded without a look at the status |
 | [`unset-field`](docs/rules/unset-field.md) | `architecture` | Struct fields that the code reads and nothing ever sets |
@@ -118,7 +119,7 @@ Twenty-two rules run by default across `slop` and `architecture`, and nine stay 
 | [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
 
 <details>
-<summary><b>9 experimental rules</b></summary>
+<summary><b>8 experimental rules</b></summary>
 
 <br>
 
@@ -129,8 +130,7 @@ Twenty-two rules run by default across `slop` and `architecture`, and nine stay 
 | [`incomplete-copy`](docs/rules/incomplete-copy.md) | Functions that copy or compare a struct field by field and leave one out |
 | [`one-sided-context-key`](docs/rules/one-sided-context-key.md) | Values that the code asks a context for and nothing puts there, or the other way round |
 | [`never-registered`](docs/rules/never-registered.md) | Prometheus metrics that the code updates and never registers, and cobra commands that it never adds |
-| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Two values of one type in each other's place, going by the names of arguments, fields and results |
-| [`false-success`](docs/rules/false-success.md) | Code that drops the error of a write and then says that it has worked |
+| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Two values of one type in each other's place, going by the names of arguments and results |
 | [`dropped-error`](docs/rules/dropped-error.md) | Errors dropped with `_ =` or `return nil` where it may matter |
 | [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |
 
@@ -162,7 +162,7 @@ irm https://github.com/PfauLabs/gokage/releases/latest/download/install.ps1 | ie
 Run from a module or workspace root:
 
 ```bash
-gokage check                          # the 22 rules that run by default
+gokage check                          # the 23 rules that run by default
 gokage check --profile all            # every rule, including experimental
 gokage check --only silent-error
 gokage fix --dry-run                  # preview what would be deleted
@@ -216,7 +216,7 @@ Median of three runs in seconds on an Apple M5 Pro that was busy with other work
 
 ### Precision
 
-We froze a build, ran it on projects the rules had not been tuned on (about 1,800 so far, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
+We froze a build, ran it on projects the rules had not been tuned on (about 2,700 so far, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
 
 | Rule | Right | Judged | Precision | 95% interval |
 |---|---:|---:|---:|---|
@@ -242,17 +242,17 @@ We froze a build, ran it on projects the rules had not been tuned on (about 1,80
 | `unfed-metric` | 26 | 30 | 0.87 | 0.70 to 0.95 |
 | `untyped-json` | 25 | 30 | 0.83 | 0.66 to 0.93 |
 | `stringly-matched-error` | 15 | 18 | 0.83 | 0.61 to 0.94 |
-| `one-sided-context-key` | 8 | 10 | 0.80 | 0.49 to 0.94 |
+| `false-success` | 25 | 30 | 0.83 | 0.66 to 0.93 |
 | `single-impl-interface` | 33 | 45 | 0.73 | 0.59 to 0.84 |
 | `error-source-erasure` | 9 | 13 | 0.69 | 0.42 to 0.87 |
 | `never-registered` | 8 | 12 | 0.67 | 0.39 to 0.86 |
+| `phantom-setting` | 28 | 42 | 0.67 | 0.52 to 0.79 |
 | `dropped-error` | 11 | 20 | 0.55 | 0.34 to 0.74 |
-| `false-success` | 4 | 8 | 0.50 | 0.22 to 0.78 |
-| `swapped-arguments` | 2 | 4 | 0.50 | 0.15 to 0.85 |
-| `incomplete-copy` | 4 | 10 | 0.40 | 0.17 to 0.69 |
-| `phantom-setting` | 5 | 14 | 0.36 | 0.16 to 0.61 |
+| `one-sided-context-key` | 6 | 13 | 0.46 | 0.23 to 0.71 |
+| `incomplete-copy` | 5 | 15 | 0.33 | 0.15 to 0.58 |
+| `swapped-arguments` | 6 | 26 | 0.23 | 0.11 to 0.42 |
 
-To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 787 projects were picked by a hash from GitHub search results. Four rules about database queries, connections and input were right in only 14 of 48 findings and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
+To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 943 projects were picked by a hash from GitHub search results. Four rules about database queries, connections and input were right in only 14 of 48 findings and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
 
 On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. It has since stopped reporting exported names that other modules can import, so it misses more of them unless you set `public = "none"`.
 

@@ -1,6 +1,6 @@
 # `false-success`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Error discipline
+**Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
 Reports code that drops the error of a write and then says that it has worked. The user reads "Session cleared.", closes the program, and finds the old session there the next day.
 

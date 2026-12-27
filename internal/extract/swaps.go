@@ -10,7 +10,7 @@ import (
 	"github.com/PfauLabs/gokage/internal/facts"
 )
 
-// target is a parameter, a field or a result with the value that goes to it.
+// target is a parameter or a result with the value that goes to it.
 type target struct {
 	v     *types.Var
 	value ast.Expr
@@ -40,12 +40,6 @@ func (b *builder) swaps(s *source, fn *ast.FuncDecl, from facts.Key) {
 			if callee := b.callee(n); callee != nil {
 				r.compare(facts.ToParams, callee.Origin(), n, r.tuple(callee.Origin().Signature().Params(), n.Args))
 			}
-		case *ast.CompositeLit:
-			r.literal(n)
-		case *ast.BlockStmt:
-			r.assignments(n.List)
-		case *ast.CaseClause:
-			r.assignments(n.Body)
 		case *ast.AssignStmt:
 			if len(n.Rhs) != 1 || len(n.Lhs) < 2 {
 				return true
@@ -79,78 +73,8 @@ func (r *swapReader) tuple(vars *types.Tuple, values []ast.Expr) []target {
 	return out
 }
 
-func (r *swapReader) literal(lit *ast.CompositeLit) {
-	n := namedOf(r.b.Info.TypeOf(lit))
-	if n == nil || len(lit.Elts) < 2 {
-		return
-	}
-	var out []target
-	for _, e := range lit.Elts {
-		kv, ok := e.(*ast.KeyValueExpr)
-		if !ok {
-			return // without names, the order is checked by nobody; T{x, y} is seldom longer than that
-		}
-		id, ok := kv.Key.(*ast.Ident)
-		if !ok {
-			return
-		}
-		v, ok := r.b.Info.Uses[id].(*types.Var)
-		if !ok || !v.IsField() {
-			return // the keys of a map
-		}
-		out = append(out, target{v: v, value: kv.Value})
-	}
-	r.compare(facts.ToFields, n.Obj(), lit, out)
-}
-
-// assignments looks at statements in a row that set the fields of one value: `to.Host = port` and `to.Port = host`.
-func (r *swapReader) assignments(list []ast.Stmt) {
-	var row []target
-	var of string
-	var holder types.Object
-	var first ast.Node
-	end := func() {
-		if len(row) > 1 {
-			r.compare(facts.ToFields, holder, first, row)
-		}
-		row = nil
-	}
-	for _, stmt := range list {
-		as, ok := stmt.(*ast.AssignStmt)
-		if !ok || as.Tok != token.ASSIGN || len(as.Lhs) != len(as.Rhs) {
-			end()
-			continue
-		}
-		for i, to := range as.Lhs {
-			sel, ok := ast.Unparen(to).(*ast.SelectorExpr)
-			if !ok {
-				end()
-				continue
-			}
-			v, ok := r.b.Info.Uses[sel.Sel].(*types.Var)
-			n := namedOf(r.b.Info.TypeOf(sel.X))
-			if !ok || !v.IsField() || n == nil {
-				end()
-				continue
-			}
-			if base := types.ExprString(sel.X); base != of {
-				end()
-				of, holder, first = base, n.Obj(), as
-			}
-			if len(row) == 0 {
-				first = as
-			}
-			if from, ok := ast.Unparen(as.Rhs[i]).(*ast.SelectorExpr); ok && types.ExprString(from.X) == of {
-				continue // an exchange on the spot, as when a picture is turned
-			}
-			row = append(row, target{v: v, value: as.Rhs[i]})
-		}
-	}
-	end()
-}
-
 // compare looks for two targets of one type of which each gets what has the name of the other.
-func (r *swapReader) compare(kind facts.SwapKind, holder types.Object, at ast.Node, targets []target) {
+func (r *swapReader) compare(kind facts.SwapKind, fn *types.Func, at ast.Node, targets []target) {
 	for i := range targets {
 		targets[i].names = r.b.namesOf(targets[i].value)
 	}
@@ -170,15 +94,9 @@ func (r *swapReader) compare(kind facts.SwapKind, holder types.Object, at ast.No
 			if !x.fits(y.v) || !y.fits(x.v) {
 				continue
 			}
-			name := holder.Name()
-			if fn, ok := holder.(*types.Func); ok {
-				name = fn.FullName()
-			} else if holder.Pkg() != nil {
-				name = holder.Pkg().Path() + "." + name
-			}
 			code := func(e ast.Expr) string { return r.s.code(e.Pos(), e.End()) }
 			r.pairs = append(r.pairs, pair)
-			r.found = append(r.found, facts.Swap{Kind: kind, From: r.from, Callee: name, Func: r.b.key(r.b.symbol(holder)), Pos: r.b.span(x.value.Pos(), x.value.End()),
+			r.found = append(r.found, facts.Swap{Kind: kind, From: r.from, Callee: fn.FullName(), Func: r.b.key(r.b.symbol(fn)), Pos: r.b.span(x.value.Pos(), x.value.End()),
 				First: code(x.value), Second: code(y.value), Targets: [2]string{x.v.Name(), y.v.Name()}, Type: canon(x.v.Type()), Explained: r.s.explained(at, at)})
 		}
 	}

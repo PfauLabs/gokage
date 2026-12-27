@@ -4,12 +4,11 @@ package facts
 type Swap struct {
 	Kind SwapKind
 	From Key
-	// Callee names the function as in Foreign, or the type of a struct, and Func is its key if the workspace
-	// declares it.
+	// Callee names the function as in Foreign, and Func is its key if the workspace declares it.
 	Callee string
 	Func   Key
 	Pos    Pos
-	// First and Second are the values as written, Targets the names of the parameters, fields or
+	// First and Second are the values as written, Targets the names of the parameters or
 	// results that they go to.
 	First, Second string
 	Targets       [2]string
@@ -27,7 +26,6 @@ type SwapKind int8
 // The kinds of swaps.
 const (
 	ToParams  SwapKind = iota // f(port, host)
-	ToFields                  // T{Host: port, Port: host}
 	OfResults                 // port, host := split(), where split names its results
 	ToResults                 // return port, host
 )

@@ -71,7 +71,6 @@ func swappedArguments(c *context) []*diag.Finding {
 // swapWords has the words for each kind of swap.
 var swapWords = map[facts.SwapKind]struct{ many, message string }{
 	facts.ToParams:  {"parameters", "`%s` gets `%s` for its parameter `%s`, and `%s` for `%s`"},
-	facts.ToFields:  {"fields", "a `%s` gets `%s` for its field `%s`, and `%s` for `%s`"},
 	facts.OfResults: {"results", "`%s` is called with `%s` for its result `%s`, and `%s` for `%s`"},
 	facts.ToResults: {"results", "`%s` returns `%s` as its result `%s`, and `%s` as `%s`"},
 }

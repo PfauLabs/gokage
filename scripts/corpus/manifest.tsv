@@ -556,8 +556,8 @@ tavilyproxymanager	https://github.com/xuncv/TavilyProxyManager	672f3a0a6e0b45f50
 yarpc-go	https://github.com/yarpc/yarpc-go	6974a64a4abf2946ca50add831f2a78f882786ce	heldout	application		A message passing platform for Go
 keycloak-config-operator	https://github.com/Hostzero-GmbH/keycloak-config-operator	5cc963d64d1eb6b3738cdec5f30e25d537c6c2be	corpus	application		Keycloak Config Operator: a Kubernetes operator to manage Keycloak realms, clients, users, roles and identity providers as code (formerly Ke
 api-testing	https://github.com/LinuxSuRen/api-testing	4bb404d316d8b3dbe4819bcc3de672875c501698	corpus	application		Open source API testing tool. Mock Server
-kat	https://github.com/MacroPower/kat	dddb922dcfabca18c280aea4f0b3687b63f74911	heldout	application		TUI and rule-based rendering engine for Kubernetes manifests
-moji	https://github.com/Microck/moji	4dd34d16a516a3681818f16949cb6c467bbf3c1f	heldout	application		find and download fonts from the terminal
+kat	https://github.com/MacroPower/kat	dddb922dcfabca18c280aea4f0b3687b63f74911	corpus	application		TUI and rule-based rendering engine for Kubernetes manifests
+moji	https://github.com/Microck/moji	4dd34d16a516a3681818f16949cb6c467bbf3c1f	corpus	application		find and download fonts from the terminal
 nullprivate	https://github.com/NullPrivate/NullPrivate	520543512621fb5bac96b8ca9df586310e047007	heldout	application		Exploring the value that private DNS can bring us.
 slurm-bridge	https://github.com/SlinkyProject/slurm-bridge	73160b64a2f7c974e344d67ab2ae32b0ef8c9a88	heldout	application		Run Slurm as a Kubernetes scheduler. A Slinky project.
 mumble-discord-bridge	https://github.com/Stieneee/mumble-discord-bridge	34fc248c8850efa2c02b871b0cc9ee658e3c6f46	corpus	application		A simple voice bridge between Mumble and Discord.
@@ -568,7 +568,7 @@ logseq-doctor	https://github.com/andreoliwa/logseq-doctor	fc378acf13146d64112bce
 hugescm	https://github.com/antgroup/hugescm	8cd1cb4411986242636da14ec7c077ec3dc121d0	heldout	application		HugeSCM - A next generation cloud-based version control system
 go-rest-template	https://github.com/antoniopaya22/go-rest-template	16da95c7daecf67589d853763031f0a3cfd78145	heldout	application		Go REST API template you can cut down to what you need: OpenAPI 3.1 contract, JWT auth with refresh rotation, PostgreSQL/SQLite, observabili
 arduino-lint	https://github.com/arduino/arduino-lint	0f7213c3375dbd3dd5e647ce97e60df887c57314	corpus	application		Tool to check for problems with Arduino projects
-autopus-adk	https://github.com/autopus-ai/autopus-adk	2d2dbea87b8bf5cd77a408c63dbacbbac2697a7a	heldout	application		Autopus-ADK is of the agents, by the agents. for the agents. Multi-model orchestration (consensus/pipeline/debate/fastest). Architecture-as-
+autopus-adk	https://github.com/autopus-ai/autopus-adk	2d2dbea87b8bf5cd77a408c63dbacbbac2697a7a	corpus	application		Autopus-ADK is of the agents, by the agents. for the agents. Multi-model orchestration (consensus/pipeline/debate/fastest). Architecture-as-
 jwt-to-rbac	https://github.com/banzaicloud/jwt-to-rbac	189e22409b93a74f2e01290ac3a325e70b51165f	heldout	application		JWT-to-RBAC lets you automatically generate RBAC resources based on JWT tokens
 buildtools	https://github.com/bazel-contrib/buildtools	dab6f7d1b346e70de5a3bedfc1724f2f20226b90	heldout	application		A bazel BUILD file formatter and editor
 btcd	https://github.com/btcsuite/btcd	a0b92d1f86dbc0e8010ead471d84f282244e0f81	heldout	application		An alternative full node bitcoin implementation written in Go (golang)
@@ -583,16 +583,16 @@ flux-operator	https://github.com/controlplaneio-fluxcd/flux-operator	c0d9c818ce6
 gocb	https://github.com/couchbase/gocb	b6f1115ad729d1b47975375d462e3949a91a1244	heldout	application		The Couchbase Go SDK
 vc5	https://github.com/davidcoles/vc5	806b3b772da519f75567d1b7188046cf54fd1e4e	heldout	application		A horizontally scalable Direct Server Return layer 4 load balancer for Linux using XDP/eBPF
 jupiter	https://github.com/douyu/jupiter	d43b770fe26f0dbc5b23ad3cc5f6faedb54073a6	heldout	application		Jupiter: Governance-oriented Microservice Framework.
-earthly	https://github.com/earthly/earthly	996e152f54aed191800168b4db20c47f923b716d	heldout	application		Super simple build framework with fast, repeatable builds and an instantly familiar syntax like Dockerfile and Makefile had a baby.
+earthly	https://github.com/earthly/earthly	996e152f54aed191800168b4db20c47f923b716d	corpus	application		Super simple build framework with fast, repeatable builds and an instantly familiar syntax like Dockerfile and Makefile had a baby.
 eupf	https://github.com/edgecomllc/eupf	62ee24afc5e5535f38ea07a471f0aeb32351208e	heldout	application		5G User Plane Function (UPF) based on eBPF
 edp-keycloak-operator	https://github.com/epam/edp-keycloak-operator	b0e26d3cc170325556dbc0126905ae3711921a6b	heldout	application		It is responsible for establishing a connection to provided Keycloak Server, reconciling realms, and clients according to the created CRs
 checkpointz	https://github.com/ethpandaops/checkpointz	66e6859991b235289873b41e8f2dbce32aa2b0cd	corpus	application		An Ethereum beacon chain checkpoint sync provider
 canary-checker	https://github.com/flanksource/canary-checker	52bc4470544b9ae351560c6411528b8861b29dbd	corpus	application		Kubernetes Native Health Check Platform
 gameap	https://github.com/gameap/gameap	6410367f510471036eacc65ef3fafc7f16a44070	heldout	application		High-performance, free and open-source game server management panel. Pterodactyl and Pelican alternative
 golang-auth-api	https://github.com/gjovanovicst/golang-auth-api	c92abbe493b6d945ed548df031c9440b10371ed2	heldout	application		A modern, production-ready Go REST API for authentication and authorization, featuring social login, email verification, JWT, and Redis inte
-podtrace	https://github.com/gma1k/podtrace	d0d98b84e956a379123edd654109272efd590341	heldout	application		eBPF-driven APM and diagnostic tool for Kubernetes applications
-goto	https://github.com/grafviktor/goto	c2d1120eaf2ce2af4716c7c2b75cbab1e8b9a408	heldout	application		Easy to use terminal SSH manager with advanced features. Binaries included!
-aerion	https://github.com/hkdb/aerion	3132e0a3d6a56676440e35710e8eae9f42b67fff	heldout	application		An Open Source Lightweight E-Mail Client
+podtrace	https://github.com/gma1k/podtrace	d0d98b84e956a379123edd654109272efd590341	corpus	application		eBPF-driven APM and diagnostic tool for Kubernetes applications
+goto	https://github.com/grafviktor/goto	c2d1120eaf2ce2af4716c7c2b75cbab1e8b9a408	corpus	application		Easy to use terminal SSH manager with advanced features. Binaries included!
+aerion	https://github.com/hkdb/aerion	3132e0a3d6a56676440e35710e8eae9f42b67fff	corpus	application		An Open Source Lightweight E-Mail Client
 outpost	https://github.com/hookdeck/outpost	01dc65b0064d77dba8b1b94104ef6fa70bfafc42	heldout	application		Open Source Outbound Webhooks and Event Destinations Infrastructure
 devinggo	https://github.com/huagelong/devinggo	517b1ed0649968760e203461291a979af205cc6e	heldout	application		devinggo Vue Goframe v2 vibe coding JWT
 hydraide	https://github.com/hydraide/hydraide	602d520e14e1016815610afcbfb9912b446663a7	heldout	application		HydrAIDE - The Adaptive, Intelligent Data Engine, built in Go. Production-ready and optimized for real-time, large-scale data operations.
@@ -604,22 +604,22 @@ go-proxmox	https://github.com/luthermonson/go-proxmox	c39bd26e54bf84b10769977a7e
 kubeatlas	https://github.com/maomada/KubeAtlas	f8a6ff5a7aa668f047da6d489574769eb25face1	heldout	application		Self-hosted Kubernetes operations console with Hub/Agent, multi-cluster visibility, Helm and scoped MCP access.
 qbittorrent-exporter	https://github.com/martabal/qbittorrent-exporter	c4a2953d6d3bae7bb7ffb4f9eaf0ad8afa1c4b3b	corpus	application		A fast and lightweight prometheus exporter for qBittorrent
 meilisearch-go	https://github.com/meilisearch/meilisearch-go	d9e809c1ab5de92f787f12ee4afb8d5eb8cd6bfa	heldout	library		Golang wrapper for the Meilisearch API
-grpc-federation	https://github.com/mercari/grpc-federation	d2be03fe8ad8bea1bd399b2b44c12fe24c241dc5	heldout	application		gRPC Federation generates a gRPC server by writing a custom option in Protocol Buffers
+grpc-federation	https://github.com/mercari/grpc-federation	d2be03fe8ad8bea1bd399b2b44c12fe24c241dc5	corpus	application		gRPC Federation generates a gRPC server by writing a custom option in Protocol Buffers
 miabi	https://github.com/miabi-io/miabi	401bfc9e010e444853294c97062342128f04ee20	heldout	application		The open-source platform for building and operating your own cloud: apps, managed databases, multi-tenant workspaces, GitOps and CI/CD acros
 moira	https://github.com/moira-alert/moira	14581b520a8cfb40f853e2b7b9d946dc5b0f772d	heldout	application		Realtime Alerting for Graphite and Prometheus
 moox	https://github.com/mooyang-code/moox	cbb02f681aa9171ac205d34f7af35d0c89e17019	heldout	application		A AI Agent
 neonmodem	https://github.com/mrusme/neonmodem	546b0972c9973848242a771ce763a7da6c629cb9	heldout	application		Neon Modem Overdrive (https://tty.fail/mrus/neonmodem)
 fit	https://github.com/muktihari/fit	5e474ea9cbc479ed0f03cb76660f1edf29655791	heldout	application		A FIT SDK for decoding and encoding Garmin FIT files in Go supporting FIT Protocol V2.
 nuvola	https://github.com/notdodo/nuvola	6c78127892c3dca1222b8f9a706b1f96bafc76f9	corpus	application		
-cloudlens	https://github.com/one2nc/cloudlens	dcce981b952a8046fa25a92b127fa47f7390a48c	heldout	application		k9s like CLI for AWS and GCP
+cloudlens	https://github.com/one2nc/cloudlens	dcce981b952a8046fa25a92b127fa47f7390a48c	corpus	application		k9s like CLI for AWS and GCP
 overmindtech-cli	https://github.com/overmindtech/cli	c83b415a9fe7066169bed169162e8f18c6c89350	heldout	application		Identify the blast radius and risks for Terraform changes in real time
 herdr-telegram-agents	https://github.com/permgps/herdr-telegram-agents	0e0aab5885d0f63e7b1eeaf01e9a1619184ae9f4	corpus	application		Drive your coding agents from Telegram like from the terminal. A topic per agent, live status in the topic icon, two-way chat with inline bu
 pgrwl	https://github.com/pgrwl/pgrwl	c100d80f817d9470b668ff4ce32584c55807bd20	heldout	application		Cloud-native continuous backup for PostgreSQL - WAL/base-backup streaming, compression, encryption, retention, and monitoring in a single bi
-tork	https://github.com/runabol/tork	b788652f46b59e9233d64b4a3f482a9a323a00ed	heldout	application		Tork is a lightweight, distributed workflow engine that runs tasks as simple scripts within Docker containers.
-ferry	https://github.com/shelbeii/ferry	b2b272fc84708e0883c18cfad5da62885c5242fd	heldout	application		SSH Linux + CLI systemd/DockerJAR AI/MCP. | Linux app deployment & server ops tool over SSH (Desktop + CLI) for systemd & Docker: incrementa
+tork	https://github.com/runabol/tork	b788652f46b59e9233d64b4a3f482a9a323a00ed	corpus	application		Tork is a lightweight, distributed workflow engine that runs tasks as simple scripts within Docker containers.
+ferry	https://github.com/shelbeii/ferry	b2b272fc84708e0883c18cfad5da62885c5242fd	corpus	application		SSH Linux + CLI systemd/DockerJAR AI/MCP. | Linux app deployment & server ops tool over SSH (Desktop + CLI) for systemd & Docker: incrementa
 go-distributed-sys	https://github.com/shijuvar/go-distributed-sys	411c2a31f9ea840f71b60e8cf216aded59318ca4	corpus	application		Guidance for building event-driven distributed systems and microservices in Go with NATS JetStream, gRPC and CockroachDB
 foundry	https://github.com/sphireinc/Foundry	39db92bec3179418450173a09bc7d65116d50822	heldout	application		A Markdown-first CMS written in Go with themes, plugins, and an integrated admin UI
-connaisseur	https://github.com/sse-secure-systems/connaisseur	9968bda87c9d1c899d1f5c602124780eab79a182	heldout	application		An admission controller that integrates Container Image Signature Verification into a Kubernetes cluster
+connaisseur	https://github.com/sse-secure-systems/connaisseur	9968bda87c9d1c899d1f5c602124780eab79a182	corpus	application		An admission controller that integrates Container Image Signature Verification into a Kubernetes cluster
 stackit-cli	https://github.com/stackitcloud/stackit-cli	0054d6688b43f108cc08621e77827d6bbc37f410	heldout	application		A command-line interface to manage STACKIT resources
 materia	https://github.com/stryan/materia	b61fe0e705ef99f326c1e31c77a1c8b7d63f0799	heldout	application		GitOps tool for deploying Podman Quadlets
 vmango	https://github.com/subuk/vmango	76987265fab4c4105464b04391e07b03786f934b	heldout	application		Your own personal IaaS cloud
@@ -636,9 +636,9 @@ mirrorbits	https://github.com/videolabs/mirrorbits	a01d103571ed08b66db31d4550212
 vigolium	https://github.com/vigolium/vigolium	ef97262bb49d5604f9c96ca36ae1a5e632e49903	corpus	application		Vigolium - High-fidelity vulnerability scanner fusing agentic AI with native speed, modularity, and precision
 govmomi	https://github.com/vmware/govmomi	59e853e93923644a83285cac809a8f4c71a1a9de	heldout	application		Go library for the VMware vSphere API
 werbot	https://github.com/werbot/werbot	defa34146e84e2bb978c702eec7dbd104b2fd1a2	heldout	application		Open-source access gateway that authorizes every command from people and AI agents to servers and databases, records every session, and neve
-pia-tun	https://github.com/x0lie/pia-tun	e3c9b9b125b3f4753213d6ee212ed5b2ef4f2dac	heldout	application		A Docker image for using PIA with WireGuard. Feature-rich and optimized for reliability, security, and throughput.
+pia-tun	https://github.com/x0lie/pia-tun	e3c9b9b125b3f4753213d6ee212ed5b2ef4f2dac	corpus	application		A Docker image for using PIA with WireGuard. Feature-rich and optimized for reliability, security, and throughput.
 xeol	https://github.com/xeol-io/xeol	fec1277e24d6d71bfc17b5f7e5a07b74d4da7f4a	corpus	application		A scanner for end-of-life (EOL) software and dependencies in container images, filesystems, and SBOMs
-goldmark	https://github.com/yuin/goldmark	f882e9566eae7e6a4919d028eefe8a1c676d626f	heldout	application		:trophy: The Golden Swiss Army Knife for markdown processing. 100% CommonMark compliant, AST w/ CST, Extensible, Fast, CJK-friendly.
+goldmark	https://github.com/yuin/goldmark	f882e9566eae7e6a4919d028eefe8a1c676d626f	corpus	application		:trophy: The Golden Swiss Army Knife for markdown processing. 100% CommonMark compliant, AST w/ CST, Extensible, Fast, CJK-friendly.
 kuake_cli	https://github.com/zhangjingwei/kuake_cli	f6eb2619787a18a0d1d15da6604ff546a03399ec	corpus	application		CLI - Quark Cloud Drive File Management CLI Tool
 chain33	https://github.com/33cn/chain33	f7cbd3f77809729978392f616c15f0ea102b3b3f	corpus	application		, KISS
 helm-x	https://github.com/ADWMC/helm-x	10b3b764bbd2273523f864648db41f791c81248f	heldout	application		Codex helm-x + / / / exe Go + Wails v3
@@ -646,14 +646,14 @@ apple-music-downloader	https://github.com/AMDL-Web/apple-music-downloader	8866bd
 gravity	https://github.com/BeryJu/gravity	5b8c160d6fe353833df7154d227c57fa94c5f52a	corpus	application		Fully-replicated DNS and DHCP Server with ad-blocking powered by etcd
 chaguar	https://github.com/Chaguar/chaguar	126be31f54fd80358839ecfbc1438821a6dae7af	corpus	library		LFDT Chaguar: a permissioned ledger built for performance at scale.
 circleci-cli	https://github.com/CircleCI-Public/circleci-cli	c4772b36d15e44a32a71da6d03f697273d6ef3a2	corpus	application		Use CircleCI from the command line
-dnsmonster	https://github.com/FenkoHQ/dnsmonster	659b6b307c760f04ba1d6682f5bb8d0aae948a26	heldout	application		Passive DNS Capture and Monitoring Toolkit
+dnsmonster	https://github.com/FenkoHQ/dnsmonster	659b6b307c760f04ba1d6682f5bb8d0aae948a26	corpus	application		Passive DNS Capture and Monitoring Toolkit
 boss	https://github.com/HashLoad/boss	70a4686caceb0e501ea2dd891f2a5c6c581f075e	heldout	application		Dependency Manager for Delphi and Lazarus
 terraform-provider-ibm	https://github.com/IBM-Cloud/terraform-provider-ibm	27a02f3e87983c3c759c425152b7c316d9166df4	heldout	application		https://registry.terraform.io/providers/IBM-Cloud/ibm/latest/docs
 go-crud-movie-api	https://github.com/JawherKl/go-crud-movie-api	74abd56b7db300810c29798fe2a8318eeb610697	heldout	application		This is a simple and modern example of a CRUD API for managing movies, built using Go.
 singbox-launcher	https://github.com/Leadaxe/singbox-launcher	ccebf5e2087e840c1c513d2880112b90cde6645c	heldout	application		Sing-Box Launcher desktop sing-box GUI client for Windows and macOS (Linux from source): VLESS, REALITY, XHTTP, Hysteria2, AmneziaWG, WARP, 
 redis-operator	https://github.com/OT-CONTAINER-KIT/redis-operator	2be25ee7a9d0a92fa9ac1bc92413ac24546ebe7b	heldout	application		A golang based redis operator that will make/oversee Redis standalone/cluster/replication/ sentinel mode setup on top of the Kubernetes.
 ultimate-guitar-scraper	https://github.com/Pilfer/ultimate-guitar-scraper	be1c82791494179ac210a6be8c4de065d64ccb9b	heldout	application		A simple scraper for Ultimate-Guitar.com's mobile API, written in Go.
-sebuf	https://github.com/SebastienMelki/sebuf	d3bcc2aa55d75d0a077d74f01364b81da7ab2067	heldout	application		Comprehensive Go protobuf toolkit for building type-safe HTTP APIs with automatic validation, OpenAPI docs, and low number of dependencies
+sebuf	https://github.com/SebastienMelki/sebuf	d3bcc2aa55d75d0a077d74f01364b81da7ab2067	corpus	application		Comprehensive Go protobuf toolkit for building type-safe HTTP APIs with automatic validation, OpenAPI docs, and low number of dependencies
 simplebase	https://github.com/SimpleAI2026/SimpleBase	d19e7ee71dcadb43cc738c4b16c4e7c46c0121ee	corpus	application		A self-hosted, AI-native backend in one Go binary: SQL/document/KV databases (DuckDB/SQLite), Go cloud functions, cron, S3 storage, sandbox,
 javboss	https://github.com/Solr159/JavBoss	0e1ab4b02452c249320322847d33a8b43603fe80	corpus	application		JAV/ Docker JAV/ | Your local JAV/video manager.
 notificator	https://github.com/SoulKyu/notificator	3942e8c94d6b750b3dac9ff211f5d17545ab97c0	heldout	application		Notificator is a Karma replacement for alertmanager with sounds and notifications
@@ -684,7 +684,7 @@ nvpm-client	https://github.com/dont-be-evil-company/nvpm-client	68c050e1dbb1bdf9
 squix	https://github.com/eduardofuncao/squix	88c7782e2b11f848376d24a5f32803aa058262fa	corpus	application		A CLI tool for managing and executing SQL queries across multiple databases. Written in Go, made beautiful with BubbleTea
 erpc	https://github.com/erpc/erpc	4419484a6e2268ce40bf3e77171b9675a1ab08e2	corpus	application		eRPC fault-tolerant evm rpc proxy
 flipt	https://github.com/flipt-io/flipt	ae932664653518fd8c0336d88cbf4dda51272e94	heldout	application		Enterprise-ready, Git native feature management solution
-gochain	https://github.com/gochain/gochain	2c61343bda2e0a6de7d30743d29eb651421bbe2d	heldout	application		The official GoChain client.
+gochain	https://github.com/gochain/gochain	2c61343bda2e0a6de7d30743d29eb651421bbe2d	corpus	application		The official GoChain client.
 gofr	https://github.com/gofr-dev/gofr	54c40c18756aff2cc5246921f2d5ee5c50a72b98	corpus	library		An opinionated GoLang framework for accelerated microservice development. Built in support for databases and observability.
 beszel	https://github.com/henrygd/beszel	bffee5aa6f2a7a214c03ed52509c8084646795e6	heldout	application		Lightweight server monitoring with historical data, docker stats, and alerts.
 firefly	https://github.com/hyperledger-firefly/firefly	6bd6ae1c89577ac3668ce34e330188ef976a5c05	heldout	application		Hyperledger FireFly is the first open source Supernode: a complete stack for enterprises to build and scale secure Web3 applications. The Fi
@@ -696,7 +696,7 @@ iotex-core	https://github.com/iotexproject/iotex-core	ce3aea2dfbd9048a9db634d3ac
 k8gb	https://github.com/k8gb-io/k8gb	035224a785ac5b49be2c12074a099cdc29ef39d5	heldout	application		A cloud native Kubernetes Global Balancer
 kelos	https://github.com/kelos-dev/kelos	eb8329d5efb453cb476ebfa77fd998e7f16b6fd0	corpus	application		Kelos - The Kubernetes-native framework for orchestrating autonomous AI coding agents.
 clirelay	https://github.com/kittors/CliRelay	57b14668302b6ef5efd53fadfef94e53c35885c0	corpus	application		Self-hosted AI gateway for coding CLIs one OpenAI/Claude/Gemini/Codex-compatible endpoint, with a multi-tenant web console, request logs, an
-korrel8r	https://github.com/korrel8r/korrel8r	10e16a890a3084ab1776a946366b3afc88ef8f69	heldout	application		Correlation of observability signals.
+korrel8r	https://github.com/korrel8r/korrel8r	10e16a890a3084ab1776a946366b3afc88ef8f69	corpus	application		Correlation of observability signals.
 kubescape	https://github.com/kubescape/kubescape	14b9a4a842d613dc58a2731a2f41d1402ba8bf99	heldout	application		Kubescape is an open-source Kubernetes security platform for your IDE, CI/CD pipelines, and clusters. It includes risk analysis, security, c
 sage	https://github.com/l33tdawg/sage	1c606c00e350f8d57b1e3d05bbf259ef3df1df9c	corpus	application		(S)AGE - (Sovereign) Agent Governed Experience
 terraform-provider-commercetools	https://github.com/labd/terraform-provider-commercetools	e2774c1ca6eabacd9220772bb0a097d4a90d36c0	heldout	application		Terraform provider for commercetools
@@ -725,13 +725,90 @@ runme	https://github.com/runmedev/runme	5a1200e541264a2bef935a480d3ed5f3c3f7dafb
 kektordb	https://github.com/sanonone/kektordb	78a581a1dc730a1a2e01fca45509e93ba7924305	corpus	application		AI memory system combining vector search with temporal knowledge graph. Built-in cognitive engine for agents. Supports memory decay, contrad
 replication-manager	https://github.com/signal18/replication-manager	eccaf4035033524eead4c407a2bc0b321732ccff	heldout	application		Signal 18 repman - Replication Manager for MySQL / MariaDB / Percona Server
 radar	https://github.com/skyhook-io/radar	9c685dbaf2292507372faf70ece2ffab802d0e7b	heldout	application		The missing open-source Kubernetes UI with a built-in MCP server for AI agents. See what's broken, why, and what changed. Issues, Topology, 
-stormkit-io	https://github.com/stormkit-io/stormkit-io	abc43db15b9912b354c7bd67a66351e5bdfd954d	heldout	application		Self-hostable alternative to Vercel/Netlify. Deploy modern web apps with automated CI/CD, custom domains, and environment management.
+stormkit-io	https://github.com/stormkit-io/stormkit-io	abc43db15b9912b354c7bd67a66351e5bdfd954d	corpus	application		Self-hostable alternative to Vercel/Netlify. Deploy modern web apps with automated CI/CD, custom domains, and environment management.
 swiftwave	https://github.com/swiftwave-org/swiftwave	d3ba7108783aea6c5118b27603dd63b02a1efdd2	corpus	application		Self-hosted lightweight PaaS solution to deploy and manage your applications on any VPS [Your own self-hosted Heroku, Vercel]
 vault	https://github.com/tinkerologie/vault	5cec2322e1949a383c880109e0233e49dcaacb46	heldout	application		Vault is a backup and restore plugin for Unraid servers. It protects Docker containers, VMs, ZFS datasets, folders, and plugins by backing t
 agentrouter-spoof-proxy	https://github.com/trefeon/agentrouter-spoof-proxy	94a7e59f7bcbb86d978c54916f4580c4cfb67c9b	heldout	application		Reverse proxy that exposes AgentRouter's Claude/OpenAI models as a local OpenAI-compatible API with WAF bypass, header spoofing, and auto mo
 tsuru	https://github.com/tsuru/tsuru	9a62b28b80e3ace5f9ae9bcdf794b4f61deef814	heldout	application		Open source and extensible Platform as a Service (PaaS).
-brook	https://github.com/txthinking/brook	a55fcf255d592269867ef8b412f475b3018fca29	heldout	application		A cross-platform programmable network tool
+brook	https://github.com/txthinking/brook	a55fcf255d592269867ef8b412f475b3018fca29	corpus	application		A cross-platform programmable network tool
 resterm	https://github.com/unkn0wn-root/resterm	64a257aa63207bacb318a003f2122018a65fb02d	corpus	application		Terminal API client for HTTP, GraphQL, gRPC, WebSocket and SSE. Plain .http files you can diff and version, with scripted tests, workflows, 
 wayback	https://github.com/wabarc/wayback	f5699ab7c19f565068f69b33cc9af71e3ed30b7d	corpus	application		An archiving tool with an IM-style interface that prioritizes privacy and accessibility, integrated with various archival services including
 workbuddy2api-trae-qoder-minimax-panel	https://github.com/xu20060420fan-cell/workbuddy2api-trae-qoder-minimax-panel	5efbaf8365b5dc1dff61de7f13e19bf6e28d35c5	heldout	application		WorkBuddy / CodeBuddy / Trae / Qoder / MiniMax / Doubao / CodeArts OpenAI + Web CodeArts + Responses API WorkBuddy2API / Trae2API / Qoder2AP
 yimao	https://github.com/xzb177/YiMao	dda294f2c55bfff3f32bb239652f89cfecd0870c	corpus	application		YiMao Telegram TMDB / MoviePilot + Emby/JellyfinGo 1.24
+ketch	https://github.com/1broseidon/ketch	03204dad37a82fe40cca5373fb4eabf3e2a62d49	heldout	application		Fast, stateless CLI for web search and scrape. Built for AI agents.
+backpack	https://github.com/AminMGMT/BackPack	01256adbb7d218b1de40f5e3cca0905a45aaeacb	heldout	application		BackPack is a high-performance tunnel engine for connecting Iran abroad (kharej) servers
+coop	https://github.com/AndrewDryga/coop	f5b43ad38bc1f6df3f594261e17ac795431e1b96	heldout	application		Leverage full potential of coding agents without the risks. Run them in a sandbox with restricted networking, file access and secrets hidden
+csproto	https://github.com/CrowdStrike/csproto	c252d08193e27e3cb1517a9940b101fa11ab2422	heldout	application		CrowdStrike's Protocol Buffers library
+tinyice	https://github.com/DatanoiseTV/tinyice	75a64a9ae41cc2739d0e95c19a005eb26601ddb4	heldout	application		Streaming server for Audio and Video (icecast compatible) written in Go with multiple mountpoint, multi-source, and relaying support and a l
+scan4all	https://github.com/GhostTroops/scan4all	f5707c9e2c2c7abbc3bba3e7d4f14c082e1bf3f9	heldout	application		Official repository vuls Scan: 15000+PoCs; 23 kinds of application password crack; 7000+Web fingerprints; 146 protocols and 90000+ rules Por
+agent-vault	https://github.com/Infisical/agent-vault	d88065eb7a5b7ed3ce36b0beb19803a714ef5c3a	heldout	application		A HTTP credential proxy and vault for AI agents like Claude Code, OpenClaw, Hermes, custom agents + harnesses, and more.
+authorino	https://github.com/Kuadrant/authorino	952a3d06e4668b01d4924082210dceaa050f5036	heldout	application		K8s-native AuthN/AuthZ service to protect your APIs.
+reimv	https://github.com/Kuddev/reimv	da9a1bd7c7fd4c03cd16e81dec41f21f0b49563d	heldout	application		ReimV Cross-platform vphone & iOS / Darwin ARM64 virtualization workbench (Go + Mujica + FastQVM)
+zen-gate	https://github.com/LAGcomcom/zen-gate	58fa1b7bd98662696ff92777c3c7e4957058b111	heldout	application		OpenCode Zen AI Agent Windows OpenAI/Anthropic 10+ Agent
+todo-api-microservice-example	https://github.com/MarioCarrion/todo-api-microservice-example	904c9773fbdd7925534a84b84707752018712457	heldout	application		Go microservice tutorial project using Domain Driven Design and Onion Architecture!
+tiramisu	https://github.com/MrRobotoGit/tiramisu	29383bb24016081007424a4cfa1a281bd3745337	heldout	application		The most advanced engine and FUSE virtual filesystem for live streaming to your private Plex or Jellyfin library. MCP ready. Forget Real-Deb
+csghub-server	https://github.com/OpenCSGs/csghub-server	fcf29ca50d7723cca057bb6836a6e830ce7bb6eb	heldout	application		csghub-server is the backend server for CSGHub which helps user to manage datasets, modes, and also run Model Inference, Finetune and Applic
+new-api	https://github.com/QuantumNous/new-api	5fde6b4f98f591dea6aa0c19eb27c9fb39d6e6e7	heldout	application		Open-source AI gateway. Self-hosted LLM gateway with OpenAI-, Claude- and Gemini-compatible APIs, model routing, access control, usage track
+cloudflare-tunnel-ingress-controller	https://github.com/STRRL/cloudflare-tunnel-ingress-controller	14835fa6fbae06af38eb4ea36144b3693d4abfbd	heldout	application		Expose the website directly into the internet! The Kuberntes Ingress Controller based on Cloudflare Tunnel.
+ckb	https://github.com/SimplyLiz/ckb	4be048e5ea31d28be56ff50e2337f637e9399fcf	heldout	application		Code intelligence for AI assistants - MCP server, CLI, and HTTP API with symbol navigation, impact analysis, and architecture mapping
+senv	https://github.com/SpectralOps/senv	800387f0fc1b2bbcef6aeceecb27fcef66dec84b	heldout	application		Friends don't let friends leak secrets on their terminal window :see_no_evil:
+x	https://github.com/Xe/x	5a28287f57c1afbdd435b29fe5da83080d5cd9aa	heldout	application		Various tools, trinkets and experiments
+yao	https://github.com/YaoApp/yao	1a2fe31195bf7a302bc4ff799e6b1117bdaa4ac6	heldout	application		All your agents and workspaces in one place, on every device you own. Track tasks on a board, accessible from desktop, mobile, browser, or A
+templ	https://github.com/a-h/templ	9a0eb3c1ff5183003340005fd4d78fb34d465bfe	heldout	application		A language for writing HTML user interfaces in Go.
+kargo	https://github.com/akuity/kargo	c554b8c5dc0effb050a61c8ef2f2a3a2781875f1	heldout	application		Application lifecycle orchestration
+jira-cli	https://github.com/ankitpokhrel/jira-cli	7816ec4e8bf66f88fb40f6980a8e792a47b0bbb9	heldout	application		Feature-rich interactive Jira command line.
+authelia	https://github.com/authelia/authelia	f55c051fe0988e0554410504c2922f6045c7d3ea	heldout	application		The Single Sign-On Multi-Factor portal for web apps. OpenID Certified and Post-Quantum Cryptography Ready.
+adguardhome-sync	https://github.com/bakito/adguardhome-sync	8dcb05b9ad3692c852f96b350a9d9a22b48bbfb5	heldout	application		Synchronize AdGuard Home config to replicas
+airstore	https://github.com/beam-cloud/airstore	868d96c916044f6596fd296df4fb4539ed8c345a	heldout	application		The filesystem for AI agents
+bureaucat	https://github.com/bureaucatorg/bureaucat	03c966e03433563d04ba2d06b2e2053b5a00e57e	heldout	application		Open-source Jira, Linear, Monday, ClickUp, Plane alternative. BureauCat is a modern AI native project management platform that ships as a si
+pojun	https://github.com/chu0119/Pojun	7bd23d7e9cc6fba6bd605b42ff235ec947772c1d	heldout	application		AI | Agent C2 | LLM | |
+cdt-ecs	https://github.com/clawpai/CDT-ecs	f8ccfb825195ef3cf8bca447d3c212f7b1711b65	heldout	application		ECS & CDT 4EIP() / DNS Bark
+yoink	https://github.com/coah80/yoink	3c0afd1fe9c9ba6f015f32975f1df1ce13f7b39b	heldout	application		A simple, open-source media downloader powered by yt-dlp
+gonzo	https://github.com/control-theory/gonzo	310eb8d269ded1105515c464b7d53b0f168ab5b8	heldout	application		Gonzo! The Go based TUI log analysis tool
+maestro-runner	https://github.com/devicelab-dev/maestro-runner	8407b7405096c8862cee279db3734956bb345628	heldout	application		Fast mobile UI test automation for Android, iOS, React Native, Flutter & Expo. Open-source Maestro alternative 100% free, no features behind
+singleserver	https://github.com/dvassallo/singleserver	b1f1b56b4fe4795d2ede7f399bb3a294c45b9546	heldout	application		All your projects on a single server
+terraform-provider-dynatrace	https://github.com/dynatrace-oss/terraform-provider-dynatrace	5c73955e66f1ee398c399e34cd6613f571740fe9	heldout	application		Dynatrace Terraform provider
+antares	https://github.com/enowdev/antares	57bdaa0b97daedb0c3657c521f4b91aacd00b4b1	heldout	application		Antares: a self-hosted AI pentest agent and assistant in one binary. Authorized penetration testing with security specialists, 7,000+ proced
+fastschema	https://github.com/fastschema/fastschema	321ec8aba03f0c62b1179b09ac8b28eda2df38de	heldout	application		All-in-One Backend as a Service with Headless CMS Power
+anqicms	https://github.com/fesiong/anqicms	117acb28944691dd58c76b572faf046c2815d12d	heldout	application		AnQiCMS GoAnQiCMS SEOAnQiCMS
+jargo	https://github.com/gojargo/jargo	af1166f7e73a28ba19fd98be40c87cacc1ce9e90	heldout	application		Real-time voice AI agents in Go: WebRTC, phone and LiveKit, STT LLM TTS or speech-to-speech, with turn-taking and barge-in. A Go port of Pip
+gopass	https://github.com/gopasspw/gopass	202af3d30b24fbc59fd303d33691756a321558ee	heldout	application		The slightly more awesome standard unix password manager for teams
+grubdrops	https://github.com/grubdrops/grubdrops	eaf0d9b4dc6ee084cda1f65a240e3304e1b18103	heldout	application		Self-hosted Twitch & Kick drops + points miner: multi-account, auto-claim, channel switching, web UI.
+harness	https://github.com/harness/harness	f60d4c4728ffe2d04042da713ea742dbf3569175	heldout	application		Harness Open Source is an end-to-end developer platform with Source Control Management, CI/CD Pipelines, Hosted Developer Environments, and 
+teledrive	https://github.com/herliansyah/teledrive	541b0cf38cd3056cb4fad902e6b8a150d41fd165	heldout	application		High-capacity personal cloud storage powered by Telegram MTProto. Single static binary with Google Drive-like Web Dashboard, resumable chunk
+terraform-provider-huaweicloud	https://github.com/huaweicloud/terraform-provider-huaweicloud	8aa72a00accbb7349c9ec34b780aa74955b59c95	heldout	application		Terraform HuaweiCloud provider
+csvi	https://github.com/hymkor/csvi	5dcefdc21d7a14cbb72c6fabaf1c46524b1823ed	heldout	application		Csvi - A terminal CSV editor
+infra	https://github.com/infrahq/infra	bb99bfb51eb8d835d5bd35113ea1188236ee6a23	heldout	application		Infra provides authentication and access management to servers and Kubernetes clusters.
+manifold	https://github.com/intelligencedev/manifold	3bc55992c5adefde33b139b04e8f332639222963	heldout	application		Manifold is an experimental platform for enabling long horizon workflow automation using teams of AI assistants.
+sbomqs	https://github.com/interlynk-io/sbomqs	02eb423dd274e7f7326b6052e27d90e2c7d1942c	heldout	application		sbomqs: The Comprehensive SBOM Quality & Compliance Tool
+blog	https://github.com/jiajunhuang/blog	1f0b008152ed5f6710d080118b9dbef0ca9f1ed7	heldout	application		Jiajun
+serving	https://github.com/knative/serving	603bfcc03e54b5562882b6bdedb184e665af2910	heldout	application		Kubernetes-based, scale-to-zero, request-driven compute
+lazu	https://github.com/lazu-ai/lazu	0553ae754d5faf6f6a2ecb0dc94c4ecd80cab2e4	heldout	application		Open-source AI gateway with a built-in ledger and single-GPU video acceleration: native APIs for Claude, GPT, Gemini, H3, Veo & Seedance, wi
+lazyenv	https://github.com/lazynop/lazyenv	0f945b4b41e9a77bae873f4559f49ef06202ae9e	heldout	application		TUI for managing .env files
+ekuiper	https://github.com/lf-edge/ekuiper	2c81e954fb7c78ae75a9749e44a36959a0a1fc89	heldout	application		Lightweight data stream processing engine for IoT edge
+ezbookkeeping	https://github.com/mayswind/ezbookkeeping	6f694f26b524a4f497fb9d78baf556c087d06fcf	heldout	application		ezBookkeeping is an open source, powerful, self-hosted personal finance app that is easy to use.
+agent-git-service	https://github.com/ngaut/agent-git-service	f47073a1bd58b773fee303002bef072eea3627f5	heldout	application		Reimplement GitHub for Agents.
+keenloom	https://github.com/nikpsov/keenloom	9caf33412334e2cfe30825b5ff2a48548dc96e82	heldout	application		- Keenetic Netcraze KeeneticOS. VK TURN MRTT qWDTT,
+nylas-cli	https://github.com/nylas/cli	959e7a3ffce8ea870336d5fc17b9a05d12dfb778	heldout	application		Nylas CLI is a unified command-line tool for Nylas API authentication, email management (GPG signing/encryption), calendar, contacts, webhoo
+vibing-steampunk	https://github.com/oisee/vibing-steampunk	ef90a07640279792b817de137710a2b0963d82c8	heldout	application		vs-punk: ADT to MCP bridge - Vibe code in ABAP / AMDP
+ome	https://github.com/ome-projects/ome	6811cd5dfa8e2abac86b375dbc6ae7250db1d18c	heldout	application		Open Model Engine (OME) Kubernetes operator for LLM serving, GPU scheduling, and model lifecycle management. Works with SGLang, vLLM, Tensor
+octo-agent	https://github.com/open-octo/octo-agent	ccdf7cc42e3798b775e98b11c31911406ee18f5f	heldout	application		Open-source, single-binary, self-hosted AI agent your models and data stay on your machine. A coding agent on par with Claude Code and a per
+openfga	https://github.com/openfga/openfga	aba82634ceb31e8bde33b9a07c4f176b37290e7d	heldout	application		A high-performance and flexible authorization/permission engine built for developers and inspired by Google Zanzibar.
+pug	https://github.com/pug-sh/pug	65f908bc457fc23f60127ece845563a37125f3f6	heldout	application		Open-source product and web analytics you can self-host. Funnels, retention, AI crawler reports and an MCP server. Cookieless until a visito
+quickfix	https://github.com/quickfixgo/quickfix	7f9f2a18b0e0731e0e7b602a034dbe8eeb7dcc89	heldout	application		The Go FIX Protocol Library :rocket:
+cog	https://github.com/replicate/cog	97710e12d81ad2db86fd570cdd1736f4a99a9764	heldout	application		Containers for machine learning
+vaxis	https://github.com/rockorager/vaxis	bc0655c20fe40889cb1c238bf1b2ba1d7df8e1b0	heldout	application		a modern tui library for go (mirror of git.sr.ht/~rockorager/vaxis)
+servera	https://github.com/servera-build/servera	71ebb5d292aa1079c728cc071a9789f1751ed3fd	heldout	application		Self-hosted, Railway-like platform: deploy apps and databases on your own servers
+shield	https://github.com/shieldproject/shield	0ae5497f564e7a535dee851ab67d2bafadb574a3	heldout	application		A standalone system that can perform backup and restore functions for a wide variety of pluggable data systems
+microneo	https://github.com/sollawen/microNeo	c7858c7783c0506ea1e7e46ca29e36068696740f	heldout	application		The terminal editor that can discuss with OpenCode and Pi
+otterio	https://github.com/soulteary/otterio	f3a7cfa53c1a3a7c88b595f0cf134db61678e067	heldout	application		S3-compatible object storage server in Go, independently maintained as a fork of the Apache-licensed MinIO codebase.
+the-go-engineer	https://github.com/swe-labs/the-go-engineer	b4b31b767f89305f448c8385d041e07b600bc2eb	heldout	application		The Go Engineer is a complete Go backend engineering path where learners go from machine fundamentals to building Opslane, a production-shap
+teamgram-server	https://github.com/teamgram/teamgram-server	8adf26bc071159c12a62c22ad49625a73e922e79	heldout	application		Unofficial open source mtproto server written in golang with compatible telegram client.
+tungsten	https://github.com/tungstengo/tungsten	1845051bac1c33ec783a7386a15c06757aa520e1	heldout	application		The admin panel for Laravel for Go: describe a model in Go, get a full panel at /admin. One binary, no Node.
+k8m	https://github.com/weibaohui/k8m	011980aee5b5b648b31ca5dcb9b9511fd23ad622	heldout	application		Mini Kubernetes AI Dashboard++MCP()
+feikong-teams	https://github.com/wsshow/feikong-teams	9c87451b91228cf3c48d98c4591cde50163cf6b6	heldout	application		AI Web
+terraform-provider-yandex	https://github.com/yandex-cloud/terraform-provider-yandex	37eda60aa0c32d22232d89cd8ce7c492cbbfd260	heldout	application		Terraform Yandex provider
+qrypt	https://github.com/yinzhenyu-su/qrypt	a6583dd506043ef9c6168f9c9a4e2d3f0868042e	heldout	application		qrypt is a cloud disk aggregation mounting tool that supports end-to-end encryption, content rapid upload, and unifies S3, WebDAV, and other
+uniterm	https://github.com/ys-ll/uniterm	0846b8ac73f648d403f4249b547952093ec3e7ae	heldout	application		The All-in-One Terminal with a Built-in AI Agent. SSH, SFTP, RDP, VNC, serial, databases, Kubernetes 40+ protocols in total.
+zigflow	https://github.com/zigflow/zigflow	06d346805ca3e682ad7e51dd3cc106e42021e65c	heldout	application		Define durable workflows in YAML, powered by Temporal
+gortex	https://github.com/zzet/gortex	22d8ab1b5d1716e592e3144d9997d6c908e3e7c5	heldout	application		Fast code graph and code intelligence with real-time updates. Connect code, infrastructure, docs across multiple repositories and worktrees.

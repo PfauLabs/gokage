@@ -38,26 +38,6 @@ warning[swapped-arguments]: `internal/frame.send` gets `shop.GetTown()` for its 
    = fix: swap the two: `strings.TrimSpace(shop.Street)` belongs to `street`, and `shop.GetTown()` to `town`
    = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
-warning[swapped-arguments]: a `internal/frame.Order` gets `shop.ID` for its field `CustomerID`, and `customer.ID` for `ShopID`
-  --> internal/frame/shop.go:29:26
-   |
-29 |     o := &Order{CustomerID: shop.ID, ShopID: customer.ID, Glass: glass}
-   |                             ^^^^^^^
-   = evidence: both fields have the type `string`, so the compiler does not notice
-   = evidence: internal/frame/shop.go:15:6: `internal/frame.Order`
-   = fix: swap the two: `customer.ID` belongs to `CustomerID`, and `shop.ID` to `ShopID`
-   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
-
-warning[swapped-arguments]: a `internal/frame.Order` gets `wood` for its field `Glass`, and `glass` for `Wood`
-  --> internal/frame/shop.go:30:12
-   |
-30 |     o.Glass = wood
-   |               ^^^^
-   = evidence: both fields have the type `string`, so the compiler does not notice
-   = evidence: internal/frame/shop.go:15:6: `internal/frame.Order`
-   = fix: swap the two: `glass` belongs to `Glass`, and `wood` to `Wood`
-   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
-
 warning[swapped-arguments]: `internal/frame.Order.price` returns `tax` as its result `net`, and `net` as `tax`
   --> internal/frame/shop.go:42:9
    |
@@ -87,4 +67,4 @@ warning[swapped-arguments]: `net.JoinHostPort` gets `port` for its parameter `ho
    = fix: swap the two: `host` belongs to `host`, and `port` to `port`
    = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
-9 findings in 3 files
+7 findings in 3 files

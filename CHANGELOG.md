@@ -8,7 +8,8 @@ All notable changes to `gokage` are documented here. The format follows
 
 ### Changed
 
-- `swapped-arguments` also looks at the fields of a struct, at named results and at what a function returns, and knows more names of a value: `shop.ID` and `shop.GetID()` are a `shopID`.
+- `false-success` runs by default now, in the profile `architecture`. On projects that it had not been tuned on, it was right in 25 of 30 findings.
+- `swapped-arguments` also looks at named results and at what a function returns, and knows more names of a value: `shop.ID` and `shop.GetID()` are a `shopID`.
 
 ### Fixed
 
