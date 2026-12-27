@@ -1,0 +1,15 @@
+The metric goes to a function and the command runs by itself. gokage follows neither.
+--- main.go
+	prometheus.MustRegister(sold)
++++
+	prometheus.MustRegister(sold)
+	watch(refunded)
+--- main.go
+func main() {
++++
+func watch(c prometheus.Counter) { c.Inc() }
+
+func main() {
+	if len(os.Args) == 0 {
+		_ = refundCmd.Execute()
+	}

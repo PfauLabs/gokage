@@ -73,3 +73,21 @@ const (
 	ChannelClose
 	ChannelElsewhere
 )
+
+// Registered is one use of a field or package variable with a metric or a command, which does nothing
+// until the code adds it somewhere.
+type Registered struct {
+	Var Key
+	How RegisteredHow
+	Pos Pos
+}
+
+// RegisteredHow is what the code does with such a value.
+type RegisteredHow uint8
+
+// Elsewhere: it goes to other code, which may add it, or comes from there.
+const (
+	Made RegisteredHow = iota + 1
+	Used
+	Elsewhere
+)

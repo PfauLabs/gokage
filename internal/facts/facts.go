@@ -3,12 +3,15 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 97
+const Version = 98
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
 
 var Metrics = []string{"Counter", "Gauge", "Histogram", "Summary", "CounterVec", "GaugeVec", "HistogramVec", "SummaryVec"}
+
+// Cobra is the package of the commands that Package.Registered is about.
+const Cobra = "github.com/spf13/cobra"
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -54,6 +57,8 @@ type Package struct {
 	Fed []Key
 	// Channels tells what the code does with the channels in fields and package variables.
 	Channels []ChannelUse
+	// Registered tells what the code does with the metrics and commands in fields and package variables.
+	Registered []Registered
 	// AsksStatus lists the functions that look at the status of an HTTP response.
 	AsksStatus []Key
 	Responses  []Response

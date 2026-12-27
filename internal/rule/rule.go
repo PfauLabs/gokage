@@ -186,6 +186,11 @@ var (
 		Summary: "Metrics that the code registers and never updates.",
 		Help:    "update the metric where the thing happens, or delete it",
 	}
+	NeverRegistered = &Rule{
+		Name: "never-registered", Profile: Experimental, Category: hollowLayers,
+		Summary: "Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds.",
+		Help:    "register the metric or add the command, or delete it",
+	}
 	DeadChannel = &Rule{
 		Name: "dead-channel", Profile: Experimental, Category: hollowLayers,
 		Summary: "Channels that the code waits for and nothing sends on or closes, and channels that nothing receives from.",
@@ -220,7 +225,7 @@ var (
 
 // All lists every rule in report order.
 var All = []*Rule{SilentError, FalseSuccess, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
-	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, DeadChannel, UnproducedVariant,
+	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, NeverRegistered, DeadChannel, UnproducedVariant,
 	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 

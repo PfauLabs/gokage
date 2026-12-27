@@ -1,0 +1,26 @@
+A field with a metric. Another one comes from somebody else, who may have registered it.
+--- stats.go
++++
+package main
+
+import "github.com/prometheus/client_golang/prometheus"
+
+type stats struct {
+	opened prometheus.Counter
+	closed prometheus.Counter
+	given  prometheus.Counter
+}
+
+func newStats(given prometheus.Counter) *stats {
+	s := &stats{opened: prometheus.NewCounter(prometheus.CounterOpts{Name: "opened"}), given: given}
+	s.closed = prometheus.NewCounter(prometheus.CounterOpts{Name: "closed"})
+	prometheus.MustRegister(s.opened)
+	return s
+}
+
+func init() {
+	s := newStats(sold)
+	s.opened.Inc()
+	s.closed.Inc()
+	s.given.Inc()
+}

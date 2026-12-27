@@ -1,0 +1,21 @@
+warning[never-registered]: the code updates the metric `main.refunded`, but nothing ever registers it
+  --> main.go:15:2
+   |
+15 |     refunded = prometheus.NewCounter(prometheus.CounterOpts{Name: "till_refunded_total"})
+   |     ^^^^^^^^
+   = evidence: updated at main.go:38:2
+   = evidence: nobody who asks the program for its metrics gets this one
+   = fix: register `main.refunded`, or delete it with the code that updates it
+   = legit if: the code that registers it is about to come; then add `//gokage:ignore never-registered <reason>`
+
+warning[never-registered]: the code sets up the command `main.refundCmd`, but nothing adds it to another one or runs it
+  --> main.go:22:2
+   |
+22 |     refundCmd = &cobra.Command{Use: "refund", Run: refund}
+   |     ^^^^^^^^^
+   = evidence: set up at main.go:29:2
+   = evidence: nobody can call it
+   = fix: add `main.refundCmd` with AddCommand, or delete it
+   = legit if: the command is about to come; then add `//gokage:ignore never-registered <reason>`
+
+2 findings in 1 file

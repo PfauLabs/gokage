@@ -120,6 +120,7 @@ func Package(in *Input) (*facts.Package, error) {
 	for _, s := range sources {
 		b.refs(s)
 		b.channels(s)
+		b.registered(s)
 		b.tests(s)
 	}
 	b.types(sources)

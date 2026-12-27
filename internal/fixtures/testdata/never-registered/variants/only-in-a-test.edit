@@ -1,0 +1,22 @@
+Only a test registers the metric, and a comment knows that the command is not there yet.
+--- main_test.go
++++
+package main
+
+import (
+	"testing"
+
+	"github.com/prometheus/client_golang/prometheus"
+)
+
+func TestRefund(t *testing.T) {
+	prometheus.MustRegister(refunded)
+	refund(nil, nil)
+	if len(rootCmd.Use) == 0 {
+		t.Error("no name")
+	}
+}
+--- main.go
+	// refundCmd has its flags, and nobody can call it.
++++
+	// refundCmd is not used yet.
