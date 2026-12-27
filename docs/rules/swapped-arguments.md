@@ -55,7 +55,7 @@ Put the two in the right order. If the code is right and the declaration has the
 
 ## When the finding is wrong
 
-The code exchanges the two on purpose:
+The code exchanges the two on purpose, or the caller uses the same words for something else: `link` for the text that a link holds, or `dep` for what depends on the other one. The rule goes by names alone and cannot see that, which is why it is experimental.
 
 ```go
 //gokage:ignore swapped-arguments <reason>

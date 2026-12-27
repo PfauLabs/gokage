@@ -214,7 +214,7 @@ Median of three runs in seconds on an Apple M5 Pro that was busy with other work
 
 ### Precision
 
-We froze a build, ran it on projects the rules had not been tuned on (about 2,700 so far, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
+We froze a build, ran it on projects the rules had not been tuned on (about 4,600 so far, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
 
 | Rule | Right | Judged | Precision | 95% interval |
 |---|---:|---:|---:|---|
@@ -246,9 +246,9 @@ We froze a build, ran it on projects the rules had not been tuned on (about 2,70
 | `never-registered` | 8 | 12 | 0.67 | 0.39 to 0.86 |
 | `phantom-setting` | 28 | 42 | 0.67 | 0.52 to 0.79 |
 | `one-sided-context-key` | 6 | 13 | 0.46 | 0.23 to 0.71 |
-| `swapped-arguments` | 6 | 26 | 0.23 | 0.11 to 0.42 |
+| `swapped-arguments` | 3 | 9 | 0.33 | 0.12 to 0.65 |
 
-To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 943 projects were picked by a hash from GitHub search results. Four rules about database queries, connections and input were right in only 14 of 48 findings and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
+To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 1,872 projects were picked by a hash from GitHub search results. Four rules about database queries, connections and input were right in only 14 of 48 findings and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
 
 On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. It has since stopped reporting exported names that other modules can import, so it misses more of them unless you set `public = "none"`.
 

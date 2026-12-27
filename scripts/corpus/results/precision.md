@@ -42,8 +42,8 @@ Written by precision.py.
 | stdlib-reimplementation | heldout | 12 | 0 | 0 | 1.00 | 0.76-1.00 | 9 |
 | stringly-matched-error | corpus | 23 | 1 | 0 | 0.96 | 0.80-0.99 | 14 |
 | stringly-matched-error | heldout | 15 | 3 | 0 | 0.83 | 0.61-0.94 | 10 |
-| swapped-arguments | corpus | 8 | 3 | 0 | 0.73 | 0.43-0.90 | 11 |
-| swapped-arguments | heldout | 6 | 20 | 0 | 0.23 | 0.11-0.42 | 19 |
+| swapped-arguments | corpus | 21 | 1 | 0 | 0.95 | 0.78-0.99 | 22 |
+| swapped-arguments | heldout | 3 | 6 | 0 | 0.33 | 0.12-0.65 | 9 |
 | unchecked-status | corpus | 39 | 2 | 0 | 0.95 | 0.84-0.99 | 35 |
 | unchecked-status | heldout | 16 | 0 | 0 | 1.00 | 0.81-1.00 | 12 |
 | unfed-metric | corpus | 18 | 0 | 0 | 1.00 | 0.82-1.00 | 11 |
