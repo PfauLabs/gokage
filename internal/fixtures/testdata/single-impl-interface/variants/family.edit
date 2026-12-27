@@ -1,0 +1,34 @@
+Five interfaces are called loader, and one of them has two types. That is how the project does it. The
+one with another name is alone.
+--- internal/store/loaders.go
++++
+package store
+
+// Loaders of all kinds.
+type (
+	NoteLoader  interface{ Notes(n int) int }
+	TagLoader   interface{ Tags(n int) int }
+	UserLoader  interface{ Users(n int) int }
+	RoomLoader  interface{ Rooms(n int) int }
+	PlaceLoader interface{ Places(n int) int }
+	Finder      interface{ Find(n int) int }
+)
+
+type first struct{}
+
+func (first) Notes(n int) int  { return n }
+func (first) Tags(n int) int   { return n }
+func (first) Users(n int) int  { return n }
+func (first) Rooms(n int) int  { return n }
+func (first) Places(n int) int { return n }
+func (first) Find(n int) int   { return n }
+
+type second struct{}
+
+func (second) Notes(n int) int { return -n }
+
+func all(a, b NoteLoader, c TagLoader, d UserLoader, e RoomLoader, f PlaceLoader, g Finder) int {
+	return a.Notes(1) + b.Notes(1) + c.Tags(1) + d.Users(1) + e.Rooms(1) + f.Places(1) + g.Find(1)
+}
+
+func init() { println(all(first{}, second{}, first{}, first{}, first{}, first{}, first{})) }

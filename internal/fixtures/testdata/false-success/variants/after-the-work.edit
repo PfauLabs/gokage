@@ -1,0 +1,28 @@
+The work comes first, and the function leaves when it fails. What it drops on purpose after that is on the
+side. The second function forgets the error, though.
+--- main.go
+	s := shelf.Open(os.Args[1])
++++
+	s := shelf.Open(os.Args[1])
+	move(s, "b")
+	copyTo(s, "b")
+--- main.go
+func main() {
++++
+func move(s *shelf.Shelf, name string) {
+	if err := s.SaveHistory(name); err != nil {
+		return
+	}
+	_ = s.Save(name, "moved")
+	fmt.Println("Book moved and saved.")
+}
+
+func copyTo(s *shelf.Shelf, name string) {
+	if err := s.SaveHistory(name); err != nil {
+		return
+	}
+	s.Save(name, "copied")
+	fmt.Println("Book copied and saved.")
+}
+
+func main() {

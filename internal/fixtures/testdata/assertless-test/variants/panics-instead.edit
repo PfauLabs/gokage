@@ -1,0 +1,45 @@
+Register returns nothing and panics when a name is taken. Reset has nothing to say. A third test leaves
+something for the next one.
+--- internal/lines/names.go
++++
+package lines
+
+var taken = map[string]bool{}
+
+// Register takes a name.
+func Register(name string) {
+	if taken[name] {
+		panic(name + " is taken")
+	}
+	taken[name] = true
+}
+
+// Reset gives all names back.
+func Reset() { clear(taken) }
+
+func init() {
+	Register("first")
+	Reset()
+}
+--- internal/lines/names_test.go
++++
+package lines
+
+import "testing"
+
+func TestRegister(t *testing.T) {
+	Register("a")
+	Register("b")
+}
+
+func TestReset(t *testing.T) { Reset() }
+
+var stripped string
+
+func TestKeep(t *testing.T) { stripped = Strip("a b") }
+
+func TestKept(t *testing.T) {
+	if stripped != "b" {
+		t.Error(stripped)
+	}
+}

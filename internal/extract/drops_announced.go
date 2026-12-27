@@ -3,6 +3,7 @@ package extract
 import (
 	"go/ast"
 	"go/token"
+	"go/types"
 	"regexp"
 	"strconv"
 	"strings"
@@ -80,7 +81,7 @@ func (b *builder) success(stmt ast.Stmt) string {
 				return false
 			case *ast.KeyValueExpr: // map[string]any{"success": true}
 				value, isName := n.Value.(*ast.Ident)
-				if key := strings.Trim(b.keyName(n.Key), `"`); isName && value.Name == "true" && (strings.EqualFold(key, "success") || strings.EqualFold(key, "ok")) {
+				if key := strings.Trim(types.ExprString(n.Key), `"`); isName && value.Name == "true" && (strings.EqualFold(key, "success") || strings.EqualFold(key, "ok")) {
 					found = key + ": true"
 				}
 				return true
@@ -96,14 +97,4 @@ func (b *builder) success(stmt ast.Stmt) string {
 		})
 	}
 	return found
-}
-
-func (b *builder) keyName(x ast.Expr) string {
-	switch x := x.(type) {
-	case *ast.Ident:
-		return x.Name
-	case *ast.BasicLit:
-		return x.Value
-	}
-	return ""
 }

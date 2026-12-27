@@ -1,0 +1,38 @@
+One interface only joins two others of the standard library. The other one adds a method.
+--- internal/store/joined.go
++++
+package store
+
+import (
+	"fmt"
+	"io"
+)
+
+type both interface {
+	io.StringWriter
+	fmt.Stringer
+}
+
+type more interface {
+	io.StringWriter
+	Len() int
+}
+
+type text struct{ s string }
+
+func (t *text) WriteString(s string) (int, error) {
+	t.s += s
+	return len(s), nil
+}
+
+func (t *text) String() string { return t.s }
+
+func (t *text) Len() int { return len(t.s) }
+
+func write(b both, m more) string {
+	_, _ = b.WriteString("a")
+	_, _ = m.WriteString("b")
+	return fmt.Sprint(b.String(), m.Len())
+}
+
+func init() { println(write(&text{}, &text{})) }

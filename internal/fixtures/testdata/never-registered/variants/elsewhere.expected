@@ -1,0 +1,2 @@
+- warning[never-registered]: the code sets up the command `main.refundCmd`, but nothing adds it to another one or runs it
+- warning[never-registered]: the code updates the metric `main.refunded`, but nothing ever registers it

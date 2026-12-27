@@ -12,7 +12,7 @@ import (
 
 // legitIf says when the finding is fine as it is and which comment to add then.
 func legitIf(f *diag.Finding) string {
-	return fmt.Sprintf("%s; then add `%s`", f.LegitIf, f.Rule.Suppression())
+	return fmt.Sprintf("%s; then add `%s`", f.LegitIf, f.Suppression())
 }
 
 func writeJSON(w io.Writer, v any) error {

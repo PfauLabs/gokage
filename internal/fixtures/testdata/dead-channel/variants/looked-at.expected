@@ -1,0 +1,2 @@
+- warning[dead-channel]: code sends on the channel `internal/pump.Pump.moved`, but nothing receives from it
++ error[unwired-code]: `internal/pump.Pump.Moved` is never used

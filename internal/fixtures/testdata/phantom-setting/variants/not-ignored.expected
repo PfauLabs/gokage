@@ -1,0 +1,2 @@
++ warning[phantom-setting]: `.env.example` offers the variable `FERRY_PROXY_KEY`, which nothing reads
++ warning[phantom-setting]: the documentation calls `ferry` with `--compress`, a flag that no code knows

@@ -13,6 +13,9 @@ harmless = [
     "io.Copy", "io.ReadAll",
     # A second registration or a missing flag is a bug that shows on the first run.
     "(*flag.FlagSet).*", "flag.Set", "mime.AddExtensionType",
+    # Only a constant that is no level, no curve or no size fails.
+    "compress/gzip.NewWriterLevel*", "compress/zlib.NewWriterLevel*", "compress/flate.NewWriter*", "crypto/ecdsa.GenerateKey", "crypto/ed25519.GenerateKey",
+    "crypto/cipher.NewGCM*",
     # An empty string is a fine answer.
     "os.Hostname", "os.UserHomeDir", "os.Getwd",
     # The zero value is the wanted fallback.
@@ -43,11 +46,6 @@ visible = ["os.Mkdir*", "(*os/exec.Cmd).Run", "(*os/exec.Cmd).Start"]
 # Closing writes the end of an archive, so it counts in a deferred function too.
 finishes = [
     "(*archive/zip.Writer).Close", "(*archive/tar.Writer).Close", "(*compress/gzip.Writer).Close", "(*compress/zlib.Writer).Close", "(*compress/flate.Writer).Close",
-]
-decoders = [
-    "(*database/sql.*).Query", "(*database/sql.*).QueryContext",
-    "encoding/json.Unmarshal", "(*encoding/json.Decoder).Decode", "encoding/json/v2.Unmarshal*", "encoding/xml.Unmarshal", "(*encoding/xml.Decoder).Decode",
-    "(*encoding/gob.Decoder).Decode", "encoding/binary.Read", "encoding/asn1.Unmarshal*",
 ]
 ends = ["(*database/sql.Rows).Err", "(*bufio.Scanner).Err"]
 # These read files and pipes, which fail seldom.

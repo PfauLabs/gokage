@@ -1,0 +1,1 @@
+- warning[phantom-setting]: `.env.example` offers the variable `FERRY_SECRET`, which nothing reads

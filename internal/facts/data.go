@@ -15,6 +15,8 @@ type Swap struct {
 	// Return: the same function also has the call with the two names in the right order, so this
 	// one is the way back.
 	Return bool
+	// Explained: a comment stands at the call.
+	Explained bool
 }
 
 // OpenMap is a variable of type map[string]any, or a slice of such maps, as one function uses it.
@@ -51,4 +53,53 @@ type OpenKey struct {
 type MapArg struct {
 	Func  Key
 	Param int32
+}
+
+// ChannelUse is one use of a field or package variable that holds a channel.
+type ChannelUse struct {
+	Var Key
+	How ChannelHow
+	Pos Pos
+}
+
+// ChannelHow is what the code does with a channel.
+type ChannelHow uint8
+
+// ChannelElsewhere: it goes to other code or into another variable, or comes from there.
+const (
+	ChannelMake ChannelHow = iota + 1
+	ChannelReceive
+	ChannelSend
+	ChannelClose
+	ChannelElsewhere
+)
+
+// Registered is one use of a field or package variable with a metric or a command, which does nothing
+// until the code adds it somewhere.
+type Registered struct {
+	Var Key
+	How RegisteredHow
+	Pos Pos
+}
+
+// RegisteredHow is what the code does with such a value.
+type RegisteredHow uint8
+
+// Elsewhere: it goes to other code, which may add it, or comes from there.
+const (
+	Made RegisteredHow = iota + 1
+	Used
+	Elsewhere
+)
+
+// ContextKey is the key in `context.WithValue(ctx, key, value)` or `ctx.Value(key)`.
+type ContextKey struct {
+	// ID is the same for equal keys, and empty when the code computes the key.
+	ID string
+	// Type is the type of the key, Named the constant or variable that holds it.
+	Type, Named Key
+	Set         bool
+	// Func: the code expects a function, as a test gives it to replace one of the program.
+	Func bool
+	Pos  Pos
 }

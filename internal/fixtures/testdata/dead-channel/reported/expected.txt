@@ -1,0 +1,30 @@
+warning[dead-channel]: code waits for the channel `internal/pump.Pump.stop`, but nothing sends on it or closes it
+  --> internal/pump/pump.go:17:2
+   |
+17 |     stop chan struct{}
+   |     ^^^^
+   = evidence: it waits at internal/pump/pump.go:47:12
+   = evidence: only tests do
+   = fix: close `internal/pump.Pump.stop` or send on it where the thing happens that the code waits for, or delete it with that code
+   = legit if: the code for the other side is about to come; then add `//gokage:ignore dead-channel <reason>`
+
+warning[dead-channel]: code sends on the channel `internal/pump.Pump.moved`, but nothing receives from it
+  --> internal/pump/pump.go:20:2
+   |
+20 |     moved chan string
+   |     ^^^^^
+   = evidence: it sends at internal/pump/pump.go:56:6
+   = fix: receive from `internal/pump.Pump.moved` where the values matter, or delete it with the code that sends
+   = legit if: the code for the other side is about to come; then add `//gokage:ignore dead-channel <reason>`
+
+warning[dead-channel]: code sends on the channel `internal/pump.failures`, but nothing receives from it
+  --> internal/pump/pump.go:27:5
+   |
+27 | var failures chan error
+   |     ^^^^^^^^
+   = evidence: it sends at internal/pump/pump.go:58:4
+   = evidence: nothing makes the channel either, and a nil channel blocks forever
+   = fix: receive from `internal/pump.failures` where the values matter, or delete it with the code that sends
+   = legit if: the code for the other side is about to come; then add `//gokage:ignore dead-channel <reason>`
+
+3 findings in 1 file

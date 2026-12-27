@@ -67,7 +67,8 @@ func incompleteCopy(c *context) []*diag.Finding {
 // forgotten gives the first places where production code sets the field and reads it, elsewhere than
 // in fn. Both are empty if somebody who calls fn takes care of the field.
 func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool) (set, read string) {
-	if compares && slices.Contains([]string{"id", "name", "createdat", "updatedat"}, strings.ToLower(field.Decl.Name)) {
+	name := strings.ToLower(field.Decl.Name)
+	if compares && slices.Contains([]string{"id", "name", "hash", "createdat", "updatedat"}, name) || !compares && (name == "id" || name == "password") {
 		return "", ""
 	}
 	called := map[program.ID]int32{} // the first line on which a function calls fn
@@ -89,7 +90,7 @@ func (c *context) forgotten(field *program.Symbol, fn program.ID, compares bool)
 			if set == "" {
 				set = refPlace(r)
 			}
-		case facts.Read, facts.Call, facts.Compared, facts.Tested:
+		case facts.Read, facts.Call, facts.Compared, facts.Ordered, facts.Tested:
 			if read == "" {
 				read = refPlace(r)
 			}
@@ -109,7 +110,7 @@ func unfedMetric(c *context) []*diag.Finding {
 	}
 	var out []*diag.Finding
 	for _, s := range c.Symbols {
-		if s.Decl == nil || s.Decl.Kind != facts.Var && s.Decl.Kind != facts.Field || fed[s.ID] || !s.Handwritten() || s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || c.IsPublic(s) || c.UsedUnseen(s) {
+		if s.Decl == nil || s.Decl.Kind != facts.Var && s.Decl.Kind != facts.Field || fed[s.ID] || c.leftAlone(s) {
 			continue
 		}
 		kind, ok := strings.CutPrefix(strings.TrimPrefix(s.Decl.Type, "*"), facts.Prometheus+".")

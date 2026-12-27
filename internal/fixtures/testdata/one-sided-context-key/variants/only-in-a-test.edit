@@ -1,0 +1,20 @@
+A test puts one value there and asks for another one. A comment knows that nobody has a tenant.
+--- internal/desk/desk_test.go
++++
+package desk
+
+import (
+	"context"
+	"testing"
+)
+
+func TestKeys(t *testing.T) {
+	ctx := context.WithValue(context.Background(), streamKey, true)
+	if ctx.Value(startedKey) != nil {
+		t.Error("started")
+	}
+}
+--- internal/desk/desk.go
+// tenantKey is asked for, and nobody has a tenant.
++++
+// tenantKey is not used yet.

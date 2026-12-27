@@ -53,15 +53,15 @@ type manifest struct {
 	Publisher string `yaml:"publisher"`
 }
 
-// peerConfig is written by hand for another program, so that the relay only checks it.
-type peerConfig struct {
+// PeerConfig is written by hand for another program, so that the relay only checks it.
+type PeerConfig struct {
 	Address string `yaml:"address"`
 	Token   string `yaml:"token_variable"`
 	Region  string `yaml:"region"`
 }
 
-// hostConfig is a file of the host. Its other fields are tolerated, but not checked.
-type hostConfig struct {
+// HostConfig is a file of the host. Its other fields are tolerated, but not checked.
+type HostConfig struct {
 	Port int `yaml:"port"`
 	Rack int `yaml:"rack"`
 }
@@ -91,8 +91,8 @@ func decode(data []byte, v any) error { return yaml.Unmarshal(data, v) }
 
 func open(data []byte) string {
 	var m manifest
-	var c peerConfig
-	var h hostConfig
+	var c PeerConfig
+	var h HostConfig
 	if yaml.Unmarshal(data, &m) != nil || decode(data, &c) != nil || yaml.Unmarshal(data, &h) != nil {
 		return ""
 	}

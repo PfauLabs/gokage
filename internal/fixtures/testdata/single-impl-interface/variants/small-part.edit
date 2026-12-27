@@ -1,4 +1,4 @@
-An interface with one of six methods keeps whoever gets it from the rest. With five it is nothing much.
+An interface with one of six methods keeps whoever gets it from the rest. With five it is nothing much, unless the interface is for one user only.
 --- internal/store/part.go
 +++
 package store
@@ -20,15 +20,21 @@ func (m *Middle) I() int { return m.n }
 func (m *Middle) J() int { return m.n }
 func (m *Middle) K() int { return m.n }
 
-type partOfLarge interface{ A() int }
+// PartOfLarge is what most need.
+type PartOfLarge interface{ A() int }
 
-type partOfMiddle interface{ G() int }
+// PartOfMiddle is one of five.
+type PartOfMiddle interface{ G() int }
 
-func useLarge(p partOfLarge) int { return p.A() }
+type own interface{ H() int }
 
-func useMiddle(p partOfMiddle) int { return p.G() }
+func useOwn(o own) int { return o.H() }
+
+func useLarge(p PartOfLarge) int { return p.A() }
+
+func useMiddle(p PartOfMiddle) int { return p.G() }
 
 func init() {
 	l, m := &Large{}, &Middle{}
-	println(useLarge(l), useMiddle(m), l.B(), l.C(), l.D(), l.E(), l.F(), m.H(), m.I(), m.J(), m.K())
+	println(useOwn(m), useLarge(l), useMiddle(m), l.B(), l.C(), l.D(), l.E(), l.F(), m.H(), m.I(), m.J(), m.K())
 }

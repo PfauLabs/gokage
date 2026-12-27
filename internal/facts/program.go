@@ -15,6 +15,8 @@ type Program struct {
 	// UncheckedTexts holds the string literals of one word in the Go files among them that are no
 	// tests.
 	UncheckedTexts map[string]bool
+	// Offered finds what files for people offer. It reads files that nothing else needs.
+	Offered func() *Offered
 	// Foreign holds every interface found in the source of dependencies and the standard library,
 	// unexported and local ones included, under each method it lists. Methods of interfaces that
 	// it embeds are left out.

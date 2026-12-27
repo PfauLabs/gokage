@@ -165,6 +165,7 @@ func (p *project) load() (*Result, error) {
 		}
 	}
 	prog := &facts.Program{Packages: packages, Modules: p.modules(), Foreign: foreign}
+	prog.Offered = sync.OnceValue(func() *facts.Offered { return p.offers(tree, prog) })
 	if err := p.unchecked(tree, analyzed, prog); err != nil {
 		return nil, err
 	}
@@ -250,7 +251,9 @@ func (p *project) list(tree []*treeFile) error {
 		}
 	}
 
-	t := &tool{dir: p.root, flags: []string{"-mod=readonly"}}
+	// With a default.pgo beside a main package, every package it needs would come twice, the second
+	// time as compiled for this profile.
+	t := &tool{dir: p.root, flags: []string{"-mod=readonly", "-pgo=off"}}
 	if len(p.tags) > 0 {
 		t.flags = append(t.flags, "-tags="+strings.Join(p.tags, ","))
 	}

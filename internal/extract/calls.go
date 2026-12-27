@@ -32,7 +32,7 @@ func (b *builder) newProcs() *procs {
 func (p *procs) number(f *ssa.Function, from facts.Key, outer int32) {
 	i := int32(len(p.out.Procs))
 	p.index[f] = i
-	proc := facts.Proc{Func: from, Outer: outer, GivesUp: givesUp(f), Tests: takesHandle(f), Unseen: len(f.Blocks) == 0}
+	proc := facts.Proc{Func: from, Outer: outer, GivesUp: givesUp(f), Endless: endless(f), Tests: takesHandle(f), Unseen: len(f.Blocks) == 0}
 	proc.File = p.where(f.Pos())
 	p.out.Procs = append(p.out.Procs, proc)
 	for _, inner := range f.AnonFuncs {

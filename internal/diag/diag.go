@@ -6,7 +6,9 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"path"
 	"slices"
+	"strings"
 
 	"github.com/PfauLabs/gokage/internal/rule"
 )
@@ -55,6 +57,18 @@ type Edit struct {
 func (f *Finding) Fingerprint() string {
 	sum := sha256.Sum256([]byte(f.Rule.Name + "\x00" + f.Key))
 	return hex.EncodeToString(sum[:8])
+}
+
+// Suppression is the comment that silences the finding, as the file it stands in wants it.
+func (f *Finding) Suppression() string {
+	text := f.Rule.Suppression()
+	switch ext := path.Ext(f.At.File); ext {
+	case ".go", ".s", "":
+		return text
+	case ".md", ".mdx":
+		return "<!-- " + strings.TrimPrefix(text, "//") + " -->"
+	}
+	return "# " + strings.TrimPrefix(text, "//")
 }
 
 // Note is a remark that is not a finding and never fails the run.

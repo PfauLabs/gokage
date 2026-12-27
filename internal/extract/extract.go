@@ -7,6 +7,7 @@ import (
 	"go/ast"
 	"go/build"
 	"go/build/constraint"
+	"go/constant"
 	"go/token"
 	"go/types"
 	"io"
@@ -118,6 +119,9 @@ func Package(in *Input) (*facts.Package, error) {
 	}
 	for _, s := range sources {
 		b.refs(s)
+		b.channels(s)
+		b.registered(s)
+		b.contextKeys(s)
 		b.tests(s)
 	}
 	b.types(sources)
@@ -148,10 +152,17 @@ var generatedNote = regexp.MustCompile(`(?i)\bgenerated\b[^\n]*\bdo not (edit|mo
 // isGenerated: many tools do not write the line as the go command wants it, as in "Generated
 // code, do not edit".
 func isGenerated(f *ast.File) bool {
-	return ast.IsGenerated(f) || slices.ContainsFunc(f.Comments, func(g *ast.CommentGroup) bool {
+	return ast.IsGenerated(f) || fromGrammar(f) || slices.ContainsFunc(f.Comments, func(g *ast.CommentGroup) bool {
 		return g.End() < f.Package && generatedNote.MatchString(g.Text())
 	})
 }
+
+// fromGrammar finds what goyacc and ragel write: it begins with the line of the grammar that it comes from.
+func fromGrammar(f *ast.File) bool {
+	return len(f.Comments) > 0 && f.Comments[0].Pos() < f.Package && grammarLine.MatchString(f.Comments[0].List[0].Text)
+}
+
+var grammarLine = regexp.MustCompile(`^//line \S+\.(y|rl):\d+`)
 
 // contains tells whether a tree has a node like this.
 func contains(root ast.Node, is func(ast.Node) bool) bool {
@@ -309,6 +320,15 @@ func namedOf(t types.Type) *types.Named {
 	return named.Origin()
 }
 
+// underlying gives the type behind the name of an expression. What comes from C has none, and a value from
+// there gets the invalid type.
+func (b *builder) underlying(e ast.Expr) types.Type {
+	if t := b.Info.TypeOf(e); t != nil {
+		return t.Underlying()
+	}
+	return types.Typ[types.Invalid]
+}
+
 // fieldsOf names the fields of the types a package declares. A field does not know its type,
 // so the types are searched once.
 func (b *builder) fieldsOf(pkg *types.Package) map[*types.Var]string {
@@ -445,8 +465,11 @@ var assignments = regexp.MustCompile(`(?m)(?:^|["` + "`" + `{,\s]|\\[nt])([A-Za-
 
 // names collects users of our code that references cannot show.
 func (b *builder) names(sources []*source) {
-	found, linked, assigned := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	found, linked, assigned, picked := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, s := range sources {
+		if !s.test {
+			b.pickedKeys(s, picked)
+		}
 		ast.Inspect(s.ast, func(n ast.Node) bool {
 			lit, ok := n.(*ast.BasicLit)
 			if !ok || lit.Kind != token.STRING {
@@ -478,4 +501,45 @@ func (b *builder) names(sources []*source) {
 	b.out.Names = slices.Sorted(maps.Keys(found))
 	b.out.Linked = slices.Sorted(maps.Keys(linked))
 	b.out.Assigned = slices.Sorted(maps.Keys(assigned))
+	b.out.Picked = slices.Sorted(maps.Keys(picked))
 }
+
+// pickedKeys collects what the production code of a file takes out of decoded data by its key.
+func (b *builder) pickedKeys(s *source, picked map[string]bool) {
+	local := map[*types.Var]string{} // fields of structs inside functions, with their tags
+	set := map[ast.Expr]bool{}
+	for _, d := range s.ast.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Body == nil {
+			continue
+		}
+		ast.Inspect(fn.Body, func(n ast.Node) bool {
+			switch n := n.(type) {
+			case *ast.StructType:
+				if t, ok := b.Info.TypeOf(n).(*types.Struct); ok {
+					for i := range t.NumFields() {
+						local[t.Field(i)] = t.Tag(i)
+					}
+				}
+			case *ast.AssignStmt:
+				for _, to := range n.Lhs {
+					set[to] = true
+				}
+			case *ast.IndexExpr:
+				if key := b.Info.Types[n.Index].Value; !set[n] && key != nil && key.Kind() == constant.String && isOpenMap(b.Info.TypeOf(n.X)) {
+					picked[constant.StringVal(key)] = true
+				}
+			case *ast.SelectorExpr:
+				if v, ok := b.Info.Uses[n.Sel].(*types.Var); ok && !set[n] && local[v] != "" {
+					for _, m := range tagNames.FindAllStringSubmatch(local[v], -1) {
+						picked[m[1]+":"+m[2]] = true
+					}
+				}
+			}
+			return true
+		})
+	}
+}
+
+// tagNames finds the names in `json:"name,omitempty" yaml:"name"`.
+var tagNames = regexp.MustCompile(`(\w+):"([^",]+)`)

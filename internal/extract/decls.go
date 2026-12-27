@@ -78,7 +78,7 @@ func (b *builder) funcDecl(s *source, d *ast.FuncDecl, bound map[string]bool) {
 var (
 	servesTests = regexp.MustCompile(`(?im)\b(use|used|only|needed|exported|exposed|meant|intended|useful|helper|hook|seam)\b[^.]{0,30}` +
 		`\b(for|in|by)\s+((the|our|unit|integration)[\s-]+)*(tests?|testing)\b` +
-		`|\bfor\s+(unit[\s-]+)?(tests?|testing)(\s+purposes)?\s+only\b|\ballows\s+(unit[\s-]+)?testing\b|\btests?\b[^.]{0,20}\bmatch(es)?\b[^.]{0,3}\b(on|against)\b|nolint:\S*unparam`)
+		`|\bfor\s+(unit[\s-]+)?(tests?|testing)(\s+purposes)?\s+only\b|\ballows\s+(unit[\s-]+)?testing\b|\b(lets|allows|enables)\s+((the|our|unit|package)\s+)*tests?\b|\btests?\b[^.]{0,20}\bmatch(es)?\b[^.]{0,3}\b(on|against)\b|nolint:\S*unparam`)
 	knownUnused = regexp.MustCompile(`(?im)(^|\.\s)\s*(\w+\s+)?(is\s+)?(currently\s+)?(unused|not\s+used)\s+(for\s+now|yet|at\s+the\s+moment|currently)\b` +
 		`|\bserves?\s+(only\s+|solely\s+)?as\s+documentation\b|\bonly\s+(as|for)\s+documentation\b|\bfor\s+documentation\s+(only|purposes)\b` +
 		`|(\bnot|n't)\s+seem\s+to\s+be\s+used\b|\bcurrently\s+unused\b|\b(unused|dead\s+code)\W+(retained|kept)\b|\bonly\s[^.]{0,20}\bduring\s+development\b|\bremoved?\s+before\s+committing\b` +
@@ -96,12 +96,12 @@ func deprecated(comments ...*ast.CommentGroup) bool {
 }
 
 // isPartial finds "Other fields are tolerated but not enforced" and "mirrors the format of Docker
-// Compose".
+// Compose", and "for parsing old-style metadata".
 var isPartial = regexp.MustCompile(`(?i)\b(fields?|keys?|settings?|properties|rest|others?)\b[^.]{0,60}\b(tolerated|ignored|not\s+(enforced|used|read|needed|checked|validated)|unused)\b` +
-	`|\bfor\s+completeness\b|\b(mirrors?|subset\s+of|matches|follows)\b[^.]{0,40}\b(format|schema|spec|specification|layout|config|configuration|file)\b`)
+	`|\bfor\s+completeness\b|\b(old|legacy|previous)[\s-]+(style|format|version|schema|layout)\b|\b(mirrors?|subset\s+of|matches|follows)\b[^.]{0,40}\b(format|schema|spec|specification|layout|config|configuration|file)\b`)
 
 // isPlanned finds "a future socket-based source" and "a network time source will implement it".
-var isPlanned = regexp.MustCompile(`(?i)\b(future|planned|upcoming|later)\s+(\w+,?[\s-]+){0,5}(implementations?|implementors?|implementers?|backends?|providers?|sources?|drivers?|adapters?|modules?)\b|\bwill\s+implement\b`)
+var isPlanned = regexp.MustCompile(`(?i)\b(future|planned|upcoming|later)\s+(\w+,?[\s-]+){0,5}(implementations?|implementors?|implementers?|backends?|providers?|sources?|drivers?|adapters?|modules?)\b|\bwill\s+implement\b|\binterface\s+(because|so\s+that)\b|\b(the|is)\s+only\s+(driver|implementation|implementer|backend|provider)\b`)
 
 // keeping are words of which servesTests or knownUnused need one.
 var keeping = []string{"test", "used", "unparam", "documentation", "development", "committing", "todo", "dead", "u1000", "reserved"}

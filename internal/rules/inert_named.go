@@ -44,7 +44,7 @@ type registry struct {
 	// fills lists the flags that fill a field or variable.
 	fills   map[program.ID][]named
 	reached map[program.ID]map[program.ID]bool
-	byName  map[string][]*program.Symbol // methods
+	byName  map[method][]*program.Symbol // see methods
 	inits   map[*program.Package][]int
 	// commands are the symbols that the project declares flags on.
 	commands map[program.ID]bool
@@ -94,6 +94,8 @@ func (c *context) newRegistry(kind string, declare, lookups, sweeps []string) *r
 		for i := range pkg.NameUses {
 			u := named{NameUse: &pkg.NameUses[i], pkg: pkg, on: program.None, library: library(pkg.NameUses[i].Callee)}
 			switch {
+			case kind == "flag" && u.Computed && models.Match(c.models.Config.Binders, u.Callee):
+				g.open[""] = true
 			case models.Match(c.models.Config.Values, u.Callee):
 				g.visited[u.library] = true
 			case models.Match(lookups, u.Callee):
@@ -221,7 +223,8 @@ func (g *registry) followNames(loose []named) {
 	}
 }
 
-// leadTo finds the production code that names a symbol, directly or not.
+// leadTo finds the production code that names a symbol, directly, through other code or through a
+// method of an interface with the name of one.
 func (g *registry) leadTo(id program.ID) map[program.ID]bool {
 	seen := map[program.ID]bool{id: true}
 	for stack := []program.ID{id}; len(stack) > 0; {
@@ -231,6 +234,14 @@ func (g *registry) leadTo(id program.ID) map[program.ID]bool {
 			if r := &g.Refs[i]; !r.Test && r.From != program.None && !seen[r.From] {
 				seen[r.From] = true
 				stack = append(stack, r.From)
+			}
+		}
+		if s.Decl != nil && s.Decl.Kind == facts.Method {
+			for _, m := range g.methods(facts.InterfaceMethod, s.Decl.Name) {
+				if !seen[m.ID] {
+					seen[m.ID] = true
+					stack = append(stack, m.ID)
+				}
 			}
 		}
 	}
@@ -252,8 +263,11 @@ func (g *registry) isAsked(u named) (asked bool, others []string) {
 	if lib := u.library; g.open[""] || g.open[lib] || g.kind == "flag" && g.visited[lib] && !models.Match(g.models.Config.Flags, u.Callee) {
 		return true, nil
 	}
+	forGit := slices.ContainsFunc(g.models.Config.GPGMarks, func(name string) bool {
+		return slices.ContainsFunc(g.declaredBy[name], func(o named) bool { return o.pkg == u.pkg })
+	})
 	for _, name := range g.namesOf(u) {
-		if g.UncheckedTexts[name] || slices.Contains(g.models.Config.Builtin, name) {
+		if forGit && slices.Contains(g.models.Config.GPGFlags, name) || g.UncheckedTexts[name] || slices.Contains(g.models.Config.Builtin, name) {
 			return true, nil
 		}
 		for _, part := range g.partsOf(name) {
@@ -359,7 +373,7 @@ func (g *registry) reach(command program.ID) map[program.ID]bool {
 			visit(g.Refs[i].To)
 		}
 		if s.Decl != nil && s.Decl.Kind == facts.InterfaceMethod {
-			for _, m := range g.methods(s.Decl.Name) {
+			for _, m := range g.methods(facts.Method, s.Decl.Name) {
 				visit(m.ID)
 			}
 		}
@@ -381,16 +395,24 @@ func (g *registry) initRefs() map[*program.Package][]int {
 	return g.inits
 }
 
-func (g *registry) methods(name string) []*program.Symbol {
+// method is the name of a method of a type or of an interface.
+type method struct {
+	kind facts.Kind
+	name string
+}
+
+// methods finds the methods of types or those of interfaces with a name.
+func (g *registry) methods(kind facts.Kind, name string) []*program.Symbol {
 	if g.byName == nil {
-		g.byName = map[string][]*program.Symbol{}
+		g.byName = map[method][]*program.Symbol{}
 		for _, s := range g.Symbols {
-			if s.Decl != nil && s.Decl.Kind == facts.Method && !s.Test {
-				g.byName[s.Decl.Name] = append(g.byName[s.Decl.Name], s)
+			if s.Decl != nil && (s.Decl.Kind == facts.Method || s.Decl.Kind == facts.InterfaceMethod) && !s.Test {
+				m := method{s.Decl.Kind, s.Decl.Name}
+				g.byName[m] = append(g.byName[m], s)
 			}
 		}
 	}
-	return g.byName[name]
+	return g.byName[method{kind, name}]
 }
 
 // inert reports what goes nowhere. Flags that fill a field are findings about the field.

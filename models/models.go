@@ -25,8 +25,6 @@ type Models struct {
 		// Serious functions change something that lasts or that others see, so that even
 		// `_ = f()` needs a reason.
 		Serious []string `toml:"serious"`
-		// Decoders read data in a format, and fail when it is damaged.
-		Decoders []string `toml:"decoders"`
 		// Ends lists the Err methods of values whose loop method gives false after a failure.
 		Ends []string `toml:"ends"`
 		// Holders return a value that holds the error, which is lost when nobody reads the value.
@@ -73,8 +71,16 @@ type Models struct {
 		Documents []string `toml:"documents"`
 		// Strict functions make a decoder refuse keys that the type does not have.
 		Strict []string `toml:"strict"`
+		// Servers ask a server, whose answer in one of Formats or Documents is no configuration.
+		Servers []string `toml:"servers"`
 		// Encoders write a value in a format for configuration.
 		Encoders []string `toml:"encoders"`
+		// GPGFlags are the flags that Git gives to a program in the place of gpg, which is one
+		// that declares a flag of GPGMarks.
+		GPGMarks []string `toml:"gpg_marks"`
+		GPGFlags []string `toml:"gpg_flags"`
+		// Shapes look at the fields of a type and not at the values in them.
+		Shapes []string `toml:"shapes"`
 		// Flags store a command line flag through a pointer.
 		Flags []string `toml:"flags"`
 		// Lookups read a flag by its name.
@@ -84,6 +90,12 @@ type Models struct {
 		Named []string `toml:"named"`
 		// Sweeps bring all flags to code that finds them by other names.
 		Sweeps []string `toml:"sweeps"`
+		// EnvSweeps find a setting in a variable of the environment with a longer name.
+		EnvSweeps []string `toml:"env_sweeps"`
+		// FlagNamers name a flag after the field that it fills.
+		FlagNamers []string `toml:"flag_namers"`
+		// Binders give a flag to code that asks for it by the name in the call.
+		Binders []string `toml:"binders"`
 		// Settings declare a setting of a configuration by its name, SettingLookups read one, and
 		// SettingSweeps bring all settings to code that finds them by other names.
 		Settings       []string `toml:"settings"`

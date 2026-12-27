@@ -48,7 +48,7 @@ func (b *builder) blankDecl(s *source, d *ast.GenDecl, spec ast.Spec, refs []fac
 	}
 	v.Type = facts.None
 	if spec, ok := spec.(*ast.ValueSpec); ok && spec.Type != nil && len(spec.Values) == 1 {
-		iface, ok := b.Info.TypeOf(spec.Type).Underlying().(*types.Interface)
+		iface, ok := b.underlying(spec.Type).(*types.Interface)
 		if value := namedOf(b.Info.TypeOf(spec.Values[0])); ok && value != nil {
 			v.Type = b.typeKey(value)
 			for m := range iface.Methods() {
@@ -232,8 +232,11 @@ func (w *walker) ident(id *ast.Ident) {
 	case *types.Func:
 		w.add(o, id.Pos(), w.funcAccess(id), "")
 	case *types.Const:
-		access := facts.Read
-		if w.isCompared() {
+		access := facts.Ordered
+		switch w.comparison() {
+		case token.ILLEGAL:
+			access = facts.Read
+		case token.EQL, token.NEQ:
 			access = facts.Compared
 		}
 		w.add(o, id.Pos(), access, "")
@@ -272,22 +275,22 @@ func (w *walker) isTested(id *ast.Ident) bool {
 	}
 }
 
-// isCompared tells whether the constant that the walk is at stands in `x == K`, `x < p.K` or
-// `case K:`.
-func (w *walker) isCompared() bool {
+// comparison gives the operator between the constant that the walk is at and something else, as in
+// `x == K` and `x < p.K`. `case K:` counts as ==, and all other places give token.ILLEGAL.
+func (w *walker) comparison() token.Token {
 	for i := 0; ; i++ {
 		switch p := w.parent(i).(type) {
 		case *ast.SelectorExpr, *ast.ParenExpr:
 		case *ast.CaseClause:
-			return true
+			return token.EQL
 		case *ast.BinaryExpr:
 			switch p.Op {
 			case token.EQL, token.NEQ, token.LSS, token.LEQ, token.GTR, token.GEQ:
-				return true
+				return p.Op
 			}
-			return false
+			return token.ILLEGAL
 		default:
-			return false
+			return token.ILLEGAL
 		}
 	}
 }
@@ -302,7 +305,7 @@ func (w *walker) computed(e *ast.BinaryExpr) {
 // number: a function that writes `state = 2` makes a value without its name.
 func (w *walker) number(lit *ast.BasicLit) {
 	tv := w.b.Info.Types[lit]
-	if tv.Value == nil || len(w.stack) == 0 || w.isCompared() { // the tag of a field has no value
+	if tv.Value == nil || len(w.stack) == 0 || w.comparison() != token.ILLEGAL { // the tag of a field has no value
 		return
 	}
 	if _, inFunc := w.stack[0].(*ast.FuncDecl); inFunc && !isZero(tv.Value) {

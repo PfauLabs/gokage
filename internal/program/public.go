@@ -57,7 +57,14 @@ func fetchable(module string) bool {
 
 // expose follows the types that public declarations hand out.
 func (p *Program) expose() {
-	p.exposed = map[ID]bool{}
+	p.exposed, p.aliased = map[ID]bool{}, map[ID]bool{}
+	for _, s := range p.Symbols {
+		if s.Decl != nil && s.Decl.Alias && p.IsPublic(s) {
+			for _, k := range s.Decl.Exposes {
+				p.aliased[s.Pkg.ID(k)] = true
+			}
+		}
+	}
 	var stack []ID
 	follow := func(s *Symbol) {
 		for _, k := range s.Decl.Exposes {
@@ -100,5 +107,5 @@ func (p *Program) IsPublic(s *Symbol) bool {
 	if s.Parent != None && p.exposed[s.Parent] && token.IsExported(s.Decl.Name) {
 		return true
 	}
-	return s.Pkg.Public && p.Exported(s)
+	return s.Pkg.Public && p.Exported(s) || p.aliased[s.ID]
 }

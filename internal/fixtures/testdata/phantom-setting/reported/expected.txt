@@ -1,0 +1,47 @@
+warning[phantom-setting]: `.env.example` offers the variable `FERRY_SECRET`, which nothing reads
+  --> .env.example:3:1
+   |
+ 3 | FERRY_SECRET=change-me
+   | ^^^^^^^^^^^^
+   = evidence: no code, script or other file of the project has the name, and no dependency
+   = fix: read `FERRY_SECRET` where it should take effect, or delete it from the example
+   = legit if: another program reads `FERRY_SECRET` from this environment; then add `# gokage:ignore phantom-setting <reason>`
+
+warning[phantom-setting]: `.env.example` offers the variable `FERRY_REGION`, which nothing reads
+  --> .env.example:8:8
+   |
+ 8 | export FERRY_REGION=eu
+   |        ^^^^^^^^^^^^
+   = evidence: no code, script or other file of the project has the name, and no dependency
+   = fix: read `FERRY_REGION` where it should take effect, or delete it from the example
+   = legit if: another program reads `FERRY_REGION` from this environment; then add `# gokage:ignore phantom-setting <reason>`
+
+warning[phantom-setting]: the documentation calls `ferry` with `--dry-run`, a flag that no code knows
+  --> README.md:6:24
+   |
+ 6 | ferry --from ./files --dry-run
+   |                        ^^^^^^^
+   = evidence: no Go file of the project or of a dependency has the name
+   = evidence: it also stands at `README.md:10`
+   = fix: name the flag that `ferry` has today, delete the example, or add `--dry-run`
+   = legit if: the text is about another version of `ferry`; then add `<!-- gokage:ignore phantom-setting <reason> -->`
+
+warning[phantom-setting]: the documentation calls `ferry` with `--retries`, a flag that no code knows
+  --> README.md:8:5
+   |
+ 8 |   --retries 3 --log-left out.txt | tee --append all.txt
+   |     ^^^^^^^
+   = evidence: no Go file of the project or of a dependency has the name
+   = fix: name the flag that `ferry` has today, delete the example, or add `--retries`
+   = legit if: the text is about another version of `ferry`; then add `<!-- gokage:ignore phantom-setting <reason> -->`
+
+warning[phantom-setting]: the documentation calls `ferry` with `--Keep-Going`, a flag that no code knows
+  --> README.md:9:33
+   |
+ 9 | $ sudo ./bin/ferry --no-cache --Keep-Going
+   |                                 ^^^^^^^^^^
+   = evidence: no Go file of the project or of a dependency has the name
+   = fix: name the flag that `ferry` has today, delete the example, or add `--Keep-Going`
+   = legit if: the text is about another version of `ferry`; then add `<!-- gokage:ignore phantom-setting <reason> -->`
+
+5 findings in 2 files (2 suppressed)

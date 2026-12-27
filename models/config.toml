@@ -18,6 +18,10 @@ formats = [
     "github.com/mitchellh/mapstructure.*Decode*", "github.com/go-viper/mapstructure/v2.*Decode*",
     "github.com/json-iterator/go.Unmarshal", "github.com/goccy/go-json.Unmarshal",
 ]
+# What a function that calls one of these fills from a file format is the answer of a server.
+servers = ["(*net/http.Client).Do", "(*net/http.Client).Get", "(*net/http.Client).Post*", "net/http.Get", "net/http.Post*",
+    "(*github.com/go-resty/resty*.Request).Get", "(*github.com/go-resty/resty*.Request).Post", "(*github.com/go-resty/resty*.Request).Execute",
+]
 # Those of the decoders that read a file, which may belong to another program. The others fill settings
 # of this one from its flags, its environment or what it has loaded.
 documents = [
@@ -41,6 +45,8 @@ encoders = [
     "gopkg.in/yaml.v*.Marshal", "(*gopkg.in/yaml.v*.Encoder).Encode", "go.yaml.in/yaml/v*.Marshal", "(*go.yaml.in/yaml/v*.Encoder).Encode",
     "github.com/goccy/go-yaml.Marshal", "(*github.com/goccy/go-yaml.Encoder).Encode", "sigs.k8s.io/yaml.Marshal",
 ]
+# These look at the fields of a type and not at what a value has in them.
+shapes = ["reflect.TypeFor", "reflect.TypeOf"]
 flags = [
     "(*github.com/spf13/pflag.FlagSet).*Var*", "github.com/spf13/pflag.*Var*", "(*github.com/alecthomas/kingpin*.parserMixin).*Var",
     "github.com/urfave/cli*Flag.Destination", "github.com/urfave/cli/v3.FlagBase.Destination",
@@ -74,10 +80,24 @@ lookups = [
     "(*github.com/urfave/cli/v3.Command).String*", "(*github.com/urfave/cli/v3.Command).Timestamp", "(*github.com/urfave/cli/v3.Command).Uint*",
     "(*github.com/urfave/cli/v3.Command).Value",
 ]
+# A program with the flag status-fd stands in for gpg. Git calls it with these, whether it needs them or not.
+gpg_marks = ["status-fd"]
+gpg_flags = ["local-user", "u", "sign", "s", "detach-sign", "b", "armor", "a", "bsau", "verify", "keyid-format"]
 # These bring all flags to code that finds them by other names.
 sweeps = [
     "github.com/spf13/viper.BindPFlags", "(*github.com/spf13/viper.Viper).BindPFlags", "github.com/knadh/koanf/providers/*flag.Provider*",
+    "github.com/cosmos/cosmos-sdk/client.ReadPersistentCommandFlags", "github.com/cosmos/cosmos-sdk/server.InterceptConfigsPreRunHandler",
 ]
+# These find a setting such as port in a variable with another name, such as APP_PORT.
+env_sweeps = [
+    "github.com/spf13/viper.AutomaticEnv", "(*github.com/spf13/viper.Viper).AutomaticEnv", "github.com/kelseyhightower/envconfig.*Process",
+    "github.com/knadh/koanf/providers/env*.Provider*", "github.com/caarlos0/env*.Parse*", "github.com/sethvargo/go-envconfig.Process*",
+    "github.com/alecthomas/kong.DefaultEnvars", "github.com/peterbourgon/ff*.Parse", "github.com/ilyakaznacheev/cleanenv.*",
+]
+# These name a flag after a field, such as log-level after LogLevel.
+flag_namers = ["github.com/alecthomas/kong.Parse", "github.com/alecthomas/kong.New", "github.com/alexflint/go-arg.*", "github.com/urfave/sflags*", "github.com/octago/sflags*", "cosmossdk.io/client/v2/autocli*", "(*cosmossdk.io/client/v2/autocli*"]
+# These give a flag to code that asks for it by the name in the call.
+binders = ["github.com/spf13/viper.BindPFlag", "(*github.com/spf13/viper.Viper).BindPFlag"]
 values = ["flag.Flag.Value", "github.com/spf13/pflag.Flag.Value"]
 # The library itself looks at flags with these names.
 builtin = ["help", "h", "version"]

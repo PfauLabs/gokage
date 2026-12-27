@@ -53,6 +53,7 @@ warning[error-source-erasure]: `internal/notes.Show` keeps only the text of an e
 - **The same error arrives on another way.** When the caller also gets the error whole from the same place, the code may tell the two ways apart: a note that is missing, and something missing that the note needs. The errors of a context mean the same everywhere and are reported.
 - **Text made of text.** An error that loses its source twice on the way is not reported.
 - **A comment** above, in or beside the call, or a few lines above it in the same function if it speaks of wrapping or `%w`.
+- **An error that is taken out first**, as in `os.IsNotExist(rootCause(err))`, and a second question on the same line that looks at what is wrapped.
 - **An error that nothing returns** is not reported when it is public API, when an `Is` method answers for it, when it holds an error of somebody else such as `io.EOF`, when a test names it, or when it is a type.
 - **Questions of tests** do not count.
 - **Own error types.** `&MyError{Text: err.Error()}` is not reported.

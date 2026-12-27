@@ -1,4 +1,4 @@
-Two calls are two findings.
+The same exchange in two calls is how the function is meant.
 --- internal/frame/frame.go
 	p.hang(p.Title, wall)
 +++

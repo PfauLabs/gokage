@@ -1,0 +1,20 @@
+Only the method String of the type knows the value, and it has to know all of them.
+--- internal/job/job.go
+	case Paused:
+		return "paused"
+	case Done:
++++
+	case Done:
+--- internal/job/job.go
+// Color compares.
++++
+func (s State) String() string {
+	switch s {
+	case Paused:
+		return "paused"
+	default:
+		return "at work"
+	}
+}
+
+// Color compares.

@@ -1,5 +1,5 @@
 A list of an interface has room for more types: as a parameter, a declared type, a field or the
-values of a map. single is no list.
+values of a map. Only is no list.
 --- internal/store/checks.go
 +++
 package store
@@ -18,7 +18,8 @@ type codec interface{ Code() int }
 
 var codecs = map[string]codec{"one": one{}}
 
-type single interface{ Single() int }
+// Only is alone.
+type Only interface{ Single() int }
 
 type one struct{}
 
@@ -49,7 +50,7 @@ func (e engine) all() (n int) {
 	return n
 }
 
-func of(s single) int { return s.Single() }
+func of(s Only) int { return s.Single() }
 
 func init() {
 	println(rules([]rule{one{}}), checks{one{}}.all(), engine{[]hook{one{}}}.all(), codecs["one"].Code(), of(one{}))

@@ -1,0 +1,9 @@
+The JSON goes to whoever asks for it, who sees every field.
+--- internal/panel/panel.go
+		return c, nil
+	}
++++
+		shown, err := json.Marshal(c)
+		fmt.Println(string(shown), err)
+		return c, nil
+	}

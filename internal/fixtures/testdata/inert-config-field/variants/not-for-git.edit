@@ -1,0 +1,5 @@
+Without the flag that Git needs, nobody calls the command as if it were gpg.
+--- cmd/relaysign/main.go
+"status-fd"
++++
+"status"

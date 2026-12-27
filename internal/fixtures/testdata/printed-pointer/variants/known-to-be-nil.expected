@@ -1,0 +1,2 @@
++ error[unwired-code]: `internal/report.Zone.Say` is never used
++ warning[printed-pointer]: `internal/report.logf` prints the address in `z.Name` and not the value

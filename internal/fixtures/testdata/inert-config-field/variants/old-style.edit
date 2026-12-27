@@ -1,0 +1,5 @@
+The type is there for files in the old style.
+--- internal/panel/panel.go
+// Config is the content of panel.json.
++++
+// Config is the content of panel.json, in the old style.

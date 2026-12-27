@@ -1,0 +1,8 @@
+A test receives from the channel to see that something has moved.
+--- internal/pump/pump_test.go
+	if _, ok := <-p.done; ok {
++++
+	if _, ok := <-p.moved; ok {
+		t.Error("moved")
+	}
+	if _, ok := <-p.done; ok {

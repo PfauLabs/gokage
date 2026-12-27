@@ -1,0 +1,22 @@
+The first and the last name are the ends of a range. Nobody has a token with the third one.
+--- internal/job/token.go
++++
+package job
+
+type token int
+
+const (
+	operatorBegin token = iota + 1
+	plus
+	minus
+	times
+	operatorEnd
+)
+
+func isOperator(t token) bool { return t > operatorBegin && t < operatorEnd }
+
+func init() {
+	for _, t := range []token{plus, minus} {
+		println(isOperator(t), t == times)
+	}
+}

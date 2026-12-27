@@ -1,6 +1,6 @@
 # `answers-twice`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Error discipline
+**Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
 Reports HTTP handlers that answer a request with a failure or a redirect and then go on. Mostly a `return` is missing. The rest of the handler runs with the request that was just refused, stores what it should not, and writes a second answer behind the first.
 
@@ -43,6 +43,7 @@ Return right after the answer.
 - **Branches after which nothing answers.** A handler that only counts or logs from there on is fine.
 - **`w.WriteHeader(status)`** in a branch. The code after it writes the body.
 - **A comment** beside or inside of the branch.
+- **Helpers that never return**, because they end with `panic(http.ErrAbortHandler)`.
 - **Other frameworks.** gokage knows `net/http` and gin. The lists `http.errors` and `http.answers` take more functions, see [the configuration](../configuration.md#models).
 - **Answers through an interface of the project** or a function value.
 - **Tests, packages for tests, generated files and [code of others](../rules.md#files-without-findings).**

@@ -82,9 +82,14 @@ var (
 		Help:    "use the implementing type directly and delete the interface",
 	}
 	InertConfigField = &Rule{
-		Name: "inert-config-field", Profile: Experimental, Category: hollowLayers,
+		Name: "inert-config-field", Profile: Architecture, Category: hollowLayers,
 		Summary: "Settings and flags that the program accepts and nothing reads.",
 		Help:    "read the setting where it should take effect, or delete it with its documentation",
+	}
+	PhantomSetting = &Rule{
+		Name: "phantom-setting", Profile: Experimental, Category: hollowLayers,
+		Summary: "Flags in the documentation and variables in examples of an environment that no code knows.",
+		Help:    "correct the text, or add the setting that it promises",
 	}
 	SilentError = &Rule{
 		Name: "silent-error", Profile: Architecture, Category: errorDiscipline,
@@ -147,7 +152,7 @@ var (
 		Help:    "call the other function directly and delete the wrapper",
 	}
 	AssertlessTest = &Rule{
-		Name: "assertless-test", Profile: Experimental, Category: hollowTests,
+		Name: "assertless-test", Profile: Architecture, Category: hollowTests,
 		Summary: "Tests that can only fail by panicking.",
 		Help:    "compare the result with what it should be, or delete the test",
 	}
@@ -181,8 +186,23 @@ var (
 		Summary: "Metrics that the code registers and never updates.",
 		Help:    "update the metric where the thing happens, or delete it",
 	}
+	OneSidedContextKey = &Rule{
+		Name: "one-sided-context-key", Profile: Experimental, Category: hollowLayers,
+		Summary: "Values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for.",
+		Help:    "put the value into the context, or delete the side that is left",
+	}
+	NeverRegistered = &Rule{
+		Name: "never-registered", Profile: Experimental, Category: hollowLayers,
+		Summary: "Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds.",
+		Help:    "register the metric or add the command, or delete it",
+	}
+	DeadChannel = &Rule{
+		Name: "dead-channel", Profile: Architecture, Category: hollowLayers,
+		Summary: "Channels that the code waits for and nothing sends on or closes, and channels that nothing receives from.",
+		Help:    "close the channel or send on it where the thing happens, or delete it with the code that waits",
+	}
 	AnswersTwice = &Rule{
-		Name: "answers-twice", Profile: Experimental, Category: errorDiscipline,
+		Name: "answers-twice", Profile: Architecture, Category: errorDiscipline,
 		Summary: "HTTP handlers that go on after they have answered with a failure.",
 		Help:    "return after the answer",
 	}
@@ -210,7 +230,7 @@ var (
 
 // All lists every rule in report order.
 var All = []*Rule{SilentError, FalseSuccess, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
-	UnwiredCode, SingleImplInterface, InertConfigField, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, UnproducedVariant,
+	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, NeverRegistered, OneSidedContextKey, DeadChannel, UnproducedVariant,
 	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 

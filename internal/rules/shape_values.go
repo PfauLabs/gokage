@@ -175,8 +175,10 @@ func (c *context) canGo(s *program.Symbol) bool {
 }
 
 // constantUses lists the places where production code compares something with a constant, and
-// tells whether any code uses it as a value, and whether production code does.
+// tells whether any code uses it as a value, and whether production code does. If all of them ask for more
+// or less, as in `tok > operatorBegin`, the constant is the end of a range, and there is none.
 func (c *context) constantUses(s *program.Symbol) (checks []string, used, inProduction bool) {
+	exact := false
 	for _, i := range s.In {
 		r := &c.Refs[i]
 		if from := r.From; from != program.None && c.Symbols[from].Decl != nil && c.Symbols[from].Decl.Same != facts.None {
@@ -184,8 +186,9 @@ func (c *context) constantUses(s *program.Symbol) (checks []string, used, inProd
 		}
 		switch r.Access {
 		case facts.Assertion:
-		case facts.Compared:
-			if !r.Test {
+		case facts.Compared, facts.Ordered:
+			if !r.Test && !c.describes(r.From, s) {
+				exact = exact || r.Access == facts.Compared
 				checks = append(checks, refPlace(r))
 			}
 		default:
@@ -193,7 +196,19 @@ func (c *context) constantUses(s *program.Symbol) (checks []string, used, inProd
 			inProduction = inProduction || !r.Test
 		}
 	}
+	if !exact {
+		checks = nil
+	}
 	return checks, used, inProduction
+}
+
+// describes tells whether a function is the String method of the type of a constant, or another one
+// that puts its values into words. It has to know all of them.
+func (c *context) describes(fn program.ID, s *program.Symbol) bool {
+	if fn == program.None || c.Symbols[fn].Parent == program.None || c.Symbols[c.Symbols[fn].Parent].Name != s.Decl.Type {
+		return false
+	}
+	return slices.Contains([]string{"String", "GoString", "MarshalText", "MarshalJSON", "MarshalYAML"}, c.Symbols[fn].Decl.Name)
 }
 
 func (c *context) unproduced(s *program.Symbol, checks []string, produced []program.ID) *diag.Finding {

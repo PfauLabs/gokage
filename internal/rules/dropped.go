@@ -2,6 +2,7 @@ package rules
 
 import (
 	"fmt"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -84,7 +85,7 @@ func (s *seriousCalls) changes(pkg *program.Package, d *facts.Drop) bool {
 		return models.Match(s.models.Errors.Serious, d.Callee)
 	}
 	decl := s.Symbols[id].Decl
-	if decl == nil || keepsBooks(decl.Name) || slices.Contains([]string{"close", "stop", "quit", "shutdown", "cancel", "flush", "sync"}, leadingWord(decl.Name)) ||
+	if decl == nil || keepsBooks(decl.Name) || keepsBooks(path.Base(s.Symbols[id].Pkg.Path)) || slices.Contains([]string{"close", "stop", "quit", "shutdown", "cancel", "flush", "sync"}, leadingWord(decl.Name)) ||
 		deletes(decl.Name) && !gone.MatchString(d.Announces) {
 		return false
 	}
@@ -93,6 +94,13 @@ func (s *seriousCalls) changes(pkg *program.Package, d *facts.Drop) bool {
 	}
 	chain := s.chain(id)
 	return len(chain) > 0 && !runsCommand(chain)
+}
+
+// checkedNearby: the same function looks at the error of another such call, which the text is about. This
+// one keeps books on the side.
+func (s *seriousCalls) checkedNearby(pkg *program.Package, d *facts.Drop) bool {
+	h, from := s.handled[pkg.ID(d.Func)], pkg.ID(d.From)
+	return h != nil && from != program.None && h.callers[from] > 0
 }
 
 func deletes(name string) bool {

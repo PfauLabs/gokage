@@ -1,0 +1,21 @@
+A struct with the same fields has the same channel in it.
+--- internal/pump/job.go
++++
+package pump
+
+type job struct{ reply chan int }
+
+type order struct{ reply chan int }
+
+type lost struct{ reply chan int }
+
+func do(o order, l lost) {
+	o.reply <- 1
+	l.reply <- 1
+}
+
+func init() {
+	j := job{reply: make(chan int, 1)}
+	do(order(j), lost{reply: make(chan int, 1)})
+	println(<-j.reply)
+}

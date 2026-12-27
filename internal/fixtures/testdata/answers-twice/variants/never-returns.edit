@@ -1,0 +1,10 @@
+The helper ends with a panic that the server catches, so that rename does not go on.
+--- main.go
+func writeError(w http.ResponseWriter, err error) {
+	http.Error(w, err.Error(), http.StatusBadRequest)
+}
++++
+func writeError(w http.ResponseWriter, err error) {
+	http.Error(w, err.Error(), http.StatusBadRequest)
+	panic(http.ErrAbortHandler)
+}

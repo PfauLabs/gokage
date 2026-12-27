@@ -49,6 +49,7 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.LogAndReturn:           logAndReturn,
 	rule.SingleImplInterface:    singleImplInterface,
 	rule.InertConfigField:       inertConfigField,
+	rule.PhantomSetting:         phantomSetting,
 	rule.UnusedInterfaceMethod:  unusedInterfaceMethod,
 	rule.WriteOnlyField:         writeOnlyField,
 	rule.UnsetField:             unsetField,
@@ -62,6 +63,9 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.AnswersTwice:           answersTwice,
 	rule.IncompleteCopy:         incompleteCopy,
 	rule.UnfedMetric:            unfedMetric,
+	rule.NeverRegistered:        neverRegistered,
+	rule.OneSidedContextKey:     oneSidedContextKey,
+	rule.DeadChannel:            deadChannel,
 	rule.UncheckedStatus:        uncheckedStatus,
 	rule.UntypedJSON:            untypedJSON,
 	rule.AssertlessTest:         assertlessTest,
@@ -122,6 +126,12 @@ func firstOf(items []string, most int) string {
 		items = items[:most]
 	}
 	return strings.Join(items, ", ") + more
+}
+
+// leftAlone tells whether a rule about what the code does with a field or variable has nothing to say:
+// somebody plans, keeps or excuses the symbol, or it has uses that gokage does not see.
+func (c *context) leftAlone(s *program.Symbol) bool {
+	return !s.Handwritten() || s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || c.IsPublic(s) || c.UsedUnseen(s)
 }
 
 func (c *context) quoted(ids []program.ID) []string {

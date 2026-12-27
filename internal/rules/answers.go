@@ -27,6 +27,9 @@ func answersTwice(c *context) []*diag.Finding {
 			}
 			first := models.Match(m.Errors, a.First.Name) || a.Failure && a.First.Name != "(net/http.ResponseWriter).WriteHeader" && models.Match(m.Answers, a.First.Name)
 			if id := pkg.ID(a.First.Func); id != program.None {
+				if proc, ok := c.graph().ByFunc[id]; ok && c.graph().Procs[proc].Endless {
+					continue // it ends with a panic, as in `panic(http.ErrAbortHandler)`
+				}
 				first = answers[id] && (a.Failure || ends[id] && failing.MatchString(c.Symbols[id].Decl.Name))
 			}
 			second, next := models.Match(all, a.Second.Name), a.Second.Name

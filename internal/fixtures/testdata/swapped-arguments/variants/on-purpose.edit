@@ -1,0 +1,6 @@
+A comment at the call says that the exchange is meant.
+--- internal/frame/frame.go
+	p.hang(p.Title, wall)
++++
+	// Seen from behind, the two are reversed.
+	p.hang(p.Title, wall)

@@ -1,0 +1,53 @@
+The function literal that walk gets returns the first error. It stands inside of the question. The second
+is taken out before the question. The last one is alone.
+--- internal/store/walk.go
++++
+package store
+
+import (
+	"errors"
+	"fmt"
+	"os"
+)
+
+var (
+	errFound = errors.New("found")
+	errLost  = errors.New("lost")
+)
+
+func walk(names []string, visit func(string) error) error {
+	for _, name := range names {
+		if err := visit(name); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func has(names []string) bool {
+	return walk(names, func(name string) error {
+		if name == "x" {
+			return errFound
+		}
+		return nil
+	}) == errFound
+}
+
+func root(err error) error {
+	for errors.Unwrap(err) != nil {
+		err = errors.Unwrap(err)
+	}
+	return err
+}
+
+func open(name string) error {
+	if _, err := os.ReadFile(name); err != nil {
+		return fmt.Errorf("open: %w", err)
+	}
+	return nil
+}
+
+func init() {
+	err := open("x")
+	println(has(nil), os.IsNotExist(root(err)), errors.Is(err, errLost))
+}

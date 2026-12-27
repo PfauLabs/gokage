@@ -1,0 +1,1 @@
++ warning[false-success]: the code says "Book copied and saved." whether `internal/shelf.Shelf.Save` has worked or not

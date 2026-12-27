@@ -10,12 +10,7 @@ import (
 
 // metrics notes the metrics of Prometheus that code does more with than to register them.
 func (b *builder) metrics(s *source) {
-	var stack []ast.Node
-	ast.Inspect(s.ast, func(n ast.Node) bool {
-		if n == nil {
-			stack = stack[:len(stack)-1]
-			return true
-		}
+	ast.PreorderStack(s.ast, nil, func(n ast.Node, stack []ast.Node) bool {
 		if id, ok := n.(*ast.Ident); ok {
 			if v, ok := b.Info.Uses[id].(*types.Var); ok && isMetric(v.Type()) && !b.onlyRegisters(stack, id) {
 				if symbol := b.symbol(v); symbol != "" {
@@ -23,7 +18,6 @@ func (b *builder) metrics(s *source) {
 				}
 			}
 		}
-		stack = append(stack, n)
 		return true
 	})
 }
@@ -48,10 +42,11 @@ func (b *builder) onlyRegisters(stack []ast.Node, id *ast.Ident) bool {
 			x = up
 			continue
 		case *ast.AssignStmt:
-			return slices.Contains(up.Lhs, x)
+			i := slices.Index(up.Lhs, x)
+			return i >= 0 && !(len(up.Lhs) == len(up.Rhs) && b.isGiven(up.Rhs[i]))
 		case *ast.KeyValueExpr:
 			if up.Key == x {
-				return true
+				return !b.isGiven(up.Value)
 			}
 			x = up
 			continue
@@ -73,4 +68,14 @@ func (b *builder) onlyRegisters(stack []ast.Node, id *ast.Ident) bool {
 		}
 	}
 	return false
+}
+
+// isGiven: the value is a variable, so that whoever made it may update it as well.
+func (b *builder) isGiven(e ast.Expr) bool {
+	id, ok := ast.Unparen(e).(*ast.Ident)
+	if !ok {
+		return false
+	}
+	_, ok = b.Info.Uses[id].(*types.Var)
+	return ok
 }

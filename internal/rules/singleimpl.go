@@ -3,6 +3,7 @@ package rules
 import (
 	"fmt"
 	"go/token"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -35,15 +36,17 @@ func singleImplInterface(c *context) []*diag.Finding {
 		}
 	}
 	listed := c.inLists()
+	custom := c.families(implementers)
+	inStructs := c.embeddedInStructs()
 	var out []*diag.Finding
 	for _, s := range c.Symbols {
-		if s.Iface == nil || !s.Handwritten() || s.Decl.Planned || len(s.Iface.Methods) == 0 || isGeneric(s.Iface) ||
-			c.IsPublic(s) || len(embedders[s.ID]) > 0 || foreign[s.ID] || c.isTested(s) || listed[s.Name] || c.implementedElsewhere(s) {
+		if s.Iface == nil || !s.Handwritten() || s.Decl.Planned || program.InExamples(s.File.Path) || len(s.Children) == 0 || isGeneric(s.Iface) ||
+			c.IsPublic(s) || len(embedders[s.ID]) > 0 || foreign[s.ID] || c.isTested(s) || listed[s.Name] || inStructs[s.ID] || custom[lastWord(s)] || c.implementedElsewhere(s) {
 			continue
 		}
 		impls := implementing(s, implementers)
 		// A constrained file stands for others that this build leaves out.
-		if len(impls) != 1 || impls[0].Test || impls[0].File.Generated || impls[0].File.Constrained || impls[0].Decl.Generic || isMock(impls[0].Decl.Name) {
+		if len(impls) != 1 || impls[0].Test || impls[0].File.Generated || impls[0].File.Constrained || impls[0].Decl.Generic || strings.HasPrefix(impls[0].Decl.Type, "func(") || isMock(impls[0].Decl.Name) {
 			continue
 		}
 		impl := impls[0]
@@ -66,7 +69,48 @@ func (c *context) narrows(iface, impl *program.Symbol) bool {
 			exported++
 		}
 	}
+	if len(iface.Iface.Methods) == 1 && !token.IsExported(iface.Decl.Name) && exported >= 3 {
+		return true // what the user of the type needs of it, written beside the user
+	}
 	return c.Exported(impl) && exported >= 6*len(iface.Iface.Methods)
+}
+
+func lastWord(s *program.Symbol) string {
+	all := words(s.Decl.Name)
+	if len(all) == 0 {
+		return ""
+	}
+	return all[len(all)-1]
+}
+
+// families finds the last words of names that five interfaces or more have, of which one has several
+// implementations or a test double. That is how the project builds things, and one of them without it
+// would be the odd one out.
+func (c *context) families(implementers map[string][]*program.Symbol) map[string]bool {
+	count, several := map[string]int{}, map[string]bool{}
+	for _, s := range c.Symbols {
+		if s.Iface == nil || !s.Handwritten() || len(s.Iface.Methods) == 0 || isGeneric(s.Iface) {
+			continue
+		}
+		word := lastWord(s)
+		count[word]++
+		several[word] = several[word] || len(implementing(s, implementers)) > 1
+	}
+	maps.DeleteFunc(several, func(word string, yes bool) bool { return !yes || count[word] < 5 })
+	return several
+}
+
+// embeddedInStructs finds interfaces that a struct embeds to have their methods.
+func (c *context) embeddedInStructs() map[program.ID]bool {
+	out := map[program.ID]bool{}
+	for _, s := range c.Symbols {
+		if s.Decl != nil && s.Decl.Kind == facts.Field && s.Decl.Embedded {
+			for _, k := range s.Decl.Exposes {
+				out[s.Pkg.ID(k)] = true
+			}
+		}
+	}
+	return out
 }
 
 // isKind tells whether the interface is one of many: it extends one that several types implement,
@@ -76,7 +120,10 @@ func (c *context) isKind(iface *program.Symbol, implementers map[string][]*progr
 	several := func(s *program.Symbol, n int) bool {
 		return s.Iface != nil && len(s.Iface.Methods) > 0 && len(implementing(s, implementers)) >= n
 	}
-	if slices.ContainsFunc(iface.Iface.Embeds, func(k facts.Key) bool { return several(c.Symbols[iface.Pkg.ID(k)], 3) }) {
+	if slices.ContainsFunc(iface.Iface.Embeds, func(k facts.Key) bool {
+		base := c.Symbols[iface.Pkg.ID(k)]
+		return several(base, 3) || base.Decl != nil && c.IsPublic(base)
+	}) {
 		return true
 	}
 	siblings := 0
@@ -101,14 +148,14 @@ func (c *context) typesByMethod() map[string][]*program.Symbol {
 	return out
 }
 
-var listElement = regexp.MustCompile(`\]([\w./-]+)|map\[string\]func\([^()]*\)\(([\w./-]+)`)
+var listElement = regexp.MustCompile(`(?:\]|\bchan )([\w./-]+)|map\[string\]func\([^()]*\)\(([\w./-]+)`)
 
-// inLists finds interfaces that are the elements of a slice or a map, or what its functions make: a registry with room for
+// inLists finds interfaces that are the elements of a slice, a map or a channel, or what its functions make: a registry with room for
 // more, even if it holds one kind at the moment.
 func (c *context) inLists() map[string]bool {
 	out := map[string]bool{}
 	for _, s := range c.Symbols {
-		if s.Decl == nil || !strings.Contains(s.Decl.Type, "]") {
+		if s.Decl == nil || !strings.Contains(s.Decl.Type, "]") && !strings.Contains(s.Decl.Type, "chan ") {
 			continue
 		}
 		for _, m := range listElement.FindAllStringSubmatch(s.Decl.Type, -1) {

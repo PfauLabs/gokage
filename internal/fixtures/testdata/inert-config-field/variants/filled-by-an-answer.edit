@@ -1,0 +1,48 @@
+The same type holds what a server says. The file only keeps it.
+--- internal/profile/release.go
++++
+package profile
+
+import (
+	"encoding/json"
+	"fmt"
+
+	"gopkg.in/yaml.v3"
+)
+
+type release struct {
+	Version string `json:"version" yaml:"version"`
+	Preview bool   `json:"preview" yaml:"preview"`
+}
+
+func keep(answer, file []byte) {
+	var now, before release
+	fmt.Println(json.Unmarshal(answer, &now), yaml.Unmarshal(file, &before))
+	_, err := yaml.Marshal(now)
+	fmt.Println(err, before.Version)
+}
+
+func init() { keep(nil, nil) }
+--- internal/profile/kept.go
++++
+package profile
+
+import (
+	"fmt"
+
+	"gopkg.in/yaml.v3"
+)
+
+type kept struct {
+	Version string `yaml:"version"`
+	Preview bool   `yaml:"preview"`
+}
+
+func again(file []byte) {
+	var before kept
+	fmt.Println(yaml.Unmarshal(file, &before))
+	_, err := yaml.Marshal(before)
+	fmt.Println(err, before.Version)
+}
+
+func init() { again(nil) }

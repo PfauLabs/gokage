@@ -24,7 +24,7 @@ type limitSettings struct {
 
 // Read reads both.
 func Read(r io.Reader) (*Settings, error) {
-	var l limitSettings
+	l := limitSettings{Window: 5}
 	if err := json.NewDecoder(r).Decode(&l); err != nil {
 		return nil, err
 	}

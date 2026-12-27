@@ -17,7 +17,8 @@ functions = [
 errors = ["io/fs.ErrNotExist", "io/fs.ErrPermission"]
 
 [[errors.returns]]
-functions = ["os.Mkdir", "os.OpenFile", "os.Link", "os.Symlink"]
+# os.OpenFile does so only with O_EXCL.
+functions = ["os.Mkdir", "os.Link", "os.Symlink"]
 errors = ["io/fs.ErrExist"]
 
 [[errors.returns]]

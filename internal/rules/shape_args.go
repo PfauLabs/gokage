@@ -35,7 +35,7 @@ func (c *context) directCalls() map[program.ID][]call {
 			s := &pkg.Sites[i]
 			if len(s.Targets) == 1 && s.Targets[0].Func != 0 && s.File >= 0 {
 				id := pkg.ID(s.Targets[0].Func - 1)
-				out[id] = append(out[id], call{s, pkg, pkg.TestSupport || pkg.Files[s.File].Test})
+				out[id] = append(out[id], call{s, pkg, pkg.IsTest(s.File)})
 			}
 		}
 	}

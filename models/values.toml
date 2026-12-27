@@ -8,7 +8,7 @@ carriers = [
     "slices.Insert", "slices.Repeat", "slices.Reverse", "slices.Values", "slices.All", "slices.Backward", "slices.Clip", "slices.Chunk",
     "maps.Clone", "maps.Collect", "maps.Copy", "maps.DeleteFunc", "maps.Keys", "maps.Values", "iter.*",
     "errors.As", "errors.AsType", "runtime.KeepAlive", "runtime.SetFinalizer", "runtime.AddCleanup",
-    "(*golang.org/x/sync/singleflight.Group).*",
+    "(*golang.org/x/sync/singleflight.Group).*", "context.WithValue", "github.com/alecthomas/kong.Bind*", "(*github.com/alecthomas/kong.Context).Bind*",
     "sort.Slice", "sort.SliceStable", "sort.SliceIsSorted",
     # What a test prints when it fails is no use of the value.
     "(*testing.common).*", "github.com/stretchr/testify/*.Len", "(*github.com/stretchr/testify/*).Len",

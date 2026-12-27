@@ -36,6 +36,7 @@ A rule is taken only if it needs the whole program or is clearly more precise th
 | `silent-error` | A loop without `rows.Err()`, a write or an archive whose error nobody looks at, a deferred call that gets `err` too early, `return tx.Rollback()` in place of the error | Errors that mean nothing (`Close` after reading, `strings.Builder`), documented fallbacks | `errcheck` with blanks: 731 findings on crush; `nilerr`: 2 of 18 real | err model |
 | `single-impl-interface` | One type implements it, no test double, and the implementation could be used directly | Interface that breaks an import cycle, plugin points, mocks generated elsewhere | `iface` per function | decl conv mset |
 | `inert-config-field` | The type is decoded, the field is never read | Encoded again, compared, printed, read by reflection or a template | None | decl ref tag conv |
+| `phantom-setting` | A flag in a block of code of the documentation, or a variable in `.env.example`, whose name stands in no code | Other programs, names that are put together, texts about other versions | None | text |
 
 ## Wave 2: errors
 
@@ -61,6 +62,9 @@ SSA per package and the flow facts come first. `context-dropped` and `lock-held-
 | `write-only-field` | A field that is set and never read, exported ones included | Reflection, `==`, map keys, printing | `unused`, unexported only | ref conv tag |
 | `unset-field` | A field that is read and never set, tests included | Reflection, decoders, containers | None | ref conv tag |
 | `unfed-metric` | A Prometheus metric that is registered and never updated | Metrics handed on | None | ref |
+| `one-sided-context-key` | A key that is only read from a context, or only put into one | Keys handed on, plain strings | None | ref |
+| `never-registered` | A Prometheus metric that is updated and not registered, a cobra command that is set up and not added | Values handed on | None | ref |
+| `dead-channel` | A channel in a field or variable that the code only receives from, or only sends on | Channels handed on | None | ref |
 | `unproduced-variant` | A constant that is checked for but never produced | Zero value, conversion from integers, decoding | None | ref args |
 
 ## Wave 4: copies and data
@@ -138,5 +142,3 @@ Five rules were planned: `tangle`, `init-side-effect`, `field-leak`, `wide-direc
 | `split-default` | Two defaults for one environment variable: 3 on 48 projects, 1 right |
 | `unit-mismatch` | A number of seconds where milliseconds are meant, by names: 2 on 48 projects, none right |
 | `incomplete-merge` | Built and removed: a merge or a reset that leaves out a field, like `incomplete-copy`. 1 of 13 right |
-
-That leaves 27 rules: 5, 7, 7, 6 and 2 in waves 1 to 5.

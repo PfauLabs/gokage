@@ -35,6 +35,7 @@ func mustLoad(t *testing.T, dir string, tags ...string) *facts.Program {
 	if err != nil {
 		t.Fatal(err)
 	}
+	res.Program.Offered = nil // a function is equal to nothing
 	return res.Program
 }
 
@@ -68,6 +69,24 @@ func TestCacheGivesTheSameFacts(t *testing.T) {
 	}
 	if again := mustLoad(t, dir); !reflect.DeepEqual(first, again) {
 		t.Errorf("the second run gives other facts:\n%+v\ninstead of\n%+v", again, first)
+	}
+}
+
+// With a profile beside a command, `go list` names every package that it needs a second time.
+func TestProfileOfACommand(t *testing.T) {
+	dir := testproject.New(t, files{
+		"go.mod":              "module example.com/m\n\ngo 1.24\n",
+		"cmd/run/main.go":     "package main\n\nimport \"example.com/m/b\"\n\nfunc main() { b.B() }\n",
+		"cmd/run/default.pgo": "",
+		"b/b.go":              "package b\n\nfunc B() {}\n",
+		"b/b_test.go":         "package b\n\nimport \"testing\"\n\nfunc TestB(t *testing.T) { B() }\n",
+	})
+	var paths []string
+	for _, pkg := range mustLoad(t, dir).Packages {
+		paths = append(paths, pkg.Path)
+	}
+	if want := []string{"example.com/m/b", "example.com/m/cmd/run"}; !slices.Equal(paths, want) {
+		t.Errorf("packages %q instead of %q", paths, want)
 	}
 }
 
@@ -325,6 +344,41 @@ type row struct{ n int }
 func Limits() []row { return []row{{n: limit}, {n: 1}} }
 `,
 		"plain.go": "package m\n\nfunc Plain() int { return Twice(1) }\n",
+		// Nobody knows what kind of types these are.
+		"types.go": `package m
+
+// typedef struct { int n; } box;
+// typedef int (*callback)(int);
+import "C"
+
+import "context"
+
+type key struct{}
+
+var boxes = make(chan C.box, 1)
+
+func Types(ctx context.Context, v any) (n int) {
+	if b, ok := v.(C.box); ok {
+		n = int(b.n)
+	}
+	if p, ok := ctx.Value(key{}).(*C.box); ok {
+		n += int(p.n)
+	}
+	list := []C.box{{1}, C.box{n: 2}}
+	for _, b := range append(list, C.box(list[0])) {
+		boxes <- b
+		n += int((<-boxes).n) + len(list)
+	}
+	if _, ok := any(C.twice(1)).(key); ok {
+		return 0
+	}
+	switch v.(type) {
+	case C.callback, *C.box:
+		return -1
+	}
+	return n
+}
+`,
 	})
 	env, err := exec.Command("go", "env", "CGO_ENABLED", "CC").Output()
 	if err != nil {

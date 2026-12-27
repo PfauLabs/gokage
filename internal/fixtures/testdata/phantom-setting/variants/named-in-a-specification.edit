@@ -1,0 +1,4 @@
+The command makes flags of the names in a file that is built into it.
+--- api/files.json
++++
+{"parameters": [{"name": "log_left"}, {"name": "retries"}]}

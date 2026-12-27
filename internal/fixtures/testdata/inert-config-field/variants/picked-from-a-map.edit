@@ -1,0 +1,15 @@
+Another function takes the setting out of the same file without the type.
+--- internal/panel/panel.go
+type key struct{}
++++
+func pageSize(data []byte) any {
+	var all map[string]any
+	if json.Unmarshal(data, &all) != nil {
+		return nil
+	}
+	return all["page_size"]
+}
+
+type key struct{}
+
+func init() { println(pageSize(nil) != nil) }

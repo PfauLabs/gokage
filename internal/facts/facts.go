@@ -3,12 +3,15 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 80
+const Version = 102
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
 
 var Metrics = []string{"Counter", "Gauge", "Histogram", "Summary", "CounterVec", "GaugeVec", "HistogramVec", "SummaryVec"}
+
+// Cobra is the package of the commands that Package.Registered is about.
+const Cobra = "github.com/spf13/cobra"
 
 // Key is an index into Package.Keys, or None.
 type Key int32
@@ -52,6 +55,12 @@ type Package struct {
 	Fieldwise []Fieldwise
 	// Fed lists the metrics that production code does more with than to register them.
 	Fed []Key
+	// Channels tells what the code does with the channels in fields and package variables.
+	Channels []ChannelUse
+	// Registered tells what the code does with the metrics and commands in fields and package variables.
+	Registered []Registered
+	// ContextKeys lists the keys with which the code puts values into a context or asks for them.
+	ContextKeys []ContextKey
 	// AsksStatus lists the functions that look at the status of an HTTP response.
 	AsksStatus []Key
 	Responses  []Response
@@ -83,6 +92,10 @@ type Package struct {
 	// Assigned holds the keys that string literals of production code give a value, as in
 	// "retries = %d\n": the code writes a file with them.
 	Assigned []string
+	// Picked holds the keys that production code takes out of decoded data without a type that has
+	// a name: retries for `options["retries"]` of a map with values of any type, and toml:retries for
+	// a field with this tag that it reads from a struct written inside a function.
+	Picked []string
 	// Asked holds the methods of each interface that the code writes in place or inside a
 	// function, as in `v.(interface{ Flush() })`.
 	Asked      [][]Signature
@@ -231,6 +244,8 @@ const (
 	Compared
 	// Assertion: the target occurs only in `var _ I = T`, which uses nothing.
 	Assertion
+	// Ordered: a constant beside < or another comparison that asks for more or less.
+	Ordered
 )
 
 // Ref is a use of a symbol of the workspace.
@@ -564,6 +579,8 @@ type Drop struct {
 	Told bool
 	// Tells: another return of the same function gives an error.
 	Tells bool
+	// CheckedBefore: before the statement, the function leaves when another call has failed.
+	CheckedBefore bool
 	// Claims: the function returns a text that says "not found", whatever the failure was.
 	Claims bool
 	// Hands: the function returns something that the call has got.
@@ -578,8 +595,7 @@ type Drop struct {
 	Inside bool
 	// Shadowed: a result of the function has the name of the variable, and is another one.
 	Shadowed bool
-	// Shown: a later call of the same function gets the same path or file and is checked, or all
-	// callers decode the same data again and check that.
+	// Shown: a later call of the same function gets the same path or file and is checked.
 	Shown bool
 	// Zero: a value is returned beside the nil error, whatever it is.
 	Zero bool

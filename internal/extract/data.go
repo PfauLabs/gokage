@@ -66,7 +66,8 @@ func (b *builder) swaps(s *source, fn *ast.FuncDecl, from facts.Key) {
 				pairs = append(pairs, pair{callee.Origin(), i, j})
 				found = append(found, facts.Swap{From: from, Callee: callee.Origin().FullName(), Func: b.key(b.symbol(callee)),
 					Pos: b.span(call.Args[i].Pos(), call.Args[i].End()), First: s.code(call.Args[i].Pos(), call.Args[i].End()),
-					Second: s.code(call.Args[j].Pos(), call.Args[j].End()), Params: [2]string{p.Name(), q.Name()}, Type: canon(p.Type())})
+					Second: s.code(call.Args[j].Pos(), call.Args[j].End()), Params: [2]string{p.Name(), q.Name()}, Type: canon(p.Type()),
+					Explained: s.explained(call, call)})
 			}
 		}
 		return true
@@ -308,8 +309,8 @@ climb:
 			if parent.X != node {
 				break climb // the value is a key of something else
 			}
-			if t := info.TypeOf(node); isOpenMap(t) && info.Types[parent.Index].Value == nil {
-				m.Open = m.Open || p.path == ""
+			if isOpenMap(info.TypeOf(node)) && info.Types[parent.Index].Value == nil {
+				m.Open = true
 				return
 			}
 			p.path = r.inside(p.path, parent)
@@ -329,6 +330,8 @@ climb:
 		r.found(p, "")
 	case p.path == "" && !r.looksOnly(stack[up]):
 		r.whole(m, node, stack[:up+1])
+	case p.path != "" && isOpenMap(info.TypeOf(node)):
+		m.Open = m.Open || r.takesPart(stack[up], node)
 	}
 }
 
@@ -344,6 +347,18 @@ func (r *mapReader) looksOnly(parent ast.Node) bool {
 		}
 		_, followed := r.nested[r.b.Info.ObjectOf(id)]
 		return followed || id.Name == "_"
+	}
+	return false
+}
+
+// takesPart tells whether code needs a map inside of the map as it is: it goes through all entries,
+// or puts it with others.
+func (r *mapReader) takesPart(parent ast.Node, node ast.Expr) bool {
+	switch parent := parent.(type) {
+	case *ast.RangeStmt:
+		return parent.X == node
+	case *ast.CallExpr:
+		return r.b.Info.Types[parent.Fun].IsBuiltin() && calleeName(parent).Name == "append"
 	}
 	return false
 }
@@ -381,6 +396,9 @@ func (r *mapReader) whole(m *facts.OpenMap, node ast.Expr, stack []ast.Node) {
 		}
 	case *ast.CallExpr:
 		if b.Info.Types[parent.Fun].IsBuiltin() && calleeName(parent).Name == "len" {
+			// `len(m) != 3` wants to know of keys that nobody has asked for.
+			against, ok := stack[up-1].(*ast.BinaryExpr)
+			m.Open = m.Open || isOpenMap(b.Info.TypeOf(node)) && ok && !b.isZeroConst(against.X) && !b.isZeroConst(against.Y)
 			return
 		}
 		if fn := b.callee(parent); fn != nil && b.symbol(fn) != "" {
@@ -400,4 +418,9 @@ func (b *builder) isEmptyMap(e ast.Expr) bool {
 		return b.Info.Types[e.Fun].IsBuiltin() && calleeName(e).Name == "make"
 	}
 	return b.Info.Types[e].IsNil()
+}
+
+func (b *builder) isZeroConst(e ast.Expr) bool {
+	v := b.Info.Types[e].Value
+	return v != nil && isZero(v)
 }

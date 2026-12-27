@@ -1,0 +1,2 @@
++ error[unwired-code]: `main.newMonitor` is never used
++ warning[unfed-metric]: the metric `main.monitor.own` is registered, but nothing ever updates it

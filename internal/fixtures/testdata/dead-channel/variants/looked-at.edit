@@ -1,0 +1,13 @@
+Somebody goes through what has been moved.
+--- internal/pump/pump.go
+// Close ends the work.
++++
+// Moved counts.
+func (p *Pump) Moved() (n int) {
+	for range p.moved {
+		n++
+	}
+	return n
+}
+
+// Close ends the work.

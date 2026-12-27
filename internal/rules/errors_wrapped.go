@@ -26,7 +26,7 @@ func (e *errorFlow) askedOutside() []*diag.Finding {
 			continue
 		}
 		for _, ask := range e.asks[proc] {
-			if !looksOutside(ask.By) {
+			if !looksOutside(ask.By) || slices.ContainsFunc(e.asks[proc], func(other *facts.ErrorAsk) bool { return asksAgain(ask, other) }) {
 				continue
 			}
 			for _, target := range ask.For {
@@ -38,6 +38,14 @@ func (e *errorFlow) askedOutside() []*diag.Finding {
 		}
 	}
 	return out
+}
+
+// asksAgain: `err != ErrX && errors.Cause(err) != ErrX` looks at what is wrapped as well.
+func asksAgain(ask, other *facts.ErrorAsk) bool {
+	return other != ask && other.Pos.File == ask.Pos.File && other.Pos.Line == ask.Pos.Line &&
+		slices.ContainsFunc(ask.For, func(x facts.Origin) bool {
+			return slices.ContainsFunc(other.For, func(y facts.Origin) bool { return x.Name == y.Name })
+		})
 }
 
 // onlyWrapped gives a place that the error with the name comes from, if it is wrapped on every

@@ -109,6 +109,9 @@ func (b *builder) leavesOut(s *source, fn *ast.FuncDecl, v *types.Var, n *types.
 			said.WriteString(g.Text())
 		}
 	}
+	if leavesOut.MatchString(fn.Doc.Text()) {
+		return false
+	}
 	var missing []facts.Key
 	for f := range st.Fields() {
 		if named[f.Name()] || f.Name() == "_" {
@@ -140,3 +143,6 @@ func syncs(t types.Type) bool {
 	_, isChan := t.Underlying().(*types.Chan)
 	return isChan
 }
+
+// leavesOut finds comments that say that the function does not take everything.
+var leavesOut = regexp.MustCompile(`(?i)\b(excluding|except|leaves? out|omits?|does not (copy|include|compare))\b`)

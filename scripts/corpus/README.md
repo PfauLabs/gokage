@@ -35,6 +35,42 @@ A repository is used up for a rule once somebody has changed the rule after seei
 
 The first four sets were chosen on 2026-12-25, before gokage had run on any of their code. They are used up and belong to `corpus` now. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
 
+### Seventh set
+
+Chosen on 2026-12-27. Again a hash picked the projects from searches of GitHub, with other topics than before, a push within the last ten weeks, and at least 100 stars (150 in the first group). No owner of an earlier project is in it. Projects without a module at their root were left out, and those that do not build on macOS could not be read.
+
+| group | read | build | judged |
+| --- | ---: | --- | --- |
+| first | 203 | 81d0115 for `inert-config-field`, 6b87883 for the others | 215 findings |
+| second | 232 | 0255717 | 168 findings |
+| third | 355 | a63558e | 180 findings |
+
+- Before that, the rules were tuned on 304 projects of the same kind. Their labels are in `labels.tsv`, like those of the first group. Two parts of them were closed for `inert-config-field` at first, and it was right in 14 of 24 findings (0f9165e) and in 21 of 45 (4203f46).
+- The rules were changed after each group. `labels-heldout.tsv` has the second group for `assertless-test` and `inert-config-field`, and the third for all others.
+- `dead-channel` was written after the first group. Its code did not change between the other two, and it counts for a63558e with both.
+- `one-sided-context-key` was written after the second group and has the third only.
+- At most 4 findings of a rule from one project were judged. Each judge got a file of claims without a word about the rules or about what others had said.
+- The kind is `application` if there is a command outside of examples and tools. Nobody has counted commits by agents.
+
+What the groups gave for the rules that were changed after them:
+
+| rule | first group | second group |
+| --- | ---: | ---: |
+| inert-config-field | 26 of 44 | |
+| assertless-test | 25 of 45 | |
+| single-impl-interface | 25 of 34 | 19 of 24 |
+| untyped-json | 14 of 20 | 11 of 11 |
+| phantom-setting | 2 of 12 | 1 of 11 |
+| false-success | 7 of 11 | 9 of 15 |
+| unproduced-variant | 6 of 10 | 3 of 6 |
+| error-source-erasure | 3 of 8 | 6 of 8 |
+| answers-twice | 4 of 8 | none found |
+| unchecked-status | 6 of 7 | 6 of 7 |
+| incomplete-copy | 2 of 6 | 2 of 2 |
+| printed-pointer | 5 of 5 | 7 of 7 |
+| swapped-arguments | 1 of 3 | 1 of 1 |
+| unfed-metric | 2 of 2 | 4 of 4 |
+
 ### Sixth set
 
 Chosen on 2026-12-26 in two parts. No owner of an earlier project is in it.

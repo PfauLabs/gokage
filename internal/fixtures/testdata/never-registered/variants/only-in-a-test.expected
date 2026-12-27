@@ -1,0 +1,1 @@
+- warning[never-registered]: the code sets up the command `main.refundCmd`, but nothing adds it to another one or runs it

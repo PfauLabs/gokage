@@ -1,0 +1,21 @@
+Code that goes through the fields of the type looks at no value.
+--- internal/panel/panel.go
+type key struct{}
++++
+func init() { println(reflect.TypeFor[Config]().NumField()) }
+
+type key struct{}
+--- internal/panel/panel.go
+	"os"
+)
++++
+	"os"
+	"reflect"
+)
+--- internal/panel/panel.go
+	// PageSize gets a default. The pages are as long as they like.
++++
+	// Columns is never looked at.
+	Columns int `json:"columns"`
+
+	// PageSize gets a default. The pages are as long as they like.

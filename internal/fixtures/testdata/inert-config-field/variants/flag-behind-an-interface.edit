@@ -1,0 +1,22 @@
+The command asks through an interface of the project, whose method hands the name on.
+--- cmd/relayctl/asker.go
++++
+package main
+
+import "github.com/spf13/cobra"
+
+type asker interface{ on(name string) bool }
+
+type flags struct{ cmd *cobra.Command }
+
+func (f flags) on(name string) bool {
+	on, _ := f.cmd.Flags().GetBool(name)
+	return on
+}
+
+func asks(a asker) bool { return a.on("urgent") }
+--- cmd/relayctl/main.go
+	fmt.Println(to, count,
++++
+	fmt.Println(asks(flags{cmd}))
+	fmt.Println(to, count,

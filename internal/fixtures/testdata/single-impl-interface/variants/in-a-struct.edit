@@ -1,0 +1,21 @@
+A struct embeds the first interface to have its methods. The second is only a field.
+--- internal/store/wrap.go
++++
+package store
+
+// Opener opens something.
+type Opener interface{ Unlock(n int) int }
+
+// Shutter shuts it.
+type Shutter interface{ Shut(n int) int }
+
+type door struct{}
+
+func (door) Unlock(n int) int { return n }
+func (door) Shut(n int) int   { return n }
+
+type loud struct{ Opener }
+
+type quiet struct{ s Shutter }
+
+func init() { println(loud{door{}}.Unlock(1), quiet{door{}}.s.Shut(1)) }
