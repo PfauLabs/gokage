@@ -61,7 +61,8 @@ var (
 // columns pairs values with the columns of a query: `Exec("INSERT INTO t (a, b) VALUES (?, ?)", b, a)`, and
 // `QueryRow("SELECT a, b FROM t").Scan(&b, &a)`.
 func (r *swapReader) columns(callee *types.Func, call *ast.CallExpr) []target {
-	if call.Ellipsis.IsValid() {
+	// A function that takes the values one by one may put them in an order of its own.
+	if !callee.Signature().Variadic() || call.Ellipsis.IsValid() {
 		return nil
 	}
 	var names []string
@@ -80,7 +81,7 @@ func (r *swapReader) columns(callee *types.Func, call *ast.CallExpr) []target {
 				names = selected(query)
 			}
 		}
-	} else if query, at := r.query(call); query != "" {
+	} else if query, at := r.query(call); query != "" && at+1 >= callee.Signature().Params().Len()-1 {
 		names, values = placeholders(query), call.Args[at+1:]
 	}
 	if len(names) != len(values) {
@@ -109,23 +110,24 @@ func (r *swapReader) onlyValue(x ast.Expr) ast.Expr {
 	if !ok {
 		return nil
 	}
-	var value ast.Expr
-	times := 0
-	ast.Inspect(r.fn.Body, func(n ast.Node) bool {
-		if a, ok := n.(*ast.AssignStmt); ok {
-			for i, left := range a.Lhs {
-				if id, ok := left.(*ast.Ident); ok && r.b.Info.ObjectOf(id) == v {
-					value = ast.Unparen(a.Rhs[min(i, len(a.Rhs)-1)])
-					times++
+	if r.assigned == nil {
+		r.assigned = map[types.Object][]ast.Expr{}
+		ast.Inspect(r.fn.Body, func(n ast.Node) bool {
+			if a, ok := n.(*ast.AssignStmt); ok {
+				for i, left := range a.Lhs {
+					if id, ok := left.(*ast.Ident); ok {
+						to := r.b.Info.ObjectOf(id)
+						r.assigned[to] = append(r.assigned[to], ast.Unparen(a.Rhs[min(i, len(a.Rhs)-1)]))
+					}
 				}
 			}
-		}
-		return true
-	})
-	if times != 1 {
-		return nil
+			return true
+		})
 	}
-	return value
+	if values := r.assigned[v]; len(values) == 1 {
+		return values[0]
+	}
+	return nil
 }
 
 // text gives a constant text, also by way of a variable.

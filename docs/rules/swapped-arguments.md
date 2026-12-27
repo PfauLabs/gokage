@@ -41,6 +41,8 @@ Put the two in the right order. If the code is right and the declaration has the
 - **Fields of a struct,** as in `Order{CustomerID: shopID, ShopID: customerID}`. Code that builds the other end of something does this on purpose: of 14 such findings in real projects none was right.
 - **A way back.** If the same function also calls the same function with the two names in the right order, the other call returns to where it began. A call that is wrong beside a right one is missed.
 - **Functions that turn something around**, by a word such as inverse, reverse, swap, mirror, undo or restore in their names.
+- **A function that calls itself or its counterpart** with the two exchanged, as `fromLocal` calls `toLocal`.
+- **A query that goes to a function with a parameter for each value.** Such a function may have an order of its own. Only values for `args ...any` are compared with columns.
 - **The same exchange in several calls.** Then the function is meant that way, and its parameters have misleading names.
 - **A comment** at the place, and a comment of the function with a word such as swapped, reversed, opposite or mirrored.
 - **Questions.** `olderThan(want, have)` asks the other way round. Functions that give one bool are not reported.

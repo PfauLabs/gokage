@@ -30,6 +30,8 @@ type swapReader struct {
 	from facts.Key
 	// told: the comment of the function speaks of an exchange.
 	told bool
+	// assigned has what the function assigns to each variable, once something asks for it.
+	assigned map[types.Object][]ast.Expr
 	// straight has the pairs that stand where their names say.
 	straight map[swapPlace]bool
 	places   []swapPlace

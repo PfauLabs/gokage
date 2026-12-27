@@ -19,6 +19,8 @@ var opposites = [][]string{
 	{"departure", "arrival"}, {"in", "out"}, {"input", "output"}, {"original", "expected", "actual", "want", "got"}, {"upper", "lower"}, {"outer", "inner"},
 	{"subject", "reply"}, {"request", "response", "reply", "req", "resp"}, {"sender", "receiver", "recipient"}, {"key", "value", "val"}, {"numerator", "denominator"},
 	{"client", "server"}, {"buyer", "seller"}, {"base", "quote"}, {"ask", "bid"}, {"caller", "callee"}, {"debit", "credit"}, {"width", "height"}, {"row", "rows", "col", "cols", "column", "columns"},
+	// The first letters of rnonce and wnonce, sport and dport, xpos and ypos.
+	{"r", "w"}, {"s", "d"}, {"x", "y"}, {"l", "r"},
 }
 
 // swappedArguments reports calls such as net.JoinHostPort(port, host).
@@ -43,7 +45,7 @@ func swappedArguments(c *context) []*diag.Finding {
 		times := map[string]int{}
 		for i := range pkg.Swaps {
 			s := &pkg.Swaps[i]
-			if s.Return || s.Asks || s.Explained || s.Kind == facts.OfResults && misnamed[s.Callee] || declared(s.Kind) && calls[of(s)] > 1 || !maintained(pkg, s.Pos.File) || reversible(s.Targets, declared(s.Kind)) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
+			if s.Return || s.Asks || s.Explained || s.Kind == facts.OfResults && misnamed[s.Callee] || declared(s.Kind) && calls[of(s)] > 1 || !maintained(pkg, s.Pos.File) || reversible(s.Targets, declared(s.Kind)) || s.Kind == facts.ToParams && wayBack(pkg, s) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
 				continue
 			}
 			key := fmt.Sprintf("%s %s %s %s", holder(pkg, s.From), s.Callee, s.First, s.Second)
@@ -83,6 +85,27 @@ var swapWords = map[facts.SwapKind]struct{ many, message string }{
 // turnsAround finds the words of functions that go the other way on purpose.
 func turnsAround(word string) bool {
 	return slices.Contains([]string{"inverse", "invert", "reverse", "reversed", "swap", "swapped", "symmetric", "transpose", "mirror", "flip", "undo", "restore", "rollback", "rearm"}, word)
+}
+
+// wayBack: the function calls itself with the two exchanged, or its counterpart, as fromChecked calls toChecked.
+func wayBack(pkg *program.Package, s *facts.Swap) bool {
+	if s.From == facts.None || s.From == s.Func {
+		return s.From != facts.None
+	}
+	own, other := words(lastName(pkg.Keys[s.From])), words(lastName(s.Callee))
+	if len(own) != len(other) || len(own) < 2 {
+		return false
+	}
+	differ := 0
+	for i := range own {
+		if own[i] != other[i] {
+			if !opposite(own[i], other[i]) {
+				return false
+			}
+			differ++
+		}
+	}
+	return differ == 1
 }
 
 // maintained tells whether a file is production code of the project, for facts that belong to
