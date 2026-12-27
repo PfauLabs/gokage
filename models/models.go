@@ -73,6 +73,8 @@ type Models struct {
 		Documents []string `toml:"documents"`
 		// Strict functions make a decoder refuse keys that the type does not have.
 		Strict []string `toml:"strict"`
+		// Servers ask a server, whose answer in one of Formats is no configuration.
+		Servers []string `toml:"servers"`
 		// Encoders write a value in a format for configuration.
 		Encoders []string `toml:"encoders"`
 		// GeneralEncoders do so too when the function writes a file with one of Writers.

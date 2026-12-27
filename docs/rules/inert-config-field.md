@@ -46,8 +46,11 @@ Read the setting where it should take effect. That is often what somebody meant 
 
 For fields:
 
-- **Formats of other programs.** A type counts if it is named like configuration, or if the project has a say in the format: it gives a setting a value, writes the file, or decodes it strictly. A Compose file, a `package.json` or the metadata of another tool that the code only reads is left alone, and so is a format of your own where none of this is true.
+- **Formats of other programs.** A type counts if it is named like configuration, or if the project has a say in the format: it gives a setting a value, writes the file, or decodes it strictly. A private type that the code only fills from JSON does not count, even with such a name: it reads the file of another program most of the time. A Compose file, a `package.json` or the metadata of another tool that the code only reads is left alone, and so is a format of your own where none of this is true.
+- **Answers of servers**, which are JSON in a function that calls an HTTP client.
+- **Fields of type `any` for a strict decoder.** They let a key pass that other code looks at.
 - **Types that hold other data too.** If JSON from elsewhere fills a type that is not named like configuration, and the project writes it to a file such as YAML, the file only keeps what a server said.
+- **Documents with `apiVersion` and `kind`**, unless the project has a say in them.
 - **Files for other programs**: a comment says that the code leaves some fields alone, as in "other fields are tolerated". Or the code writes text with the key, such as `token: %s`, and does nothing else that makes the format its own.
 - **Values that are used as a whole.** If the type is printed, compared, encoded as JSON or handed to code that gokage does not know, every field counts as read. A context that carries it, or a service that keeps it in a field, reads nothing. If the project writes it in a format for configuration, such as YAML, or as JSON in a function that writes a file, only a field with other values than fixed ones counts as read: it is a record for people.
 - **Fields without a tag**, unless a flag fills them. JSON finds them by their names, gokage does not.
@@ -67,8 +70,8 @@ For flags and settings with a name:
 - **Lookups without a constant name.** If the name is in a variable, as in `for _, name := range names`, the flags whose names the code around it mentions count as read. If it is computed in place, as in `GetBool(prefix + "x")`, or if all flags go to viper with `BindPFlags`, no flag of the library is reported. A flag without a variable also counts as read if some code gets the values of all flags, as in `f.Value.String()` in `Visit`.
 - **The same flag on two commands.** With cobra, a flag is reported although another command asks for one of its name, if only that command gets to the code that asks. Persistent flags belong to the commands below as well, and are taken for read. For other libraries any lookup counts for all.
 - **`for _, name := range c.FlagNames()`** and viper's `AllKeys` only go through what there is, for a log most of the time. They do not count, and the finding names the place.
-- **Flags that admit it**: the description or the comment above says deprecated, no-op, ignored or `(default)`, or the project calls `MarkDeprecated` or `MarkHidden`.
-- **Fields for people**, such as `description`, `note`, `comment`, `copyright` and `author`, and maps that collect what is left of a file.
+- **Flags that admit it**: the description or the comment above says deprecated, no-op, ignored, accepted for symmetry or `(default)`, or the project calls `MarkDeprecated` or `MarkHidden`.
+- **Fields for people**, such as `description`, `note`, `apiVersion`, `comment`, `copyright` and `author`, and maps that collect what is left of a file.
 - **Flags for Git.** A command with the flag `status-fd` stands in for gpg, and Git calls it with `-bsau` and a few others, whether it needs them or not.
 - **Flags for the default.** `--session` beside `--global`, when the function that asks for `--global` uses a constant `Session`. The flag says what happens anyway.
 - **Required flags without a value.** To pass them is all it takes, as with `Required().Bool()` of kingpin.

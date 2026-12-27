@@ -1,0 +1,49 @@
+What a server says about itself is no configuration, whatever the type is called.
+--- internal/panel/remote.go
++++
+package panel
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+)
+
+type peerConfig struct {
+	Address string `json:"address"`
+	Region  string `json:"region"`
+}
+
+func peer(url string) string {
+	c := peerConfig{Address: "unknown"}
+	resp, err := http.Get(url)
+	if err != nil {
+		return err.Error()
+	}
+	defer resp.Body.Close()
+	fmt.Println(json.NewDecoder(resp.Body).Decode(&c))
+	return c.Address
+}
+
+func init() { fmt.Println(peer("http://localhost")) }
+--- internal/panel/local.go
++++
+package panel
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type localConfig struct {
+	Address string `json:"address"`
+	Region  string `json:"region"`
+}
+
+func local(data []byte) string {
+	c := localConfig{Address: "unknown"}
+	fmt.Println(json.Unmarshal(data, &c))
+	return c.Address
+}
+
+func init() { fmt.Println(local(nil)) }

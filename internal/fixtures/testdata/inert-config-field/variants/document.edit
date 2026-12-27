@@ -1,0 +1,29 @@
+With apiVersion and kind, the file follows the format of Kubernetes, which has more than anybody reads.
+--- internal/panel/manifest.go
++++
+package panel
+
+import (
+	"fmt"
+
+	"gopkg.in/yaml.v3"
+)
+
+type clusterConfig struct {
+	APIVersion string `yaml:"apiVersion"`
+	Kind       string `yaml:"kind"`
+	Context    string `yaml:"context"`
+}
+
+type nodeConfig struct {
+	Kind    string `yaml:"kind"`
+	Context string `yaml:"context"`
+}
+
+func manifests(data []byte) {
+	var c clusterConfig
+	var n nodeConfig
+	fmt.Println(yaml.Unmarshal(data, &c), yaml.Unmarshal(data, &n), c.Context, n.Context)
+}
+
+func init() { manifests(nil) }

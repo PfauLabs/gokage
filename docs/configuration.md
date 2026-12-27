@@ -111,6 +111,7 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `logging.writers` | Functions that count as loggers when they write to `os.Stderr` |
 | `config.decoders` | Functions that fill a value from configuration |
 | `config.formats` | Functions that fill a value from data of any kind; only types named like configuration count |
+| `config.servers` | Functions that ask a server, whose answer in one of `config.formats` is no configuration |
 | `config.flags` | Functions that store a flag through a pointer |
 | `config.documents` | Those of `config.decoders` that read a file which may belong to another program |
 | `config.strict` | Functions that make a decoder refuse unknown keys |

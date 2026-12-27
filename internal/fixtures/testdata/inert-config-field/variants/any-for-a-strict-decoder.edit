@@ -1,0 +1,25 @@
+The decoder refuses unknown keys. The field with any lets one pass, and the one with a type promises something.
+--- internal/panel/strict.go
++++
+package panel
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+)
+
+type mixedConfig struct {
+	Mode    string `json:"mode"`
+	Network any    `json:"network"`
+	Depth   int    `json:"depth"`
+}
+
+func mixed(data []byte) {
+	c := mixedConfig{Mode: "fast"}
+	d := json.NewDecoder(bytes.NewReader(data))
+	d.DisallowUnknownFields()
+	fmt.Println(d.Decode(&c), c.Mode)
+}
+
+func init() { mixed(nil) }

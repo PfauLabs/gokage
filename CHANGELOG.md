@@ -6,6 +6,14 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `inert-config-field` finds settings that it took for read before: when a service keeps the configuration in a field, when a context or `kong.Bind` carries it, and when the project writes it to a JSON file.
+
+### Fixed
+
+- `inert-config-field` reported settings that work or belong to somebody else: those read from the same file by other code with `options["name"]` or a struct inside a function, groups of commands of kong and go-flags, flags that Git gives to a program in the place of gpg, answers of servers, private types for the JSON of other programs, documents with `apiVersion` and `kind`, fields that only let a key pass a strict decoder, and flags that say they are ignored.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

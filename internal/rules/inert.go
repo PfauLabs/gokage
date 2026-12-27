@@ -19,7 +19,7 @@ var configTags = []string{"json", "yaml", "toml", "mapstructure", "env", "envcon
 var configNames = []string{"config", "configuration", "settings", "options", "opts", "conf", "preferences", "prefs"}
 
 // remark finds fields of a file that are for people.
-var remark = regexp.MustCompile(`^(?i:notes?|description|copyright|licen[cs]e|comments?|info|authors?|maintainers?)$`)
+var remark = regexp.MustCompile(`^(?i:api_?version|notes?|description|copyright|licen[cs]e|comments?|info|authors?|maintainers?)$`)
 
 // inert is a setting that nothing reads.
 type inert struct {
@@ -53,6 +53,9 @@ func inertConfigField(c *context) []*diag.Finding {
 		}
 		if types.whole[owner] || types.written[owner] && (types.filled[owner] || !c.onlyDefaults(s)) {
 			continue
+		}
+		if types.strict[owner] && slices.Contains([]string{"any", "interface{}"}, s.Decl.Type) {
+			continue // it takes whatever there is, so that the decoder does not refuse the key
 		}
 		if uses.flag == "" && !filledByName(s.Decl) || hasOwnFields(c, s) {
 			continue
@@ -230,7 +233,7 @@ func (c *context) findConfigTypes() configTypes {
 				return len(into) > 0 && !slices.ContainsFunc(into, func(name string) bool { return !models.Match(patterns, name) })
 			}
 			switch {
-			case all(known.Decoders) || all(known.Formats) && namedLikeConfig(c.Symbols[id]):
+			case all(known.Decoders) || all(known.Formats) && namedLikeConfig(c.Symbols[id]) && !c.callsOneOf(pkg.ID(v.From), known.Servers):
 				strict := c.decodesStrictly(pkg.ID(v.From), into[0]) || c.decodesStrictly(pkg.ID(v.Taker), into[0])
 				roots = append(roots, id)
 				own := all(known.Decoders) && !all(known.Documents)
@@ -243,7 +246,7 @@ func (c *context) findConfigTypes() configTypes {
 				}
 			case all(known.Formats):
 				c.markHeld(id, t.filled, false)
-			case all(known.Encoders) || all(known.GeneralEncoders) && c.writesFile(pkg.ID(v.From)):
+			case all(known.Encoders) || all(known.GeneralEncoders) && c.callsOneOf(pkg.ID(v.From), known.Writers):
 				c.markHeld(id, t.written, false)
 			case all(known.Shapes):
 			case (v.Empty || v.TypeArg) && !c.carried(v):
@@ -278,9 +281,21 @@ func (c *context) findConfigTypes() configTypes {
 
 // foreign tells whether a setting may be there for another program: the project says that it
 // leaves some of the file alone, writes the key for others, or does nothing that would make the
-// format its own.
+// format its own. A private type for JSON is mostly there to read what another program keeps.
 func (t *configTypes) foreign(c *context, owner program.ID, setting string) bool {
-	return t.partial[owner] || !t.ours[owner] && (!t.named[owner] || c.isAssigned(setting))
+	private := !c.Exported(c.Symbols[owner]) && models.Match(c.models.Config.Formats, t.loaded[owner])
+	return t.partial[owner] || !t.ours[owner] && (!t.named[owner] || private || c.isAssigned(setting) || c.isDocument(owner))
+}
+
+// isDocument: with apiVersion and kind, the type follows the format of Kubernetes.
+func (c *context) isDocument(owner program.ID) bool {
+	has := func(name string) bool {
+		return slices.ContainsFunc(c.Symbols[owner].Children, func(id program.ID) bool {
+			d := c.Symbols[id].Decl
+			return d.Kind == facts.Field && settingName(d) == name
+		})
+	}
+	return has("apiVersion") && has("kind")
 }
 
 // receivers names the functions of libraries that get a converted value, directly or through
@@ -424,8 +439,9 @@ func (c *context) onlyDefaults(s *program.Symbol) bool {
 	})
 }
 
-func (c *context) writesFile(fn program.ID) bool {
-	return fn != program.None && slices.ContainsFunc(c.foreignCalls()[fn], func(name string) bool { return models.Match(c.models.Config.Writers, name) })
+// callsOneOf tells whether a function calls one of these of a library.
+func (c *context) callsOneOf(fn program.ID, patterns []string) bool {
+	return fn != program.None && slices.ContainsFunc(c.foreignCalls()[fn], func(name string) bool { return models.Match(patterns, name) })
 }
 
 // decodesStrictly tells whether a function that calls the decoder makes it refuse unknown keys.

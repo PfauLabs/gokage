@@ -1,0 +1,5 @@
+The description says that the flag is there for whoever passes it to all commands.
+--- cmd/relayctl/main.go
+"send it at once")
++++
+"accepted for symmetry; mail always goes out at once")

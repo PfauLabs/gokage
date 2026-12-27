@@ -1,0 +1,28 @@
+The type is private, and the project only reads the file: it belongs to somebody else. With a default
+it is the project that decides about the format.
+--- internal/panel/other.go
++++
+package panel
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type brewConfig struct {
+	Cellar string `json:"cellar"`
+	Taps   string `json:"taps"`
+}
+
+type cellarConfig struct {
+	Folder string `json:"folder"`
+	Limit  int    `json:"limit"`
+}
+
+func others(data []byte) {
+	var b brewConfig
+	c := cellarConfig{Folder: "cellar"}
+	fmt.Println(json.Unmarshal(data, &b), json.Unmarshal(data, &c), b.Cellar, c.Folder)
+}
+
+func init() { others(nil) }

@@ -1,0 +1,2 @@
++ warning[inert-config-field]: configuration field `internal/panel.localConfig.Region` is filled in but never read
++ warning[unchecked-status]: `internal/panel.peer` returns what it decodes from an HTTP answer without a look at the status

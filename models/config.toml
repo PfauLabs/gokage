@@ -18,6 +18,8 @@ formats = [
     "github.com/mitchellh/mapstructure.*Decode*", "github.com/go-viper/mapstructure/v2.*Decode*",
     "github.com/json-iterator/go.Unmarshal", "github.com/goccy/go-json.Unmarshal",
 ]
+# What a function that calls one of these fills from a general format is the answer of a server.
+servers = ["(*net/http.Client).Do", "(*net/http.Client).Get", "(*net/http.Client).Post*", "net/http.Get", "net/http.Post*"]
 # Those of the decoders that read a file, which may belong to another program. The others fill settings
 # of this one from its flags, its environment or what it has loaded.
 documents = [
