@@ -1,0 +1,47 @@
+Tests give the program another function through one key, and a comment says who another one is for. The
+third one is asked for like any other.
+--- internal/desk/clock.go
++++
+package desk
+
+import (
+	"context"
+	"time"
+)
+
+type clockKey struct{}
+
+// localKey lets package tests reach the server on this machine.
+type localKey struct{}
+
+type zoneKey struct{}
+
+func now(ctx context.Context) time.Time {
+	if clock, ok := ctx.Value(clockKey{}).(func() time.Time); ok {
+		return clock()
+	}
+	return time.Now()
+}
+
+func init() {
+	ctx := context.Background()
+	println(now(ctx).Unix(), ctx.Value(localKey{}) != nil, ctx.Value(zoneKey{}) != nil)
+}
+--- internal/desk/clock_test.go
++++
+package desk
+
+import (
+	"context"
+	"testing"
+	"time"
+)
+
+func TestNow(t *testing.T) {
+	ctx := context.WithValue(context.Background(), clockKey{}, func() time.Time { return time.Unix(1, 0) })
+	ctx = context.WithValue(ctx, localKey{}, true)
+	ctx = context.WithValue(ctx, zoneKey{}, true)
+	if now(ctx).Unix() != 1 {
+		t.Error("another time")
+	}
+}

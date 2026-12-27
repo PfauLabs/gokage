@@ -11,7 +11,11 @@ import (
 // contextKeys notes which values the code puts into a context and which ones it asks for, by keys of a
 // type of the workspace.
 func (b *builder) contextKeys(s *source) {
+	funcs := map[ast.Expr]bool{}
 	ast.Inspect(s.ast, func(n ast.Node) bool {
+		if as, ok := n.(*ast.TypeAssertExpr); ok && as.Type != nil {
+			_, funcs[as.X] = b.underlying(as.Type).(*types.Signature)
+		}
 		call, ok := n.(*ast.CallExpr)
 		if !ok {
 			return true
@@ -22,15 +26,15 @@ func (b *builder) contextKeys(s *source) {
 		}
 		switch {
 		case fn.FullName() == "context.WithValue" && len(call.Args) == 3:
-			b.contextKey(call.Args[1], true)
+			b.contextKey(call.Args[1], true, false)
 		case fn.Name() == "Value" && len(call.Args) == 1 && fn.Signature().Recv() != nil && b.symbol(fn) == "" && isAny(fn.Signature().Params().At(0).Type()):
-			b.contextKey(call.Args[0], false)
+			b.contextKey(call.Args[0], false, funcs[call])
 		}
 		return true
 	})
 }
 
-func (b *builder) contextKey(arg ast.Expr, set bool) {
+func (b *builder) contextKey(arg ast.Expr, set, isFunc bool) {
 	arg = ast.Unparen(arg)
 	t := b.Info.TypeOf(arg)
 	named := namedOf(t)
@@ -41,7 +45,7 @@ func (b *builder) contextKey(arg ast.Expr, set bool) {
 	if owner == "" {
 		return
 	}
-	k := facts.ContextKey{Type: b.key(owner), Named: facts.None, Set: set, Pos: b.span(arg.Pos(), arg.End())}
+	k := facts.ContextKey{Type: b.key(owner), Named: facts.None, Set: set, Func: isFunc, Pos: b.span(arg.Pos(), arg.End())}
 	if u, ok := arg.(*ast.UnaryExpr); ok && u.Op == token.AND {
 		arg = ast.Unparen(u.X)
 	}

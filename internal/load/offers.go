@@ -248,10 +248,13 @@ func usages(lines []string, commands map[string]bool, add func(command, flag str
 
 var callee = regexp.MustCompile(`^\s*(?:[$>%]\s+)?(?:sudo\s+)?(?:[A-Z_][A-Z0-9_]*=\S*\s+)*(?:go\s+run\s+)?(?:[\w.~/-]*/)?([\w.-]+)(?:\s|$)`)
 
+// registry finds the first part of the name of an image, such as ghcr.io/owner/ferry.
+var registry = regexp.MustCompile(`(^|\s)[a-z0-9-]+(\.[a-z0-9-]+)*\.(io|com|dev|org|net)/`)
+
 // called gives the command of the project that a line calls, and where its arguments begin.
 func called(line string, commands map[string]bool) (string, int) {
 	m := callee.FindStringSubmatchIndex(line)
-	if len(m) == 0 || !commands[line[m[2]:m[3]]] {
+	if len(m) == 0 || !commands[line[m[2]:m[3]]] || registry.MatchString(line[:m[2]]) && !strings.Contains(line[:m[2]], "go run ") {
 		return "", 0
 	}
 	return line[m[2]:m[3]], m[3]

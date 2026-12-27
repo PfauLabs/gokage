@@ -1,6 +1,6 @@
 # `assertless-test`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Hollow tests
+**Profile:** architecture · **Severity:** warning · **Category:** Hollow tests
 
 Reports tests that pass whatever the code returns. They run it, perhaps log the result, and compare nothing. In a list of passed tests they look like all others, and coverage counts them.
 

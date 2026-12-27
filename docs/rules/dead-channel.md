@@ -1,6 +1,6 @@
 # `dead-channel`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Dead & hollow layers
+**Profile:** architecture · **Severity:** warning · **Category:** Dead & hollow layers
 
 Reports channels in fields and package variables of which the code uses one side only. It waits for a channel that nothing closes or sends on, so a goroutine never stops. Or it sends on a channel that nothing receives from, and blocks for good once the buffer is full, at once if there is none.
 

@@ -10,11 +10,12 @@ All notable changes to `gokage` are documented here. The format follows
 
 - New experimental rule `one-sided-context-key`: values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for.
 - New experimental rule `never-registered`: Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds.
-- New experimental rule `dead-channel`: channels in fields and variables that the code waits for and nothing sends on or closes, and channels that nothing receives from.
+- New rule `dead-channel`: channels in fields and variables that the code waits for and nothing sends on or closes, and channels that nothing receives from.
 - New experimental rule `phantom-setting`: flags in the documentation and variables in `.env.example` that no code of the project or its dependencies knows.
 
 ### Changed
 
+- `answers-twice`, `assertless-test`, `dead-channel` and `inert-config-field` run by default now, in the profile `architecture`. On projects that they had not been tuned on, they were right in 84 of 91 findings.
 - `inert-config-field` finds settings that it took for read before: when a service keeps the configuration in a field, and when a context or `kong.Bind` carries it.
 - `dropped-error` no longer reports `return nil` after a decoder. Four of five such findings were wrong.
 

@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 100
+const Version = 101
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"

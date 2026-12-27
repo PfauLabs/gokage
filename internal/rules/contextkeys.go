@@ -15,6 +15,8 @@ type contextUses struct {
 	// set and read have the first place in production code, tests whether tests do it.
 	set, read           string
 	testsSet, testsRead bool
+	// isFunc: the code asks for a function.
+	isFunc bool
 }
 
 // place is a line of a file.
@@ -60,7 +62,7 @@ func oneSidedContextKey(c *context) []*diag.Finding {
 				continue
 			}
 		}
-		if s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || u.set != "" && u.testsRead {
+		if s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || u.set != "" && u.testsRead || u.testsSet && u.isFunc { // the tests have their reasons
 			continue
 		}
 		name := "`" + c.Display(s.ID) + "`"
@@ -84,6 +86,7 @@ func oneSidedContextKey(c *context) []*diag.Finding {
 
 func (u *contextUses) note(pkg *program.Package, k facts.ContextKey) {
 	test := pkg.Files[k.Pos.File].Test || pkg.TestSupport
+	u.isFunc = u.isFunc || k.Func
 	switch at := posPlace(pkg, k.Pos); {
 	case test && k.Set:
 		u.testsSet = true

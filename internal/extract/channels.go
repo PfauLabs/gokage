@@ -46,7 +46,7 @@ func (b *builder) channels(s *source) {
 
 // givenChannels finds the channels that a literal without the names of the fields takes from elsewhere.
 func (b *builder) givenChannels(lit *ast.CompositeLit) {
-	fields, ok := b.Info.TypeOf(lit).Underlying().(*types.Struct)
+	fields, ok := b.underlying(lit).(*types.Struct)
 	if !ok {
 		return
 	}
@@ -66,11 +66,12 @@ func (b *builder) convertedChannels(call *ast.CallExpr) {
 	if len(call.Args) != 1 || !b.Info.Types[call.Fun].IsType() {
 		return
 	}
-	for _, t := range []types.Type{b.Info.TypeOf(call.Fun), b.Info.TypeOf(call.Args[0])} {
-		if p, ok := t.Underlying().(*types.Pointer); ok {
-			t = p.Elem()
+	for _, x := range []ast.Expr{call.Fun, call.Args[0]} {
+		t := b.underlying(x)
+		if p, ok := t.(*types.Pointer); ok {
+			t = p.Elem().Underlying()
 		}
-		fields, ok := t.Underlying().(*types.Struct)
+		fields, ok := t.(*types.Struct)
 		if !ok {
 			return
 		}

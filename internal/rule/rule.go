@@ -82,7 +82,7 @@ var (
 		Help:    "use the implementing type directly and delete the interface",
 	}
 	InertConfigField = &Rule{
-		Name: "inert-config-field", Profile: Experimental, Category: hollowLayers,
+		Name: "inert-config-field", Profile: Architecture, Category: hollowLayers,
 		Summary: "Settings and flags that the program accepts and nothing reads.",
 		Help:    "read the setting where it should take effect, or delete it with its documentation",
 	}
@@ -152,7 +152,7 @@ var (
 		Help:    "call the other function directly and delete the wrapper",
 	}
 	AssertlessTest = &Rule{
-		Name: "assertless-test", Profile: Experimental, Category: hollowTests,
+		Name: "assertless-test", Profile: Architecture, Category: hollowTests,
 		Summary: "Tests that can only fail by panicking.",
 		Help:    "compare the result with what it should be, or delete the test",
 	}
@@ -197,12 +197,12 @@ var (
 		Help:    "register the metric or add the command, or delete it",
 	}
 	DeadChannel = &Rule{
-		Name: "dead-channel", Profile: Experimental, Category: hollowLayers,
+		Name: "dead-channel", Profile: Architecture, Category: hollowLayers,
 		Summary: "Channels that the code waits for and nothing sends on or closes, and channels that nothing receives from.",
 		Help:    "close the channel or send on it where the thing happens, or delete it with the code that waits",
 	}
 	AnswersTwice = &Rule{
-		Name: "answers-twice", Profile: Experimental, Category: errorDiscipline,
+		Name: "answers-twice", Profile: Architecture, Category: errorDiscipline,
 		Summary: "HTTP handlers that go on after they have answered with a failure.",
 		Help:    "return after the answer",
 	}

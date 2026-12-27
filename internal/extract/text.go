@@ -309,7 +309,7 @@ func (w *writer) outer(e ast.Expr) (ok, works bool) {
 		}
 		return w.allOuter(e.X, e.Y)
 	case *ast.CompositeLit:
-		if _, isSlice := w.b.Info.TypeOf(e).Underlying().(*types.Slice); isSlice {
+		if _, isSlice := w.b.underlying(e).(*types.Slice); isSlice {
 			return w.allOuter(e.Elts...)
 		}
 	case *ast.CallExpr:
@@ -406,7 +406,7 @@ func (w *writer) plain(e ast.Expr) string {
 		if e.Type == nil || !w.b.Info.Types[e.Type].IsType() {
 			return w.fail()
 		}
-		if _, isSlice := w.b.Info.TypeOf(e.Type).Underlying().(*types.Slice); isSlice || len(e.Elts) == 0 {
+		if _, isSlice := w.b.underlying(e.Type).(*types.Slice); isSlice || len(e.Elts) == 0 {
 			return w.typ(e.Type) + "{" + w.exprs(e.Elts) + "}"
 		}
 	case *ast.FuncLit:

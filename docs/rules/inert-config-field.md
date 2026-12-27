@@ -1,6 +1,6 @@
 # `inert-config-field`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Dead & hollow layers
+**Profile:** architecture · **Severity:** warning · **Category:** Dead & hollow layers
 
 Reports settings that a configuration file, the environment or a flag fills and that no production code reads. The user sets them, the program accepts them, and nothing happens.
 

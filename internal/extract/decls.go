@@ -78,7 +78,7 @@ func (b *builder) funcDecl(s *source, d *ast.FuncDecl, bound map[string]bool) {
 var (
 	servesTests = regexp.MustCompile(`(?im)\b(use|used|only|needed|exported|exposed|meant|intended|useful|helper|hook|seam)\b[^.]{0,30}` +
 		`\b(for|in|by)\s+((the|our|unit|integration)[\s-]+)*(tests?|testing)\b` +
-		`|\bfor\s+(unit[\s-]+)?(tests?|testing)(\s+purposes)?\s+only\b|\ballows\s+(unit[\s-]+)?testing\b|\btests?\b[^.]{0,20}\bmatch(es)?\b[^.]{0,3}\b(on|against)\b|nolint:\S*unparam`)
+		`|\bfor\s+(unit[\s-]+)?(tests?|testing)(\s+purposes)?\s+only\b|\ballows\s+(unit[\s-]+)?testing\b|\b(lets|allows|enables)\s+((the|our|unit|package)\s+)*tests?\b|\btests?\b[^.]{0,20}\bmatch(es)?\b[^.]{0,3}\b(on|against)\b|nolint:\S*unparam`)
 	knownUnused = regexp.MustCompile(`(?im)(^|\.\s)\s*(\w+\s+)?(is\s+)?(currently\s+)?(unused|not\s+used)\s+(for\s+now|yet|at\s+the\s+moment|currently)\b` +
 		`|\bserves?\s+(only\s+|solely\s+)?as\s+documentation\b|\bonly\s+(as|for)\s+documentation\b|\bfor\s+documentation\s+(only|purposes)\b` +
 		`|(\bnot|n't)\s+seem\s+to\s+be\s+used\b|\bcurrently\s+unused\b|\b(unused|dead\s+code)\W+(retained|kept)\b|\bonly\s[^.]{0,20}\bduring\s+development\b|\bremoved?\s+before\s+committing\b` +

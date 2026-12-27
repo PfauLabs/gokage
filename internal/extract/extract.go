@@ -152,10 +152,17 @@ var generatedNote = regexp.MustCompile(`(?i)\bgenerated\b[^\n]*\bdo not (edit|mo
 // isGenerated: many tools do not write the line as the go command wants it, as in "Generated
 // code, do not edit".
 func isGenerated(f *ast.File) bool {
-	return ast.IsGenerated(f) || slices.ContainsFunc(f.Comments, func(g *ast.CommentGroup) bool {
+	return ast.IsGenerated(f) || fromGrammar(f) || slices.ContainsFunc(f.Comments, func(g *ast.CommentGroup) bool {
 		return g.End() < f.Package && generatedNote.MatchString(g.Text())
 	})
 }
+
+// fromGrammar finds what goyacc and ragel write: it begins with the line of the grammar that it comes from.
+func fromGrammar(f *ast.File) bool {
+	return len(f.Comments) > 0 && f.Comments[0].Pos() < f.Package && grammarLine.MatchString(f.Comments[0].List[0].Text)
+}
+
+var grammarLine = regexp.MustCompile(`^//line \S+\.(y|rl):\d+`)
 
 // contains tells whether a tree has a node like this.
 func contains(root ast.Node, is func(ast.Node) bool) bool {
@@ -311,6 +318,15 @@ func namedOf(t types.Type) *types.Named {
 		return nil
 	}
 	return named.Origin()
+}
+
+// underlying gives the type behind the name of an expression. What comes from C has none, and a value from
+// there gets the invalid type.
+func (b *builder) underlying(e ast.Expr) types.Type {
+	if t := b.Info.TypeOf(e); t != nil {
+		return t.Underlying()
+	}
+	return types.Typ[types.Invalid]
 }
 
 // fieldsOf names the fields of the types a package declares. A field does not know its type,

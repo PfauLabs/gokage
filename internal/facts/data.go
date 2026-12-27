@@ -99,5 +99,7 @@ type ContextKey struct {
 	// Type is the type of the key, Named the constant or variable that holds it.
 	Type, Named Key
 	Set         bool
-	Pos         Pos
+	// Func: the code expects a function, as a test gives it to replace one of the program.
+	Func bool
+	Pos  Pos
 }

@@ -45,7 +45,7 @@ Look for the place that knows the value, mostly a middleware or the start of a r
 - **Keys of a type that is not of the project**, such as a plain string. Libraries may use the same one.
 - **Keys that go anywhere else:** to a function, into a list, into a comparison in a `Value` method of the project. gokage does not follow them. This goes for all keys of a type if the code computes one of them, as in `context.WithValue(ctx, k, v)` with a parameter `k`.
 - **Other stores of values**, such as `c.Set("user", u)` of gin or `Locals` of fiber.
-- **Values that the code puts there and only tests ask for.**
+- **Values that the code puts there and only tests ask for**, functions that only tests put there, and keys with a comment such as "lets tests reach a local server".
 - **A comment** at the key that says that it is not used yet.
 - **Public API**: exported keys of packages that other modules can import, see [`[api] public`](../configuration.md#public-api).
 - **Tests, packages for tests, generated files and [code of others](../rules.md#files-without-findings).**

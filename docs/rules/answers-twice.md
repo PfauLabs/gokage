@@ -1,6 +1,6 @@
 # `answers-twice`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Error discipline
+**Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
 Reports HTTP handlers that answer a request with a failure or a redirect and then go on. Mostly a `return` is missing. The rest of the handler runs with the request that was just refused, stores what it should not, and writes a second answer behind the first.
 

@@ -1,4 +1,4 @@
-The text shows what happens with a wrong flag. Research looks at what could be.
+The text shows what happens with a wrong flag. The name of an image is no command. Research looks at what could be.
 --- docs/errors.md
 +++
 ```sh
@@ -6,6 +6,8 @@ $ ferry --nope
 $ ferry --frm ./files
 ferry: unknown flag: --frm
 $ ferry --until
+$ docker run -it \
+    ghcr.io/example/ferry other-command --loud
 ```
 --- docs/research/flags.md
 +++

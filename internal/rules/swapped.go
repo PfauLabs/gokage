@@ -13,8 +13,8 @@ import (
 // purpose: a rollback renames the new path to the old one, a reply goes from dst to src, and a
 // picture on its side is as wide as it was high.
 var opposites = [][]string{
-	{"from", "to"}, {"src", "source", "origin", "dst", "dest", "destination", "target", "backup"}, {"subject", "object"}, {"old", "new", "prev", "previous", "next"},
-	{"left", "right"}, {"lhs", "rhs"}, {"start", "end", "begin", "finish"}, {"first", "last", "second"},
+	{"from", "to"}, {"src", "source", "origin", "dst", "dest", "destination", "target", "backup"}, {"subject", "object"}, {"old", "new", "prev", "previous", "next", "current", "latest"},
+	{"left", "right"}, {"lhs", "rhs"}, {"start", "end", "begin", "finish", "stop"}, {"first", "last", "second"},
 	{"before", "after"}, {"parent", "child"}, {"min", "max"}, {"low", "high", "lo", "hi"}, {"local", "remote"},
 	{"departure", "arrival"}, {"in", "out"}, {"input", "output"}, {"original", "expected", "actual", "want", "got"}, {"upper", "lower"}, {"outer", "inner"},
 	{"width", "height"}, {"row", "rows", "col", "cols", "column", "columns"},

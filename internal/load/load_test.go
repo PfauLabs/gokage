@@ -344,6 +344,41 @@ type row struct{ n int }
 func Limits() []row { return []row{{n: limit}, {n: 1}} }
 `,
 		"plain.go": "package m\n\nfunc Plain() int { return Twice(1) }\n",
+		// Nobody knows what kind of types these are.
+		"types.go": `package m
+
+// typedef struct { int n; } box;
+// typedef int (*callback)(int);
+import "C"
+
+import "context"
+
+type key struct{}
+
+var boxes = make(chan C.box, 1)
+
+func Types(ctx context.Context, v any) (n int) {
+	if b, ok := v.(C.box); ok {
+		n = int(b.n)
+	}
+	if p, ok := ctx.Value(key{}).(*C.box); ok {
+		n += int(p.n)
+	}
+	list := []C.box{{1}, C.box{n: 2}}
+	for _, b := range append(list, C.box(list[0])) {
+		boxes <- b
+		n += int((<-boxes).n) + len(list)
+	}
+	if _, ok := any(C.twice(1)).(key); ok {
+		return 0
+	}
+	switch v.(type) {
+	case C.callback, *C.box:
+		return -1
+	}
+	return n
+}
+`,
 	})
 	env, err := exec.Command("go", "env", "CGO_ENABLED", "CC").Output()
 	if err != nil {

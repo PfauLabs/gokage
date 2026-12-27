@@ -374,7 +374,7 @@ func (r *nameReader) isEvery(e ast.Expr) bool {
 	if !ok || len(call.Args) > 0 {
 		return false
 	}
-	_, isList := r.b.Info.TypeOf(call).Underlying().(*types.Slice)
+	_, isList := r.b.underlying(call).(*types.Slice)
 	fn := r.b.callee(call)
 	return isList && fn != nil && r.b.keepsNames(fn.Pkg())
 }

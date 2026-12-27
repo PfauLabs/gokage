@@ -48,7 +48,7 @@ func (b *builder) blankDecl(s *source, d *ast.GenDecl, spec ast.Spec, refs []fac
 	}
 	v.Type = facts.None
 	if spec, ok := spec.(*ast.ValueSpec); ok && spec.Type != nil && len(spec.Values) == 1 {
-		iface, ok := b.Info.TypeOf(spec.Type).Underlying().(*types.Interface)
+		iface, ok := b.underlying(spec.Type).(*types.Interface)
 		if value := namedOf(b.Info.TypeOf(spec.Values[0])); ok && value != nil {
 			v.Type = b.typeKey(value)
 			for m := range iface.Methods() {
