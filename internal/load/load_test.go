@@ -343,7 +343,7 @@ type row struct{ n int }
 
 func Limits() []row { return []row{{n: limit}, {n: 1}} }
 `,
-		"plain.go": "package m\n\nfunc Plain() int { return Twice(1) }\n",
+		"plain.go": "package m\n\nfunc Plain() int { return Twice(1) }\n\nfunc Empty() (Wide, bool) { return Wide{}, false }\n",
 		// Nobody knows what kind of types these are.
 		"types.go": `package m
 
@@ -354,6 +354,9 @@ import "C"
 import "context"
 
 type key struct{}
+
+// Wide is also used where nothing else is of C.
+type Wide C.box
 
 var boxes = make(chan C.box, 1)
 

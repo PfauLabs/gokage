@@ -63,6 +63,9 @@ func isUnknown(t types.Type) bool {
 	switch t := types.Unalias(t).(type) {
 	case *types.Basic:
 		return t.Kind() == types.Invalid
+	case *types.Named: // `type number C.uint128_t`, also in a package that has nothing else of C
+		under, ok := t.Underlying().(*types.Basic)
+		return ok && under.Kind() == types.Invalid
 	case *types.Map:
 		return isUnknown(t.Key()) || isUnknown(t.Elem())
 	case container:
