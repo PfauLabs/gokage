@@ -252,7 +252,7 @@ We froze a build, ran it on projects the rules had not been tuned on (about 1,80
 | `incomplete-copy` | 4 | 10 | 0.40 | 0.17 to 0.69 |
 | `phantom-setting` | 5 | 14 | 0.36 | 0.16 to 0.61 |
 
-To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 787 projects were picked by a hash from GitHub search results, in two groups. On the first one `unchecked-status` failed with 9 of 12: it also reported functions that give up quietly whatever goes wrong. It leaves those alone now, and the second group gave 16 of 16. `phantom-setting` got 5 of 14 on the first group and stays off, and so does `single-impl-interface` with 33 of 45. Four rules covering database queries, connections, and input never got close (14 of 48 combined), so we deleted them. Earlier rounds and raw counts across 5.2M LOC are in [`docs/benchmarks.md`](docs/benchmarks.md).
+To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 787 projects were picked by a hash from GitHub search results. Four rules about database queries, connections and input were right in only 14 of 48 findings and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
 
 On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. It has since stopped reporting exported names that other modules can import, so it misses more of them unless you set `public = "none"`.
 
