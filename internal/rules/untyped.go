@@ -84,35 +84,44 @@ func (u *mapUses) fixedKeys(m openMap) *diag.Finding {
 	var through []string
 	open := false
 	seen := map[*facts.OpenMap]bool{}
-	var follow func(m openMap)
-	follow = func(m openMap) {
+	var follow func(m openMap, at string)
+	follow = func(m openMap, at string) {
 		if seen[m.OpenMap] {
 			return
 		}
 		seen[m.OpenMap] = true
-		open = open || m.Open
+		if at != "" && m.Open {
+			return // the field can be a map
+		}
+		open = open || m.Open || m.Fallback
 		for _, k := range m.Keys {
-			known, ok := types[k.Path]
+			known, ok := types[at+k.Path]
 			open = open || k.Type == "" || ok && known != k.Type
-			types[k.Path] = k.Type
+			types[at+k.Path] = k.Type
 		}
 		if len(seen) > 1 && len(m.Keys) > 0 {
 			through = append(through, "`"+u.Display(m.pkg.ID(m.Func))+"`")
 		}
 		for _, into := range m.Into {
 			next, ok := u.params[param{m.pkg.ID(into.Func), int(into.Param)}]
+			if into.Path != "" {
+				if ok {
+					follow(next, at+into.Path+".")
+				}
+				continue
+			}
 			open = open || !ok || u.shared(m.pkg.ID(into.Func)) // it reads no key, is no function we know, or gets other maps too
 			if ok {
-				follow(next)
+				follow(next, at)
 			}
 		}
 		if m.Var != facts.None {
 			for _, other := range u.vars[m.pkg.ID(m.Var)] {
-				follow(other)
+				follow(other, at)
 			}
 		}
 	}
-	follow(m)
+	follow(m, "")
 	var keys []string
 	for _, path := range slices.Sorted(maps.Keys(types)) {
 		parts := strings.Split(strings.ReplaceAll(path, "[]", ""), ".")
@@ -120,7 +129,7 @@ func (u *mapUses) fixedKeys(m openMap) *diag.Finding {
 			keys = append(keys, path)
 		}
 	}
-	if open || len(keys) < minKeys {
+	if open || len(keys) < minKeys || severalShapes(keys) {
 		return nil
 	}
 	from := holder(m.pkg, m.Func)
@@ -135,6 +144,26 @@ func (u *mapUses) fixedKeys(m openMap) *diag.Finding {
 		f.Evidence = append(f.Evidence, "it is read in "+listed(sortedSet(through)))
 	}
 	return f
+}
+
+// severalShapes tells whether the code looks for the same things in several places, as in `email`, `user.email`
+// and `account.email`: at two names in an object and in one inside of it, or at one in three places.
+func severalShapes(keys []string) bool {
+	again := 0
+	for _, key := range keys {
+		dot := strings.LastIndexByte(key, '.')
+		at, name := key[:max(dot, 0)], key[dot+1:]
+		for ; at != ""; at = at[:max(strings.LastIndexByte(at, '.'), 0)] {
+			if strings.HasSuffix(at, "[]") {
+				break // the elements of a list are other things
+			}
+			if slices.Contains(keys, strings.TrimPrefix(at[:max(strings.LastIndexByte(at, '.'), 0)]+"."+name, ".")) {
+				again++
+				break
+			}
+		}
+	}
+	return again > 1
 }
 
 // shared tells whether a function gets maps that no decoder in the calling function has filled, so

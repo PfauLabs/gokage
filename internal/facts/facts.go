@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 102
+const Version = 103
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
@@ -246,6 +246,9 @@ const (
 	Assertion
 	// Ordered: a constant beside < or another comparison that asks for more or less.
 	Ordered
+	// Listed: a constant with others where code only says yes or no to them, as in
+	// `case A, B: return true` or `return x == A || x == B`.
+	Listed
 )
 
 // Ref is a use of a symbol of the workspace.

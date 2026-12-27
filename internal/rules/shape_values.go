@@ -175,8 +175,9 @@ func (c *context) canGo(s *program.Symbol) bool {
 }
 
 // constantUses lists the places where production code compares something with a constant, and
-// tells whether any code uses it as a value, and whether production code does. If all of them ask for more
-// or less, as in `tok > operatorBegin`, the constant is the end of a range, and there is none.
+// tells whether any code uses it as a value, and whether production code does. There are none
+// if all of them ask for more or less, as in `tok > operatorBegin`, or only list what is allowed: then no
+// branch belongs to the constant.
 func (c *context) constantUses(s *program.Symbol) (checks []string, used, inProduction bool) {
 	exact := false
 	for _, i := range s.In {
@@ -186,7 +187,7 @@ func (c *context) constantUses(s *program.Symbol) (checks []string, used, inProd
 		}
 		switch r.Access {
 		case facts.Assertion:
-		case facts.Compared, facts.Ordered:
+		case facts.Compared, facts.Ordered, facts.Listed:
 			if !r.Test && !c.describes(r.From, s) {
 				exact = exact || r.Access == facts.Compared
 				checks = append(checks, refPlace(r))

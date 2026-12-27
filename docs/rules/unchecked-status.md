@@ -45,6 +45,7 @@ Compare `resp.StatusCode` with what the server should give, and return an error 
 ## What is left alone and limits
 
 - **Answers that tell of a failure themselves.** The struct has a field whose name or tag has a word such as `error`, `code`, `message` or `status`.
+- **Answers that go to `os.Stdout` or `os.Stderr`.** Somebody sees the page.
 - **A look at the result.** An `if` or a loop over what was decoded, or a function that gets it.
 - **Lists and maps.** An object that explains a failure does not decode into a list, and that is an error already.
 - **Clients of others**, and wrappers around them. They may turn a bad status into an error.

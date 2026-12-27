@@ -46,6 +46,10 @@ Decode into a struct with a field for each key, and with structs for nested obje
 - **Open data.** The rule is silent when the code ranges over the map, reads a key that is not constant, changes the map, stores or returns it, compares the number of its keys, or passes it to a function that reads no fixed key of it. For nested maps only the first two count, and `append`: apart from that they can be a field of type `map[string]any`.
 - **Maps that nobody decodes here,** such as a parameter whose callers are unknown, and those from a decoder that gokage does not know. More decoders can be named under [`decoding.maps`](../configuration.md#models).
 - **Helpers that others use too.** If the map goes to a function that also gets maps which no decoder has filled in its caller, a struct would not do for all of them.
+- **Keys that may be missing.** `_, ok := m["key"]`, or code that tells a missing value from one of another type. A struct says neither.
+- **A second try.** The code has decoded the same data into something else before, and the map takes what did not fit.
+- **Several shapes.** The code looks for the same two names in an object and in one inside of it, or for one name in three such places.
+- **Code that says it is lenient:** a comment at the decoder or that of the function speaks of a lenient or tolerant reading, of a best effort or of shapes.
 - **Values of several types.** One key that is asserted to two types, goes into a type switch, or reaches other code without an assertion makes the rule silent about the whole map. Printing it with a function such as `fmt.Println` does not.
 - **Keys that say nothing about a type** do not count: those that are only compared or tested for presence, and those that are no name, such as the path of a package.
 - **Several objects that share one map**, each with keys of its own, get a finding, although a struct with all fields may read worse.

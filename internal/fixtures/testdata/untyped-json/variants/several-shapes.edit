@@ -1,0 +1,11 @@
+The code looks for the same two values in two places.
+--- internal/weather/weather.go
+	speed, _ := wind["speed"].(float64)
++++
+	speed, _ := wind["speed"].(float64)
+	if speed == 0 {
+		speed, _ = answer["speed"].(float64)
+	}
+	if place == "" {
+		place, _ = wind["place"].(string)
+	}

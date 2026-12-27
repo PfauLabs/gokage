@@ -107,7 +107,10 @@ func Alarms(data []byte) []string {
 		return nil
 	}
 	last := alarms[len(alarms)-1]
-	out := []string{last["until"].(string)}
+	var out []string
+	if until, ok := last["until"]; ok { // a pointer in the struct does the same
+		out = append(out, until.(string))
+	}
 	for _, alarm := range alarms {
 		out = append(out, text(alarm["kind"].(string), alarm["since"].(string)))
 	}

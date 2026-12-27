@@ -1,0 +1,11 @@
+The map takes what does not fit into the struct.
+--- internal/weather/weather.go
+func Report(data []byte) string {
+	var answer map[string]any
++++
+func Report(data []byte) string {
+	var typed struct{ Place string }
+	if json.Unmarshal(data, &typed) == nil {
+		return typed.Place
+	}
+	var answer map[string]any
