@@ -137,6 +137,7 @@ func git(dir string, env []string, args ...string) (string, error) {
 		name, _, _ := strings.Cut(v, "=")
 		return name == "GIT_DIR" || name == "GIT_WORK_TREE" || name == "GIT_INDEX_FILE" || name == "GIT_PREFIX"
 	}), env...)
+	cmd.Env = append(cmd.Env, "GIT_LFS_SKIP_SMUDGE=1") // Git LFS would download the older files, into the repository
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
