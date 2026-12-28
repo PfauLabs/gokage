@@ -107,6 +107,39 @@ func TestSinceBelowTheTop(t *testing.T) {
 	expect(t, filepath.Join(repo, "app"), "HEAD", 1, "m.fresh")
 }
 
+// The older state has a link out of the repository where a directory of ignored files is today, which also
+// has a link to a file and the directory for temporary files.
+func TestSinceWritesThroughNoLink(t *testing.T) {
+	outside := t.TempDir()
+	dir := testproject.New(t, testproject.Files{
+		".gitignore": "gen\ntmp\n",
+		"go.mod":     "module m\n\ngo 1.24\n",
+		"main.go":    "package main\n\nfunc main() { made() }\n\nfunc old() {}\n",
+		"made.go":    "package main\n\nfunc made() {}\n",
+	})
+	link := func(to, name string) {
+		t.Helper()
+		if err := os.Symlink(to, filepath.Join(dir, name)); err != nil {
+			t.Skip(err) // Windows wants a right for that
+		}
+	}
+	link(outside, "gen")
+	testproject.Git(t, dir, "init", "-qb", "main")
+	testproject.Git(t, dir, "add", "-f", "gen")
+	commit(t, dir)
+	testproject.Git(t, dir, "rm", "-q", "gen")
+	testproject.Write(t, dir, testproject.Files{"gen/x.go": "package gen\n\nfunc X() {}\n", "tmp/a": "", "new.go": "package main\n\nfunc fresh() {}\n"})
+	link(filepath.Join(dir, "made.go"), filepath.Join("gen", "linked.txt"))
+	t.Setenv("TMPDIR", filepath.Join(dir, "tmp"))
+	if _, err := revision.Find(dir, "HEAD"); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, dir, "HEAD", 1, "m/gen.X", "m.fresh")
+	if left, err := os.ReadDir(outside); err != nil || len(left) > 0 {
+		t.Errorf("written through the link: %v, %v", left, err)
+	}
+}
+
 func TestSinceWithoutProjectThen(t *testing.T) {
 	dir := testproject.New(t, testproject.Files{"README": ""})
 	testproject.Git(t, dir, "init", "-qb", "main")

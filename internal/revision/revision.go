@@ -99,20 +99,21 @@ func lend(from, to, name string) error {
 			return err
 		}
 		if d.IsDir() {
-			if load.Skips(d.Name()) {
+			// The directory for temporary files may be an ignored one.
+			if load.Skips(d.Name()) || strings.HasPrefix(to, path+string(filepath.Separator)) {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if !d.Type().IsRegular() {
-			return nil
+		if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() {
+			return nil // a link leads nowhere, or to a directory
 		}
 		rel, err := filepath.Rel(from, path)
 		if err != nil {
 			return err
 		}
 		target := filepath.Join(to, rel)
-		if _, err := os.Lstat(target); err == nil {
+		if !hasRoom(to, rel) {
 			return nil
 		}
 		var text []byte
@@ -128,6 +129,20 @@ func lend(from, to, name string) error {
 	})
 }
 
+// hasRoom tells whether nothing is at name in the older tree, and only directories are above it: a link can
+// lead anywhere.
+func hasRoom(tree, name string) bool {
+	if _, err := os.Lstat(filepath.Join(tree, name)); err == nil {
+		return false
+	}
+	for dir := filepath.Dir(name); dir != "."; dir = filepath.Dir(dir) {
+		if info, err := os.Lstat(filepath.Join(tree, dir)); err == nil && !info.IsDir() {
+			return false
+		}
+	}
+	return true
+}
+
 // git runs a command of git in dir. A git hook has set variables for its own repository and index,
 // which would lead astray here.
 func git(dir string, env []string, args ...string) (string, error) {
@@ -135,7 +150,7 @@ func git(dir string, env []string, args ...string) (string, error) {
 	cmd.Dir = dir
 	cmd.Env = append(slices.DeleteFunc(os.Environ(), func(v string) bool {
 		name, _, _ := strings.Cut(v, "=")
-		return name == "GIT_DIR" || name == "GIT_WORK_TREE" || name == "GIT_INDEX_FILE" || name == "GIT_PREFIX"
+		return slices.Contains([]string{"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"}, name)
 	}), env...)
 	cmd.Env = append(cmd.Env, "GIT_LFS_SKIP_SMUDGE=1") // Git LFS would download the older files, into the repository
 	var stderr bytes.Buffer
