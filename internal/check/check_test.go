@@ -178,3 +178,23 @@ func TestSinceMistakes(t *testing.T) {
 	_, err = revision.Find(dir, "main")
 	wants(err, "no commit in common")
 }
+
+// A comment in a Markdown file counts for every rule that reports such files, also when it runs alone.
+func TestCommentsInDocuments(t *testing.T) {
+	dir := testproject.New(t, testproject.Files{
+		"go.mod":    "module m\n\ngo 1.24\n",
+		"main.go":   "package main\n\nfunc main() {}\n",
+		"tide/x.go": "package tide\n",
+		"Makefile":  "build:\n",
+		"README.md": "<!-- gokage:ignore phantom-example,phantom-command soon -->\n```go\nimport \"m/tide\"\n\ntide.New()\n```\n\n<!-- gokage:ignore phantom-command soon -->\n```sh\nmake tide\n```\n",
+	})
+	for _, r := range []*rule.Rule{rule.PhantomExample, rule.PhantomCommand} {
+		res, err := Run(dir, config.Selection{Only: []*rule.Rule{r}}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(res.Findings) > 0 || res.Suppressed != 1 {
+			t.Errorf("%s: %d findings, %d suppressed", r.Name, len(res.Findings), res.Suppressed)
+		}
+	}
+}

@@ -1,10 +1,12 @@
-An interface asks for the method.
+An interface asks for one method. Nothing asks for the function.
 --- main.go
 // readAll delegates to paths.
 +++
 type checker struct{}
 
 func (checker) hasRoot(path string) bool { return paths.HasRoot(path) }
+
+func hasRoot(path string) bool { return paths.HasRoot(path) }
 
 type rooted interface{ hasRoot(string) bool }
 
@@ -14,4 +16,4 @@ type rooted interface{ hasRoot(string) bool }
 +++
 	s := store.Open(dir)
 	var r rooted = checker{}
-	log.Print(r.hasRoot(dir), checker{}.hasRoot(dir))
+	log.Print(r.hasRoot(dir), checker{}.hasRoot(dir), hasRoot(dir))

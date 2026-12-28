@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
+	"regexp"
 
 	"github.com/PfauLabs/gokage/internal/facts"
 )
@@ -11,11 +12,19 @@ import (
 // contextKeys notes which values the code puts into a context and which ones it asks for, by keys of a
 // type of the workspace.
 func (b *builder) contextKeys(s *source) {
-	funcs := map[ast.Expr]bool{}
-	ast.Inspect(s.ast, func(n ast.Node) bool {
-		if as, ok := n.(*ast.TypeAssertExpr); ok && as.Type != nil {
-			_, funcs[as.X] = b.underlying(as.Type).(*types.Signature)
+	// `// ctx = context.WithValue(ctx, tenantKey{}, t)`: somebody has switched one side off.
+	for _, g := range s.ast.Comments {
+		for _, m := range inContext.FindAllStringSubmatch(g.Text(), -1) {
+			o := b.Types.Scope().Lookup(m[1])
+			if o == nil {
+				continue
+			}
+			if named := namedOf(o.Type()); named != nil && b.symbol(named.Obj()) != "" {
+				b.out.ContextKeys = append(b.out.ContextKeys, facts.ContextKey{Type: b.typeKey(named), Named: facts.None, Pos: b.span(g.Pos(), g.End())})
+			}
 		}
+	}
+	ast.Inspect(s.ast, func(n ast.Node) bool {
 		call, ok := n.(*ast.CallExpr)
 		if !ok {
 			return true
@@ -26,15 +35,17 @@ func (b *builder) contextKeys(s *source) {
 		}
 		switch {
 		case fn.FullName() == "context.WithValue" && len(call.Args) == 3:
-			b.contextKey(call.Args[1], true, false)
+			b.contextKey(call.Args[1], true)
 		case fn.Name() == "Value" && len(call.Args) == 1 && fn.Signature().Recv() != nil && b.symbol(fn) == "" && isAny(fn.Signature().Params().At(0).Type()):
-			b.contextKey(call.Args[0], false, funcs[call])
+			b.contextKey(call.Args[0], false)
 		}
 		return true
 	})
 }
 
-func (b *builder) contextKey(arg ast.Expr, set, isFunc bool) {
+var inContext = regexp.MustCompile(`\b(?:WithValue\([^,()]+,|\.Value\()\s*&?(\w+)`)
+
+func (b *builder) contextKey(arg ast.Expr, set bool) {
 	arg = ast.Unparen(arg)
 	t := b.Info.TypeOf(arg)
 	named := namedOf(t)
@@ -45,7 +56,7 @@ func (b *builder) contextKey(arg ast.Expr, set, isFunc bool) {
 	if owner == "" {
 		return
 	}
-	k := facts.ContextKey{Type: b.key(owner), Named: facts.None, Set: set, Func: isFunc, Pos: b.span(arg.Pos(), arg.End())}
+	k := facts.ContextKey{Type: b.key(owner), Named: facts.None, Set: set, Pos: b.span(arg.Pos(), arg.End())}
 	if u, ok := arg.(*ast.UnaryExpr); ok && u.Op == token.AND {
 		arg = ast.Unparen(u.X)
 	}

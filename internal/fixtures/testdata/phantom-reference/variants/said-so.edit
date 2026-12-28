@@ -1,0 +1,30 @@
+A comment about the past, about a plan, about another program or with code in it.
+--- main.go
+// berth asks auth.PermissionWrite for nothing. A ship needs auth.PermissionRead only.
++++
+// berth replaces auth.PermissionWrite.
+--- internal/auth/auth.go
+// Allowed tells whether somebody may look, see [CheckRole] for more.
++++
+// Allowed tells whether somebody may look. [CheckRole] will do more.
+--- internal/store/store.go
+// Store is made by [Open]. Its file is written by Store.flushAll and read by Store.readAll.
++++
+// Store is made by [Open].
+//
+//	s.flush(Store.flushAll, 1)
+--- main.go
+// findNewest gives the last ship that came in.
++++
+// findNewest(ships, 1) is what the version in Python has.
+--- internal/store/store.go
+	name string
++++
+	// OpenStore fields:
+	name string
+--- internal/store/store.go
+// Ship finds a ship.
++++
+// Ship finds a ship, see [ShipSpec].
+//
+// [ShipSpec]: https://example.org/ships

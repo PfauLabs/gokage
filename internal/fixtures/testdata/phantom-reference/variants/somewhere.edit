@@ -1,0 +1,14 @@
+Code for another system, a script or a text of the program has the name.
+--- main.go
+	s := store.Open(os.Args[1])
++++
+	s := store.Open(os.Args[1])
+	fmt.Println("flushAll")
+--- newest.sh
++++
+findNewest() { ls -t | head -1; }
+--- internal/auth/role_plan9.go
++++
+package auth
+
+func CheckRole() {}

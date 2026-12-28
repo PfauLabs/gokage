@@ -112,6 +112,9 @@ type ErrorAsk struct {
 	Explained bool
 	// Not names the variables and types that the error cannot be here, as in ErrorResult.
 	Not []string
+	// Deeper: the function calls Unwrap, and so looks at what is inside itself, or gives the error to another
+	// one that answers with yes or no.
+	Deeper bool
 }
 
 // Failure is `if err != nil` in a function that returns an error, when its branch gives the
@@ -135,9 +138,6 @@ type Erasure struct {
 	Call string
 	// Verb is the "v" of %v, or "" for a function without a format.
 	Verb string
-	// Chosen: the same call wraps another error with %w, so it was no oversight.
-	Chosen    bool
-	Explained bool
 }
 
 // Sentinel is an error in a package variable.

@@ -1,0 +1,24 @@
+Another function of the project looks at the same error, and it sees what is wrapped.
+--- main.go
+	if err, ok := notes.Take("a").(*store.BusyError); ok {
+		fmt.Println(err.Holder)
+	}
++++
+	taken := notes.Take("a")
+	if err, ok := taken.(*store.BusyError); ok || isBusy(taken) {
+		fmt.Println(err)
+	}
+--- holder.go
++++
+package main
+
+import (
+	"errors"
+
+	"example.com/notes/internal/store"
+)
+
+func isBusy(err error) bool {
+	var busy *store.BusyError
+	return errors.As(err, &busy)
+}

@@ -1,0 +1,2 @@
+- warning[phantom-example]: the example uses `tide.Until`, which the package does not have
++ note: other modules can import `example.com/ferry`, so gokage leaves out 1 finding of unwired-code on exported names, such as `tide.Tide`; if none does, set `public = "none"` under `[api]` in gokage.toml to see them

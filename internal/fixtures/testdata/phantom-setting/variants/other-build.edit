@@ -1,8 +1,0 @@
-A file for another system has the flag.
---- other_plan9.go
-+++
-package main
-
-import "flag"
-
-var retries = flag.Int("retries", 1, "how often to try")

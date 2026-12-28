@@ -1,0 +1,22 @@
+The function looks at every layer, so the assertion sees the wrapped error in the end.
+--- main.go
+	if err, ok := notes.Take("a").(*store.BusyError); ok {
+		fmt.Println(err.Holder)
+	}
++++
+	fmt.Println(holder(notes.Take("a")))
+--- holder.go
++++
+package main
+
+import "example.com/notes/internal/store"
+
+func holder(err error) string {
+	if busy, ok := err.(*store.BusyError); ok {
+		return busy.Holder
+	}
+	if inner, ok := err.(interface{ Unwrap() error }); ok {
+		return holder(inner.Unwrap())
+	}
+	return ""
+}

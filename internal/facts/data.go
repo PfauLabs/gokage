@@ -1,35 +1,28 @@
 package facts
 
-// Swap is a place where two values have the names of each other's targets.
-type Swap struct {
-	Kind SwapKind
+// Slip is a line that looks like a copy of its neighbour with one name left as it was, such as the
+// condition in `if in.Height != nil { out.Height = *in.Width }`.
+type Slip struct {
+	Kind SlipKind
 	From Key
-	// Callee names the function as in Foreign, and Func is its key if the workspace declares it.
-	Callee string
-	Func   Key
-	Pos    Pos
-	// First and Second are the values as written, Targets the names of the parameters,
-	// results or columns that they go to.
-	First, Second string
-	Targets       [2]string
-	// Type of both targets.
-	Type string
-	// Return: the same function also has the two in the right order, so this one is the way back.
-	Return bool
-	// Explained: a comment stands there, or that of the function speaks of an exchange.
+	Pos  Pos
+	// Right is the neighbour that has the same value in its place.
+	Right Pos
+	// Target is the name of the flag, of the field with the tag or of the value that the condition asks
+	// for. Have is what stands there, and Want the one with the name of the target.
+	Target, Have, Want string
+	// Explained: a comment stands there.
 	Explained bool
 }
 
-// SwapKind says what the targets of a Swap are.
-type SwapKind int8
+// SlipKind says where a Slip stands.
+type SlipKind int8
 
-// The kinds of swaps.
+// The kinds of slips.
 const (
-	ToParams  SwapKind = iota // f(port, host)
-	OfResults                 // port, host := split(), where split names its results
-	ToResults                 // return port, host
-	ToNames                   // Info("up", "host", port, "port", host)
-	ToColumns                 // Exec("INSERT INTO t (host, port) VALUES (?, ?)", port, host)
+	SlipFlag  SlipKind = iota // StringVar(&o.host, "port", ...)
+	SlipTag                   // Port int `env:"HOST"` beside Host string `env:"HOST"`
+	SlipGuard                 // if in.Height != nil { out.Height = *in.Width }
 )
 
 // OpenMap is a variable of type map[string]any, or a slice of such maps, as one function uses it.
@@ -116,7 +109,16 @@ type ContextKey struct {
 	// Type is the type of the key, Named the constant or variable that holds it.
 	Type, Named Key
 	Set         bool
-	// Func: the code expects a function, as a test gives it to replace one of the program.
-	Func bool
-	Pos  Pos
+	Pos         Pos
+}
+
+// Reference is a name in a comment that neither the package nor what it imports has.
+type Reference struct {
+	Pos Pos
+	// Text is the name as written, Name the part of it that is missing.
+	Text, Name string
+	// Package is the name of the package that should have it, Owner the type.
+	Package, Owner string
+	// Documents is the declaration whose comment begins with the name.
+	Documents string
 }

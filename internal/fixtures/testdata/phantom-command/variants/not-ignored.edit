@@ -1,0 +1,5 @@
+Without the comment it is reported.
+--- README.md
+<!-- gokage:ignore phantom-command the next version has it -->
++++
+In the next version:

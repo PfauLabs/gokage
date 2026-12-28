@@ -5,11 +5,10 @@ The interface beside the program is written in another language and has its own 
 --- web/.env.example
 +++
 FERRY_WEB_PORT=3000
---- web/README.md
-+++
-```sh
-ferry --watch
-```
+FERRY_TOKEN=change-me
+FERRY_LOG=info
 --- tools/.env.example
 +++
 FERRY_TOOLS_PORT=3000
+FERRY_TOKEN=change-me
+FERRY_LOG=info

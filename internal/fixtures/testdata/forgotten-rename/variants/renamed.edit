@@ -1,0 +1,5 @@
+The fix ends the finding.
+--- main.go
+		f.Material = o.Colors
++++
+		f.Material = o.Material

@@ -1,5 +1,0 @@
-The fix ends the finding.
---- internal/notes/notes.go
-show %s: %v
-+++
-show %s: %w

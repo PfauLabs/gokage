@@ -1,0 +1,7 @@
+There is nothing of the same type to put there.
+--- main.go
+	host, port, user string
+	depth            int
++++
+	host, user  string
+	port, depth int

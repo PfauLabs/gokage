@@ -1,0 +1,1 @@
+- warning[forgotten-rename]: the code asks for `Material` and then uses `o.Colors`, like its neighbour

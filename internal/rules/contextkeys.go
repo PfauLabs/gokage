@@ -15,8 +15,6 @@ type contextUses struct {
 	// set and read have the first place in production code, tests whether tests do it.
 	set, read           string
 	testsSet, testsRead bool
-	// isFunc: the code asks for a function.
-	isFunc bool
 }
 
 // place is a line of a file.
@@ -62,7 +60,7 @@ func oneSidedContextKey(c *context) []*diag.Finding {
 				continue
 			}
 		}
-		if s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || u.set != "" && u.testsRead || u.testsSet && u.isFunc { // the tests have their reasons
+		if s.Decl.Planned || s.Decl.Unused || s.Decl.Kept || u.set != "" && u.testsRead || u.testsSet { // a way in for tests
 			continue
 		}
 		name := "`" + c.Display(s.ID) + "`"
@@ -71,9 +69,6 @@ func oneSidedContextKey(c *context) []*diag.Finding {
 			f.Message = fmt.Sprintf("code asks a context for %s, but nothing ever puts it there", name)
 			f.Evidence = []string{"asked for at " + u.read, "the answer is always nil"}
 			f.Fix = fmt.Sprintf("put the value into the context with %s where it is known, or delete the code that asks for it", name)
-			if u.testsSet {
-				f.Evidence = append(f.Evidence, "only tests do")
-			}
 		} else {
 			f.Message = fmt.Sprintf("code puts %s into a context, but nothing ever asks for it", name)
 			f.Evidence = []string{"put there at " + u.set}
@@ -86,7 +81,6 @@ func oneSidedContextKey(c *context) []*diag.Finding {
 
 func (u *contextUses) note(pkg *program.Package, k facts.ContextKey) {
 	test := pkg.IsTest(k.Pos.File)
-	u.isFunc = u.isFunc || k.Func
 	switch at := posPlace(pkg, k.Pos); {
 	case test && k.Set:
 		u.testsSet = true
@@ -115,6 +109,9 @@ func (c *context) elsewhere(s *program.Symbol, known map[place]bool) bool {
 		}
 		from := c.Symbols[r.From]
 		if from.Parent == s.ID || from.Decl != nil && (from.Decl.Kind == facts.Const || from.Decl.Kind == facts.Var && from.Parent == program.None) {
+			if c.IsPublic(from) {
+				return true // other modules have the key by this name
+			}
 			continue // a method of the type, or the declaration of a key
 		}
 		return true

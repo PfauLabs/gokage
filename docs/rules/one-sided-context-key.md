@@ -1,6 +1,6 @@
 # `one-sided-context-key`
 
-**Profile:** experimental · **Severity:** warning · **Category:** Dead & hollow layers
+**Profile:** architecture · **Severity:** warning · **Category:** Dead & hollow layers
 
 Reports keys of a context of which the code uses one side only. It asks for `ctx.Value(streamKey)`, and no code ever puts a value there, so the answer is always nil and the branch behind it never runs. Or it puts a value there with `context.WithValue`, and no code ever asks for it.
 
@@ -8,7 +8,7 @@ The compiler cannot help here: a key is a value like any other, and the two side
 
 ## What it catches
 
-- **Asked for, never put there.** The middleware that did it is gone, or was never written. If only tests put the value there, the finding says so: the tests pass, and the program behaves in another way.
+- **Asked for, never put there.** The middleware that did it is gone, or was never written.
 - **Put there, never asked for.** Each request pays for a value that nobody reads.
 
 Keys are a constant of a type of the project, an empty struct such as `userKey{}`, or a package variable.
@@ -45,8 +45,8 @@ Look for the place that knows the value, mostly a middleware or the start of a r
 - **Keys of a type that is not of the project**, such as a plain string. Libraries may use the same one.
 - **Keys that go anywhere else:** to a function, into a list, into a comparison in a `Value` method of the project. gokage does not follow them. This goes for all keys of a type if the code computes one of them, as in `context.WithValue(ctx, k, v)` with a parameter `k`.
 - **Other stores of values**, such as `c.Set("user", u)` of gin or `Locals` of fiber.
-- **Values that the code puts there and only tests ask for**, functions that only tests put there, and keys with a comment such as "lets tests reach a local server".
-- **A comment** at the key that says that it is not used yet.
+- **Keys that tests use on the side that is missing.** That is mostly a way in for tests: they put a fake into the context, and the program goes on without one.
+- **A comment** at the key that says that it is not used yet, and one that has the code for the missing side.
 - **Public API**: exported keys of packages that other modules can import, see [`[api] public`](../configuration.md#public-api).
 - **Tests, packages for tests, generated files and [code of others](../rules.md#files-without-findings).**
 

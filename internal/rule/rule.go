@@ -76,20 +76,30 @@ var (
 		Summary: "Production code that nothing reaches, or only tests do.",
 		Help:    "delete the code with the tests that only exercise it, or call it from production code",
 	}
-	SingleImplInterface = &Rule{
-		Name: "single-impl-interface", Profile: Experimental, Category: hollowLayers,
-		Summary: "Internal interfaces with one implementation and no test double.",
-		Help:    "use the implementing type directly and delete the interface",
-	}
 	InertConfigField = &Rule{
 		Name: "inert-config-field", Profile: Architecture, Category: hollowLayers,
 		Summary: "Settings and flags that the program accepts and nothing reads.",
 		Help:    "read the setting where it should take effect, or delete it with its documentation",
 	}
 	PhantomSetting = &Rule{
-		Name: "phantom-setting", Profile: Experimental, Category: hollowLayers,
-		Summary: "Flags in the documentation and variables in examples of an environment that no code knows.",
-		Help:    "correct the text, or add the setting that it promises",
+		Name: "phantom-setting", Profile: Architecture, Category: hollowLayers,
+		Summary: "Variables in examples of an environment, such as `.env.example`, that nothing reads.",
+		Help:    "read the setting where it should take effect, or delete it from the example",
+	}
+	PhantomCommand = &Rule{
+		Name: "phantom-command", Profile: Experimental, Category: hollowLayers,
+		Summary: "Commands in the README with a package or a make target that does not exist.",
+		Help:    "correct the documentation, or bring back what it speaks of",
+	}
+	PhantomExample = &Rule{
+		Name: "phantom-example", Profile: Architecture, Category: hollowLayers,
+		Summary: "Go examples in the documentation with a name or a package that the project does not have.",
+		Help:    "show what the package has today",
+	}
+	PhantomReference = &Rule{
+		Name: "phantom-reference", Profile: Architecture, Category: hollowLayers,
+		Summary: "Comments that name a function, a type or a field of the project that does not exist.",
+		Help:    "name what does the job today, or delete the sentence",
 	}
 	SilentError = &Rule{
 		Name: "silent-error", Profile: Architecture, Category: errorDiscipline,
@@ -101,10 +111,10 @@ var (
 		Summary: "Code that drops the error of a write and then says that it has worked.",
 		Help:    "report the error, and say that it has worked only if it has",
 	}
-	ErrorSourceErasure = &Rule{
-		Name: "error-source-erasure", Profile: Experimental, Category: errorDiscipline,
-		Summary: "Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns.",
-		Help:    "wrap the error with `%w` instead of printing it into another",
+	NeverMatchingError = &Rule{
+		Name: "never-matching-error", Profile: Architecture, Category: errorDiscipline,
+		Summary: "Questions for an error that nothing returns, or that `==` cannot see because it is always wrapped.",
+		Help:    "return the error where it belongs, ask with `errors.Is` or `errors.As`, or delete the question",
 	}
 	StringlyMatchedError = &Rule{
 		Name: "stringly-matched-error", Profile: Architecture, Category: errorDiscipline,
@@ -177,7 +187,7 @@ var (
 		Help:    "update the metric where the thing happens, or delete it",
 	}
 	OneSidedContextKey = &Rule{
-		Name: "one-sided-context-key", Profile: Experimental, Category: hollowLayers,
+		Name: "one-sided-context-key", Profile: Architecture, Category: hollowLayers,
 		Summary: "Values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for.",
 		Help:    "put the value into the context, or delete the side that is left",
 	}
@@ -206,10 +216,10 @@ var (
 		Summary: "Decoded data in a map[string]any that the code reads by three or more fixed keys.",
 		Help:    "decode into a struct with a field for each key",
 	}
-	SwappedArguments = &Rule{
-		Name: "swapped-arguments", Profile: Experimental, Category: calls,
-		Summary: "Two values of one type in each other's place, going by the names of arguments, results and columns.",
-		Help:    "put the two in each other's place",
+	ForgottenRename = &Rule{
+		Name: "forgotten-rename", Profile: Experimental, Category: calls,
+		Summary: "Copied lines in which one name was not changed, such as a flag `port` that sets `host`.",
+		Help:    "use the value that has the name of its place",
 	}
 	PrintedPointer = &Rule{
 		Name: "printed-pointer", Profile: Architecture, Category: calls,
@@ -219,9 +229,9 @@ var (
 )
 
 // All lists every rule in report order.
-var All = []*Rule{SilentError, FalseSuccess, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
-	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, UnfedMetric, NeverRegistered, OneSidedContextKey, DeadChannel, UnproducedVariant,
-	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
+var All = []*Rule{SilentError, FalseSuccess, NeverMatchingError, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
+	UnwiredCode, InertConfigField, PhantomSetting, PhantomCommand, PhantomExample, PhantomReference, WriteOnlyField, UnsetField, UnfedMetric, NeverRegistered, OneSidedContextKey, DeadChannel, UnproducedVariant,
+	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, ForgottenRename, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 
 // ByName finds a rule.

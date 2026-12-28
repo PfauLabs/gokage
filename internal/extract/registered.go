@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -18,6 +19,18 @@ func (b *builder) registered(s *source) {
 			b.out.Registered = append(b.out.Registered, facts.Registered{Var: b.key(symbol), How: how, Pos: b.span(n.Pos(), n.End())})
 		}
 	}
+	command := facts.Made // what a new command does here
+	// `// rootCmd.AddCommand(debugCmd)`: somebody has switched it off.
+	for _, g := range s.ast.Comments {
+		if onPurpose.MatchString(g.Text()) {
+			command = facts.Elsewhere
+		}
+		for _, m := range registers.FindAllStringSubmatch(g.Text(), -1) {
+			if v, ok := b.Types.Scope().Lookup(m[1]).(*types.Var); ok && waits(v.Type()) {
+				note(v, facts.Elsewhere, g)
+			}
+		}
+	}
 	ast.PreorderStack(s.ast, nil, func(n ast.Node, stack []ast.Node) bool {
 		switch n := n.(type) {
 		case *ast.Ident:
@@ -30,6 +43,9 @@ func (b *builder) registered(s *source) {
 					how := facts.Elsewhere
 					if len(n.Values) == len(n.Names) && b.makesWaiting(n.Values[i]) {
 						how = facts.Made
+						if !isMetric(v.Type()) {
+							how = command
+						}
 					}
 					note(v, how, name)
 				}
@@ -38,6 +54,11 @@ func (b *builder) registered(s *source) {
 		return true
 	})
 }
+
+var registers = regexp.MustCompile(`\.(?:AddCommand|Register|MustRegister)\((?:.*\W)?(\w+)\)`)
+
+// onPurpose finds remarks such as "search stays unregistered until the new endpoints are there".
+var onPurpose = regexp.MustCompile(`(?i)(\bunregistered|(\b(not|never)|n't)( \w+)? (registered|wired))\b`)
 
 // waits tells whether a value of the type does nothing until something else knows it.
 func waits(t types.Type) bool { return isMetric(t) || isNamed(t, facts.Cobra, "Command") }
@@ -57,7 +78,7 @@ func (b *builder) onWaiting(stack []ast.Node, id *ast.Ident) facts.RegisteredHow
 			}
 			// A command that runs, or a metric that somebody collects by hand, needs nobody else.
 			name := up.Sel.Name
-			if name == "Describe" || name == "Collect" || name == "Write" || strings.HasPrefix(name, "Execute") || strings.HasPrefix(name, "Run") && !b.isSet(stack, up) {
+			if name == "Describe" || name == "Collect" || name == "Write" || name == "Help" || name == "Usage" || strings.HasPrefix(name, "Execute") || strings.HasPrefix(name, "Run") && !b.isSet(stack, up) {
 				return facts.Elsewhere
 			}
 			return facts.Used

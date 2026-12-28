@@ -1,0 +1,6 @@
+A comment has the line that would add the command, so somebody has taken it out on purpose.
+--- main.go
+	rootCmd.AddCommand(sellCmd)
++++
+	rootCmd.AddCommand(sellCmd)
+	// rootCmd.AddCommand(refundCmd)

@@ -1,0 +1,29 @@
+The command runs in another repository or directory, or the block shows a makefile.
+--- README.md
+Other texts may speak of a part of the project, of a plan or about another project.
++++
+In the Harbor checkout:
+
+```sh
+go run ./cmd/quay
+```
+
+```
+build: tide
+	go build ./cmd/lamp
+```
+
+```sh
+cd tools
+go run ./cmd/tool
+```
+
+Run it from `../harbor`:
+
+```sh
+go run ./cmd/harbor
+make harbor
+```
+--- README.md
+make release
++++

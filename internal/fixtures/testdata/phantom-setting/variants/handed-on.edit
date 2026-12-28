@@ -1,0 +1,5 @@
+A file for the tests shows that the project hands the variable on to another program.
+--- testdata/plugins/push.yml
++++
+environment:
+  FERRY_SECRET: ${FERRY_SECRET}

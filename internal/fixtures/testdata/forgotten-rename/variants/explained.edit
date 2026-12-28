@@ -1,0 +1,6 @@
+A comment says that both are meant to be the same.
+--- main.go
+	if o.Material != nil {
++++
+	// The frame takes the color of the wood for both.
+	if o.Material != nil {

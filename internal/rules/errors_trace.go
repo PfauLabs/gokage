@@ -128,14 +128,10 @@ func (e *errorFlow) takenOut(s step, name string) bool {
 	return false
 }
 
-// loss is an erasure on the way, with those before it.
+// loss is an erasure on the way.
 type loss struct {
 	*facts.Erasure
-	pkg  *program.Package
-	proc program.ProcID
-	// of is the error whose text is kept.
-	of    facts.Origin
-	outer *loss
+	pkg *program.Package
 }
 
 // trace follows errors of a function back to their origins and calls visit for each step.
@@ -159,7 +155,7 @@ func (e *errorFlow) trace(proc program.ProcID, from []facts.Origin, visit func(s
 			next.Origin = o
 			next.wrapped = s.wrapped || o.Wrapped
 			if o.Erased != 0 {
-				next.lost = &loss{&s.pkg.Errors.Erasures[o.Erased-1], s.pkg, s.proc, o, s.lost}
+				next.lost = &loss{&s.pkg.Errors.Erasures[o.Erased-1], s.pkg}
 			}
 			k := key{Origin: o, proc: next.proc, pkg: next.pkg, sentinel: next.sentinel, wrapped: next.wrapped}
 			if next.at != nil {

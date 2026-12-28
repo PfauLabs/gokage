@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 114
+const Version = 122
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
@@ -63,13 +63,14 @@ type Package struct {
 	// AsksStatus lists the functions that look at the status of an HTTP response.
 	AsksStatus []Key
 	Responses  []Response
-	// Swaps and OpenMaps are about production files, as Bodies and Drops are, so Merge has
+	// Slips, References and OpenMaps are about production files, as Bodies and Drops are, so Merge has
 	// nothing to move.
-	Swaps    []Swap
-	Shown    []Shown
-	Relays   []Relay
-	KeyLists []KeyList
-	OpenMaps []OpenMap
+	Slips      []Slip
+	References []Reference
+	Shown      []Shown
+	Relays     []Relay
+	KeyLists   []KeyList
+	OpenMaps   []OpenMap
 	// Foreign names the functions outside the workspace that Calls refer to, such as
 	// "os.WriteFile" and "(*os.File).Close".
 	Foreign []string

@@ -1,0 +1,4 @@
+- warning[phantom-setting]: `.env.example` offers the variable `FERRY_REGION`, which nothing reads
+- warning[phantom-setting]: `.env.example` offers the variable `FERRY_SECRET`, which nothing reads
++ note: unused `//gokage:ignore phantom-setting`: nothing here is reported any more; remove it
++ warning[phantom-setting]: `deploy/.env.example` offers the variable `FERRY_CREW`, which nothing reads

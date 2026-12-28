@@ -213,13 +213,13 @@ func (w *originWalk) made(at originStep, call *ssa.Call) bool {
 	case "fmt.Errorf", "github.com/pkg/errors.Errorf", "golang.org/x/xerrors.Errorf":
 		format := textOf(args[0])
 		w.add(at, facts.Origin{Kind: facts.Message, Text: format, Const: w.firstArg(call)}, call.Pos())
-		verbs, chosen := verbsOf(format), strings.Contains(format, "%w")
+		verbs := verbsOf(format)
 		for i, arg := range elements(args[1]) {
 			switch verb := verbs[i]; verb {
 			case 'w':
 				w.walk(originStep{v: arg, wrapped: true, erased: at.erased})
 			case 'v', 's', 'q':
-				w.erase(at, call, arg, facts.Erasure{Call: displayName(name), Verb: string(verb), Chosen: chosen})
+				w.erase(at, call, arg, facts.Erasure{Call: displayName(name), Verb: string(verb)})
 				if received(arg) && !worded.MatchString(format) {
 					w.add(at, facts.Origin{Kind: facts.Received}, call.Pos())
 				}

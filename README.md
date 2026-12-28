@@ -69,42 +69,48 @@ warning[duplicate-body]: `pkg/cmd/pr/shared.PrStateWithDraft`, `pkg/cmd/pr/view.
 ### Another example
 
 <details>
-<summary><img src="https://img.shields.io/static/v1?label=warning&message=error-source-erasure&color=ca8a04&style=flat-square" alt="warning: error-source-erasure"> &nbsp;<b>Erased error causes across files (experimental)</b></summary>
+<summary><img src="https://img.shields.io/static/v1?label=warning&message=forgotten-rename&color=ca8a04&style=flat-square" alt="warning: forgotten-rename"> &nbsp;<b>A copied line with one name left unchanged (experimental)</b></summary>
 
 <br>
 
-In Caddy, one function formats an error with `%v`. Further up the call chain, in a different file, a caller checks `errors.Is(err, context.Canceled)`, which is always false for that error:
+In immudb, the lines that print one setting were copied for another one, and a name in them was not changed. So `read-tx-pool-size` shows the value of `max-commit-concurrency`:
 
 ```text
-warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keeps only the text of an error, and a function literal in `modules/caddytls.TLS.Start` asks for `context.Canceled` later
-   --> modules/caddytls/ech.go:676:23
+warning[forgotten-rename]: the code asks for `ReadTxPoolSize` and then uses `settings.MaxConcurrency`, like its neighbour
+   --> cmd/immuadmin/command/database.go:883:2
     |
-676 |         return echConfig{}, fmt.Errorf("generating unique config ID: %v", err)
-    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    = evidence: `context.Canceled` can come from `(context.Context).Err` at modules/caddytls/ech.go:1180:19; modules/caddytls/tls.go:471:11 asks for it with `errors.Is`, which never finds it behind `fmt.Errorf` with `%v`
-    = fix: in `modules/caddytls.generateAndStoreECHConfig`, write `%w` instead of `%v` for the error in `fmt.Errorf`
-    = legit if: callers of `modules/caddytls.generateAndStoreECHConfig` must not learn about `context.Canceled`; then add `//gokage:ignore error-source-erasure <reason>`
+883 |     if settings.ReadTxPoolSize != nil {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = evidence: `settings.MaxConcurrency` has its own place at cmd/immuadmin/command/database.go:870:2
+    = evidence: there is `settings.ReadTxPoolSize` of the same type, and nothing here uses it
+    = fix: write `settings.ReadTxPoolSize`
+    = legit if: both are meant to have the same value; then add `//gokage:ignore forgotten-rename <reason>`
 ```
 
 </details>
 
-### 29 rules
+### 31 rules
 
-Twenty-three rules run by default across `slop` and `architecture`, and six stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Twenty-eight rules run by default across `slop` and `architecture`, and three stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
 | Rule | Profile | What it catches |
 |---|---|---|
 | [`unwired-code`](docs/rules/unwired-code.md) | `slop` | Production code that nothing reaches, or only tests do |
+| [`phantom-reference`](docs/rules/phantom-reference.md) | `architecture` | Comments that name a function, a type or a field that does not exist |
+| [`phantom-example`](docs/rules/phantom-example.md) | `architecture` | Go examples in the documentation with a name or a package that does not exist |
 | [`silent-error`](docs/rules/silent-error.md) | `architecture` | Errors lost where the code does not show it, such as a loop without `rows.Err()` |
 | [`false-success`](docs/rules/false-success.md) | `architecture` | Code that drops the error of a write and then says that it has worked |
 | [`answers-twice`](docs/rules/answers-twice.md) | `architecture` | HTTP handlers that go on after they have answered with a failure |
 | [`unchecked-status`](docs/rules/unchecked-status.md) | `architecture` | HTTP answers saved or decoded without a look at the status |
 | [`unset-field`](docs/rules/unset-field.md) | `architecture` | Struct fields that the code reads and nothing ever sets |
 | [`inert-config-field`](docs/rules/inert-config-field.md) | `architecture` | Settings and flags that the program accepts and nothing reads |
+| [`phantom-setting`](docs/rules/phantom-setting.md) | `architecture` | Variables in `.env.example` that nothing reads |
 | [`dead-channel`](docs/rules/dead-channel.md) | `architecture` | Channels that the code waits for and nothing closes, or that nothing receives from |
 | [`unfed-metric`](docs/rules/unfed-metric.md) | `architecture` | Prometheus metrics that the code registers and never updates |
+| [`one-sided-context-key`](docs/rules/one-sided-context-key.md) | `architecture` | Values that the code asks a context for and nothing puts there, or the other way round |
 | [`unproduced-variant`](docs/rules/unproduced-variant.md) | `architecture` | Constants that the code checks for and nothing ever produces |
 | [`stringly-matched-error`](docs/rules/stringly-matched-error.md) | `architecture` | Code that searches the text of the project's own errors, as in `strings.Contains(err.Error(), ...)` |
+| [`never-matching-error`](docs/rules/never-matching-error.md) | `architecture` | Questions for an error that nothing returns, or that `==` cannot see because it is always wrapped |
 | [`log-and-return`](docs/rules/log-and-return.md) | `architecture` | Errors logged and returned, then logged again by a caller |
 | [`duplicate-body`](docs/rules/duplicate-body.md) | `architecture` | Functions with the same signature and body |
 | [`repeated-logic`](docs/rules/repeated-logic.md) | `architecture` | Functions that differ in a few places, and blocks that several functions repeat |
@@ -119,18 +125,15 @@ Twenty-three rules run by default across `slop` and `architecture`, and six stay
 | [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
 
 <details>
-<summary><b>6 experimental rules</b></summary>
+<summary><b>3 experimental rules</b></summary>
 
 <br>
 
 | Rule | What it catches |
 |---|---|
-| [`single-impl-interface`](docs/rules/single-impl-interface.md) | Internal interfaces with one implementation and no test double |
-| [`phantom-setting`](docs/rules/phantom-setting.md) | Flags in the documentation and variables in `.env.example` that no code knows |
-| [`one-sided-context-key`](docs/rules/one-sided-context-key.md) | Values that the code asks a context for and nothing puts there, or the other way round |
+| [`phantom-command`](docs/rules/phantom-command.md) | Commands in the README with a package or a make target that does not exist |
 | [`never-registered`](docs/rules/never-registered.md) | Prometheus metrics that the code updates and never registers, and cobra commands that it never adds |
-| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Two values of one type in each other's place, going by the names of arguments, results and columns |
-| [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |
+| [`forgotten-rename`](docs/rules/forgotten-rename.md) | Copied lines in which one name was not changed, such as a flag `port` that sets `host` |
 
 </details>
 
@@ -160,7 +163,7 @@ irm https://github.com/PfauLabs/gokage/releases/latest/download/install.ps1 | ie
 Run from a module or workspace root:
 
 ```bash
-gokage check                          # the 23 rules that run by default
+gokage check                          # the 28 rules that run by default
 gokage check --profile all            # every rule, including experimental
 gokage check --only silent-error
 gokage fix --dry-run                  # preview what would be deleted
@@ -180,7 +183,7 @@ The GitHub Action installs the release, runs `gokage check`, and reports finding
 - uses: actions/setup-go@v7
   with:
     go-version-file: go.mod
-- uses: PfauLabs/gokage@v0.3.0
+- uses: PfauLabs/gokage@v0.6.0
   # with:
   #   path: .
   #   profile: slop
@@ -221,7 +224,7 @@ Median of three runs in seconds on an Apple M5 Pro that was busy with other work
 
 ### Precision
 
-We froze a build, ran it on projects the rules had not been tuned on (about 4,600 so far, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
+We froze a build, ran it on projects the rules had not been tuned on (about 9,500 so far, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
 
 | Rule | Right | Judged | Precision | 95% interval |
 |---|---:|---:|---:|---|
@@ -231,6 +234,7 @@ We froze a build, ran it on projects the rules had not been tuned on (about 4,60
 | `printed-pointer` | 12 | 12 | 1.00 | 0.76 to 1.00 |
 | `stdlib-reimplementation` | 12 | 12 | 1.00 | 0.76 to 1.00 |
 | `dead-channel` | 10 | 10 | 1.00 | 0.72 to 1.00 |
+| `phantom-setting` | 10 | 10 | 1.00 | 0.72 to 1.00 |
 | `repeated-logic` | 24 | 25 | 0.96 | 0.80 to 0.99 |
 | `unset-field` | 47 | 49 | 0.96 | 0.86 to 0.99 |
 | `duplicate-body` | 38 | 40 | 0.95 | 0.83 to 0.99 |
@@ -244,18 +248,19 @@ We froze a build, ran it on projects the rules had not been tuned on (about 4,60
 | `assertless-test` | 36 | 40 | 0.90 | 0.77 to 0.96 |
 | `unproduced-variant` | 18 | 20 | 0.90 | 0.70 to 0.97 |
 | `inert-config-field` | 26 | 29 | 0.90 | 0.74 to 0.96 |
+| `phantom-example` | 28 | 31 | 0.90 | 0.75 to 0.97 |
+| `one-sided-context-key` | 33 | 37 | 0.89 | 0.75 to 0.96 |
+| `never-matching-error` | 50 | 57 | 0.88 | 0.77 to 0.94 |
 | `unfed-metric` | 26 | 30 | 0.87 | 0.70 to 0.95 |
+| `phantom-reference` | 60 | 70 | 0.86 | 0.76 to 0.92 |
 | `untyped-json` | 25 | 30 | 0.83 | 0.66 to 0.93 |
 | `stringly-matched-error` | 15 | 18 | 0.83 | 0.61 to 0.94 |
 | `false-success` | 25 | 30 | 0.83 | 0.66 to 0.93 |
-| `single-impl-interface` | 33 | 45 | 0.73 | 0.59 to 0.84 |
-| `error-source-erasure` | 9 | 13 | 0.69 | 0.42 to 0.87 |
-| `never-registered` | 8 | 12 | 0.67 | 0.39 to 0.86 |
-| `phantom-setting` | 28 | 42 | 0.67 | 0.52 to 0.79 |
-| `one-sided-context-key` | 6 | 13 | 0.46 | 0.23 to 0.71 |
-| `swapped-arguments` | 3 | 9 | 0.33 | 0.12 to 0.65 |
+| `phantom-command` | 18 | 29 | 0.62 | 0.44 to 0.77 |
+| `forgotten-rename` | 4 | 9 | 0.44 | 0.19 to 0.73 |
+| `never-registered` | 0 | 3 | 0.00 | 0.00 to 0.56 |
 
-To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 1,872 projects were picked by a hash from GitHub search results. Four rules about database queries, connections and input were right in only 14 of 48 findings and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
+To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 4,910 projects were picked by a hash from GitHub search results. Two of the three experimental rules at the end were narrowed after that round, to the kinds of findings that had been right, and wait for the next one. Twelve rules failed and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
 
 On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. It has since stopped reporting exported names that other modules can import, so it misses more of them unless you set `public = "none"`.
 

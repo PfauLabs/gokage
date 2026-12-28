@@ -122,7 +122,6 @@ Functions are written with their full import path, as in `os.Remove` or `(*bytes
 | `config.lookups` | Functions and fields with which code asks for a flag by its name |
 | `config.sweeps` | Functions that bring all flags to code that finds them by other names |
 | `config.env_sweeps` | Functions that find a setting such as `port` in a variable with a longer name, such as `APP_PORT` |
-| `config.flag_namers` | Functions that name a flag after a field, such as `log-level` after `LogLevel` |
 | `config.binders` | Functions that give a flag to code that asks for it by the name in the call |
 | `config.values` | Fields that hold the value of a flag, whichever it is |
 | `config.builtin` | Names of flags that a library looks at itself |

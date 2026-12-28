@@ -20,15 +20,11 @@ func unusedInterfaceMethod(c *context) []*diag.Finding {
 		}
 	}
 	needed := c.neededMethods(declared)
-	replaceable := map[string]bool{} // the finding about the whole interface says enough
-	for _, f := range singleImplInterface(c) {
-		replaceable[f.Key] = true
-	}
 	embedders, implementers, promoted := c.embedders(), c.typesByMethod(), c.promoted()
 	var out []*diag.Finding
 	for _, s := range c.Symbols {
 		if s.Iface == nil || s.Iface.Constraint || !s.Handwritten() || s.File.Constrained || !c.live()[s.ID] || c.IsPublic(s) || promoted[s.ID] ||
-			replaceable[s.Name] || c.asksForType(s, embedders) || len(s.Children) < 2 {
+			c.asksForType(s, embedders) || len(s.Children) < 2 {
 			continue
 		}
 		impls := implementing(s, implementers)
@@ -251,4 +247,33 @@ func (c *context) unusedMethods(s *program.Symbol, unused []program.ID, impls []
 		f.Evidence = append(f.Evidence, "code calls "+listed(c.quoted(called))+" without the interface, so that stays")
 	}
 	return f
+}
+
+// typesByMethod finds the types that have a method, by its name and type.
+func (c *context) typesByMethod() map[string][]*program.Symbol {
+	out := map[string][]*program.Symbol{}
+	for _, s := range c.Symbols {
+		if s.Type != nil {
+			for _, m := range s.Type.Methods {
+				out[m.Name+m.Type] = append(out[m.Name+m.Type], s)
+			}
+		}
+	}
+	return out
+}
+
+// isTested: code asks values whether they implement the interface, which a type cannot replace.
+func (c *context) isTested(s *program.Symbol) bool {
+	return slices.ContainsFunc(s.In, func(i int32) bool { return c.Refs[i].Access == facts.Tested })
+}
+
+// implementing finds the types that have every method of the interface.
+func implementing(iface *program.Symbol, byMethod map[string][]*program.Symbol) []*program.Symbol {
+	methods := iface.Iface.Methods
+	impls := slices.Clone(byMethod[methods[0].Name+methods[0].Type])
+	for _, m := range methods[1:] {
+		have := byMethod[m.Name+m.Type]
+		impls = slices.DeleteFunc(impls, func(s *program.Symbol) bool { return !slices.Contains(have, s) })
+	}
+	return impls
 }

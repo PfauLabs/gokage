@@ -1,0 +1,15 @@
+A variable has the name of the package, and an import may have another name.
+--- README.md
+	clock := tide.NewClock("harbor") // tide.Gone is only a remark
+	fmt.Println(clock.Name, tide.Now(), "tide.Text")
++++
+	tide := tide.New("harbor")
+	tide.Rise()
+--- README.md
+	"example.com/ferry/weather"
++++
+	water "example.com/ferry/tide"
+--- README.md
+tide.Until(4)
++++
+water.Until(4)

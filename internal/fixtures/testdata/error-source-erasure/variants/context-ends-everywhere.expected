@@ -1,1 +1,0 @@
-+ warning[error-source-erasure]: `internal/notes.Wait` keeps only the text of an error, and `main.main` asks for `context.Canceled` later

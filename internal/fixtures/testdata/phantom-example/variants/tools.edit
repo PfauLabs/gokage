@@ -1,0 +1,16 @@
+A module for tools has the same path, and people who import it get the other one.
+--- tools/go.mod
++++
+module example.com/ferry
+
+go 1.24
+--- tools/tide/tide.go
++++
+package tide
+
+func Paint() {}
+--- README.md
+tide.Until(4)
++++
+tide.Until(4)
+tide.Paint()

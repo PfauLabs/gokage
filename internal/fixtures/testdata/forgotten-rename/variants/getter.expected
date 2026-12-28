@@ -1,0 +1,2 @@
++ warning[forgotten-rename]: the code asks for `Black` and then uses `c.GetRed()`, like its neighbour
++ warning[unset-field]: field `main.night.shine` is read, but nothing ever sets it

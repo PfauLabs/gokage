@@ -1,0 +1,1 @@
++ warning[phantom-command]: the documentation says `go run ./cmd/skipper`, and there is no such command

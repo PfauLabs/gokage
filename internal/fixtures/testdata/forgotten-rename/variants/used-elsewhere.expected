@@ -1,0 +1,3 @@
+- warning[forgotten-rename]: flag `port` sets `o.host`, like its neighbour
+- warning[unset-field]: field `main.options.port` is read, but nothing ever sets it
++ warning[unset-field]: field `main.options.user` is read, but nothing ever sets it

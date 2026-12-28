@@ -1,2 +1,3 @@
+- warning[one-sided-context-key]: code asks a context for `internal/desk.streamKey`, but nothing ever puts it there
 - warning[one-sided-context-key]: code asks a context for `internal/desk.tenantKey`, but nothing ever puts it there
 - warning[one-sided-context-key]: code puts `internal/desk.startedKey` into a context, but nothing ever asks for it

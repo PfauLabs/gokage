@@ -1,1 +1,1 @@
-+ warning[single-impl-interface]: interface `internal/jobs.store` has one implementation and no test double
++ warning[unused-interface-method]: nobody calls `drop` through the interface `internal/jobs.store`

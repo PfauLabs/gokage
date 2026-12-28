@@ -15,5 +15,5 @@ func main() {
 		flag.String("log-"+side, "", "where to write what happens there")
 	}
 	flag.Parse()
-	fmt.Println(*from, *cache, os.Getenv("FERRY_TOKEN"), os.Getenv("FERRY_DB_"+"HOST"))
+	fmt.Println(*from, *cache, os.Getenv("FERRY_TOKEN"), os.Getenv("FERRY_DB_"+"HOST"), os.Getenv("FERRY_PORT"), os.Getenv("FERRY_LOG"))
 }

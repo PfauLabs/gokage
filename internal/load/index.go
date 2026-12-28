@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -23,6 +24,10 @@ func stampOf(name string, now time.Time) (s stamp, ok bool) {
 	if err != nil || !info.Mode().IsRegular() {
 		return stamp{}, false
 	}
+	return stampIn(info, now)
+}
+
+func stampIn(info fs.FileInfo, now time.Time) (s stamp, ok bool) {
 	s = stamp{info.Size(), info.ModTime().UnixNano(), changed(info)}
 	const settled = 2 * time.Second
 	return s, max(s.written, s.changed) < now.Add(-settled).UnixNano()

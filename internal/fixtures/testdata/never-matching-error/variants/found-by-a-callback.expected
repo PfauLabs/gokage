@@ -1,0 +1,1 @@
++ warning[never-matching-error]: an initializer of internal/store asks for `internal/store.errLost`, and nothing returns it

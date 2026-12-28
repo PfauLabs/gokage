@@ -1,0 +1,12 @@
+Plurals and variables are no names of the project.
+--- main.go
+// berth asks auth.PermissionWrite for nothing. A ship needs auth.PermissionRead only.
++++
+// berth looks at all auth.PermissionReads.
+--- internal/store/store.go
+func Open(name string) *Store {
++++
+func Open(name string) *Store {
+	// auth.Token is not of the package.
+	auth := name
+	name = auth

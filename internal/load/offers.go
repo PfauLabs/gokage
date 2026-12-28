@@ -3,6 +3,10 @@ package load
 import (
 	"bytes"
 	"cmp"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -10,6 +14,8 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
+	"time"
 	"unicode/utf8"
 
 	"github.com/PfauLabs/gokage/internal/facts"
@@ -18,45 +24,85 @@ import (
 var (
 	// envSample finds .env.example, env.sample, .env.prod.template and sample.env.
 	envSample = regexp.MustCompile(`^\.?env[._-](example|sample|dist|template|default|tmpl)$|^\.env\.[\w.-]+\.(example|sample|dist|template)$|^(example|sample)\.env$`)
-	envLine   = regexp.MustCompile(`^\s*(?:export\s+)?([A-Z][A-Z0-9_]{3,})\s*=`)
+	readme    = regexp.MustCompile(`(?i)^readme\b`)
+	variable  = regexp.MustCompile(`\b[A-Z][A-Z0-9_]{3,}\b`)
+	// ofTools finds variables that Compose, a build tool or a common image reads.
+	ofTools = regexp.MustCompile(`^(COMPOSE_\w+|DOCKER_\w+|NODE_ENV|TZ|MONGO_INITDB_\w+|POSTGRES_(USER|PASSWORD|DB)|(MYSQL|MARIADB)_ROOT_PASSWORD|MINIO_ROOT_\w+|KAFKA_\w+)$`)
+	envLine = regexp.MustCompile(`^\s*(?:export\s+)?([A-Z][A-Z0-9_]{3,})\s*=`)
 	// notNow finds texts about other versions than this one.
-	notNow = regexp.MustCompile(`(?i)change|release|history|roadmap|plan|design|proposal|rfc|\badr|spec|migrat|upgrad|version|archive|blog|legacy|deprecat|todo|research|draft|idea|v\d`)
-	// noSuch finds flags that an example gives to show what a wrong one does, and --help, which every
-	// command has. wrongFlag is the answer to a wrong one.
-	noSuch = regexp.MustCompile(`(?i)^(help$|nope|bogus|foo|bar|your-|my-|some-|invalid|unknown|no-such|not-a|does-not|nonexist)`)
+	notNow = regexp.MustCompile(`(?i)change|releas|history|backlog|summary|resolved|prompt|review|postmortem|incident|(^|/)(cr|bugs?|issues?|llm|notes?|templates?|plugins?|third_party)/|roadmap|plan|design|proposal|rfc|\badr|spec|migrat|upgrad|version|archive|blog|legacy|deprecat|todo|research|draft|idea|v\d|reports?/|/posts/|\d{4}-\d\d-\d\d`)
 	// runner finds the variables that every job on GitHub has.
-	runner    = regexp.MustCompile(`^(GITHUB_(ACTIONS?|ACTOR|API_URL|BASE_REF|ENV|EVENT_NAME|EVENT_PATH|HEAD_REF|JOB|OUTPUT|PATH|REF|REF_NAME|REF_TYPE|REPOSITORY|REPOSITORY_OWNER|RUN_ATTEMPT|RUN_ID|RUN_NUMBER|SERVER_URL|SHA|STEP_SUMMARY|WORKFLOW|WORKSPACE)|RUNNER_\w+)$`)
-	wrongFlag = regexp.MustCompile(`(?i)(unknown|unrecognized|invalid|no such) (long )?(flag|option|argument)|flag provided but not defined`)
-	major     = regexp.MustCompile(`^v\d+$`)
-	fence     = regexp.MustCompile("^\\s*(```|~~~)")
-	quoted    = regexp.MustCompile(`"[^"]*"|'[^']*'|` + "`[^`]*`")
-	ends      = regexp.MustCompile(`\s--\s|\s--$|[|;#<>]|&&|\$\(`)
-	long      = regexp.MustCompile(`(?:^|\s)--([A-Za-z][\w-]*\w)`)
-	speaks    = regexp.MustCompile(`(?:#|<!--)\s*(gokage:ignore\S*\s[^\n]*)`)
+	runner = regexp.MustCompile(`^(GITHUB_(ACTIONS?|ACTOR|API_URL|BASE_REF|ENV|EVENT_NAME|EVENT_PATH|HEAD_REF|JOB|OUTPUT|PATH|REF|REF_NAME|REF_TYPE|REPOSITORY|REPOSITORY_OWNER|RUN_ATTEMPT|RUN_ID|RUN_NUMBER|SERVER_URL|SHA|STEP_SUMMARY|WORKFLOW|WORKSPACE)|RUNNER_\w+)$`)
+	fence  = regexp.MustCompile("^\\s*(?:>\\s*)?(?:```+|~~~+)\\s*\\{?\\.?([\\w-]*)")
+	// shells are the languages of a block of code with commands, or with anything.
+	shells       = regexp.MustCompile(`(?i)^(|sh|bash|zsh|fish|shell|shell-session|shellsession|console|terminal|text|txt|powershell|ps1|pwsh|cmd|bat|make|makefile)$`)
+	speaks       = regexp.MustCompile(`#\s*(gokage:ignore\S*\s[^\n]*)`)
+	speaksInText = regexp.MustCompile(`^\s*<!--\s*(gokage:ignore\S*\s[^\n]*)`)
 )
+
+// sampleData finds examples that belong to a demonstration or a test.
+var sampleData = regexp.MustCompile(`(?i)(^|/)(demo[\w-]*|assets|tests?|e2e|testdata)/`)
+
+// envValue finds settings that take the name of a variable, as in `token_env: GITHUB_TOKEN`.
+var envValue = regexp.MustCompile(`(?i:env\w*)["']?\s*[:=]\s*["']?([A-Z][A-Z0-9_]{3,})\b`)
+
+// planned finds remarks behind a command.
+var planned = regexp.MustCompile(`(?i)(#|//).*\b(planned|todo|not (yet )?(implemented|supported|available)|future|proposed|coming soon|upcoming)\b|\bif you add\b|--+>|\s(→|➜)\s`)
+
+// block is where a line of a text stands.
+type block int8
+
+const (
+	outside    block = iota
+	ofCommands       // in a block of code for a shell, or without a language
+	ofCode           // in another one
+)
+
+// fence tells whether a line begins or ends a block of code, and what follows.
+func (b block) fence(line string) (next block, ok bool) {
+	m := fence.FindStringSubmatch(line)
+	switch {
+	case m == nil:
+		return b, false
+	case b != outside:
+		return outside, true
+	case shells.MatchString(m[1]):
+		return ofCommands, true
+	}
+	return ofCode, true
+}
+
+var old = regexp.MustCompile(`(?i)\b(outdated|superseded|obsolete|historical|history|removed|monorepo|built with (the|this)|no longer maintained|design (doc|document|record|proposal)|status\W{1,5}(draft|proposal|proposed|planned|completed?|done|fixed|resolved))\b`)
+
+// outdated tells whether a text says at its top that it is not about the present. A status may stand below its
+// heading.
+func outdated(lines []string) bool {
+	return old.MatchString(strings.Join(lines[:min(len(lines), 12)], "\n"))
+}
 
 // maxText is the size up to which a file is searched. Larger ones are data.
 const maxText = 3 << 20
 
 // name is what a text offers.
 type name struct {
-	flag bool
-	text string
+	Kind facts.OfferKind
+	Text string
 }
 
-// use is a name in a call of a command, or in an example of an environment.
+// use is a name in the documentation or in an example of an environment, behind a command such as `go run`.
 type use struct {
 	name
 	command string
 }
 
-// offers finds the settings that files for people name and that nothing knows. It reads more than
-// the rest of the loader, so it only runs when a rule asks.
+// offers finds what files for people name and what the project does not have. It reads more than the rest of
+// the loader, so it only runs when a rule asks.
 func (p *project) offers(tree []*treeFile, prog *facts.Program) *facts.Offered {
 	out := &facts.Offered{}
-	commands := p.commands(prog)
+	docs := newDocReader(p, tree)
 	found := map[use][]facts.Place{}
-	unknown := &unknownNames{names: map[name]bool{}, similar: map[name]bool{}}
+	named := map[string]bool{} // variables that the documentation knows
+	unknown := &unknownNames{names: map[name]bool{}, similar: map[name]bool{}, families: map[name]string{}}
 	var code []string
 	others := foreignParts(p.root, tree)
 	for _, f := range tree {
@@ -67,9 +113,10 @@ func (p *project) offers(tree []*treeFile, prog *facts.Program) *facts.Offered {
 		}
 		rel = filepath.ToSlash(rel)
 		isDoc := strings.HasSuffix(base, ".md") || strings.HasSuffix(base, ".mdx")
-		offering := envSample.MatchString(base) || isDoc && len(commands) > 0 && !notNow.MatchString(rel)
+		vendored := strings.HasPrefix(rel, "vendor/") || strings.Contains(rel, "/vendor/")
+		offering := !vendored && (envSample.MatchString(base) && !sampleData.MatchString(rel) || isDoc && !notNow.MatchString(rel))
 		switch {
-		case offering && others.of(rel):
+		case offering && (others.of(rel) || isDoc && docs.foreign(rel)):
 			// Its settings are read by code that gokage does not know, or by the libraries of that.
 		case offering:
 			src, err := p.overlay.read(f.path)
@@ -78,60 +125,161 @@ func (p *project) offers(tree []*treeFile, prog *facts.Program) *facts.Offered {
 			}
 			lines := strings.Split(string(src), "\n")
 			if isDoc {
-				usages(lines, commands, func(command, flag string, line, col int) {
-					u := use{name{true, flag}, command}
-					found[u] = append(found[u], place(rel, lines, line, col, flag))
-				})
+				for i := range lines {
+					for _, m := range envValue.FindAllStringSubmatch(lines[i], -1) {
+						named[m[1]] = true
+					}
+					if readme.MatchString(base) { // it says what a library makes of the names
+						for _, m := range variable.FindAllString(lines[i], -1) {
+							named[m] = true
+						}
+					}
+				}
+				if outdated(lines) {
+					continue
+				}
+				add := func(kind facts.OfferKind, command, text string, line, col int) {
+					u := use{name{kind, text}, command}
+					found[u] = append(found[u], place(rel, lines, line, col, text))
+				}
+				// Other texts are often for a part of the project, for a plan or about another one.
+				if strings.EqualFold(rel, "README.md") {
+					docs.commands(lines, add)
+				}
+				docs.examples(rel, lines, add)
 			} else {
 				for i, l := range lines {
 					m := envLine.FindStringSubmatchIndex(l)
-					if len(m) == 0 || runner.MatchString(l[m[2]:m[3]]) {
+					if len(m) == 0 || runner.MatchString(l[m[2]:m[3]]) || ofTools.MatchString(l[m[2]:m[3]]) {
 						continue
 					}
-					u := use{name{false, l[m[2]:m[3]]}, ""}
-					found[u] = append(found[u], place(rel, lines, i, m[2], u.text))
+					u := use{name{facts.OfferVariable, l[m[2]:m[3]]}, ""}
+					found[u] = append(found[u], place(rel, lines, i, m[2], u.Text))
 				}
 			}
-			out.Comments = append(out.Comments, spoken(rel, lines)...)
+			out.Comments = append(out.Comments, spoken(rel, isDoc, lines)...)
 		case isDoc || strings.HasPrefix(base, ".env") || isData(base):
 		default:
 			code = append(code, f.path)
 		}
 	}
 	for u := range found {
-		unknown.names[u.name] = true
-	}
-	if len(found) == 0 {
-		return out
-	}
-	for _, dir := range []string{".github", ".gitlab", ".circleci", ".devcontainer", ".docker"} {
-		if files, err := walk(filepath.Join(p.root, dir)); err == nil {
-			for _, f := range files {
-				code = append(code, f.path)
-			}
+		if u.Kind == facts.OfferVariable && !named[u.Text] {
+			unknown.names[u.name] = true
 		}
 	}
-	p.search(code, unknown)
+	for _, pkg := range prog.Packages {
+		for _, r := range pkg.References {
+			unknown.names[name{facts.OfferName, r.Name}] = true
+		}
+	}
 	if len(unknown.names) > 0 {
-		var others []string
+		p.search(append(code, p.hiddenFiles()...), nil, unknown)
+	}
+	for n := range unknown.names {
+		if n.Kind == facts.OfferName {
+			out.Missing = append(out.Missing, n.Text)
+			delete(unknown.names, n)
+		}
+	}
+	slices.Sort(out.Missing)
+	if len(unknown.names) > 0 {
+		var immutable []string
+		others := testSettings(tree)
 		for _, pkg := range p.pkgs {
-			if !within(p.root, pkg.Dir) || p.immutable(pkg) {
-				for _, name := range pkg.GoFiles {
-					others = append(others, filepath.Join(pkg.Dir, name))
-				}
+			to := &others
+			if p.immutable(pkg) {
+				to = &immutable
+			} else if within(p.root, pkg.Dir) {
+				continue
+			}
+			for _, name := range pkg.GoFiles {
+				*to = append(*to, filepath.Join(pkg.Dir, name))
 			}
 		}
-		p.search(others, unknown)
+		p.search(others, immutable, unknown)
 	}
 
+	own := ownSamples(found, unknown.names)
 	for u, at := range found {
-		if unknown.names[u.name] {
-			out.Offers = append(out.Offers, facts.Offer{Name: u.text, Flag: u.flag, Command: u.command, At: at, Similar: unknown.similar[u.name]})
+		if u.Kind == facts.OfferVariable {
+			at = slices.DeleteFunc(at, func(p facts.Place) bool { return !own[p.Path] })
+		}
+		if len(at) > 0 && (u.Kind != facts.OfferVariable || unknown.names[u.name]) {
+			out.Offers = append(out.Offers, facts.Offer{Kind: u.Kind, Name: u.Text, Command: u.command, At: at, Similar: unknown.similar[u.name]})
 		}
 	}
 	slices.SortFunc(out.Offers, func(a, b facts.Offer) int {
-		return cmp.Or(cmp.Compare(a.At[0].Path, b.At[0].Path), cmp.Compare(a.At[0].Line, b.At[0].Line), cmp.Compare(a.At[0].Column, b.At[0].Column), cmp.Compare(a.Command, b.Command))
+		return cmp.Or(cmp.Compare(a.At[0].Path, b.At[0].Path), cmp.Compare(a.At[0].Line, b.At[0].Line), cmp.Compare(a.At[0].Column, b.At[0].Column), cmp.Compare(a.Command, b.Command), cmp.Compare(a.Kind, b.Kind))
 	})
+	return out
+}
+
+// hiddenFiles lists the files in directories such as .github, which the tree of the project leaves out.
+func (p *project) hiddenFiles() []string {
+	entries, err := os.ReadDir(p.root)
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, e := range entries {
+		if !strings.HasPrefix(e.Name(), ".") || slices.Contains([]string{".git", ".cache", ".venv", ".terraform", ".idea", ".vscode"}, e.Name()) {
+			continue
+		}
+		if files, err := walk(filepath.Join(p.root, e.Name())); err == nil {
+			for _, f := range files {
+				if name := filepath.Base(f.path); !strings.HasSuffix(name, ".md") && !isData(name) {
+					out = append(out, f.path)
+				}
+			}
+		}
+	}
+	return out
+}
+
+// testSettings lists the YAML files in the directories testdata, which the tree leaves out. They show
+// which variables the project hands on to other programs.
+func testSettings(tree []*treeFile) []string {
+	dirs := map[string]bool{}
+	for _, f := range tree {
+		dirs[filepath.Dir(f.path)] = true
+	}
+	var out []string
+	for dir := range dirs {
+		files, err := walk(filepath.Join(dir, "testdata"))
+		if err != nil {
+			continue // most have none
+		}
+		for _, f := range files {
+			if ext := filepath.Ext(f.path); ext == ".yml" || ext == ".yaml" {
+				out = append(out, f.path)
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// ownSamples finds the examples of an environment for the project itself, which knows most of what they
+// have. A tool that reads such files may have one with anything in it.
+func ownSamples(found map[use][]facts.Place, unknown map[name]bool) map[string]bool {
+	more := map[string]int{} // known names less the unknown ones
+	for u, at := range found {
+		if u.Kind != facts.OfferVariable {
+			continue
+		}
+		for _, p := range at {
+			if unknown[u.name] {
+				more[p.Path]--
+			} else {
+				more[p.Path]++
+			}
+		}
+	}
+	out := map[string]bool{}
+	for file, n := range more {
+		out[file] = n > 0
+	}
 	return out
 }
 
@@ -186,98 +334,27 @@ func isData(name string) bool {
 	return false
 }
 
-// commands lists the names of the commands of the project that say something.
-func (p *project) commands(prog *facts.Program) map[string]bool {
-	out := map[string]bool{}
-	modules := map[string]bool{}
-	for _, m := range prog.Modules {
-		modules[m.Path] = true
-	}
-	for _, pkg := range p.pkgs {
-		if pkg.Name != "main" || !modules[pkg.path()] && !within(p.root, pkg.Dir) {
-			continue
-		}
-		name := path.Base(pkg.path())
-		if major.MatchString(name) {
-			name = path.Base(path.Dir(pkg.path()))
-		}
-		switch name {
-		case "cmd", "main", "app", "server", "client", "cli", "tools", "tool", "example", "examples", "test", "run", "build", "src", "api", "web", "backend", "hack", "scripts", "script":
-			continue
-		}
-		if len(name) > 2 {
-			out[name] = true
-		}
-	}
-	return out
-}
-
-// usages finds flags in the calls of commands in blocks of code.
-func usages(lines []string, commands map[string]bool, add func(command, flag string, line, col int)) {
-	inside, command := false, "" // the command goes on in the next line after a backslash
-	for i, l := range lines {
-		if fence.MatchString(l) {
-			inside, command = !inside, ""
-			continue
-		}
-		if !inside {
-			continue
-		}
-		at := 0
-		if command == "" {
-			command, at = called(l, commands)
-		}
-		if command == "" {
-			continue
-		}
-		// What stands in quotes or after `--` is for somebody else.
-		rest := quoted.ReplaceAllStringFunc(l[at:], func(s string) string { return strings.Repeat("_", len(s)) })
-		goesOn := strings.HasSuffix(strings.TrimRight(rest, " \t\r"), `\`)
-		if end := ends.FindStringIndex(rest); end != nil {
-			rest, goesOn = rest[:end[0]], false
-		}
-		wrong := i+1 < len(lines) && wrongFlag.MatchString(lines[i+1])
-		for _, m := range long.FindAllStringSubmatchIndex(rest, -1) {
-			if wrong || noSuch.MatchString(rest[m[2]:m[3]]) {
-				continue
-			}
-			if m[3] < len(rest) && !strings.ContainsRune("= \t\r\\)]", rune(rest[m[3]])) {
-				continue // --server.port has parts
-			}
-			add(command, rest[m[2]:m[3]], i, at+m[2])
-		}
-		if !goesOn {
-			command = ""
-		}
-	}
-}
-
-var callee = regexp.MustCompile(`^\s*(?:[$>%]\s+)?(?:sudo\s+)?(?:[A-Z_][A-Z0-9_]*=\S*\s+)*(?:go\s+run\s+)?(?:[\w.~/-]*/)?([\w.-]+)(?:\s|$)`)
-
-// registry finds the first part of the name of an image, such as ghcr.io/owner/ferry.
-var registry = regexp.MustCompile(`(^|\s)[a-z0-9-]+(\.[a-z0-9-]+)*\.(io|com|dev|org|net)/`)
-
-// called gives the command of the project that a line calls, and where its arguments begin.
-func called(line string, commands map[string]bool) (string, int) {
-	m := callee.FindStringSubmatchIndex(line)
-	if len(m) == 0 || !commands[line[m[2]:m[3]]] || registry.MatchString(line[:m[2]]) && !strings.Contains(line[:m[2]], "go run ") {
-		return "", 0
-	}
-	return line[m[2]:m[3]], m[3]
-}
-
 // spoken finds comments for gokage: `# gokage:ignore rule reason` covers the next line, and
 // `<!-- gokage:ignore rule reason -->` the next block of code.
-func spoken(rel string, lines []string) []facts.DocComment {
+func spoken(rel string, isDoc bool, lines []string) []facts.DocComment {
+	pattern := speaks
+	if isDoc {
+		pattern = speaksInText
+	}
 	var out []facts.DocComment
+	inside := outside
 	for i, l := range lines {
-		m := speaks.FindStringSubmatchIndex(l)
-		if m == nil {
+		if next, ok := inside.fence(l); ok {
+			inside = next
+			continue
+		}
+		m := pattern.FindStringSubmatchIndex(l)
+		if m == nil || isDoc && inside != outside { // a text may show how it is done
 			continue
 		}
 		text, _, _ := strings.Cut(l[m[2]:m[3]], "-->")
 		to := i + 1
-		if strings.Contains(l, "<!--") {
+		if isDoc {
 			for fences := 0; to < len(lines)-1 && fences < 2; to++ {
 				if fence.MatchString(lines[to]) {
 					fences++
@@ -296,17 +373,8 @@ type unknownNames struct {
 	names map[name]bool
 	// similar holds those with a name in the code that a library may turn into them.
 	similar map[name]bool
-}
-
-// mayDeclare finds files other than those in Go that a flag may come from: programs in other languages,
-// and specifications that are built into a command. A script or a sample of a configuration only uses what
-// it hopes is there.
-func mayDeclare(name string) bool {
-	switch strings.ToLower(filepath.Ext(name)) {
-	case ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".rs", ".rb", ".java", ".kt", ".swift", ".c", ".cc", ".cpp", ".php", ".json", ".proto":
-		return true
-	}
-	return false
+	// families holds for a name one that begins with it.
+	families map[name]string
 }
 
 // squeeze brings the ways to write a name together: log-level, log_level and LogLevel.
@@ -314,65 +382,118 @@ func squeeze(name string) string { return strings.ToLower(dashes.Replace(name)) 
 
 var dashes = strings.NewReplacer("-", "", "_", "", ".", "")
 
-// search takes the names that stand in some files from u.
-func (p *project) search(files []string, u *unknownNames) {
-	// A program that has --cache may take --no-cache as well. Some libraries make --log-level from a
-	// field LogLevel, and find the setting port in the variable APP_PORT.
-	flags, derived := map[string][]name{}, map[string][]name{}
-	variables, tails := map[string]name{}, map[string][]name{}
+// searched is what a search leaves in unknownNames.
+type searched struct{ Names, Similar []name }
+
+// search takes the names that stand in some files from u. The immutable ones have a version in their path.
+// The cache remembers the answer as long as the names and all files stay the same.
+func (p *project) search(files, immutable []string, u *unknownNames) {
+	key := p.searchKey(files, immutable, u)
+	var out searched
+	if key != "" && p.store.get(key, &out) {
+		clear(u.names)
+		for _, n := range out.Names {
+			u.names[n] = true
+		}
+		for _, n := range out.Similar {
+			u.similar[n] = true
+		}
+		return
+	}
+	p.scan(append(files, immutable...), u)
+	if key != "" {
+		out = searched{sortedNames(u.names), sortedNames(u.similar)}
+		_ = p.store.put(key, &out) // the next run searches again
+	}
+}
+
+func sortedNames(names map[name]bool) []name {
+	return slices.SortedFunc(maps.Keys(names), func(a, b name) int {
+		return cmp.Or(cmp.Compare(a.Kind, b.Kind), cmp.Compare(a.Text, b.Text))
+	})
+}
+
+// searchKey names all that a search depends on. It is empty if a file may still change without a new stamp,
+// or has another text in an editor.
+func (p *project) searchKey(files, immutable []string, u *unknownNames) string {
+	if len(p.overlay) > 0 {
+		return ""
+	}
+	stamps, now := make([]stamp, len(files)), time.Now()
+	at := make([]int, len(files))
+	for i := range at {
+		at[i] = i
+	}
+	var unsettled atomic.Bool
+	forEach(at, func(i int) {
+		info, err := os.Stat(files[i]) // of what a link leads to
+		if err != nil || !info.Mode().IsRegular() {
+			return // nobody can read it
+		}
+		s, ok := stampIn(info, now)
+		if !ok {
+			unsettled.Store(true)
+		}
+		stamps[i] = s
+	})
+	if unsettled.Load() {
+		return ""
+	}
+	h := sha256.New()
+	fmt.Fprintf(h, "search %d\n%v\n%v\n%q\n%v\n", facts.Version, sortedNames(u.names), sortedNames(u.similar), files, stamps)
+	for _, name := range immutable {
+		fmt.Fprintln(h, name)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// scan reads the files and takes the names in them from u.
+func (p *project) scan(files []string, u *unknownNames) {
+	variables, mentioned := map[string]name{}, map[string]name{}
+	// Some libraries find the setting port in the variable APP_PORT. An option "default-owner" becomes one as well.
+	tails, spelled := map[string][]name{}, map[string][]name{}
 	for n := range u.names {
-		if n.flag {
-			for _, form := range []string{n.text, strings.TrimPrefix(n.text, "no-")} {
-				form = strings.ReplaceAll(form, "_", "-")
-				flags[form] = append(flags[form], n)
-				derived[squeeze(form)] = append(derived[squeeze(form)], n)
+		if n.Kind == facts.OfferName {
+			mentioned[n.Text] = n
+			if one, plural := strings.CutSuffix(n.Text, "s"); plural {
+				mentioned[one] = n
 			}
 			continue
 		}
-		variables[n.text] = n
-		for rest := n.text; rest != ""; _, rest, _ = strings.Cut(rest, "_") {
+		variables[n.Text] = n
+		spelled[squeeze(n.Text)] = append(spelled[squeeze(n.Text)], n)
+		if _, rest, _ := strings.Cut(n.Text, "_"); strings.Contains(rest, "_") { // a prefix such as "ferry"
+			spelled[squeeze(rest)] = append(spelled[squeeze(rest)], n)
+		}
+		for rest := n.Text; rest != ""; _, rest, _ = strings.Cut(rest, "_") {
 			tails[squeeze(rest)] = append(tails[squeeze(rest)], n)
 		}
 	}
 	forEach(files, func(file string) {
-		info, err := os.Stat(file)
-		if err != nil || info.Size() > maxText {
-			return
+		if !strings.HasSuffix(file, ".go") { // code is never that large
+			if info, err := os.Stat(file); err != nil || info.Size() > maxText {
+				return
+			}
 		}
 		src, _, err := p.read(file)
 		if err != nil || bytes.IndexByte(src[:min(len(src), 512)], 0) >= 0 {
 			return
 		}
 		isGo := strings.HasSuffix(file, ".go")
-		takesFlags := len(flags) > 0 && !strings.HasSuffix(file, "_test.go") && (isGo || mayDeclare(file))
-		if !within(p.root, file) || within(p.env.GOMODCACHE, file) { // a dependency adds a flag where it speaks of flags
-			takesFlags = takesFlags && !within(p.env.GOROOT, file) && bytes.Contains(src, []byte("flag"))
-		}
+		binds := isGo && bytes.Contains(src, []byte(".BindEnv("))
 		var known, similar []name
-		if m := onlyVerbs.Find(src); m != nil && takesFlags && isGo && bytes.Contains(src, []byte("lag")) {
-			for form, names := range flags {
-				if strings.Count(form, "-") >= bytes.Count(m, []byte("-")) {
-					known = append(known, names...)
-				}
-			}
-		}
-		tokens(src, isGo, func(token string, computed, said bool) {
-			if same := derived[squeeze(token)]; isGo {
-				similar = append(similar, same...)
-			} else if takesFlags {
-				known = append(known, same...)
-			}
-			if takesFlags {
-				dashed := strings.ReplaceAll(token, "_", "-")
-				s := strings.Trim(dashed, "-")
-				if said {
-					known = append(known, flags[s]...)
-				}
-				if begins := strings.HasSuffix(dashed, "-"); len(s) > 1 && (begins || computed) { // "log-" + name
-					for form, names := range flags {
-						if begins && strings.HasPrefix(form, s+"-") || !begins && strings.HasSuffix(form, "-"+s) {
-							known = append(known, names...)
-						}
+		families := map[name][]string{}
+		tokens(src, isGo, func(token string, computed, said, remark bool) {
+			if n, ok := mentioned[token]; ok && !remark {
+				known = append(known, n)
+			} else if len(mentioned) > 0 && isGo && !remark && !said {
+				// store.LimitReached stands for LimitReachedDaily and LimitReachedMonthly.
+				for i := 1; i < len(token); i++ {
+					if token[i] < 'A' || 'Z' < token[i] {
+						continue
+					}
+					if n, ok := mentioned[token[:i]]; ok {
+						families[n] = append(families[n], token)
 					}
 				}
 			}
@@ -388,10 +509,32 @@ func (p *project) search(files []string, u *unknownNames) {
 					}
 				}
 			}
+			if computed && strings.HasPrefix(token, "_") && len(token) > 2 { // prefix + "_URL"
+				for text, n := range variables {
+					if strings.HasSuffix(text, token) {
+						known = append(known, n)
+					}
+				}
+			}
+			if isGo && said {
+				known = append(known, spelled[squeeze(token)]...)
+				if binds { // viper adds a prefix that stands somewhere else
+					known = append(known, tails[squeeze(token)]...)
+				}
+			}
 			similar = append(similar, tails[squeeze(token)]...)
 		})
 		u.mu.Lock()
 		defer u.mu.Unlock()
+		for n, members := range families {
+			for _, m := range members {
+				if first := u.families[n]; first == "" {
+					u.families[n] = m
+				} else if first != m {
+					known = append(known, n)
+				}
+			}
+		}
 		for _, n := range known {
 			delete(u.names, n)
 		}
@@ -401,16 +544,13 @@ func (p *project) search(files []string, u *unknownNames) {
 	})
 }
 
-// onlyVerbs finds formats that put a name together of nothing else, as in "%s-%s".
-var onlyVerbs = regexp.MustCompile(`"(--)?%[sv](-%[sv])+"`)
-
 // addedTo finds the end of `prefix + "`.
 var addedTo = regexp.MustCompile(`[\w)\]]\s*\+\s*"$`)
 
 // tokens gives the words of a text, with dashes and underscores. A word is computed when it comes after a
-// verb of a format, as in "%s-dir", or after a variable, as in `prefix + "dir"`. It is said when it stands
-// in a text of a Go file, and always in other files.
-func tokens(src []byte, isGo bool, visit func(token string, computed, said bool)) {
+// variable, as in `prefix + "_URL"`. It is said when it stands in a text of a Go file, and always in other
+// files. A remark is in a comment of a Go file.
+func tokens(src []byte, isGo bool, visit func(token string, computed, said, remark bool)) {
 	isPart := func(c byte) bool {
 		return c == '_' || c == '-' || '0' <= c && c <= '9' || 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z'
 	}
@@ -435,17 +575,15 @@ func tokens(src []byte, isGo bool, visit func(token string, computed, said bool)
 				continue
 			}
 		}
-		computed := false
 		if src[i] == '%' && i+2 < len(src) && (src[i+1] == 's' || src[i+1] == 'v') && isPart(src[i+2]) {
 			i += 2
-			computed = true
 		}
 		start := i
 		for i < len(src) && isPart(src[i]) {
 			i++
 		}
 		if i > start {
-			visit(string(src[start:i]), computed && src[start] == '-' || addedTo.Match(src[max(0, start-20):start]), !isGo || in == '"' || in == '`')
+			visit(string(src[start:i]), addedTo.Match(src[max(0, start-20):start]), !isGo || in == '"' || in == '`', in == '\n' || in == '/')
 		} else {
 			i++
 		}

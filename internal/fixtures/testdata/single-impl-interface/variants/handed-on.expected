@@ -1,1 +1,0 @@
-- warning[single-impl-interface]: interface `internal/store.Storage` has one implementation and no test double

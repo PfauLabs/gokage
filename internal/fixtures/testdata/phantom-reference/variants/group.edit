@@ -1,0 +1,34 @@
+One comment stands for all names that begin like it.
+--- internal/auth/auth.go
+const PermissionRead = 1
++++
+const PermissionRead = 1
+
+const (
+	// shipTint is what the lamps do to a ship.
+	shipTintRed, shipTintBlue = 1, 2
+	// quayTint is redder.
+	quayTintRed = 3
+	// lampTone is wrong.
+	lampTint = 4
+)
+
+// Tint mixes them.
+func Tint() int { return shipTintRed + shipTintBlue + quayTintRed + lampTint }
+--- internal/auth/auth.go
+// Allowed tells whether somebody may look, see [CheckRole] for more.
++++
+// CheckRoleOfGuest and CheckRoleOfCrew tell more than Allowed.
+func CheckRoleOfGuest() {}
+
+func CheckRoleOfCrew() {}
+
+// Allowed tells whether somebody may look, see [CheckRole] for more.
+--- main.go
+	s := store.Open(os.Args[1])
++++
+	s := store.Open(os.Args[1])
+	fmt.Println(auth.Tint())
+	auth.CheckRoleOfGuest()
+	auth.CheckRoleOfCrew()
+	// auth.SetTint(1)

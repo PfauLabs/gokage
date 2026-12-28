@@ -1,0 +1,13 @@
+An option of the program has the name of the variable in another spelling, with or without the beginning
+that all of them have.
+--- main.go
+func main() {
++++
+var options = []string{"ferry-region", "harbor_master"}
+
+func main() {
+	fmt.Println(options)
+--- .env.example
+FERRY_SECRET=change-me
++++
+FERRY_HARBOR_MASTER=change-me

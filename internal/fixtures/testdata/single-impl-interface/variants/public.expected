@@ -1,1 +1,0 @@
-+ warning[single-impl-interface]: interface `api.codec` has one implementation and no test double

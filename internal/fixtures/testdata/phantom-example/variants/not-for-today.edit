@@ -1,0 +1,24 @@
+How it was, how it is wrong, what the reader makes, and texts about plans.
+--- README.md
+	clock := tide.NewClock("harbor") // tide.Gone is only a remark
++++
+	clock := tide.New("harbor")
+	// Before: tide.Start()
+--- README.md
+	"example.com/ferry/weather"
++++
+	"example.com/ferry/yourtide"
+--- README.md
+A later block goes on with the same imports:
++++
+The old way:
+--- docs/creating-a-tide.md
++++
+```go
+import "example.com/ferry/tide/moon"
+```
+--- docs/roadmap.md
++++
+```go
+import "example.com/ferry/tide/sun"
+```

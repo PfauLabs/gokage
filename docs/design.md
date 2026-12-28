@@ -135,6 +135,7 @@ Known limit: the index trusts size and dates. On macOS and Linux the date of the
 - Extraction may import `go/ast`, `go/types` and friends. Everything after it may not. A test checks the imports.
 - `facts.Version` goes into every cache key. Any change to the meaning of a fact raises it.
 - A facts file holds paths relative to the module root, so two checkouts share the cache.
+- The rules about documentation and comments look for names in every file of the project. That answer is cached under the names and the size and times of all files. A file that changed in the last two seconds, or an overlay, turns this off.
 - Prefer general facts (declarations, references with access kind, conversions to interfaces, flow of functions and types, calls with the origin of their arguments and the fate of their results, a normalized body tree) over one fact per rule. korsai's wire format grew a struct for nearly every rule.
 - Sort everything before it is written or reported. Tests compare the output of several runs with different `GOMAXPROCS`.
 

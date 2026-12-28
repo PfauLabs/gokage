@@ -1,0 +1,8 @@
+The package is there, and cannot be installed.
+--- README.md
+Other texts may speak of a part of the project, of a plan or about another project.
++++
+```sh
+go install example.com/ferry/quay@latest
+go get example.com/ferry/quay
+```

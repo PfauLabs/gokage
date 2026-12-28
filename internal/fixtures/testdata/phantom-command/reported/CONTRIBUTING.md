@@ -1,0 +1,3 @@
+```console
+$ go vet ./harbor
+```
