@@ -38,50 +38,36 @@ func Find(dir, rev string) (*Base, error) {
 	return b, nil
 }
 
-// CheckOut writes the repository as it was into a new directory, where remove deletes it, and
-// returns the directory that root has there. Nothing is written into the repository.
+// CheckOut writes the repository as it was below temp, an empty directory, and returns the
+// directory that root has there. Nothing is written into the repository.
 //
 // Files that git ignores have no history, but a build may need them, such as generated code. The
 // ones of today stand in for them.
-func (b *Base) CheckOut(root string) (dir string, remove func() error, err error) {
+func (b *Base) CheckOut(root, temp string) (string, error) {
 	prefix, err := git(root, nil, "rev-parse", "--show-prefix")
 	if err != nil {
-		return "", nil, err
+		return "", err
 	}
-	temp, err := os.MkdirTemp("", "gokage-since-")
-	if err != nil {
-		return "", nil, fmt.Errorf("--since: %w", err)
-	}
-	remove = func() error { return os.RemoveAll(temp) }
-	defer func() {
-		if err != nil {
-			err = errors.Join(err, remove())
-		}
-	}()
 	if temp, err = filepath.EvalSymlinks(temp); err != nil {
-		return "", nil, fmt.Errorf("--since: %w", err)
+		return "", err
 	}
 	tree := filepath.Join(temp, "tree")
-	if err := os.Mkdir(tree, 0o777); err != nil {
-		return "", nil, fmt.Errorf("--since: %w", err)
-	}
-
 	index := []string{"GIT_INDEX_FILE=" + filepath.Join(temp, "index")}
 	if _, err := git(b.top, index, "read-tree", b.commit); err != nil {
-		return "", nil, err
+		return "", err
 	}
 	if _, err := git(b.top, index, "checkout-index", "--all", "--prefix="+filepath.ToSlash(tree)+"/"); err != nil {
-		return "", nil, err
+		return "", err
 	}
 	ignored, err := git(b.top, nil, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory")
 	if err != nil {
-		return "", nil, err
+		return "", err
 	}
 	entries, err := git(b.top, index, "ls-files", "-z", "--stage")
 	if err != nil {
-		return "", nil, err
+		return "", err
 	}
-	names := strings.Split(strings.TrimSuffix(ignored, "\x00"), "\x00")
+	names := strings.Split(ignored, "\x00")
 	for entry := range strings.SplitSeq(entries, "\x00") {
 		if submodule, ok := strings.CutPrefix(entry, "160000 "); ok {
 			_, name, _ := strings.Cut(submodule, "\t")
@@ -93,10 +79,10 @@ func (b *Base) CheckOut(root string) (dir string, remove func() error, err error
 			continue
 		}
 		if err := lend(b.top, tree, filepath.FromSlash(name)); err != nil {
-			return "", nil, fmt.Errorf("--since: %w", err)
+			return "", err
 		}
 	}
-	return filepath.Join(tree, filepath.FromSlash(strings.TrimSpace(prefix))), remove, nil
+	return filepath.Join(tree, filepath.FromSlash(strings.TrimSpace(prefix))), nil
 }
 
 // lend copies what is at name in one directory to another that has nothing there, as far as gokage
@@ -113,7 +99,7 @@ func lend(from, to, name string) error {
 			return err
 		}
 		if d.IsDir() {
-			if path != filepath.Join(from, name) && load.Skips(d.Name()) {
+			if load.Skips(d.Name()) {
 				return filepath.SkipDir
 			}
 			return nil

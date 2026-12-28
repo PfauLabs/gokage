@@ -36,11 +36,15 @@ func Run(dir string, selection config.Selection, tags []string) (*diag.Report, e
 // Known gives the fingerprints of the findings that the project at root had at base, by its
 // configuration of today: a rule that has just been turned on has old findings too.
 func Known(base *revision.Base, root string, selection config.Selection, tags []string) (known map[string]bool, err error) {
-	dir, remove, err := base.CheckOut(root)
+	temp, err := os.MkdirTemp("", "gokage-since-")
 	if err != nil {
 		return nil, err
 	}
-	defer func() { err = errors.Join(err, remove()) }()
+	defer func() { err = errors.Join(err, os.RemoveAll(temp)) }()
+	dir, err := base.CheckOut(root, temp)
+	if err != nil {
+		return nil, err
+	}
 	if !isProject(dir) {
 		return nil, nil // the project is new
 	}

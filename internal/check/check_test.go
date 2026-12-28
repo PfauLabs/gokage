@@ -2,7 +2,6 @@ package check
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -15,27 +14,14 @@ import (
 	"github.com/PfauLabs/gokage/internal/testproject"
 )
 
-const main = "package main\n\nfunc main() { used() }\n"
-
-func git(t *testing.T, dir string, args ...string) string {
-	t.Helper()
-	cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"}, args...)...)
-	cmd.Dir = dir
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("git %v: %v\n%s", args, err, out)
-	}
-	return string(out)
-}
-
 func commit(t *testing.T, dir string) {
 	t.Helper()
-	git(t, dir, "add", "-A")
-	git(t, dir, "commit", "-qm", "x", "--allow-empty")
+	testproject.Git(t, dir, "add", "-A")
+	testproject.Git(t, dir, "commit", "-qm", "x", "--allow-empty")
 }
 
-// since checks dir and gives the keys of the new findings, and how many were hidden.
-func since(t *testing.T, dir, rev string) ([]string, int) {
+// expect checks dir and compares the keys of the new findings, and how many were hidden.
+func expect(t *testing.T, dir, rev string, hidden int, keys ...string) {
 	t.Helper()
 	unwired := config.Selection{Only: []*rule.Rule{rule.UnwiredCode}}
 	base, err := revision.Find(dir, rev)
@@ -50,17 +36,11 @@ func since(t *testing.T, dir, rev string) ([]string, int) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	hidden := baseline.Hide(r, known)
-	var keys []string
+	n := baseline.Hide(r, known)
+	var got []string
 	for _, f := range r.Findings {
-		keys = append(keys, f.Key)
+		got = append(got, f.Key)
 	}
-	return keys, hidden
-}
-
-func expect(t *testing.T, dir, rev string, hidden int, keys ...string) {
-	t.Helper()
-	got, n := since(t, dir, rev)
 	if !slices.Equal(got, keys) || n != hidden {
 		t.Errorf("since %s: got %q and %d hidden, want %q and %d", rev, got, n, keys, hidden)
 	}
@@ -69,16 +49,16 @@ func expect(t *testing.T, dir, rev string, hidden int, keys ...string) {
 func TestSince(t *testing.T) {
 	dir := testproject.New(t, testproject.Files{
 		"go.mod":   "module m\n\ngo 1.24\n",
-		"main.go":  main,
+		"main.go":  "package main\n\nfunc main() { used() }\n",
 		"other.go": "package main\n\nfunc used() {}\n\nfunc old() {}\n",
 	})
-	git(t, dir, "init", "-qb", "main")
+	testproject.Git(t, dir, "init", "-qb", "main")
 	commit(t, dir)
 	expect(t, dir, "HEAD", 1)
 
 	// The last call goes away in one file, which leaves the function in the other one unused.
 	// Lines above the old finding move it.
-	git(t, dir, "switch", "-qc", "branch")
+	testproject.Git(t, dir, "switch", "-qc", "branch")
 	testproject.Write(t, dir, testproject.Files{
 		"main.go":  "package main\n\nfunc main() {}\n",
 		"other.go": "package main\n\n// New lines.\n\nfunc used() {}\n\nfunc old() {}\n",
@@ -88,20 +68,20 @@ func TestSince(t *testing.T) {
 	temp := t.TempDir()
 	t.Setenv("TMPDIR", temp)
 	t.Setenv("TMP", temp) // on Windows
-	status := git(t, dir, "status", "--porcelain")
+	status := testproject.Git(t, dir, "status", "--porcelain")
 	expect(t, dir, "main", 1, "m.used", "m.untracked")
 	expect(t, dir, "HEAD", 2, "m.untracked")
 
 	// What happens on main later does not count as a change of the branch.
-	git(t, dir, "stash", "-qu")
-	git(t, dir, "switch", "-q", "main")
+	testproject.Git(t, dir, "stash", "-qu")
+	testproject.Git(t, dir, "switch", "-q", "main")
 	testproject.Write(t, dir, testproject.Files{"other.go": "package main\n\nfunc used() {}\n"})
 	commit(t, dir)
-	git(t, dir, "switch", "-q", "branch")
-	git(t, dir, "stash", "pop", "-q")
+	testproject.Git(t, dir, "switch", "-q", "branch")
+	testproject.Git(t, dir, "stash", "pop", "-q")
 	expect(t, dir, "main", 1, "m.used", "m.untracked")
 
-	if now := git(t, dir, "status", "--porcelain"); now != status {
+	if now := testproject.Git(t, dir, "status", "--porcelain"); now != status {
 		t.Errorf("the work tree has changed:\n%s", now)
 	}
 	if left, err := os.ReadDir(temp); err != nil || len(left) > 0 {
@@ -118,7 +98,7 @@ func TestSinceBelowTheTop(t *testing.T) {
 		"app/gen/x.go":      "package gen\n\nconst X = 1\n",
 		"app/dist/page.css": "a {}\n",
 	})
-	git(t, repo, "init", "-qb", "main")
+	testproject.Git(t, repo, "init", "-qb", "main")
 	commit(t, repo)
 	testproject.Write(t, repo, testproject.Files{"app/new.go": "package main\n\nfunc fresh() {}\n"})
 	// A hook of git points these at its own index.
@@ -129,7 +109,7 @@ func TestSinceBelowTheTop(t *testing.T) {
 
 func TestSinceWithoutProjectThen(t *testing.T) {
 	dir := testproject.New(t, testproject.Files{"README": ""})
-	git(t, dir, "init", "-qb", "main")
+	testproject.Git(t, dir, "init", "-qb", "main")
 	commit(t, dir)
 	testproject.Write(t, dir, testproject.Files{"go.mod": "module m\n\ngo 1.24\n", "main.go": "package main\n\nfunc main() {}\n\nfunc fresh() {}\n"})
 	expect(t, dir, "HEAD", 0, "m.fresh")
@@ -145,7 +125,7 @@ func TestSinceMistakes(t *testing.T) {
 	}
 	_, err := revision.Find(dir, "HEAD")
 	wants(err, "needs a git repository")
-	git(t, dir, "init", "-qb", "main")
+	testproject.Git(t, dir, "init", "-qb", "main")
 	commit(t, dir)
 	_, err = revision.Find(dir, "gone")
 	wants(err, "no commit `gone` here")
@@ -160,7 +140,7 @@ func TestSinceMistakes(t *testing.T) {
 	wants(err, "cannot be checked as it was then")
 	wants(err, "\n  main.go:3:15: undefined: missing")
 
-	git(t, dir, "switch", "-q", "--orphan", "lonely")
+	testproject.Git(t, dir, "switch", "-q", "--orphan", "lonely")
 	commit(t, dir)
 	_, err = revision.Find(dir, "main")
 	wants(err, "no commit in common")

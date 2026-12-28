@@ -4,7 +4,6 @@ import (
 	"go/format"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -23,28 +22,17 @@ type files = testproject.Files
 func repository(t *testing.T, f files) string {
 	t.Helper()
 	dir := module(t, f)
-	git(t, dir, "init", "-q")
-	git(t, dir, "add", ".")
-	git(t, dir, "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "start")
+	testproject.Git(t, dir, "init", "-q")
+	testproject.Git(t, dir, "add", ".")
+	testproject.Git(t, dir, "commit", "-q", "-m", "start")
 	return dir
 }
 
 func module(t *testing.T, f files) string {
 	t.Helper()
-	t.Setenv("GIT_DIR", "") // so that the test puts it back; git takes an empty one at its word
-	os.Unsetenv("GIT_DIR")
 	dir := testproject.New(t, files{"go.mod": "module m\n\ngo 1.24\n"})
 	testproject.Write(t, dir, f)
 	return dir
-}
-
-func git(t *testing.T, dir string, args ...string) {
-	t.Helper()
-	cmd := exec.Command("git", args...)
-	cmd.Dir = dir
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("git %s: %v\n%s", strings.Join(args, " "), err, out)
-	}
 }
 
 func read(t *testing.T, dir, name string) string {
