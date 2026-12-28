@@ -6,6 +6,8 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
 ### Added
 
 - `forgotten-rename`, an experimental rule, finds copied lines in which one name was not changed: a condition, a flag or a tag that uses the value of its neighbour.
@@ -206,7 +208,8 @@ All notable changes to `gokage` are documented here. The format follows
 - `inert-config-field` also finds flags and viper settings whose name nobody asks for, flags that fill a variable nobody reads, settings that are only copied to a field nobody reads or only set again, and settings that helpers of the project decode or that a default file contains. It leaves alone files that belong to another program, and says what breaks when a flag or a setting goes.
 - `single-impl-interface` leaves interfaces alone whose comment says that another implementation is planned.
 
-[unreleased]: https://github.com/PfauLabs/gokage/compare/v0.6.0...HEAD
+[unreleased]: https://github.com/PfauLabs/gokage/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/PfauLabs/gokage/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/PfauLabs/gokage/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/PfauLabs/gokage/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/PfauLabs/gokage/compare/v0.4.0...v0.4.1
