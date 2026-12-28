@@ -1,5 +1,4 @@
-A name in the text of a query, a format or a log that fits. Two queries with one variable are not told apart,
-and a value that stands for the whole word is none of the two.
+The names in the text of a query, a format or a log stand in the order of the values.
 --- internal/frame/ledger.go
 "INSERT INTO loans (room, title, days) VALUES (?, ?, ?)"
 +++

@@ -16,8 +16,6 @@ type Swap struct {
 	Type string
 	// Return: the same function also has the two in the right order, so this one is the way back.
 	Return bool
-	// Asks: the function only answers yes or no, and the question can be turned around.
-	Asks bool
 	// Explained: a comment stands there, or that of the function speaks of an exchange.
 	Explained bool
 }

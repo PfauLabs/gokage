@@ -104,13 +104,13 @@ func (r *swapReader) compare(kind facts.SwapKind, fn *types.Func, at ast.Node, t
 			if x.fits(x.name) && y.fits(y.name) {
 				r.straight[place] = true
 			}
-			if x.fits(x.name) || y.fits(y.name) || !x.fits(y.name) || !y.fits(x.name) {
+			if x.fits(x.name) || y.fits(y.name) || !x.fits(y.name) || !y.fits(x.name) || kind == facts.ToParams && asks(fn) {
 				continue
 			}
 			code := func(e ast.Expr) string { return r.s.code(e.Pos(), e.End()) }
 			r.places = append(r.places, place)
 			r.found = append(r.found, facts.Swap{Kind: kind, From: r.from, Callee: fn.FullName(), Func: r.b.key(r.b.symbol(fn)), Pos: r.b.span(x.value.Pos(), x.value.End()),
-				First: code(x.value), Second: code(y.value), Targets: [2]string{x.name, y.name}, Type: canon(x.typ), Asks: kind == facts.ToParams && asks(fn), Explained: r.told || r.s.explained(at, at)})
+				First: code(x.value), Second: code(y.value), Targets: [2]string{x.name, y.name}, Type: canon(x.typ), Explained: r.told || r.s.explained(at, at)})
 		}
 	}
 }
@@ -118,7 +118,7 @@ func (r *swapReader) compare(kind facts.SwapKind, fn *types.Func, at ast.Node, t
 // exchanges finds remarks such as "the names are swapped in the SDK".
 var exchanges = regexp.MustCompile(`(?i)\b(swap\w*|revers\w*|exchang\w*|mirror\w*|opposite|inverse|other way (a)?round)\b`)
 
-// asks: the function gives one bool and nothing else, as olderThan(have, want) does.
+// asks: the function gives one bool and nothing else, as olderThan(have, want) does. The question can be turned around.
 func asks(fn *types.Func) bool {
 	results := fn.Signature().Results()
 	if results.Len() != 1 {

@@ -160,7 +160,7 @@ func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []strin
 		if d.Restores {
 			return []string{"it puts back what was there before, so a failure leaves neither"}, true
 		}
-		return nil, !d.Leaving && !prunes.MatchString(d.Code) && (!d.Late || models.Match(s.models.Errors.Finishes, d.Callee)) && !s.cleansUpIn(pkg, d) &&
+		return nil, !d.Leaving && (!d.Late || models.Match(s.models.Errors.Finishes, d.Callee)) && !s.cleansUpIn(pkg, d) &&
 			!removes.MatchString(d.Code) && !(d.Shown && models.Match(s.models.Errors.Prepares, d.Callee))
 	case facts.Ignored:
 		if models.Match(s.models.Errors.Single, d.Callee) {
@@ -188,11 +188,7 @@ func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []strin
 
 // copies finds files that hold nothing of their own: a cache, notes for whoever looks for a mistake,
 // the number of a process.
-var copies = regexp.MustCompile(`^(_ = )?os\.WriteFile\((?i:[^,]*(cache|failure|debug|diagnos|pid(path|file)))`)
-
-// prunes finds `_ = db.Exec("DELETE ...")`: what is left over goes with the next try. A rollback comes
-// after another failure, and without an index all is only slower.
-var prunes = regexp.MustCompile("^_.*[(\"`]\\s*(?i:delete from|rollback|create (unique )?index)\\b")
+var copies = regexp.MustCompile(`^os\.WriteFile\((?i:[^,]*(cache|failure|debug|diagnos|pid(path|file)))`)
 
 func leadingWord(name string) string {
 	if all := words(name); len(all) > 0 {
@@ -211,25 +207,20 @@ func (s *seriousCalls) cleansUpIn(pkg *program.Package, d *facts.Drop) bool {
 	return id != program.None && endsSomething(s.Symbols[id].Decl.Name)
 }
 
-// chain gives the calls from a function of the project to the one that matters, nil if there is
-// none. Longer chains prove little: most of a program writes something in the end.
-func (s *seriousCalls) chain(id program.ID) []string {
-	const longest = 4
-	var out []string
-	for len(out) < longest {
-		out = append(out, "`"+s.Display(id)+"`")
-		if name := s.foreign[id]; name == s.Symbols[id].Name {
-			return out
-		} else if name != "" {
-			return append(out, "`"+name+"`")
+// reaches names the function whose failure matters at the end of the calls from a function of the project, "" if
+// there is none. Longer chains prove little: most of a program writes something in the end.
+func (s *seriousCalls) reaches(id program.ID) string {
+	for range 4 {
+		if name := s.foreign[id]; name != "" {
+			return name
 		}
 		next, ok := s.next[id]
 		if !ok {
-			return nil
+			return ""
 		}
 		id = next
 	}
-	return nil
+	return ""
 }
 
 // harmless looks a call up in the models. A pattern for any type, such as "*.Close", is about

@@ -28,9 +28,6 @@ func keepsBooks(name string) bool {
 	})
 }
 
-// runsCommand: a process is a pager, a browser or a helper more often than work that is lost.
-func runsCommand(chain []string) bool { return strings.Contains(chain[len(chain)-1], "os/exec.") }
-
 // saves tells whether a name says that the function keeps something.
 func saves(name string) bool {
 	return slices.Contains([]string{"save", "store", "write", "update", "set", "put", "add", "append", "insert", "create", "persist", "record", "rename"}, leadingWord(name))
@@ -54,8 +51,9 @@ func (s *seriousCalls) changes(pkg *program.Package, d *facts.Drop) bool {
 	if decl.Kind == facts.InterfaceMethod {
 		return saves(decl.Name) || deletes(decl.Name)
 	}
-	chain := s.chain(id)
-	return len(chain) > 0 && !runsCommand(chain)
+	end := s.reaches(id)
+	// A process is a pager, a browser or a helper more often than work that is lost.
+	return end != "" && !strings.Contains(end, "os/exec.")
 }
 
 // checkedNearby: the same function looks at the error of another such call, which the text is about. This

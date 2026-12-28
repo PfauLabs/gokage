@@ -74,12 +74,11 @@ func (r *swapReader) columns(callee *types.Func, call *ast.CallExpr) []target {
 		}
 		asked, ok := ast.Unparen(sel.X).(*ast.CallExpr)
 		if !ok {
-			asked = r.once(sel.X)
+			asked, _ = r.onlyValue(sel.X).(*ast.CallExpr)
 		}
 		if asked != nil {
-			if query, _ := r.query(asked); query != "" {
-				names = selected(query)
-			}
+			query, _ := r.query(asked)
+			names = selected(query)
 		}
 	} else if query, at := r.query(call); query != "" && at+1 >= callee.Signature().Params().Len()-1 {
 		names, values = placeholders(query), call.Args[at+1:]
@@ -92,12 +91,6 @@ func (r *swapReader) columns(callee *types.Func, call *ast.CallExpr) []target {
 		out[i] = target{name: name, typ: r.b.Info.TypeOf(values[i]), value: values[i]}
 	}
 	return out
-}
-
-// once gives the call that a variable gets its only value from.
-func (r *swapReader) once(x ast.Expr) *ast.CallExpr {
-	call, _ := r.onlyValue(x).(*ast.CallExpr)
-	return call
 }
 
 // onlyValue is what the function assigns to a local variable, nil if it does so more than once.
@@ -191,8 +184,8 @@ func placeholders(query string) []string {
 	if values != nil {
 		columns = splitList(query[values[2]:values[3]])
 		start = values[1]
-		given = splitList(untilClosed(query[start:]))
-		end = start + len(untilClosed(query[start:]))
+		list := untilClosed(query[start:])
+		given, end = splitList(list), start+len(list)
 	}
 	for _, p := range placeholder.FindAllStringSubmatchIndex(query, -1) {
 		i := next
@@ -203,7 +196,7 @@ func placeholders(query string) []string {
 		next++
 		last = max(last, i+1)
 		name := ""
-		if values != nil && p[0] >= start && p[0] < end {
+		if p[0] >= start && p[0] < end {
 			at := len(splitList(query[start:p[0]]+"x")) - 1
 			if len(columns) == len(given) && strings.TrimSpace(given[at]) == query[p[0]:p[1]] {
 				name = strings.Trim(strings.TrimSpace(columns[at]), "\"`[]")

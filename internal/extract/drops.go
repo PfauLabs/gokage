@@ -169,8 +169,10 @@ func (b *builder) blank(s *source, from facts.Key, fn *ast.FuncDecl, a *ast.Assi
 		}
 	}
 	b.drop(s, kind, from, a, a, call)
+	if kind == facts.Partial { // only counted
+		return
+	}
 	d := &b.out.Drops[len(b.out.Drops)-1]
-	d.Shown = b.shownLater(fn, a, call)
 	d.Late = !b.checkedToo(fn, call)
 	b.around(s, d, fn, a, call)
 }

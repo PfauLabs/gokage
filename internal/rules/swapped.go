@@ -45,7 +45,7 @@ func swappedArguments(c *context) []*diag.Finding {
 		times := map[string]int{}
 		for i := range pkg.Swaps {
 			s := &pkg.Swaps[i]
-			if s.Return || s.Asks || s.Explained || s.Kind == facts.OfResults && misnamed[s.Callee] || declared(s.Kind) && calls[of(s)] > 1 || !maintained(pkg, s.Pos.File) || reversible(s.Targets, declared(s.Kind)) || s.Kind == facts.ToParams && wayBack(pkg, s) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
+			if s.Return || s.Explained || s.Kind == facts.OfResults && misnamed[s.Callee] || declared(s.Kind) && calls[of(s)] > 1 || !maintained(pkg, s.Pos.File) || reversible(s.Targets, declared(s.Kind)) || s.Kind == facts.ToParams && wayBack(pkg, s) || slices.ContainsFunc(words(lastName(holder(pkg, s.From))), turnsAround) {
 				continue
 			}
 			key := fmt.Sprintf("%s %s %s %s", holder(pkg, s.From), s.Callee, s.First, s.Second)
