@@ -6,11 +6,8 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.6.0] - 2026-12-28
-
 ### Added
 
-- `gokage check --since origin/main` reports only the findings that a branch adds, also those in files that it did not touch. The GitHub Action has the input `since`.
 - `forgotten-rename`, an experimental rule, finds copied lines in which one name was not changed: a condition, a flag or a tag that uses the value of its neighbour.
 - `phantom-command`, an experimental rule, finds commands in the README with a package or a make target that does not exist.
 - `phantom-example` finds Go examples in the documentation that use a name or a package which the project does not have.
@@ -31,6 +28,12 @@ All notable changes to `gokage` are documented here. The format follows
 
 - Two experimental rules that were wrong too often on projects that they had not been tuned on: `single-impl-interface` (16 of 45 findings right when the judge asked for a reason in the code) and `swapped-arguments` (13 of 24). If your configuration names one of them, remove it, since gokage does not start with a rule that it does not know.
 - The model `config.flag_namers`, which only the search for flags in the documentation used.
+
+## [0.6.0] - 2026-12-28
+
+### Added
+
+- `gokage check --since origin/main` reports only the findings that a branch adds, also those in files that it did not touch. The GitHub Action has the input `since`.
 
 ## [0.5.0] - 2026-12-28
 
