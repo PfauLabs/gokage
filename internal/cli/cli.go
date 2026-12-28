@@ -59,8 +59,10 @@ type Options struct {
 	Rules config.Selection
 	// Baseline and WriteBaseline are paths, or empty.
 	Baseline, WriteBaseline string
-	Format                  Format
-	Color                   Color
+	// Since is the git revision whose findings are left out, or empty.
+	Since  string
+	Format Format
+	Color  Color
 	// Tags are build tags.
 	Tags []string
 	// DryRun and AllowDirty belong to Fix.
@@ -86,7 +88,7 @@ func Parse(args []string) (*Options, error) {
 					}
 					value, args = args[0], args[1:]
 				}
-				if value == "" && strings.HasSuffix(flag, "baseline") {
+				if value == "" && (strings.HasSuffix(flag, "baseline") || flag == "--since") {
 					return nil, fmt.Errorf("%s needs a value", flag)
 				}
 				if err := o.setValue(flag, value); err != nil {
@@ -134,6 +136,9 @@ func Parse(args []string) (*Options, error) {
 	if o.Command == Fix && o.WriteBaseline != "" {
 		return nil, errors.New("`gokage fix` does not write a baseline")
 	}
+	if o.Since != "" && (o.Command == Fix || o.WriteBaseline != "") {
+		return nil, errors.New("--since only works with `gokage check` that reports findings")
+	}
 	if o.Dir == "" {
 		o.Dir = "."
 	}
@@ -142,7 +147,7 @@ func Parse(args []string) (*Options, error) {
 
 func takesValue(flag string) bool {
 	switch flag {
-	case "--profile", "--only", "--ignore", "--baseline", "--write-baseline", "--format", "--color", "--tags":
+	case "--profile", "--only", "--ignore", "--baseline", "--write-baseline", "--since", "--format", "--color", "--tags":
 		return true
 	}
 	return false
@@ -191,6 +196,8 @@ func (o *Options) setValue(flag, value string) error {
 		o.Baseline = value
 	case "--write-baseline":
 		o.WriteBaseline = value
+	case "--since":
+		o.Since = value
 	case "--format":
 		o.Format = Format(value)
 		if o.Format != Text && o.Format != JSON && o.Format != SARIF {

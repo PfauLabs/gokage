@@ -88,6 +88,9 @@ type Report struct {
 	Notes      []Note
 	Suppressed int
 	Baselined  int
+	// Preexisting counts the findings that --since hides, and Since is its revision.
+	Preexisting int
+	Since       string
 }
 
 // Sort puts findings in rule order, then by place and key, and notes by place.

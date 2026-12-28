@@ -50,7 +50,7 @@ func walk(dir string) ([]*treeFile, error) {
 				name := d.Name()
 				if !d.IsDir() {
 					files = append(files, &treeFile{path: filepath.Join(at, name)})
-				} else if name[0] != '.' && name[0] != '_' && name != "testdata" && name != "node_modules" {
+				} else if !Skips(name) && name != "testdata" {
 					below = append(below, filepath.Join(at, name))
 				}
 			}
@@ -64,6 +64,13 @@ func walk(dir string) ([]*treeFile, error) {
 	return files, nil
 }
 
+// Skips tells whether neither gokage nor the go command looks into directories of this name.
+func Skips(dir string) bool { return dir[0] == '.' || dir[0] == '_' || dir == "node_modules" }
+
+// Reads tells whether gokage reads files of this name. The others only have to exist, for embed
+// patterns.
+func Reads(file string) bool { return isModuleFile(file) || isScanned(file) }
+
 var embedDirective = []byte("//go:embed ")
 
 // readFiles fills in the digests. It opens only the files that are not in the index as they are,
@@ -74,8 +81,8 @@ func readFiles(files []*treeFile, known index, overlay Overlay, opened *sync.Map
 	var news atomic.Bool
 	forEach(files, func(f *treeFile) {
 		name := filepath.Base(f.path)
-		if !strings.HasSuffix(name, ".go") && !isModuleFile(name) && !isScanned(name) {
-			return // only its existence counts, for embed patterns
+		if !Reads(name) {
+			return
 		}
 		if _, replaced := overlay[f.path]; !replaced {
 			f.stamp, f.settled = stampOf(f.path, now)

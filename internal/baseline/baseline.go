@@ -97,8 +97,8 @@ func parse(text []byte) (*file, error) {
 }
 
 // Hide removes the findings whose fingerprints are known from r and counts them.
-func Hide(r *diag.Report, known map[string]bool) {
+func Hide(r *diag.Report, known map[string]bool) int {
 	before := len(r.Findings)
 	r.Findings = slices.DeleteFunc(r.Findings, func(f *diag.Finding) bool { return known[f.Fingerprint()] })
-	r.Baselined += before - len(r.Findings)
+	return before - len(r.Findings)
 }

@@ -38,9 +38,9 @@ func TestRoundTrip(t *testing.T) {
 	moved := &diag.Finding{Rule: b.Rule, Key: b.Key, At: diag.Location{File: "b.go", Line: 90}}
 	fresh := &diag.Finding{Rule: rule.SilentError, Key: "m.A"}
 	r := &diag.Report{Findings: []*diag.Finding{moved, fresh, a}}
-	Hide(r, known)
-	if len(r.Findings) != 1 || r.Findings[0] != fresh || r.Baselined != 2 {
-		t.Errorf("left %v, baselined %d", r.Findings, r.Baselined)
+	hidden := Hide(r, known)
+	if len(r.Findings) != 1 || r.Findings[0] != fresh || hidden != 2 {
+		t.Errorf("left %v, hid %d", r.Findings, hidden)
 	}
 }
 

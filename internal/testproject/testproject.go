@@ -3,7 +3,9 @@ package testproject
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -17,6 +19,8 @@ func New(t *testing.T, f Files) string {
 	for name, value := range map[string]string{"GOKAGE_CACHE": t.TempDir(), "GOFLAGS": "", "GOWORK": "", "GOPROXY": "off"} {
 		t.Setenv(name, value)
 	}
+	t.Setenv("GIT_DIR", "") // so that the test puts it back; git takes an empty one at its word
+	os.Unsetenv("GIT_DIR")
 	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -37,4 +41,16 @@ func Write(t *testing.T, dir string, f Files) {
 			t.Fatal(err)
 		}
 	}
+}
+
+// Git runs a git command in dir and gives its output.
+func Git(t *testing.T, dir string, args ...string) string {
+	t.Helper()
+	cmd := exec.Command("git", append([]string{"-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false"}, args...)...)
+	cmd.Dir = dir
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("git %s: %v\n%s", strings.Join(args, " "), err, out)
+	}
+	return string(out)
 }

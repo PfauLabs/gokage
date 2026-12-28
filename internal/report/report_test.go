@@ -98,6 +98,7 @@ func TestTextColorAndSummary(t *testing.T) {
 		want   string
 	}{
 		{"clean", diag.Report{Baselined: 1}, false, "gokage: no findings (1 baselined)\n"},
+		{"clean since", diag.Report{Suppressed: 1, Preexisting: 2, Since: "main"}, false, "gokage: no findings (1 suppressed, 2 not new since main)\n"},
 		{"clean in color", diag.Report{Baselined: 1}, true, "\x1b[1mgokage: no findings (1 baselined)\x1b[0m\n"},
 		{
 			"finding in color",
@@ -184,6 +185,7 @@ func TestJSON(t *testing.T) {
   "count": 2,
   "suppressed": 1,
   "baselined": 0,
+  "preexisting": 0,
   "findings": [
     {
       "rule": "silent-error",
