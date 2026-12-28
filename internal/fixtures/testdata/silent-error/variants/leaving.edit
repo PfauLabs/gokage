@@ -13,27 +13,27 @@ import (
 var errOld = errors.New("old")
 
 func move(from, to string) error {
-	defer func() { _ = os.Rename("tmp", "done") }()
+	defer func() { os.Rename("tmp", "done") }()
 	if err := os.Rename(from, to); err != nil {
-		_ = os.Rename(to, from)
+		os.Rename(to, from)
 		return err
 	}
 	if from == to {
-		_ = os.Rename("a", "b")
+		os.Rename("a", "b")
 		return errOld
 	}
 	err := os.Chdir(to)
 	if errors.Is(err, errOld) {
-		_ = os.Rename("c", "d")
+		os.Rename("c", "d")
 	}
 	if errors.Is(err, fs.ErrNotExist) {
-		_ = os.Symlink(from, to)
+		os.Symlink(from, to)
 	}
 	return nil
 }
 
 func stopMoving() error {
-	_ = os.Rename("e", "f")
+	os.Rename("e", "f")
 	return nil
 }
 

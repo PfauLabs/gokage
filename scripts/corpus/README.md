@@ -35,6 +35,17 @@ A repository is used up for a rule once somebody has changed the rule after seei
 
 The first four sets were chosen on 2026-12-25, before gokage had run on any of their code. They are used up and belong to `corpus` now. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
 
+### Tenth set
+
+Chosen on 2026-12-28 for `swapped-arguments`, from the same kind of search as the ninth set. No owner has a project in the manifest or in an earlier set. `held-out` counts only the second group, because the rule was changed after the first one.
+
+| group | stars | read | without a module at the root | could not be read | build | judged |
+| --- | --- | ---: | ---: | ---: | --- | ---: |
+| first | 60 or more | 634 | 50 | 98 | b58b9d2 | 11 findings |
+| second | 15 to 59 | 1,238 | 141 | 119 | 25a764d | 9 findings |
+
+It was settled before the first group ran that the rule needs ten findings and 80 % of them right. Before that, it was tuned on the 37 projects with labels of the rule and on 396 that the ninth set had left over; those gave one finding. The manifest has only the projects with a judged finding.
+
 ### Ninth set
 
 Chosen on 2026-12-27 for the experimental rules that lacked findings. A hash put 1,691 projects from searches of GitHub in order: topics such as APIs, databases, bots, self-hosted software, security and game servers, a push since 2026-10-20 and at least 60 stars. No owner has a project in the manifest or in an earlier set. The first 1,200 were fetched, 139 had no module at their root and 118 could not be read, most of them because they do not build on macOS or lack generated code. The other 943 ran with the build of 089a455.

@@ -1,5 +1,46 @@
-Or behind it.
---- internal/index/index.go
-	last, _ := decode(text + "}")
+Any comment beside, in or right above the statement is a reason. One behind the line above belongs to that
+line. Above a branch, and at the function, it has to speak of a failure.
+--- internal/store/reasons.go
 +++
-	last, _ := decode(text + "}") // text was fine above
+package store
+
+import "os"
+
+func beside(name string) error {
+	os.WriteFile(name, nil, 0o644) // the next run makes it
+	os.WriteFile(name, nil, 0o600)
+	return nil
+}
+
+func branch(name string) error {
+	// Best effort: a full disk is ignored.
+	if name != "" {
+		println(name)
+		os.Truncate(name, 0)
+	}
+	// Three letters are enough for another file.
+	if len(name) > 3 {
+		println(name)
+		os.Truncate(name, 1)
+	}
+	return nil
+}
+
+// falls writes the file. It falls back to the old one.
+func falls(name string) error {
+	os.Symlink(name, "a")
+	return nil
+}
+
+// returns writes the file. It returns an error if there is no name.
+func returns(name string) error {
+	if name == "" {
+		return os.ErrInvalid
+	}
+	os.Symlink(name, "b")
+	return nil
+}
+
+func init() {
+	println(beside("a") == nil, branch("b") == nil, falls("c") == nil, returns("d") == nil)
+}

@@ -1,10 +1,11 @@
 limits passes on what another function gives, and that one never fails. more does so for one
 that can.
---- internal/index/index.go
-func limits() (*entry, error) {
-	return &entry{Word: "limit"}, nil
-}
+--- internal/index/limits.go
 +++
+package index
+
+import "os"
+
 func limits() (*entry, error) { return constant() }
 
 func constant() (*entry, error) { return &entry{Word: "limit"}, nil }
@@ -17,14 +18,15 @@ func more() (*entry, error) {
 	return e, nil
 }
 
-func both() (int, error) {
-	a, _ := more()
-	b, _ := limits()
-	_, err := os.Stat("both")
-	return len(a.Word) + len(b.Word), err
+func both() error {
+	a, err := more()
+	if err != nil {
+	}
+	b, err := limits()
+	if err != nil {
+	}
+	println(a, b)
+	return nil
 }
 
-func init() {
-	n, err := both()
-	println(n, err == nil)
-}
+func init() { println(both() == nil) }

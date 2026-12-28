@@ -2,7 +2,7 @@
 
 **Profile:** architecture · **Severity:** warning · **Category:** Error discipline
 
-Reports errors that production code loses where the code does not show it, so that a result is wrong or data is gone. The program goes on as if all had worked, and the trouble shows up later, somewhere else. What the code drops for everybody to see, with `_ =` or `return nil`, is the business of [`dropped-error`](dropped-error.md).
+Reports errors that production code loses where the code does not show it, so that a result is wrong or data is gone. The program goes on as if all had worked, and the trouble shows up later, somewhere else. What the code drops for everybody to see, with `_ =` or `return nil`, is left alone, since whoever writes that has thought of the error. If it then says that all went well, [`false-success`](false-success.md) reports it.
 
 ## What it catches
 
@@ -59,7 +59,7 @@ warning[silent-error]: `internal/store.titles` never asks whether a failure has 
 - **Numbers that are only shown.** gokage does not see that a list of a few metrics may be incomplete, and reports the loop that makes it.
 - **Failures that show up anyway.** A write to an open file, when a later call of the function gets the same path or file and its error is checked. gokage does not look whether both are on the same branch.
 - **Copies.** `os.WriteFile` to a path whose name speaks of a cache, a failure, debugging or a process number, and a text that the function also returns or stores in a field. So is a commit when the function shows only queries on the transaction.
-- **Directories and commands.** `os.MkdirAll` and `exec.Cmd.Run` fail visibly a little later, as a rule. Only `dropped-error` looks at them.
+- **Directories and commands.** `os.MkdirAll` and `exec.Cmd.Run` fail visibly a little later, as a rule.
 - **Cleaning up.** A call while another error is on its way out, in a deferred literal, or in a function whose name ends something. The end of an archive counts in a deferred literal, but not while another error is on its way out.
 - **Writers that lose nothing:** those on a `bytes.Buffer` or a `strings.Builder`, the terminal, the answer to an HTTP request, or a `bufio.Writer`, which keeps the error for its own `Flush`.
 - **Harmless errors.** Closing, removing and printing, writes to a hash, and more. `os.Chmod` is not in the list of writes. The lists are in [`models/`](../../models). A project adds its own functions in [gokage.toml](../configuration.md#models).

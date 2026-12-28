@@ -1,5 +1,13 @@
-The project says which of its functions may fail.
+The project says which of its functions may fail. For the other one the empty branch is reported.
 --- gokage.toml
 +++
 [models.errors]
 harmless = ["example.com/notes/internal/index.decode"]
+--- internal/index/index.go
+	return len(first.Word), nil
++++
+	if _, err := decode(first.Word); err != nil {
+	}
+	if _, err := lengths(first.Word); err != nil {
+	}
+	return len(first.Word), nil

@@ -1,5 +1,10 @@
+- warning[swapped-arguments]: `(*database/sql.DB).Exec` gets `title` for the column `room`, and `room` for `title`
+- warning[swapped-arguments]: `(*database/sql.Row).Scan` gets `&room` for the column `owner`, and `&owner` for `room`
+- warning[swapped-arguments]: `fmt.Printf` gets `room` under the name `title`, and `title` under `room`
 - warning[swapped-arguments]: `internal/frame.Order.parts` is called with `wood` for its result `glass`, and `glass` for `wood`
 - warning[swapped-arguments]: `internal/frame.Order.price` returns `tax` as its result `net`, and `net` as `tax`
 - warning[swapped-arguments]: `internal/frame.Picture.hang` gets `p.Title` for its parameter `wall`, and `wall` for `title`
 - warning[swapped-arguments]: `internal/frame.place` gets `customer.ID` for its parameter `shopID`, and `shop.ID` for `customerID`
 - warning[swapped-arguments]: `internal/frame.send` gets `shop.GetTown()` for its parameter `street`, and `strings.TrimSpace(shop.Street)` for `town`
+- warning[swapped-arguments]: `log/slog.Info` gets `room` under the name `title`, and `title` under `room`
+- warning[swapped-arguments]: `log/slog.Info` gets `title` under the name `room`, and `room` under `title`

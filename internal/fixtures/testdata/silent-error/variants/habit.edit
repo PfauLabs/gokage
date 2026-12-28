@@ -1,17 +1,35 @@
-A file that drops the error of the same library function in three places has decided. Two are not
+A file that drops the error of the same library function with `_ =` in three places has decided. Two are not
 enough.
 --- internal/store/habit.go
 +++
 package store
 
-import "os"
+import (
+	"archive/zip"
+	"os"
+)
 
-func notesOnTheSide(dir string) error {
-	_ = os.WriteFile(dir+"/a", nil, 0o644)
-	_ = os.WriteFile(dir+"/b", nil, 0o644)
-	_ = os.WriteFile(dir+"/c", nil, 0o644)
-	_ = os.Symlink(dir, "link")
+func onTheSide(a, b, c *zip.Writer) error {
+	_ = a.Close()
+	_ = b.Close()
+	_ = c.Close()
 	return nil
 }
 
-func init() { println(notesOnTheSide("a") == nil) }
+func init() {
+	w := zip.NewWriter(os.Stdout)
+	println(onTheSide(w, w, w) == nil)
+}
+--- internal/store/twice.go
++++
+package store
+
+import "archive/zip"
+
+func twice(a, b *zip.Writer) error {
+	_ = a.Close()
+	_ = b.Close()
+	return nil
+}
+
+func init() { println(twice(nil, nil) == nil) }

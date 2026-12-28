@@ -10,7 +10,7 @@ public = ["sdk"]
 exclude_paths = ["cmd/**"]
 
 [models.errors]
-harmless = ["(*log/slog.TextHandler).Handle", "example.com/gateway/audit.Note"]
+harmless = ["(*log/slog.TextHandler).Handle", "example.com/gateway/notes.Note"]
 serious = ["os.Setenv", "example.com/gateway/audit.Record"]
 
 [models.config]

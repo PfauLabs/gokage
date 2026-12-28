@@ -10,22 +10,20 @@ import (
 
 const builtin = -1
 
-func table(id int) (*entry, error) {
+func table(id int) error {
 	if len(os.Args) > 9 {
-		return nil, errors.New("too many arguments")
+		return errors.New("too many arguments")
 	}
 	if id == builtin {
-		return &entry{Word: "builtin"}, nil
+		return nil
 	}
-	return nil, errors.New("no such table")
+	return errors.New("no such table")
 }
 
-func tables() (string, error) {
-	first, _ := table(builtin)
-	return first.Word, nil
+func tables() error {
+	if err := table(builtin); err != nil {
+	}
+	return nil
 }
 
-func init() {
-	text, err := tables()
-	println(text, err == nil)
-}
+func init() { println(tables() == nil) }

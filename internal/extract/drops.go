@@ -63,13 +63,13 @@ func (b *builder) drops(s *source) {
 			case *ast.IfStmt:
 				b.replaced(s, from, n)
 			case *ast.BlockStmt:
-				b.ignored(s, from, fn, n.List, results[len(results)-1])
+				b.ignored(s, from, n.List, results[len(results)-1])
 				b.stale(s, from, n.List)
 			case *ast.CaseClause:
-				b.ignored(s, from, fn, n.Body, results[len(results)-1])
+				b.ignored(s, from, n.Body, results[len(results)-1])
 				b.stale(s, from, n.Body)
 			case *ast.CommClause:
-				b.ignored(s, from, fn, n.Body, results[len(results)-1])
+				b.ignored(s, from, n.Body, results[len(results)-1])
 			}
 			for i := range b.out.Drops[known:] {
 				d := &b.out.Drops[known+i]
@@ -163,29 +163,18 @@ func (b *builder) blank(s *source, from facts.Key, fn *ast.FuncDecl, a *ast.Assi
 		return
 	}
 	kind := facts.Blank
-	checked, nilUsed, nilAt := false, "", 0
-	for i, left := range a.Lhs {
-		id, ok := left.(*ast.Ident)
-		if ok && id.Name == "_" {
-			continue
-		}
-		kind = facts.Partial
-		checked = checked || ok && b.tested(fn, b.Info.ObjectOf(id), a.End())
-		if ok && nilUsed == "" && b.pointsInto(fn, b.Info.ObjectOf(id), a.End()) {
-			nilUsed, nilAt = id.Name, i
+	for _, left := range a.Lhs {
+		if id, ok := left.(*ast.Ident); !ok || id.Name != "_" {
+			kind = facts.Partial
 		}
 	}
 	b.drop(s, kind, from, a, a, call)
+	if kind == facts.Partial { // only counted
+		return
+	}
 	d := &b.out.Drops[len(b.out.Drops)-1]
-	d.Checked, d.NilUsed, d.NilAt = checked, nilUsed, int32(nilAt)
-	d.Shown = b.shownLater(fn, a, call)
 	d.Late = !b.checkedToo(fn, call)
 	b.around(s, d, fn, a, call)
-	d.Outer = slices.ContainsFunc(call.Args, func(arg ast.Expr) bool { return b.fromOutside(fn, arg) })
-	d.Fixed = b.takesText(call) && !d.Outer
-	if d.Func != facts.None { // with nothing to work on, it would fail in every run
-		d.Fixed = len(call.Args) > 0 && !slices.ContainsFunc(call.Args, func(arg ast.Expr) bool { return !b.Info.Types[arg].IsNil() })
-	}
 }
 
 // unchecked: `f()`, `defer f()` and `go f()`. Printing is left out.
@@ -452,14 +441,6 @@ func (b *builder) tellsErrors(body *ast.BlockStmt) bool {
 	return found
 }
 
-// takesText: the call has arguments of type string.
-func (b *builder) takesText(call *ast.CallExpr) bool {
-	return slices.ContainsFunc(call.Args, func(arg ast.Expr) bool {
-		tv := b.Info.Types[arg]
-		return tv.Type != nil && isString(tv.Type)
-	})
-}
-
 var absent = regexp.MustCompile(`(?i)\b(not found|no such|does not exist|doesn't exist)\b`)
 
 // claims tells whether the block returns a text that says what is wrong without a look at the
@@ -469,53 +450,6 @@ func claims(body *ast.BlockStmt) bool {
 		lit, ok := n.(*ast.BasicLit)
 		return ok && lit.Kind == token.STRING && absent.MatchString(lit.Value)
 	})
-}
-
-// pointsInto tells whether code after a place needs the pointer, interface or function in a
-// variable not to be nil, before the variable gets another value.
-func (b *builder) pointsInto(fn ast.Node, o types.Object, after token.Pos) bool {
-	if o == nil {
-		return false
-	}
-	if isNamed(o.Type(), "os", "File") { // its methods give an error for nil
-		return false
-	}
-	switch o.Type().Underlying().(type) {
-	case *types.Pointer, *types.Interface, *types.Signature:
-	default:
-		return false
-	}
-	is := func(e ast.Expr) bool {
-		id, ok := ast.Unparen(e).(*ast.Ident)
-		return ok && b.Info.ObjectOf(id) == o
-	}
-	found, over := false, false
-	var look func(n ast.Node) bool
-	look = func(n ast.Node) bool {
-		if n == nil || found || over || n.End() < after {
-			return false
-		}
-		if n.Pos() < after {
-			return true
-		}
-		switch n := n.(type) {
-		case *ast.AssignStmt:
-			for _, e := range n.Rhs { // `n = n.next` reads n first
-				ast.Inspect(e, look)
-			}
-			// On another path the old value may live on, which is left alone.
-			over = over || slices.ContainsFunc(n.Lhs, is)
-		case *ast.SelectorExpr:
-			found = is(n.X)
-		case *ast.StarExpr:
-			found = is(n.X)
-		case *ast.CallExpr:
-			found = is(n.Fun)
-		}
-		return !found && !over
-	}
-	ast.Inspect(fn, look)
-	return found
 }
 
 // tested tells whether code after a place branches on the variable: compares it with nil or a
@@ -556,9 +490,9 @@ func isError(t types.Type) bool {
 	return t != nil && types.Implements(t, errorType.Underlying().(*types.Interface))
 }
 
-// ignored: `if err != nil { return nil }` in a function that could return err, and
-// `if err != nil {}`.
-func (b *builder) ignored(s *source, from facts.Key, fn *ast.FuncDecl, list []ast.Stmt, results *types.Tuple) {
+// ignored: `if err != nil {}`, and `if err != nil { return notFound("no such thing"), nil }` in a function that
+// could return err.
+func (b *builder) ignored(s *source, from facts.Key, list []ast.Stmt, results *types.Tuple) {
 	for i, stmt := range list {
 		branch, ok := stmt.(*ast.IfStmt)
 		if !ok || branch.Else != nil {
@@ -575,18 +509,16 @@ func (b *builder) ignored(s *source, from facts.Key, fn *ast.FuncDecl, list []as
 		case i > 0:
 			before = list[i-1]
 		}
-		if call := b.assigned(before, err); call != nil {
-			kind := facts.Ignored
-			if len(branch.Body.List) == 0 {
-				kind = facts.Skipped
-			}
-			b.drop(s, kind, from, branch, before, call)
-			if d := &b.out.Drops[len(b.out.Drops)-1]; kind == facts.Ignored {
-				d.Answers, d.Claims = b.answers(branch.Body), claims(branch.Body)
-				d.Hands = b.handsOver(branch.Body, call)
-				d.Nearby = b.checkedNearby(fn, call)
-				d.Zero = len(branch.Body.List[0].(*ast.ReturnStmt).Results) > 1
-			}
+		call := b.assigned(before, err)
+		switch {
+		case call == nil:
+		case len(branch.Body.List) == 0:
+			b.drop(s, facts.Skipped, from, branch, before, call)
+		case claims(branch.Body):
+			b.drop(s, facts.Ignored, from, branch, before, call)
+			d := &b.out.Drops[len(b.out.Drops)-1]
+			d.Hands = b.handsOver(branch.Body, call)
+			d.Zero = len(branch.Body.List[0].(*ast.ReturnStmt).Results) > 1
 		}
 	}
 }
@@ -621,22 +553,6 @@ func (b *builder) succeeds(body *ast.BlockStmt, results *types.Tuple) bool {
 	ret, ok := body.List[0].(*ast.ReturnStmt)
 	return ok && len(body.List) == 1 && returnsError(results) && len(ret.Results) == results.Len() &&
 		b.Info.Types[ret.Results[len(ret.Results)-1]].IsNil()
-}
-
-// answers finds a value that somebody chose for the failure: `return false, nil`, `return 0, nil`
-// or `return &Usage{}, nil`.
-func (b *builder) answers(body *ast.BlockStmt) bool {
-	results := body.List[0].(*ast.ReturnStmt).Results
-	return slices.ContainsFunc(results[:len(results)-1], func(x ast.Expr) bool {
-		if u, ok := ast.Unparen(x).(*ast.UnaryExpr); ok {
-			x = u.X
-		}
-		if lit, ok := ast.Unparen(x).(*ast.CompositeLit); ok {
-			_, isStruct := structOf(b.Info.TypeOf(lit))
-			return isStruct
-		}
-		return b.Info.Types[x].Value != nil
-	})
 }
 
 // handsOver tells whether the block returns something that the call has got, as in

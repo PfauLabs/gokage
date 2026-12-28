@@ -66,8 +66,8 @@ func (b *builder) kept(fn *ast.FuncDecl, call *ast.CallExpr) bool {
 	if !ok {
 		return false
 	}
-	v := b.Info.Uses[id]
-	return v != nil && contains(fn.Body, func(n ast.Node) bool {
+	v, ok := b.Info.Uses[id].(*types.Var) // the nil of an empty file is no value that others get
+	return ok && contains(fn.Body, func(n ast.Node) bool {
 		if n == nil || n.Pos() < call.End() {
 			return false
 		}
@@ -200,51 +200,6 @@ func listAround(stack []ast.Node) []ast.Stmt {
 	return nil
 }
 
-// fromOutside tells whether a text may be anything: a parameter, a field that is read from a file
-// or from the environment, or one that the function has put together. Other fields and the results of
-// other functions have been looked at more often than not.
-func (b *builder) fromOutside(fn *ast.FuncDecl, x ast.Expr) bool {
-	tv := b.Info.Types[x]
-	if tv.Value != nil || tv.Type == nil || !isString(tv.Type) {
-		return false
-	}
-	switch x := ast.Unparen(x).(type) {
-	case *ast.BinaryExpr:
-		return true
-	case *ast.CallExpr:
-		callee := b.callee(x)
-		return callee != nil && (callee.FullName() == "fmt.Sprintf" || callee.FullName() == "os.Getenv")
-	case *ast.IndexExpr: // os.Args[1]
-		return true
-	case *ast.SelectorExpr:
-		return b.hasTag(x)
-	case *ast.Ident:
-		v, _ := b.Info.Uses[x].(*types.Var)
-		if v == nil {
-			return false
-		}
-		if v.Kind() == types.ParamVar {
-			return true
-		}
-		if made := b.assignedTo(fn, v); made != nil {
-			_, name := made.(*ast.Ident)
-			return !name && b.fromOutside(fn, made)
-		}
-		return v.Pkg() != nil && v.Parent() != v.Pkg().Scope() // of a range, or filled through its address
-	}
-	return false
-}
-
-// hasTag: the field is filled from somewhere else.
-func (b *builder) hasTag(sel *ast.SelectorExpr) bool {
-	s := b.Info.Selections[sel]
-	if s == nil || s.Kind() != types.FieldVal {
-		return false
-	}
-	st, ok := structOf(b.Info.TypeOf(sel.X))
-	return ok && len(s.Index()) == 1 && st.Tag(s.Index()[0]) != ""
-}
-
 // assignedTo gives the last single value that a function gives a variable, nil if there is none.
 func (b *builder) assignedTo(fn *ast.FuncDecl, v *types.Var) ast.Expr {
 	var value ast.Expr
@@ -261,47 +216,6 @@ func (b *builder) assignedTo(fn *ast.FuncDecl, v *types.Var) ast.Expr {
 	return value
 }
 
-// checkedNearby tells whether the function returns the error of another call of the same function.
-func (b *builder) checkedNearby(fn *ast.FuncDecl, call *ast.CallExpr) bool {
-	callee := b.callee(call)
-	if callee == nil {
-		return false
-	}
-	same := func(x ast.Expr) bool {
-		other, ok := ast.Unparen(x).(*ast.CallExpr)
-		return ok && other != call && b.callee(other) == callee
-	}
-	inList := func(list []ast.Stmt) bool {
-		for i, stmt := range list {
-			switch stmt := stmt.(type) {
-			case *ast.ReturnStmt:
-				if len(stmt.Results) > 0 && same(stmt.Results[len(stmt.Results)-1]) {
-					return true
-				}
-			case *ast.IfStmt:
-				before := stmt.Init
-				if before == nil && i > 0 {
-					before = list[i-1]
-				}
-				a, ok := before.(*ast.AssignStmt)
-				if ok && len(a.Rhs) == 1 && same(a.Rhs[0]) && b.comparedToNil(stmt.Cond) != nil && b.fails(stmt.Body.List) {
-					return true
-				}
-			}
-		}
-		return false
-	}
-	return contains(fn.Body, func(n ast.Node) bool {
-		switch n := n.(type) {
-		case *ast.BlockStmt:
-			return inList(n.List)
-		case *ast.CaseClause:
-			return inList(n.Body)
-		}
-		return false
-	})
-}
-
 // around writes down what the rest of the function says about a call that may lose something.
 func (b *builder) around(s *source, d *facts.Drop, fn *ast.FuncDecl, at ast.Stmt, call *ast.CallExpr) {
 	d.Restores = b.restores(call)
@@ -309,5 +223,4 @@ func (b *builder) around(s *source, d *facts.Drop, fn *ast.FuncDecl, at ast.Stmt
 		d.Explained = s.excused(at, at)
 	}
 	d.Kept = b.kept(fn, call) || b.onlyReads(fn, call)
-	d.Nearby = b.checkedNearby(fn, call)
 }

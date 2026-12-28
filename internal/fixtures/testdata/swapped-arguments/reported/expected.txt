@@ -8,6 +8,51 @@ warning[swapped-arguments]: `internal/frame.Picture.hang` gets `p.Title` for its
    = fix: swap the two: `wall` belongs to `wall`, and `p.Title` to `title`
    = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
+warning[swapped-arguments]: `log/slog.Info` gets `title` under the name `room`, and `room` under `title`
+  --> internal/frame/ledger.go:19:28
+   |
+19 |     slog.Info("lent", "room", title, "title", room)
+   |                               ^^^^^
+   = evidence: both values have the type `string`, so the compiler does not notice
+   = fix: swap the two: `room` belongs to `room`, and `title` to `title`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+warning[swapped-arguments]: `log/slog.Info` gets `room` under the name `title`, and `title` under `room`
+  --> internal/frame/ledger.go:20:41
+   |
+20 |     slog.Info("lent", slog.String("title", room), slog.String("room", title))
+   |                                            ^^^^
+   = evidence: both values have the type `string`, so the compiler does not notice
+   = fix: swap the two: `title` belongs to `title`, and `room` to `room`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+warning[swapped-arguments]: `fmt.Printf` gets `room` under the name `title`, and `title` under `room`
+  --> internal/frame/ledger.go:21:47
+   |
+21 |     fmt.Printf("title=%s, room '%s', %d days\n", room, title, days)
+   |                                                  ^^^^
+   = evidence: both values have the type `string`, so the compiler does not notice
+   = fix: swap the two: `title` belongs to `title`, and `room` to `room`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+warning[swapped-arguments]: `(*database/sql.DB).Exec` gets `title` for the column `room`, and `room` for `title`
+  --> internal/frame/ledger.go:22:30
+   |
+22 |     _, err := l.db.Exec(insert, title, room, days)
+   |                                 ^^^^^
+   = evidence: both values have the type `string`, so the compiler does not notice
+   = fix: swap the two: `room` belongs to `room`, and `title` to `title`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
+warning[swapped-arguments]: `(*database/sql.Row).Scan` gets `&room` for the column `owner`, and `&owner` for `room`
+  --> internal/frame/ledger.go:30:41
+   |
+30 |     err = l.db.QueryRow(query, title).Scan(&room, &owner)
+   |                                            ^^^^^
+   = evidence: both values have the type `*string`, so the compiler does not notice
+   = fix: swap the two: `&owner` belongs to `owner`, and `&room` to `room`
+   = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
+
 warning[swapped-arguments]: `internal/frame.place` gets `customer.ID` for its parameter `shopID`, and `shop.ID` for `customerID`
   --> internal/frame/shop.go:26:16
    |
@@ -57,4 +102,4 @@ warning[swapped-arguments]: `net.JoinHostPort` gets `port` for its parameter `ho
    = fix: swap the two: `host` belongs to `host`, and `port` to `port`
    = legit if: the code exchanges the two on purpose; then add `//gokage:ignore swapped-arguments <reason>`
 
-6 findings in 3 files
+11 findings in 4 files

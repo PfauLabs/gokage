@@ -96,11 +96,6 @@ var (
 		Summary: "Errors that are lost where the code does not show it, so that a result is wrong or data is gone.",
 		Help:    "return the error, handle it, or say in a comment why it does not matter",
 	}
-	DroppedError = &Rule{
-		Name: "dropped-error", Profile: Experimental, Category: errorDiscipline,
-		Summary: "Errors that the code drops with `_ =` or `return nil` where it may matter.",
-		Help:    "return the error, handle it, or say in a comment why it does not matter",
-	}
 	FalseSuccess = &Rule{
 		Name: "false-success", Profile: Architecture, Category: errorDiscipline,
 		Summary: "Code that drops the error of a write and then says that it has worked.",
@@ -171,11 +166,6 @@ var (
 		Summary: "Functions that differ in a few places, and blocks of code that several functions repeat.",
 		Help:    "keep the code once, in a function that takes what differs as parameters",
 	}
-	IncompleteCopy = &Rule{
-		Name: "incomplete-copy", Profile: Experimental, Category: copies,
-		Summary: "Functions that copy or compare a struct field by field and leave one out.",
-		Help:    "handle the field as well, or say in a comment why it is left out",
-	}
 	UncheckedStatus = &Rule{
 		Name: "unchecked-status", Profile: Architecture, Category: errorDiscipline,
 		Summary: "HTTP answers that the code saves or decodes without a look at the status.",
@@ -218,7 +208,7 @@ var (
 	}
 	SwappedArguments = &Rule{
 		Name: "swapped-arguments", Profile: Experimental, Category: calls,
-		Summary: "Two values of one type in each other's place, going by the names of arguments and results.",
+		Summary: "Two values of one type in each other's place, going by the names of arguments, results and columns.",
 		Help:    "put the two in each other's place",
 	}
 	PrintedPointer = &Rule{
@@ -229,8 +219,8 @@ var (
 )
 
 // All lists every rule in report order.
-var All = []*Rule{SilentError, FalseSuccess, DroppedError, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
-	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, IncompleteCopy, UnfedMetric, NeverRegistered, OneSidedContextKey, DeadChannel, UnproducedVariant,
+var All = []*Rule{SilentError, FalseSuccess, ErrorSourceErasure, StringlyMatchedError, LogAndReturn, UncheckedStatus, AnswersTwice,
+	UnwiredCode, SingleImplInterface, InertConfigField, PhantomSetting, WriteOnlyField, UnsetField, UnfedMetric, NeverRegistered, OneSidedContextKey, DeadChannel, UnproducedVariant,
 	UnusedInterfaceMethod, InvariantArgument, ForwardingWrapper, DuplicateBody, RepeatedLogic, StdlibReimplementation, SwappedArguments, PrintedPointer, UntypedJSON,
 	AssertlessTest, MockOnlyTest}
 

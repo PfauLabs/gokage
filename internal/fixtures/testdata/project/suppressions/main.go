@@ -10,21 +10,21 @@ func main() {
 }
 
 func backup() error {
-	//gokage:ignore dropped-error the next backup writes the file again
-	_ = os.WriteFile("state", nil, 0o600)
+	//gokage:ignore silent-error the next backup writes the file again
+	os.WriteFile("state", nil, 0o600)
 
-	_ = os.Rename("state", "state.old") //gokage:ignore dropped-error the old state is optional
+	os.Rename("state", "state.old") //gokage:ignore silent-error the old state is optional
 
-	//gokage:ignore dropped-error
-	_ = os.Truncate("log", 0)
+	//gokage:ignore silent-error
+	os.Truncate("log", 0)
 
 	//gokage:ignore silent-eror a rule name with a mistake
-	_ = os.Symlink("log", "last")
+	os.Symlink("log", "last")
 
-	// gokage:ignore dropped-error a space after the slashes makes it an ordinary comment
-	_ = os.Link("tmp", "temp")
+	// gokage:ignore silent-error a space after the slashes makes it an ordinary comment
+	os.Link("tmp", "temp")
 
-	//gokage:ignore dropped-error nothing is wrong here any more
+	//gokage:ignore silent-error nothing is wrong here any more
 	println("next")
 	return migrate()
 }
@@ -40,14 +40,14 @@ func restore() {
 //
 //gokage:ignore unwired-code kept for the next release
 func purge() error {
-	_ = os.Rename("trash", "gone")
+	os.Rename("trash", "gone")
 	return os.Remove("gone")
 }
 
 // verify has a doc comment with a reason for both rules. It covers the whole function.
 //
-//gokage:ignore unwired-code,dropped-error called from a debugger, where nobody reads errors
+//gokage:ignore unwired-code,silent-error called from a debugger, where nobody reads errors
 func verify() error {
-	_ = os.WriteFile("report", nil, 0o600)
+	os.WriteFile("report", nil, 0o600)
 	return os.Remove("report.old")
 }

@@ -9,12 +9,16 @@ All notable changes to `gokage` are documented here. The format follows
 ### Changed
 
 - `false-success` runs by default now, in the profile `architecture`. On projects that it had not been tuned on, it was right in 25 of 30 findings.
-- `swapped-arguments` also looks at named results and at what a function returns, and knows more names of a value: `shop.ID` and `shop.GetID()` are a `shopID`.
+- `swapped-arguments` also looks at named results, at what a function returns, at the columns of a query, and at the names in a log call or a format, as in `slog.Info("up", "host", port, "port", host)`. It knows more names of a value: `shop.ID` and `shop.GetID()` are a `shopID`. Questions such as `olderThan(want, have)` are left alone.
 
 ### Fixed
 
-- `incomplete-copy` leaves fields alone that a test of the function names, that only cache something, that hold a function or a logger, or that the function mentions in another name.
+- `silent-error` missed a lost write of an empty file, `os.WriteFile(name, nil, 0o644)`, in functions that return nil.
 - `false-success` knows that `continue` and `break` leave as `return` does.
+
+### Removed
+
+- `dropped-error` and `incomplete-copy`, two experimental rules. Less than half of their findings were right on projects that they had not been tuned on. If your configuration names one of them, remove it, since gokage does not start with a rule that it does not know. A `//gokage:ignore` comment for them gets a note.
 
 ## [0.4.1] - 2026-12-27
 

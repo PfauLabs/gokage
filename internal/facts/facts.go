@@ -3,7 +3,7 @@
 package facts
 
 // Version is part of every cache key. Raise it whenever the meaning of a fact changes.
-const Version = 109
+const Version = 114
 
 // Prometheus is the package of the metrics that Package.Fed is about, and Metrics are their types.
 const Prometheus = "github.com/prometheus/client_golang/prometheus"
@@ -51,8 +51,7 @@ type Package struct {
 	Shapes []uint64
 	Drops  []Drop
 	// Answers is about production code.
-	Answers   []Answer
-	Fieldwise []Fieldwise
+	Answers []Answer
 	// Fed lists the metrics that production code does more with than to register them.
 	Fed []Key
 	// Channels tells what the code does with the channels in fields and package variables.
@@ -352,9 +351,6 @@ type Body struct {
 	Size, Logic, Branches int
 	// OneLine: the body is a single return or call of a few lines.
 	OneLine bool
-	// NilResults are the places of results that some return statement gives as nil together
-	// with an error.
-	NilResults []int32
 	// Safe lists arguments with which the function gives a nil error, whatever else happens.
 	Safe []SafeArg
 	// Twin: a comment says that the function repeats another one on purpose.
@@ -452,7 +448,7 @@ const (
 	Blank DropKind = iota + 1
 	// Partial: `v, _ := f()`. The code goes on with v, whatever it is.
 	Partial
-	// Ignored: `if err != nil` whose body returns a nil error.
+	// Ignored: `if err != nil` whose body returns a nil error with a text that says "not found".
 	Ignored
 	// Skipped: `if err != nil {}`.
 	Skipped
@@ -488,16 +484,6 @@ const (
 type SafeArg struct {
 	Param int32
 	Value string
-}
-
-// Fieldwise is a function that handles the fields of a struct one by one, all but a few.
-type Fieldwise struct {
-	Func, Type Key
-	Pos        Pos
-	// Compares: it is about equality. Otherwise it makes a copy.
-	Compares bool
-	Missing  []Key
-	Named    int32
 }
 
 // Response is an HTTP response whose body the code uses without a look at the status.
@@ -552,16 +538,8 @@ type Drop struct {
 	Explained bool
 	// CanReturn: a function around the statement returns an error, so it could return this one.
 	CanReturn bool
-	// NilUsed is the variable that holds nil after the failure, when the code goes on to use
-	// what it points to.
+	// NilUsed is the variable that the loss is about, such as the scanner of a loop or an error that is always nil.
 	NilUsed string
-	// NilAt is the place of that variable among the results.
-	NilAt int32
-	// Answers: a constant or a struct is returned beside the nil error, as in `return false, nil`,
-	// so somebody has chosen what the failure means.
-	Answers bool
-	// Checked: the code tests the result that came with the error, as in `if v != nil`.
-	Checked bool
 	// Leaving: the code runs because something else has failed.
 	Leaving bool
 	// Late: the code runs in a deferred literal, and nobody makes the same call before that.
@@ -572,8 +550,6 @@ type Drop struct {
 	// Kept: nothing is lost with the call, because the function also returns what it was to write,
 	// or because the transaction has only read.
 	Kept bool
-	// Nearby: the same function returns the error of another call of the same function.
-	Nearby bool
 	// Searches: a loop looks for one thing, and the function has a plain answer if there is none.
 	Searches bool
 	// Tested: a condition asks for the variable that the call fills.
@@ -586,16 +562,8 @@ type Drop struct {
 	Tells bool
 	// CheckedBefore: before the statement, the function leaves when another call has failed.
 	CheckedBefore bool
-	// Claims: the function returns a text that says "not found", whatever the failure was.
-	Claims bool
 	// Hands: the function returns something that the call has got.
 	Hands bool
-	// Fixed: the call takes texts, and none of them is Outer. For a function of the workspace: it has
-	// arguments, and all of them are nil.
-	Fixed bool
-	// Outer: a text that the call gets may be anything: a parameter, a setting, or one that the
-	// function has put together.
-	Outer bool
 	// Inside: the value of a loop is asked for its error or handed on, but only inside of the loop.
 	Inside bool
 	// Shadowed: a result of the function has the name of the variable, and is another one.

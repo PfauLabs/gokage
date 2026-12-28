@@ -1,56 +1,57 @@
 error[unwired-code]: `audit.Unused` is never used
-  --> audit/audit.go:36:6
+  --> audit/audit.go:17:6
    |
-36 | func Unused() {}
+17 | func Unused() {}
    |      ^^^^^^
    = evidence: no code of the project uses it, tests included
    = fix: delete `audit.Unused`; or call it from production code
    = legit if: `audit.Unused` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
 
-warning[dropped-error]: `cmd/probe.probe` drops the error of `os.Truncate`
+warning[silent-error]: `cmd/probe.probe` does not look at the error of `os.Truncate`
   --> cmd/probe/main.go:9:2
    |
- 9 |     _ = os.Truncate("probe", 0)
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = evidence: `_ = os.Truncate("probe", 0)` assigns the error to `_`
+ 9 |     os.Truncate("probe", 0)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `os.Truncate("probe", 0)` leaves the result of the call unused
    = fix: in `cmd/probe.probe`, return or handle the error of `os.Truncate`, or say in a comment why it does not matter
-   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore dropped-error <reason>`
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
 warning[inert-config-field]: configuration field `main.limits.Burst` is filled in but never read
-  --> main.go:18:2
+  --> main.go:19:2
    |
-18 |     Burst int `ini:"burst"`
+19 |     Burst int `ini:"burst"`
    |     ^^^^^
    = evidence: `(*encoding/gob.Decoder).Decode` fills it, and no production code reads it
    = fix: read `main.limits.Burst` where the setting should take effect, or delete the field and its documentation
    = legit if: `main.limits.Burst` is accepted only so that older configurations keep working; then add `//gokage:ignore inert-config-field <reason>`
 
-warning[dropped-error]: `main.run` uses the nil that `audit.Count` gives when it fails
-  --> main.go:32:2
-   |
-32 |     m, _ := audit.Count(n.Size)
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = evidence: `m, _ := audit.Count(n.Size)` assigns the error to `_`, and the code goes on to use `m`
-   = fix: in `main.run`, return or handle the error of `audit.Count` before `m` is used
-   = legit if: the call cannot fail here; then add `//gokage:ignore dropped-error <reason>`
-
-warning[dropped-error]: `main.run` drops the error of `audit.Record`
-  --> main.go:33:2
-   |
-33 |     _ = audit.Record(m.Size)
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^
-   = evidence: `_ = audit.Record(m.Size)` assigns the error to `_`
-   = fix: in `main.run`, return or handle the error of `audit.Record`, or say in a comment why it does not matter
-   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore dropped-error <reason>`
-
-warning[dropped-error]: `main.run` drops the error of `os.Setenv`
+warning[false-success]: the code says "Count saved." whether `notes.Count` has worked or not
   --> main.go:34:2
    |
-34 |     _ = os.Setenv("LEVEL", fmt.Sprint(m.Size))
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = evidence: `_ = os.Setenv("LEVEL", fmt.Sprint(m.Size))` assigns the error to `_`
+34 |     notes.Count(l.Rate)
+   |     ^^^^^^^^^^^^^^^^^^^
+   = evidence: `notes.Count(l.Rate)` leaves the result of the call unused
+   = evidence: line 35 reports success, and nobody has looked at the error
+   = fix: look at the error of `notes.Count` first, and report the failure instead
+   = legit if: the text is about something else; then add `//gokage:ignore false-success <reason>`
+
+warning[silent-error]: `main.run` does not look at the error of `audit.Record`
+  --> main.go:36:2
+   |
+36 |     audit.Record(l.Rate)
+   |     ^^^^^^^^^^^^^^^^^^^^
+   = evidence: `audit.Record(l.Rate)` leaves the result of the call unused
+   = fix: in `main.run`, return or handle the error of `audit.Record`, or say in a comment why it does not matter
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
+
+warning[silent-error]: `main.run` does not look at the error of `os.Setenv`
+  --> main.go:37:2
+   |
+37 |     os.Setenv("LEVEL", fmt.Sprint(l.Rate))
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `os.Setenv("LEVEL", fmt.Sprint(l.Rate))` leaves the result of the call unused
    = fix: in `main.run`, return or handle the error of `os.Setenv`, or say in a comment why it does not matter
-   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore dropped-error <reason>`
+   = legit if: the error cannot happen or does not matter here; then add `//gokage:ignore silent-error <reason>`
 
 error[unwired-code]: `main.unusedExtra` is never used
   --> pro.go:8:6

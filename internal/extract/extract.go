@@ -138,7 +138,6 @@ func Package(in *Input) (*facts.Package, error) {
 			b.forwards(s)
 			b.drops(s)
 			b.answersOn(s)
-			b.fieldwise(s)
 			b.metrics(s)
 			b.data(s)
 		}

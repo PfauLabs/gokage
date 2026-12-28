@@ -8,10 +8,8 @@ import (
 	"go/token"
 	"go/types"
 	"hash"
-	"maps"
 	"reflect"
 	"regexp"
-	"slices"
 	"strconv"
 
 	"github.com/PfauLabs/gokage/internal/facts"
@@ -50,7 +48,6 @@ func (b *builder) bodies(s *source) {
 		n.write(fn.Body)
 		n.body.Func = b.key(symbol)
 		n.body.OneLine = oneLine(fn.Body) && (s.line(fn.Body.End())-s.line(fn.Body.Pos()) < longStatement || !hasFunction(fn.Body))
-		n.body.NilResults = b.nilResults(fn.Body)
 		n.body.Safe = b.safeArgs(fn)
 		n.body.Twin = fn.Doc != nil && twin.MatchString(fn.Doc.Text())
 		if s.line(fn.Body.End())-s.line(fn.Body.Pos()) <= shortBody {
@@ -74,29 +71,6 @@ const shortBody = 8
 // twin finds remarks such as "keep in sync with" and "a copy of store.key".
 var twin = regexp.MustCompile(`(?i)\b(copied|duplicated|cloned)\s+(from|here|to avoid|because|so)\b|\bin sync with\b|\bkeep\b[^.]{0,40}\b(identical|in sync)\b` +
 	`|\b(copy|duplicate|duplicates|mirrors|same as|identical to)\s+(of\s+)?(the\s+)?[\x60\[]?\w+\.\w+`)
-
-// nilResults finds what `return nil, err` gives as nil.
-func (b *builder) nilResults(body *ast.BlockStmt) []int32 {
-	found := map[int32]bool{}
-	ast.Inspect(body, func(n ast.Node) bool {
-		switch n := n.(type) {
-		case *ast.FuncLit:
-			return false
-		case *ast.ReturnStmt:
-			last := len(n.Results) - 1
-			if last < 1 || !isError(b.Info.TypeOf(n.Results[last])) {
-				return true
-			}
-			for i, e := range n.Results[:last] {
-				if b.Info.Types[e].IsNil() {
-					found[int32(i)] = true
-				}
-			}
-		}
-		return true
-	})
-	return slices.Sorted(maps.Keys(found))
-}
 
 // safeArgs finds `if p == C { ... return x, nil }` at the start of a function that may fail later.
 func (b *builder) safeArgs(fn *ast.FuncDecl) []facts.SafeArg {

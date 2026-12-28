@@ -16,14 +16,11 @@ import (
 // silentError reports errors that production code loses where the code does not show it.
 func silentError(c *context) []*diag.Finding { return c.lost()[rule.SilentError] }
 
-// droppedError reports errors that the code drops for everybody to see, where that may matter.
-func droppedError(c *context) []*diag.Finding { return c.lost()[rule.DroppedError] }
-
 // falseSuccess reports code that drops the error of a write and then says that it has worked.
 func falseSuccess(c *context) []*diag.Finding { return c.lost()[rule.FalseSuccess] }
 
 func lostErrors(c *context) map[*rule.Rule][]*diag.Finding {
-	serious, custom := c.serious(), c.customDrops()
+	serious := c.serious()
 	out := map[*rule.Rule][]*diag.Finding{}
 	for _, pkg := range c.Sorted() {
 		if pkg.TestSupport {
@@ -35,17 +32,13 @@ func lostErrors(c *context) map[*rule.Rule][]*diag.Finding {
 			if pkg.Files[d.Pos.File].Copied {
 				continue
 			}
-			var r *rule.Rule
-			var why []string
-			if d.Restores || habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] < habitual {
-				r, why = serious.judge(pkg, d, custom)
-			}
-			if r != rule.SilentError && d.Announces != "" && serious.changes(pkg, d) && !serious.checkedNearby(pkg, d) && !(d.Kind == facts.Blank && d.CheckedBefore) {
-				out[rule.FalseSuccess] = append(out[rule.FalseSuccess], c.announced(pkg, d))
-			} else if r != nil {
+			decided := habit[[2]string{pkg.Files[d.Pos.File].Path, d.Callee}] >= habitual && !d.Restores
+			if why, ok := serious.silent(pkg, d); ok && !decided {
 				f := c.dropped(pkg, d)
 				f.Evidence = append(f.Evidence, why...)
-				out[r] = append(out[r], f)
+				out[rule.SilentError] = append(out[rule.SilentError], f)
+			} else if d.Announces != "" && serious.changes(pkg, d) && !serious.checkedNearby(pkg, d) && !(d.Kind == facts.Blank && d.CheckedBefore) {
+				out[rule.FalseSuccess] = append(out[rule.FalseSuccess], c.announced(pkg, d))
 			}
 		}
 	}
@@ -55,47 +48,28 @@ func lostErrors(c *context) map[*rule.Rule][]*diag.Finding {
 	return out
 }
 
-// judge tells which rule reports a lost error, nil if none does, and why the error matters.
-func (s *seriousCalls) judge(pkg *program.Package, d *facts.Drop, custom map[string]int) (r *rule.Rule, why []string) {
-	own := dropsOwn(pkg, d) && !s.named(pkg, d)
-	if !own && !d.CanReturn && !s.anywhere(d) {
-		return nil, nil
+// silent tells whether an error is lost where it matters and the code does not show it, and why it matters.
+func (s *seriousCalls) silent(pkg *program.Package, d *facts.Drop) (why []string, ok bool) {
+	if dropsOwn(pkg, d) && !s.named(pkg, d) || !d.CanReturn && !s.anywhere(d) || d.Explained || !s.hidden(d) || s.cannotFail(pkg, d) {
+		return nil, false
 	}
-	why, ok := s.matters(pkg, d)
-	if own {
-		why, ok = s.ownMatters(pkg, d)
-	}
-	soon := !own && !ok && s.visible(pkg, d)
-	if soon {
-		why, ok = []string{besides}, true
-	}
-	if !ok || d.Kind == facts.Partial && custom[d.Callee] >= habitual || d.Explained || d.Checked || s.cannotFail(pkg, d) {
-		return nil, nil
-	}
-	if !own && !soon && s.hidden(d) {
-		return rule.SilentError, why
-	}
-	return rule.DroppedError, why
+	return s.matters(pkg, d)
 }
 
-const besides = "the same function returns the error of another such call"
-
 // hidden tells whether a reader of the code would not notice that an error is lost. Whoever writes
-// `_ = f()` or returns nil has thought of it, and is right more often than not.
+// `_ = f()` has thought of it, and is right more often than not.
 func (c *context) hidden(d *facts.Drop) bool {
 	switch d.Kind {
 	case facts.Blank:
 		return d.Restores || models.Match(c.models.Errors.Finishes, d.Callee)
 	case facts.Partial:
 		return false
-	case facts.Ignored:
-		return d.Claims
 	default:
 		return true
 	}
 }
 
-// dropsOwn: `_ = f()` or `f()` for a function of the project, which counts if the project looks at the error elsewhere.
+// dropsOwn: `_ = f()` or `f()` for a function of the project. Whether its error matters is hard to say.
 func dropsOwn(pkg *program.Package, d *facts.Drop) bool {
 	return pkg.ID(d.Func) != program.None && (d.Kind == facts.Blank || d.Kind == facts.Unchecked)
 }
@@ -106,8 +80,6 @@ func (c *context) anywhere(d *facts.Drop) bool {
 	switch d.Kind {
 	case facts.Skipped, facts.Early, facts.Unflushed, facts.Unread:
 		return true
-	case facts.Partial: // the nil that a text from outside can lead to
-		return d.Outer && d.Func == facts.None
 	case facts.Unasked: // it says so when the query fails, and could say this too
 		return d.Told && models.Match(c.models.Errors.Ends, d.Callee) && !models.Match(c.models.Errors.Seldom, d.Callee)
 	default:
@@ -118,19 +90,6 @@ func (c *context) anywhere(d *facts.Drop) bool {
 // habitual is how often the same error is dropped when that is a decision, whether good or not.
 const habitual = 3
 
-// customDrops counts by function how often the project leaves out its error and uses the value.
-func (c *context) customDrops() map[string]int {
-	count := map[string]int{}
-	for _, pkg := range c.Sorted() {
-		for i := range pkg.Drops {
-			if d := &pkg.Drops[i]; d.Kind == facts.Partial && d.NilUsed != "" && !d.Checked && !c.cannotFail(pkg, d) {
-				count[d.Callee]++
-			}
-		}
-	}
-	return count
-}
-
 // seriousCalls knows which functions of the project end in one whose failure matters.
 type seriousCalls struct {
 	*context
@@ -138,8 +97,8 @@ type seriousCalls struct {
 	// name in foreign.
 	next    map[program.ID]program.ID
 	foreign map[program.ID]string
-	// handled says what other calls do with the error of a function.
-	handled map[program.ID]*handling
+	// checked has the callers that look at the error of a function.
+	checked map[program.ID]map[program.ID]bool
 }
 
 // named tells whether the project itself calls a function serious in its configuration.
@@ -149,7 +108,7 @@ func (s *seriousCalls) named(pkg *program.Package, d *facts.Drop) bool {
 }
 
 func (c *context) serious() *seriousCalls {
-	s := &seriousCalls{context: c, next: map[program.ID]program.ID{}, foreign: map[program.ID]string{}, handled: c.handlings()}
+	s := &seriousCalls{context: c, next: map[program.ID]program.ID{}, foreign: map[program.ID]string{}, checked: c.checkedCalls()}
 	var queue []program.ID
 	for _, own := range c.Symbols {
 		if own.Body != nil && models.Match(c.models.Errors.Serious, own.Name) {
@@ -201,20 +160,13 @@ func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []strin
 		if d.Restores {
 			return []string{"it puts back what was there before, so a failure leaves neither"}, true
 		}
-		return nil, !d.Leaving && !prunes.MatchString(d.Code) && (!d.Late || models.Match(s.models.Errors.Finishes, d.Callee)) && !s.cleansUpIn(pkg, d) &&
+		return nil, !d.Leaving && (!d.Late || models.Match(s.models.Errors.Finishes, d.Callee)) && !s.cleansUpIn(pkg, d) &&
 			!removes.MatchString(d.Code) && !(d.Shown && models.Match(s.models.Errors.Prepares, d.Callee))
-	case facts.Partial:
-		return nil, !d.Fixed && s.givesNil(pkg, d)
 	case facts.Ignored:
 		if models.Match(s.models.Errors.Single, d.Callee) {
 			return []string{"it also fails when there is no row, and the code does not ask which failure it is"}, d.Zero && !d.Hands && d.Tells
 		}
-		if d.Nearby && d.Func != facts.None && !d.Answers && !d.Hands {
-			return []string{besides}, true
-		}
-		// Without such a call beside it, `return nil` is an answer more often than a loss: the text was no
-		// JSON, or there is no error in it.
-		return nil, !d.Hands && d.Claims && d.Func != facts.None
+		return nil, !d.Hands && d.Func != facts.None
 	case facts.Unread:
 		// To show too little does no harm. To decide by it does.
 		e := &s.models.Errors
@@ -236,11 +188,7 @@ func (s *seriousCalls) matters(pkg *program.Package, d *facts.Drop) (why []strin
 
 // copies finds files that hold nothing of their own: a cache, notes for whoever looks for a mistake,
 // the number of a process.
-var copies = regexp.MustCompile(`^(_ = )?os\.WriteFile\((?i:[^,]*(cache|failure|debug|diagnos|pid(path|file)))`)
-
-// prunes finds `_ = db.Exec("DELETE ...")`: what is left over goes with the next try. A rollback comes
-// after another failure, and without an index all is only slower.
-var prunes = regexp.MustCompile("^_.*[(\"`]\\s*(?i:delete from|rollback|create (unique )?index)\\b")
+var copies = regexp.MustCompile(`^os\.WriteFile\((?i:[^,]*(cache|failure|debug|diagnos|pid(path|file)))`)
 
 func leadingWord(name string) string {
 	if all := words(name); len(all) > 0 {
@@ -259,44 +207,20 @@ func (s *seriousCalls) cleansUpIn(pkg *program.Package, d *facts.Drop) bool {
 	return id != program.None && endsSomething(s.Symbols[id].Decl.Name)
 }
 
-// chain gives the calls from a function of the project to the one that matters, nil if there is
-// none. Longer chains prove little: most of a program writes something in the end.
-func (s *seriousCalls) chain(id program.ID) []string {
-	const longest = 4
-	var out []string
-	for len(out) < longest {
-		out = append(out, "`"+s.Display(id)+"`")
-		if name := s.foreign[id]; name == s.Symbols[id].Name {
-			return out
-		} else if name != "" {
-			return append(out, "`"+name+"`")
+// reaches names the function whose failure matters at the end of the calls from a function of the project, "" if
+// there is none. Longer chains prove little: most of a program writes something in the end.
+func (s *seriousCalls) reaches(id program.ID) string {
+	for range 4 {
+		if name := s.foreign[id]; name != "" {
+			return name
 		}
 		next, ok := s.next[id]
 		if !ok {
-			return nil
+			return ""
 		}
 		id = next
 	}
-	return nil
-}
-
-// givesNil tells whether the code goes on to use a nil. A function of the project has to
-// return one with an error; libraries are taken to keep that custom.
-func (c *context) givesNil(pkg *program.Package, d *facts.Drop) bool {
-	if d.NilUsed == "" {
-		return false
-	}
-	id := pkg.ID(d.Func)
-	if id == program.None {
-		return d.Callee != "" && !ofModule(d.Callee)
-	}
-	return c.Symbols[id].Body != nil && slices.Contains(c.Symbols[id].Body.NilResults, d.NilAt)
-}
-
-// ofModule tells whether a method belongs to a type outside the standard library.
-func ofModule(name string) bool {
-	first, _, _ := strings.Cut(strings.TrimLeft(name, "(*"), "/")
-	return strings.Contains(first, ".") && strings.Contains(name, "/")
+	return ""
 }
 
 // harmless looks a call up in the models. A pattern for any type, such as "*.Close", is about
@@ -344,13 +268,9 @@ func (c *context) dropped(pkg *program.Package, d *facts.Drop) *diag.Finding {
 	}
 	switch d.Kind {
 	case facts.Ignored:
-		f.Message = fmt.Sprintf("%s reports success when %s fails", where, callee)
+		f.Message = fmt.Sprintf("%s says that something was not found, whatever the error of %s is", where, callee)
 		f.Evidence = []string{fmt.Sprintf("`%s` does not use the error", code)}
-		f.Fix = fmt.Sprintf("in %s, return the error, or say in a comment why a failure of %s is fine", where, callee)
-		if d.Claims {
-			f.Message = fmt.Sprintf("%s says that something was not found, whatever the error of %s is", where, callee)
-			f.Fix = fmt.Sprintf("in %s, put the error of %s into the text, or ask for the failure that the text is about", where, callee)
-		}
+		f.Fix = fmt.Sprintf("in %s, put the error of %s into the text, or ask for the failure that the text is about", where, callee)
 	case facts.Unasked:
 		f.Message = fmt.Sprintf("%s never asks whether a failure has ended its loop", where)
 		f.Evidence = []string{fmt.Sprintf("`%s` also stops when reading fails, and nothing calls `%s.Err()`", code, d.NilUsed)}
@@ -402,11 +322,6 @@ func (c *context) dropped(pkg *program.Package, d *facts.Drop) *diag.Finding {
 	case facts.Skipped:
 		f.Message = fmt.Sprintf("%s does nothing when %s fails", where, callee)
 		f.Evidence = []string{fmt.Sprintf("`%s` has an empty body", code)}
-	case facts.Partial:
-		f.Message = fmt.Sprintf("%s uses the nil that %s gives when it fails", where, callee)
-		f.Evidence = []string{fmt.Sprintf("`%s` assigns the error to `_`, and the code goes on to use `%s`", code, d.NilUsed)}
-		f.Fix = fmt.Sprintf("in %s, return or handle the error of %s before `%s` is used", where, callee, d.NilUsed)
-		f.LegitIf = "the call cannot fail here"
 	default:
 		f.Message = fmt.Sprintf("%s drops the error of %s", where, callee)
 		f.Evidence = []string{fmt.Sprintf("`%s` assigns the error to `_`", code)}

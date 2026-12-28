@@ -8,15 +8,15 @@ type Swap struct {
 	Callee string
 	Func   Key
 	Pos    Pos
-	// First and Second are the values as written, Targets the names of the parameters or
-	// results that they go to.
+	// First and Second are the values as written, Targets the names of the parameters,
+	// results or columns that they go to.
 	First, Second string
 	Targets       [2]string
 	// Type of both targets.
 	Type string
 	// Return: the same function also has the two in the right order, so this one is the way back.
 	Return bool
-	// Explained: a comment stands there.
+	// Explained: a comment stands there, or that of the function speaks of an exchange.
 	Explained bool
 }
 
@@ -28,6 +28,8 @@ const (
 	ToParams  SwapKind = iota // f(port, host)
 	OfResults                 // port, host := split(), where split names its results
 	ToResults                 // return port, host
+	ToNames                   // Info("up", "host", port, "port", host)
+	ToColumns                 // Exec("INSERT INTO t (host, port) VALUES (?, ?)", port, host)
 )
 
 // OpenMap is a variable of type map[string]any, or a slice of such maps, as one function uses it.

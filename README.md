@@ -88,9 +88,9 @@ warning[error-source-erasure]: `modules/caddytls.generateAndStoreECHConfig` keep
 
 </details>
 
-### 31 rules
+### 29 rules
 
-Twenty-three rules run by default across `slop` and `architecture`, and eight stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Twenty-three rules run by default across `slop` and `architecture`, and six stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
 
 | Rule | Profile | What it catches |
 |---|---|---|
@@ -119,7 +119,7 @@ Twenty-three rules run by default across `slop` and `architecture`, and eight st
 | [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
 
 <details>
-<summary><b>8 experimental rules</b></summary>
+<summary><b>6 experimental rules</b></summary>
 
 <br>
 
@@ -127,11 +127,9 @@ Twenty-three rules run by default across `slop` and `architecture`, and eight st
 |---|---|
 | [`single-impl-interface`](docs/rules/single-impl-interface.md) | Internal interfaces with one implementation and no test double |
 | [`phantom-setting`](docs/rules/phantom-setting.md) | Flags in the documentation and variables in `.env.example` that no code knows |
-| [`incomplete-copy`](docs/rules/incomplete-copy.md) | Functions that copy or compare a struct field by field and leave one out |
 | [`one-sided-context-key`](docs/rules/one-sided-context-key.md) | Values that the code asks a context for and nothing puts there, or the other way round |
 | [`never-registered`](docs/rules/never-registered.md) | Prometheus metrics that the code updates and never registers, and cobra commands that it never adds |
-| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Two values of one type in each other's place, going by the names of arguments and results |
-| [`dropped-error`](docs/rules/dropped-error.md) | Errors dropped with `_ =` or `return nil` where it may matter |
+| [`swapped-arguments`](docs/rules/swapped-arguments.md) | Two values of one type in each other's place, going by the names of arguments, results and columns |
 | [`error-source-erasure`](docs/rules/error-source-erasure.md) | Errors formatted into text although a caller checks for them with `errors.Is` or `errors.As` |
 
 </details>
@@ -216,7 +214,7 @@ Median of three runs in seconds on an Apple M5 Pro that was busy with other work
 
 ### Precision
 
-We froze a build, ran it on projects the rules had not been tuned on (about 2,700 so far, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
+We froze a build, ran it on projects the rules had not been tuned on (about 4,600 so far, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
 
 | Rule | Right | Judged | Precision | 95% interval |
 |---|---:|---:|---:|---|
@@ -247,12 +245,10 @@ We froze a build, ran it on projects the rules had not been tuned on (about 2,70
 | `error-source-erasure` | 9 | 13 | 0.69 | 0.42 to 0.87 |
 | `never-registered` | 8 | 12 | 0.67 | 0.39 to 0.86 |
 | `phantom-setting` | 28 | 42 | 0.67 | 0.52 to 0.79 |
-| `dropped-error` | 11 | 20 | 0.55 | 0.34 to 0.74 |
 | `one-sided-context-key` | 6 | 13 | 0.46 | 0.23 to 0.71 |
-| `incomplete-copy` | 5 | 15 | 0.33 | 0.15 to 0.58 |
-| `swapped-arguments` | 6 | 26 | 0.23 | 0.11 to 0.42 |
+| `swapped-arguments` | 3 | 9 | 0.33 | 0.12 to 0.65 |
 
-To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 943 projects were picked by a hash from GitHub search results. Four rules about database queries, connections and input were right in only 14 of 48 findings and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
+To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 1,872 projects were picked by a hash from GitHub search results. Four rules about database queries, connections and input were right in only 14 of 48 findings and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
 
 On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. It has since stopped reporting exported names that other modules can import, so it misses more of them unless you set `public = "none"`.
 
@@ -282,8 +278,8 @@ harmless = ["example.com/app/metrics.Push"]
 Inline suppressions require a reason. A comment without a reason is ignored, and stale comments that no longer suppress anything are reported:
 
 ```go
-//gokage:ignore dropped-error the next backup writes the file again
-_ = os.WriteFile("state", nil, 0o600)
+//gokage:ignore silent-error the next backup writes the file again
+os.WriteFile("state", nil, 0o600)
 ```
 
 ## Using with coding agents

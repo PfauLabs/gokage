@@ -1,1 +1,1 @@
-+ warning[dropped-error]: `main.run` drops the error of `(*os.File).Write`
++ warning[silent-error]: `main.run` does not look at the error of `(*os.File).Write`

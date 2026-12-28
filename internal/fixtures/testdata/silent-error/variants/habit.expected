@@ -1,1 +1,2 @@
-+ warning[dropped-error]: `internal/store.notesOnTheSide` drops the error of `os.Symlink`
++ warning[silent-error]: `internal/store.twice` drops the error of `(*archive/zip.Writer).Close`
++ warning[silent-error]: `internal/store.twice` drops the error of `(*archive/zip.Writer).Close`

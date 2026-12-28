@@ -12,20 +12,20 @@ import (
 type answer struct{ Text string }
 
 func copies(cachePath, failurePath, path, text string) (string, error) {
-	_ = os.WriteFile(cachePath, []byte(text), 0o644)
-	_ = os.WriteFile(failurePath, []byte("failed"), 0o644)
-	_ = os.WriteFile(path, []byte(text), 0o644)
+	os.WriteFile(cachePath, []byte(text), 0o644)
+	os.WriteFile(failurePath, []byte("failed"), 0o644)
+	os.WriteFile(path, []byte(text), 0o644)
 	return text, nil
 }
 
 func field(a *answer, path, text string) error {
-	_ = os.WriteFile(path, []byte(text), 0o644)
+	os.WriteFile(path, []byte(text), 0o644)
 	a.Text = text
 	return nil
 }
 
 func gone(path, text string) error {
-	_ = os.WriteFile(path, []byte(text), 0o644)
+	os.WriteFile(path, []byte(text), 0o644)
 	return nil
 }
 
@@ -37,7 +37,7 @@ func count(db *sql.DB) (n int, err error) {
 	if err := tx.QueryRow("SELECT count(*) FROM notes").Scan(&n); err != nil {
 		return 0, err
 	}
-	_ = tx.Commit()
+	tx.Commit()
 	return n, nil
 }
 
@@ -49,7 +49,7 @@ func add(db *sql.DB) (n int, err error) {
 	if err := tx.QueryRow("INSERT INTO notes DEFAULT VALUES RETURNING id").Scan(&n); err != nil {
 		return 0, err
 	}
-	_ = tx.Commit()
+	tx.Commit()
 	return n, nil
 }
 

@@ -13,7 +13,7 @@ import (
 
 func adopt(s *Store, id string) error {
 	if id != "" {
-		_ = os.WriteFile("pid", []byte(id), 0o644)
+		os.WriteFile("pid", []byte(id), 0o644)
 		return s.Close()
 	}
 	return nil
@@ -21,11 +21,11 @@ func adopt(s *Store, id string) error {
 
 func giveUp(s *Store, id string) error {
 	if id != "" {
-		_ = os.WriteFile("pid", []byte(id), 0o644)
+		os.WriteFile("pid", []byte(id), 0o644)
 		return because(os.ErrInvalid)
 	}
 	if s == nil {
-		_ = os.WriteFile("pid", []byte(id), 0o644)
+		os.WriteFile("pid", []byte(id), 0o644)
 		return fmt.Errorf("no store for %s", id)
 	}
 	return nil

@@ -1,0 +1,26 @@
+ownerID and guestID of a loan change places when the other side is written down. One name that only
+adds a word to the other may well stand for it. A userID is no id, though.
+--- internal/frame/sides.go
++++
+package frame
+
+func befriend(ownerUserID, guestUserID string) { println(ownerUserID, guestUserID) }
+
+func title(name, displayName string) string { return displayName + name }
+
+func find(id, userID string) { println(id, userID) }
+
+func swapped(shape, colour string) { println(shape, colour) }
+
+// both writes the two sides down. The painter has the names reversed.
+func both(shape, colour string) { swapped(colour, shape) }
+
+func init() {
+	ownerUserID, guestUserID := "a", "b"
+	befriend(guestUserID, ownerUserID)
+	name, displayName := "c", "d"
+	println(title(displayName, name))
+	both("e", "f")
+	id, userID := "g", "h"
+	find(userID, id)
+}

@@ -7,23 +7,9 @@ import (
 	"github.com/PfauLabs/gokage/internal/program"
 )
 
-// handling counts what the calls of one function do with its error.
-type handling struct {
-	// callers maps the functions that look at the error to their number of calls.
-	callers       map[program.ID]int
-	handled, lost int
-}
-
-// expected tells whether the project agrees that the error matters: at least two functions look
-// at it and nobody else drops it, or nine of ten calls do and there are five of them.
-func (h *handling) expected() bool {
-	return h.lost == 1 && len(h.callers) >= 2 || h.handled >= 5 && h.handled >= 9*h.lost
-}
-
-// handlings finds out for the functions of the project whose error is dropped somewhere what
-// production code does with it.
-func (c *context) handlings() map[program.ID]*handling {
-	out := map[program.ID]*handling{}
+// checkedCalls finds for the functions of the project whose error is dropped somewhere those that look at it.
+func (c *context) checkedCalls() map[program.ID]map[program.ID]bool {
+	out := map[program.ID]map[program.ID]bool{}
 	lostIn := map[program.ID]map[program.ID]int{} // by function and caller
 	for _, pkg := range c.Sorted() {
 		if pkg.TestSupport {
@@ -36,13 +22,12 @@ func (c *context) handlings() map[program.ID]*handling {
 				continue
 			}
 			if out[id] == nil {
-				out[id], lostIn[id] = &handling{callers: map[program.ID]int{}}, map[program.ID]int{}
+				out[id], lostIn[id] = map[program.ID]bool{}, map[program.ID]int{}
 			}
-			out[id].lost++
 			lostIn[id][pkg.ID(d.From)]++
 		}
 	}
-	for id, h := range out {
+	for id, callers := range out {
 		for _, i := range c.Symbols[id].In {
 			r := &c.Refs[i]
 			if r.Access != facts.Call || r.Test || r.Pkg.Files[r.File].Generated {
@@ -52,8 +37,7 @@ func (c *context) handlings() map[program.ID]*handling {
 				lostIn[id][r.From]--
 				continue
 			}
-			h.callers[r.From]++
-			h.handled++
+			callers[r.From] = true
 		}
 	}
 	return out

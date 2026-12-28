@@ -13,27 +13,27 @@ const builtin = -1
 
 var lock sync.Mutex
 
-func table(id int) (*entry, error) {
+func table(id int) error {
 	lock.Lock()
 	defer lock.Unlock()
 	if id == builtin {
-		e := &entry{Word: "builtin"}
-		return e, nil
+		println("builtin")
+		return nil
 	}
 	if id > 9 {
-		return nil, errors.New("no such table")
+		return errors.New("no such table")
 	}
-	return &entry{}, nil
+	return nil
 }
 
-func tables(id int) (string, error) {
-	first, _ := table(builtin)
-	other, _ := table(12)
-	given, _ := table(id)
-	return first.Word + other.Word + given.Word, nil
+func tables(id int) error {
+	if err := table(builtin); err != nil {
+	}
+	if err := table(12); err != nil {
+	}
+	if err := table(id); err != nil {
+	}
+	return nil
 }
 
-func init() {
-	text, err := tables(3)
-	println(text, err == nil)
-}
+func init() { println(tables(3) == nil) }
