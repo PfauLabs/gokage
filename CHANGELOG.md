@@ -6,6 +6,10 @@ All notable changes to `gokage` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `gokage check --since origin/main` reports only the findings that a branch adds, also those in files that it did not touch. The GitHub Action has the input `since`.
+
 ## [0.5.0] - 2026-12-28
 
 ### Changed

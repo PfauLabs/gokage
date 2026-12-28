@@ -16,6 +16,7 @@ type jsonReport struct {
 	Count         int           `json:"count"`
 	Suppressed    int           `json:"suppressed"`
 	Baselined     int           `json:"baselined"`
+	Preexisting   int           `json:"preexisting"`
 	Findings      []jsonFinding `json:"findings"`
 	Notes         []jsonNote    `json:"notes"`
 }
@@ -61,6 +62,7 @@ func JSON(w io.Writer, r *diag.Report, version string) error {
 		Count:         len(r.Findings),
 		Suppressed:    r.Suppressed,
 		Baselined:     r.Baselined,
+		Preexisting:   r.Preexisting,
 		// Not nil: an empty list is `[]`, never `null`.
 		Findings: []jsonFinding{},
 		Notes:    []jsonNote{},

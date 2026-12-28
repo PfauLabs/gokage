@@ -175,9 +175,37 @@ note: unused `//gokage:ignore silent-error`: nothing here is reported any more; 
 
 Notes do not change the exit code.
 
+## Only new findings
+
+`--since` leaves out the findings that the project had before a branch or a change:
+
+```bash
+gokage check . --since origin/main   # what this branch adds
+gokage check . --since HEAD          # what the uncommitted changes add
+```
+
+gokage checks the whole project a second time as it was, in a temporary directory, and hides the findings of that run. A comparison of changed lines would miss code that a change somewhere else leaves unused. The second run takes what did not change from the cache.
+
+- The older state is the commit where `HEAD` left the history of the revision, so later commits on `origin/main` do not matter.
+- Both runs use the `gokage.toml` of today. Turning a rule on brings no old findings.
+- A finding is known by the rule and the names of the code, as in a baseline. Renaming the code makes it new.
+- Files that git ignores, such as generated code, are taken as they are today.
+- The older state has to compile too.
+
+In GitHub Actions, `actions/checkout` fetches a single commit. For a pull request, two are enough:
+
+```yaml
+- uses: actions/checkout@v7
+  with:
+    fetch-depth: 2
+- uses: PfauLabs/gokage@main
+  with:
+    since: HEAD^
+```
+
 ## Baselines
 
-A baseline lets existing code adopt gokage and fail only on new findings:
+A baseline does the same with a file in place of the git history:
 
 ```bash
 gokage check . --profile all --write-baseline gokage-baseline.json
@@ -200,6 +228,7 @@ gokage always checks the whole module or workspace around the directory.
 | `--profile <profiles>` | `slop`, `architecture`, `experimental` or `all`; repeat it or separate with commas |
 | `--only <rules>` | Run exactly these rules |
 | `--ignore <rules>` | Skip these rules |
+| `--since <revision>` | Report only what is new since the branch left the git revision |
 | `--baseline <file>` | Hide the findings recorded in the file |
 | `--write-baseline <file>` | Record the findings in the file and exit with 0 |
 | `--format <format>` | `text` (default), `json` or `sarif` |

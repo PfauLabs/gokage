@@ -18,6 +18,7 @@ import (
 	"github.com/PfauLabs/gokage/internal/diag"
 	"github.com/PfauLabs/gokage/internal/fix"
 	"github.com/PfauLabs/gokage/internal/report"
+	"github.com/PfauLabs/gokage/internal/revision"
 )
 
 // version is set by the release build.
@@ -54,6 +55,12 @@ func run(args []string, stdout, stderr io.Writer) (int, error) {
 		return runFix(opts, stdout)
 	case cli.Check:
 	}
+	var base *revision.Base
+	if opts.Since != "" { // a wrong revision should not take a whole check to notice
+		if base, err = revision.Find(opts.Dir, opts.Since); err != nil {
+			return exitFailed, err
+		}
+	}
 	r, err := check.Run(opts.Dir, opts.Rules, opts.Tags)
 	if err != nil {
 		return exitFailed, err
@@ -71,7 +78,14 @@ func run(args []string, stdout, stderr io.Writer) (int, error) {
 		if err != nil {
 			return exitFailed, err
 		}
-		baseline.Hide(r, known)
+		r.Baselined = baseline.Hide(r, known)
+	}
+	if base != nil && len(r.Findings) > 0 {
+		known, err := check.Known(base, r.Root, opts.Rules, opts.Tags)
+		if err != nil {
+			return exitFailed, fmt.Errorf("--since %s: %w", opts.Since, err)
+		}
+		r.Preexisting, r.Since = baseline.Hide(r, known), opts.Since
 	}
 	switch opts.Format {
 	case cli.JSON:

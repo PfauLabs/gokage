@@ -114,6 +114,9 @@ func summary(r *diag.Report, p painter) string {
 	if r.Baselined > 0 {
 		hidden = append(hidden, fmt.Sprintf("%d baselined", r.Baselined))
 	}
+	if r.Preexisting > 0 {
+		hidden = append(hidden, fmt.Sprintf("%d not new since %s", r.Preexisting, r.Since))
+	}
 	rest := ""
 	if len(hidden) > 0 {
 		rest = " (" + strings.Join(hidden, ", ") + ")"

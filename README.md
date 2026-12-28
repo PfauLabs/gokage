@@ -187,11 +187,18 @@ The GitHub Action installs the release, runs `gokage check`, and reports finding
   #   only: unwired-code,duplicate-body
   #   ignore: repeated-logic
   #   baseline: gokage-baseline.json
+  #   since: HEAD^
   #   sarif: gokage.sarif
   #   fail-on-findings: false
 ```
 
-On a repository that already has findings, record them once and fail CI only on new ones:
+On a repository that already has findings, `--since` reports only what a branch adds. gokage checks the whole project twice, now and as it was when the branch left `origin/main`, so it also sees that a change in one file leaves code in another one unused:
+
+```bash
+gokage check --since origin/main
+```
+
+In a pull request, use `since: HEAD^` with `fetch-depth: 2` in `actions/checkout`. Without git history, record the findings once and hide those:
 
 ```bash
 gokage check --write-baseline gokage-baseline.json

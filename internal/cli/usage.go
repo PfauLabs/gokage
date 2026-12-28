@@ -27,6 +27,9 @@ Rule selection:
   flags override it.
 
 Findings:
+  --since <revision>       report only what is new since the branch left
+                           <revision>, such as origin/main; HEAD is the last
+                           commit
   --baseline <file>        hide findings recorded in <file>, report new ones
   --write-baseline <file>  record the current findings in <file> and pass
   --format <format>        text (default), json or sarif

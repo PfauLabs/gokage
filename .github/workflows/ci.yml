@@ -141,6 +141,19 @@ jobs:
           path: demo
           only: duplicate-body
 
+      - name: Commit them
+        shell: bash
+        run: |
+          git add demo
+          git -c user.name=ci -c user.email=ci@example.com commit -qm demo
+
+      - name: No new findings
+        uses: ./
+        with:
+          path: demo
+          only: unwired-code
+          since: HEAD
+
       - name: An unknown rule
         id: unknown
         continue-on-error: true

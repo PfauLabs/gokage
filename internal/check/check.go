@@ -3,7 +3,10 @@
 package check
 
 import (
+	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -12,6 +15,7 @@ import (
 	"github.com/PfauLabs/gokage/internal/facts"
 	"github.com/PfauLabs/gokage/internal/load"
 	"github.com/PfauLabs/gokage/internal/program"
+	"github.com/PfauLabs/gokage/internal/revision"
 	"github.com/PfauLabs/gokage/internal/rule"
 	"github.com/PfauLabs/gokage/internal/rules"
 	"github.com/PfauLabs/gokage/internal/suppress"
@@ -29,12 +33,59 @@ func Run(dir string, selection config.Selection, tags []string) (*diag.Report, e
 	return r, err
 }
 
+// Known gives the fingerprints of the findings that the project at root had at base, by its
+// configuration of today: a rule that has just been turned on has old findings too.
+func Known(base *revision.Base, root string, selection config.Selection, tags []string) (known map[string]bool, err error) {
+	dir, remove, err := base.CheckOut(root)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, remove()) }()
+	if !isProject(dir) {
+		return nil, nil // the project is new
+	}
+	conf, err := config.Load(root)
+	if err != nil {
+		return nil, err
+	}
+	project, err := load.Open(dir)
+	if err != nil {
+		return nil, err
+	}
+	if project.Root != dir {
+		return nil, fmt.Errorf("the older state would be checked with %s; unset GOWORK", project.Root)
+	}
+	r, _, err := run(project, conf, selection, tags, nil)
+	if err != nil {
+		return nil, fmt.Errorf("the project cannot be checked as it was then: %s",
+			strings.ReplaceAll(err.Error(), dir+string(filepath.Separator), ""))
+	}
+	known = map[string]bool{}
+	for _, f := range r.Findings {
+		known[f.Fingerprint()] = true
+	}
+	return known, nil
+}
+
+func isProject(dir string) bool {
+	for _, name := range []string{"go.mod", "go.work"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
+			return true
+		}
+	}
+	return false
+}
+
 // RunOverlay checks the project as it would be with other contents of some files.
 func RunOverlay(project *load.Project, selection config.Selection, tags []string, overlay load.Overlay) (*diag.Report, *load.Result, error) {
 	conf, err := config.Load(project.Root)
 	if err != nil {
 		return nil, nil, err
 	}
+	return run(project, conf, selection, tags, overlay)
+}
+
+func run(project *load.Project, conf *config.Config, selection config.Selection, tags []string, overlay load.Overlay) (*diag.Report, *load.Result, error) {
 	selected, err := config.Selected(selection, conf)
 	if err != nil {
 		return nil, nil, err
