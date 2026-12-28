@@ -1,0 +1,1 @@
++ warning[phantom-command]: the documentation says `go install example.com/ferry/quay@latest`, and there is no such command

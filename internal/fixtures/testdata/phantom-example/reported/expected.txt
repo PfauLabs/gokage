@@ -1,0 +1,30 @@
+warning[phantom-example]: the example imports `example.com/ferry/weather`, and there is no such package
+  --> README.md:10:3
+   |
+10 |     "example.com/ferry/weather"
+   |      ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: whoever copies the example gets code that does not compile
+   = fix: write the path that the package has today, or delete the example
+   = legit if: the text is about another version; then add `<!-- gokage:ignore phantom-example <reason> -->`
+
+warning[phantom-example]: the example uses `tide.NewClock`, which the package does not have
+  --> README.md:14:11
+   |
+14 |     clock := tide.NewClock("harbor") // tide.Gone is only a remark
+   |              ^^^^^^^^^^^^^
+   = evidence: no file of `example.com/ferry/tide` declares the name
+   = evidence: whoever copies the example gets code that does not compile
+   = fix: show what the package has today, or bring the name back
+   = legit if: the text is about another version; then add `<!-- gokage:ignore phantom-example <reason> -->`
+
+warning[phantom-example]: the example uses `tide.Until`, which the package does not have
+  --> README.md:23:1
+   |
+23 | tide.Until(4)
+   | ^^^^^^^^^^
+   = evidence: no file of `example.com/ferry/tide` declares the name
+   = evidence: whoever copies the example gets code that does not compile
+   = fix: show what the package has today, or bring the name back
+   = legit if: the text is about another version; then add `<!-- gokage:ignore phantom-example <reason> -->`
+
+3 findings in 1 file

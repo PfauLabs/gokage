@@ -1,0 +1,5 @@
+The beginning of the name comes at run time.
+--- main.go
+os.Getenv("FERRY_TOKEN")
++++
+os.Getenv(os.Args[1]+"_LISTEN")

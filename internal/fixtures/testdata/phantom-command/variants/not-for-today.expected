@@ -1,0 +1,3 @@
+- warning[phantom-command]: the documentation says `go install example.com/ferry/cmd/dock@latest`, and there is no such command
+- warning[phantom-command]: the documentation says `go run ./cmd/ferry`, and there is no such command
+- warning[phantom-command]: the documentation says `make release`, and no makefile has this target

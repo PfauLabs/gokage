@@ -1,1 +1,0 @@
-+ warning[error-source-erasure]: `internal/notes.failed` keeps only the text of an error, and `main.main` asks for `internal/store.ErrMissing` later

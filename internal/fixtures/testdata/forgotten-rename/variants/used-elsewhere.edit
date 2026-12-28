@@ -1,0 +1,5 @@
+Another flag sets the variable, so both were looked at.
+--- main.go
+	flag.StringVar(&o.user, "login", "", "who asks")
++++
+	flag.StringVar(&o.port, "gate", "", "who asks")

@@ -1,2 +1,0 @@
-- warning[swapped-arguments]: `internal/frame.Order.price` returns `tax` as its result `net`, and `net` as `tax`
-+ warning[swapped-arguments]: `internal/frame.Order.price` is called with `tax` for its result `net`, and `net` for `tax`

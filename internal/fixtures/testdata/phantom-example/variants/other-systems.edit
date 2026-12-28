@@ -1,0 +1,19 @@
+A file for another system has the name, and a tool makes the rest of a package that is not in the build.
+--- tide/tide_plan9.go
++++
+package tide
+
+// NewClock is for plan9.
+func NewClock(name string) *Clock { return New(name) }
+--- weather/weather.go
++++
+//go:build ignore
+
+// Package weather comes from a list.
+package weather
+
+//go:generate go run ./gen
+--- README.md
+	fmt.Println(clock.Name, tide.Now(), "tide.Text")
++++
+	fmt.Println(clock.Name, tide.Now(), "tide.Text", weather.Sunny)

@@ -1,0 +1,12 @@
+The later block has no import of its own, and another package with the name tide has the function.
+--- README.md
+tide.Until(4)
++++
+tide.Moon()
+--- space/tide/tide.go
++++
+// Package tide knows why there are tides.
+package tide
+
+// Moon gives the reason.
+func Moon() string { return "moon" }

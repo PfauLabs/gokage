@@ -1,0 +1,51 @@
+A method without arguments is a value too. A guard for a part that the other one does not have is fine.
+--- main.go
+func main() {
++++
+type role struct{ Name string }
+
+type star struct{ Shine int }
+
+type sky struct {
+	role *role
+	star *star
+}
+
+func (s *sky) GetRole() *role { return s.role }
+func (s *sky) GetStar() *star { return s.star }
+
+type night struct {
+	name  string
+	shine int
+}
+
+func look(s *sky) (n night) {
+	if s.role != nil {
+		n.name = s.role.Name
+	}
+	if s.star != nil {
+		n.name = s.role.Name
+	}
+	return n
+}
+
+type card struct{ red, black *int }
+
+func (c card) GetRed() *int   { return c.red }
+func (c card) GetBlack() *int { return c.black }
+
+func deal(c card) (red, black int) {
+	if c.GetRed() != nil {
+		red = *c.GetRed()
+	}
+	if c.GetBlack() != nil {
+		black = *c.GetRed()
+	}
+	return red, black
+}
+
+func main() {
+	above := &sky{role: &role{"moon"}, star: &star{3}}
+	n := look(above)
+	fmt.Println(n.name, n.shine, above.GetRole().Name, above.GetStar().Shine)
+	fmt.Println(deal(card{}))

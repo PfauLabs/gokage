@@ -1,6 +1,0 @@
-The command has the flag now.
---- main.go
-	flag.Parse()
-+++
-	fmt.Println(*flag.Bool("dry-run", false, "only say what would happen"))
-	flag.Parse()

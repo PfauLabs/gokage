@@ -1,0 +1,41 @@
+warning[never-matching-error]: `internal/store.Explain` asks for `internal/store.ErrGone`, and nothing returns it
+  --> internal/store/never.go:36:7
+   |
+36 |     case errors.Is(err, ErrGone):
+   |          ^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: internal/store/never.go:9: `internal/store.ErrGone` is declared, and only questions name it
+   = evidence: `internal/store.Lost` asks for it too, at internal/store/never.go:51:36
+   = fix: return `internal/store.ErrGone` where that failure happens, wrapped with `%w` if there is more to say; or delete it and the code in `internal/store.Explain` that waits for it
+   = legit if: code that this build leaves out returns it; then add `//gokage:ignore never-matching-error <reason>`
+
+warning[never-matching-error]: `main.main` asks for `io/fs.ErrNotExist` with `os.IsNotExist`, which never finds it
+  --> main.go:30:32
+   |
+30 |     if _, err := notes.Open("a"); os.IsNotExist(err) {
+   |                                   ^^^^^^^^^^^^^^^^^^
+   = evidence: `io/fs.ErrNotExist` can come from `os.ReadFile` at internal/notes/files.go:12:26, and is wrapped on every way from there
+   = evidence: `os.IsNotExist` does not look at what an error wraps
+   = fix: in `main.main`, ask with `errors.Is(err, fs.ErrNotExist)`
+   = legit if: the code is not meant to see the wrapped error; then add `//gokage:ignore never-matching-error <reason>`
+
+warning[never-matching-error]: `main.main` asks for `internal/store.BusyError` with a type assertion, which never finds it
+  --> main.go:36:32
+   |
+36 |     if err, ok := notes.Take("a").(*store.BusyError); ok {
+   |                                   ^
+   = evidence: `internal/store.BusyError` can come from `internal/store.Hold` at internal/store/store.go:31:20, and is wrapped on every way from there
+   = evidence: a type assertion does not look at what an error wraps
+   = fix: in `main.main`, ask with `errors.As`
+   = legit if: the code is not meant to see the wrapped error; then add `//gokage:ignore never-matching-error <reason>`
+
+warning[never-matching-error]: `main.main` asks for `internal/store.ErrMissing` with `==`, which never finds it
+  --> main.go:39:35
+   |
+39 |     if _, err := notes.Find("milk"); err == store.ErrMissing {
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `internal/store.ErrMissing` can come from `internal/store.Get` at internal/store/store.go:23:41, and is wrapped on every way from there
+   = evidence: `==` does not look at what an error wraps
+   = fix: in `main.main`, ask with `errors.Is(err, store.ErrMissing)`
+   = legit if: the code is not meant to see the wrapped error; then add `//gokage:ignore never-matching-error <reason>`
+
+4 findings in 2 files

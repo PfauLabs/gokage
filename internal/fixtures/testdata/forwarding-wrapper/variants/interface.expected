@@ -1,1 +1,1 @@
-+ warning[single-impl-interface]: interface `main.rooted` has one implementation and no test double
++ warning[forwarding-wrapper]: `main.hasRoot` does nothing but call `internal/paths.HasRoot`

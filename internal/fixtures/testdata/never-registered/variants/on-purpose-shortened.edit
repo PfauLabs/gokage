@@ -1,0 +1,6 @@
+The remark has the short form of "is not".
+--- main.go
+	rootCmd.AddCommand(sellCmd)
++++
+	rootCmd.AddCommand(sellCmd)
+	// Paying back isn't registered until the bank can do it.

@@ -24,7 +24,7 @@ func (b *builder) data(s *source) {
 			continue
 		}
 		from := b.key(b.symbol(b.Info.Defs[fn.Name]))
-		b.swaps(s, fn, from)
+		b.slips(s, fn, from)
 		b.shown(s, fn, from)
 		b.openMaps(s, fn, from)
 	}

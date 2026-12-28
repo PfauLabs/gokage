@@ -2,6 +2,7 @@ package rules
 
 import (
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -11,9 +12,18 @@ import (
 	"github.com/PfauLabs/gokage/models"
 )
 
+// typeAssertion is what the facts call `err.(T)` and the cases of a type switch.
+const typeAssertion = "a type assertion"
+
 // looksOutside tells whether a question sees only the outermost error and not what it wraps.
 func looksOutside(by string) bool {
 	return by == "==" || by == typeAssertion || strings.HasPrefix(by, "os.")
+}
+
+// neverMatchingError reports questions for an error that always get the same answer: no.
+func neverMatchingError(c *context) []*diag.Finding {
+	e := c.errors()
+	return numbered(append(e.askedOutside(), e.neverMade()...))
 }
 
 // askedOutside finds questions such as `err == ErrX` and os.IsNotExist(err) for an error that
@@ -26,7 +36,7 @@ func (e *errorFlow) askedOutside() []*diag.Finding {
 			continue
 		}
 		for _, ask := range e.asks[proc] {
-			if !looksOutside(ask.By) || slices.ContainsFunc(e.asks[proc], func(other *facts.ErrorAsk) bool { return asksAgain(ask, other) }) {
+			if !looksOutside(ask.By) || ask.Deeper || slices.ContainsFunc(e.asks[proc], func(other *facts.ErrorAsk) bool { return e.asksAgain(ask, other) }) {
 				continue
 			}
 			for _, target := range ask.For {
@@ -41,10 +51,10 @@ func (e *errorFlow) askedOutside() []*diag.Finding {
 }
 
 // asksAgain: `err != ErrX && errors.Cause(err) != ErrX` looks at what is wrapped as well.
-func asksAgain(ask, other *facts.ErrorAsk) bool {
+func (e *errorFlow) asksAgain(ask, other *facts.ErrorAsk) bool {
 	return other != ask && other.Pos.File == ask.Pos.File && other.Pos.Line == ask.Pos.Line &&
 		slices.ContainsFunc(ask.For, func(x facts.Origin) bool {
-			return slices.ContainsFunc(other.For, func(y facts.Origin) bool { return x.Name == y.Name })
+			return slices.ContainsFunc(other.For, func(y facts.Origin) bool { return e.same(x.Name) == e.same(y.Name) })
 		})
 }
 
@@ -97,7 +107,7 @@ func (e *errorFlow) mayGiveAnything(s step) bool {
 func (e *errorFlow) outsideFinding(proc program.ProcID, ask *facts.ErrorAsk, name string, from step) *diag.Finding {
 	key, asker := e.holder(proc)
 	quoted := strings.Join(e.quotedErrors([]string{name}), "")
-	by, instead := "`"+ask.By+"`", fmt.Sprintf("`errors.Is(err, %s)`", e.Short(name))
+	by, instead := "`"+ask.By+"`", fmt.Sprintf("`errors.Is(err, %s)`", path.Base(name))
 	if ask.By == typeAssertion {
 		by, instead = ask.By, "`errors.As`"
 	}
@@ -109,4 +119,17 @@ func (e *errorFlow) outsideFinding(proc program.ProcID, ask *facts.ErrorAsk, nam
 		Fix:      fmt.Sprintf("in %s, ask with %s", asker, instead),
 		LegitIf:  "the code is not meant to see the wrapped error",
 	}
+}
+
+// madeBy says where a step finds its error.
+func (e *errorFlow) madeBy(s step) string {
+	if s.Kind == facts.Returned {
+		site := e.site(s.pkg, s.Index)
+		return fmt.Sprintf("%s at %s", e.calleeName(site), e.sitePlace(site))
+	}
+	where := s.pkg.Name
+	if s.proc >= 0 {
+		where = e.ProcName(e.graph, s.proc)
+	}
+	return fmt.Sprintf("%s at %s:%d:%d", where, s.pkg.Files[s.File].Path, s.Line, s.Column)
 }

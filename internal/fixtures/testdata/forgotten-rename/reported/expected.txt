@@ -1,0 +1,61 @@
+warning[unset-field]: field `main.order.Colors` is read, but nothing ever sets it
+  --> main.go:16:2
+   |
+16 |     Colors, Material, Wish *string
+   |     ^^^^^^
+   = evidence: read at main.go:20:7, main.go:21:16, main.go:24:18
+   = evidence: nothing sets any field of `main.order`, tests included
+   = fix: set `main.order.Colors` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `main.order.Colors` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
+warning[forgotten-rename]: the code asks for `Material` and then uses `o.Colors`, like its neighbour
+  --> main.go:23:2
+   |
+23 |     if o.Material != nil {
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `o.Colors` has its own place at main.go:20:2
+   = evidence: there is `o.Material` of the same type, and nothing here uses it
+   = fix: write `o.Material`
+   = legit if: both are meant to have the same value; then add `//gokage:ignore forgotten-rename <reason>`
+
+warning[unset-field]: field `main.options.port` is read, but nothing ever sets it
+  --> main.go:32:8
+   |
+32 |     host, port, user string
+   |           ^^^^
+   = evidence: read at main.go:62:27
+   = evidence: no code gives it a value, tests included, so it is always the zero value
+   = fix: set `main.options.port` where the struct is made; or delete it with the code that depends on it
+   = legit if: something sets `main.options.port` by reflection, or the code that sets it is about to come; then add `//gokage:ignore unset-field <reason>`
+
+warning[forgotten-rename]: flag `port` sets `o.host`, like its neighbour
+  --> main.go:38:2
+   |
+38 |     flag.StringVar(&o.host, "port", "", "and at which port")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `o.host` has its own place at main.go:37:2
+   = evidence: there is `o.port` of the same type, and nothing here uses it
+   = fix: write `o.port`
+   = legit if: both are meant to have the same value; then add `//gokage:ignore forgotten-rename <reason>`
+
+warning[forgotten-rename]: flag `tenant` sets `owner`, like its neighbour
+  --> main.go:44:2
+   |
+44 |     flag.StringVar(&owner, "tenant", "", "who works there")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `owner` has its own place at main.go:43:2
+   = evidence: there is `tenant` of the same type, and nothing here uses it
+   = fix: write `tenant`
+   = legit if: both are meant to have the same value; then add `//gokage:ignore forgotten-rename <reason>`
+
+warning[forgotten-rename]: field `Excluded` has the tag `yaml:"allowed"`, like its neighbour
+  --> main.go:52:20
+   |
+52 |     Excluded []string `yaml:"allowed" example:"oak"`
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: `yaml:"allowed"` has its own place at main.go:51:20
+   = evidence: a library that reads the tag fills only one of the two, or gives up
+   = fix: give `Excluded` a name of its own
+   = legit if: both are meant to have the same name; then add `//gokage:ignore forgotten-rename <reason>`
+
+6 findings in 1 file

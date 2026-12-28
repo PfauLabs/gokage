@@ -1,0 +1,17 @@
+Compose, images and build tools read some variables, the README tells what a library makes of others, and
+vendor/ belongs to somebody else.
+--- .env.example
+FERRY_SECRET=change-me
++++
+COMPOSE_PROJECT_NAME=ferry
+MONGO_INITDB_ROOT_USERNAME=root
+NODE_ENV=production
+FERRY_COOKIE_SECRET=change-me
+--- README.md
++++
+| Flag | Variable |
+|---|---|
+| `--cookieSecret` | `FERRY_COOKIE_SECRET` |
+--- vendor/example.org/tide/.env.example
++++
+TIDE_LEVEL=3

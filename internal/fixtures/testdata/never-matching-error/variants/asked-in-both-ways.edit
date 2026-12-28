@@ -1,0 +1,14 @@
+The second question on the line looks at what is wrapped.
+--- main.go
+	settings, err := notes.Settings()
++++
+	if _, err := notes.Find("milk"); err == store.ErrMissing || errors.Is(err, store.ErrMissing) {
+		os.Exit(3)
+	}
+	if _, err := notes.Open("b"); os.IsNotExist(err) || errors.Is(err, os.ErrNotExist) {
+		os.Exit(5)
+	}
+	if _, err := notes.Find("milk"); err == store.ErrMissing {
+		os.Exit(6)
+	}
+	settings, err := notes.Settings()

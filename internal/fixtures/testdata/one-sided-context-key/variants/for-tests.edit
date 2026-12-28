@@ -1,5 +1,5 @@
-Tests give the program another function through one key, and a comment says who another one is for. The
-third one is asked for like any other.
+Tests give the program another clock through one key, and a comment says who another one is for. Nobody
+uses the third one.
 --- internal/desk/clock.go
 +++
 package desk
@@ -40,7 +40,6 @@ import (
 func TestNow(t *testing.T) {
 	ctx := context.WithValue(context.Background(), clockKey{}, func() time.Time { return time.Unix(1, 0) })
 	ctx = context.WithValue(ctx, localKey{}, true)
-	ctx = context.WithValue(ctx, zoneKey{}, true)
 	if now(ctx).Unix() != 1 {
 		t.Error("another time")
 	}

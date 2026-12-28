@@ -1,0 +1,1 @@
+- warning[forgotten-rename]: flag `port` sets `o.host`, like its neighbour

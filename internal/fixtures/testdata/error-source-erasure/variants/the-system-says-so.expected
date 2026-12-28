@@ -1,1 +1,0 @@
-+ warning[error-source-erasure]: an initializer of main asks for `io/fs.ErrNotExist` with `os.IsNotExist`, which never finds it

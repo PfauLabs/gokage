@@ -1,0 +1,7 @@
+The code for one side stands in a comment, so somebody has taken it out on purpose.
+--- internal/desk/desk.go
+// tenantKey is asked for, and nobody has a tenant.
++++
+// tenantKey is asked for, and nobody has a tenant:
+//
+//	ctx = context.WithValue(ctx, tenantKey, "a")

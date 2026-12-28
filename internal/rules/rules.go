@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/PfauLabs/gokage/internal/diag"
+	"github.com/PfauLabs/gokage/internal/facts"
 	"github.com/PfauLabs/gokage/internal/program"
 	"github.com/PfauLabs/gokage/internal/rule"
 	"github.com/PfauLabs/gokage/models"
@@ -43,12 +44,14 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.DuplicateBody:          duplicateBody,
 	rule.SilentError:            silentError,
 	rule.FalseSuccess:           falseSuccess,
-	rule.ErrorSourceErasure:     errorSourceErasure,
+	rule.NeverMatchingError:     neverMatchingError,
 	rule.StringlyMatchedError:   stringlyMatchedError,
 	rule.LogAndReturn:           logAndReturn,
-	rule.SingleImplInterface:    singleImplInterface,
 	rule.InertConfigField:       inertConfigField,
 	rule.PhantomSetting:         phantomSetting,
+	rule.PhantomCommand:         phantomCommand,
+	rule.PhantomExample:         phantomExample,
+	rule.PhantomReference:       phantomReference,
 	rule.UnusedInterfaceMethod:  unusedInterfaceMethod,
 	rule.WriteOnlyField:         writeOnlyField,
 	rule.UnsetField:             unsetField,
@@ -56,7 +59,7 @@ var checks = map[*rule.Rule]func(*context) []*diag.Finding{
 	rule.InvariantArgument:      invariantArgument,
 	rule.ForwardingWrapper:      forwardingWrapper,
 	rule.RepeatedLogic:          repeatedLogic,
-	rule.SwappedArguments:       swappedArguments,
+	rule.ForgottenRename:        forgottenRename,
 	rule.StdlibReimplementation: stdlibReimplementation,
 	rule.PrintedPointer:         printedPointer,
 	rule.AnswersTwice:           answersTwice,
@@ -150,4 +153,18 @@ func refPlace(r *program.Ref) string {
 func (c *context) declPlace(id program.ID) string {
 	s := c.Symbols[id]
 	return posPlace(s.Pkg, s.Decl.Pos)
+}
+
+// maintained tells whether a file is production code of the project, for facts that belong to
+// no symbol.
+func maintained(pkg *program.Package, file int32) bool {
+	return !pkg.TestSupport && !pkg.Files[file].Copied
+}
+
+// holder names the function that some code is in.
+func holder(pkg *program.Package, from facts.Key) string {
+	if from == facts.None {
+		return pkg.Path + ".init"
+	}
+	return pkg.Keys[from]
 }

@@ -45,7 +45,8 @@ Register the metric beside the others, or add the command to its parent. If nobo
 - **Values that go anywhere else:** to a function, into a list or a map, into another variable, out of a function. gokage does not follow them.
 - **Fields of a struct that code may read as a whole**, such as with `reflect`: a loop over the fields can register them.
 - **Values that come from elsewhere**, such as a parameter, `promauto` or a function of the project. Whoever made them may have registered them.
-- **Commands that the code runs itself** with `Execute` or `Run`, and metrics that it collects itself with `Collect` or `Write`.
+- **Values that a comment registers**, as in `// rootCmd.AddCommand(debugCmd)`: somebody has switched them off. A remark such as "stays unregistered for now" keeps all commands of its file.
+- **Commands that the code runs itself** with `Execute` or `Run`, or whose help it shows, and metrics that it collects itself with `Collect` or `Write`.
 - **Local variables.**
 - **Values without any use.** [`unwired-code`](unwired-code.md) and [`write-only-field`](write-only-field.md) find most of those.
 - **Embedded metrics.** They go with their struct.

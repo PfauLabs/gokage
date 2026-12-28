@@ -41,14 +41,19 @@ Tests are read, but no rule judges them unless its page says so.
 |---|:---:|---|
 | [`silent-error`](rules/silent-error.md) | | Errors that are lost where the code does not show it, so that a result is wrong or data is gone. |
 | [`false-success`](rules/false-success.md) | | Code that drops the error of a write and then says that it has worked. |
+| [`never-matching-error`](rules/never-matching-error.md) | | Questions for an error that nothing returns, or that `==` cannot see because it is always wrapped. |
 | [`stringly-matched-error`](rules/stringly-matched-error.md) | | Code that tells the project's own errors apart by their text. |
 | [`log-and-return`](rules/log-and-return.md) | | Errors that a function logs and returns, and a caller logs again. |
 | [`unchecked-status`](rules/unchecked-status.md) | | HTTP answers that the code saves or decodes without a look at the status. |
 | [`answers-twice`](rules/answers-twice.md) | | HTTP handlers that go on after they have answered with a failure. |
 | [`inert-config-field`](rules/inert-config-field.md) | | Settings and flags that the program accepts and nothing reads. |
+| [`phantom-setting`](rules/phantom-setting.md) | | Variables in examples of an environment, such as `.env.example`, that nothing reads. |
+| [`phantom-example`](rules/phantom-example.md) | | Go examples in the documentation with a name or a package that the project does not have. |
+| [`phantom-reference`](rules/phantom-reference.md) | | Comments that name a function, a type or a field of the project that does not exist. |
 | [`write-only-field`](rules/write-only-field.md) | | Struct fields that the code sets and never reads, or never uses. |
 | [`unset-field`](rules/unset-field.md) | | Struct fields that the code reads and that nothing ever sets. |
 | [`unfed-metric`](rules/unfed-metric.md) | | Metrics that the code registers and never updates. |
+| [`one-sided-context-key`](rules/one-sided-context-key.md) | | Values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for. |
 | [`dead-channel`](rules/dead-channel.md) | | Channels that the code waits for and nothing sends on or closes, and channels that nothing receives from. |
 | [`unproduced-variant`](rules/unproduced-variant.md) | | Constants that the code checks for and that nothing ever produces. |
 | [`unused-interface-method`](rules/unused-interface-method.md) | | Methods of interfaces that nobody calls through the interface. |
@@ -66,9 +71,6 @@ Tests are read, but no rule judges them unless its page says so.
 
 | Rule | Autofix | What it catches |
 |---|:---:|---|
-| [`error-source-erasure`](rules/error-source-erasure.md) | | Errors that are turned into text before the code that asks for them with errors.Is or errors.As, and questions for errors that nothing returns. |
-| [`single-impl-interface`](rules/single-impl-interface.md) | | Internal interfaces with one implementation and no test double. |
-| [`phantom-setting`](rules/phantom-setting.md) | | Flags in the documentation and variables in examples of an environment that no code knows. |
+| [`phantom-command`](rules/phantom-command.md) | | Commands in the README with a package or a make target that does not exist. |
 | [`never-registered`](rules/never-registered.md) | | Prometheus metrics that the code updates and never registers, and cobra commands that it sets up and never adds. |
-| [`one-sided-context-key`](rules/one-sided-context-key.md) | | Values that the code asks a context for and nothing puts there, and values that it puts there and nothing asks for. |
-| [`swapped-arguments`](rules/swapped-arguments.md) | | Two values of one type in each other's place, going by the names of arguments, results and columns. |
+| [`forgotten-rename`](rules/forgotten-rename.md) | | Copied lines in which one name was not changed, such as a flag `port` that sets `host`. |

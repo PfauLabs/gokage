@@ -123,7 +123,7 @@ func run(project *load.Project, conf *config.Config, selection config.Selection,
 		ran[x] = true
 	}
 	texts := comments(res.Program, conf)
-	if ran[rule.PhantomSetting] {
+	if ran[rule.PhantomSetting] || ran[rule.PhantomCommand] || ran[rule.PhantomExample] {
 		for _, c := range res.Program.Offered().Comments {
 			texts = append(texts, suppress.Comment{File: c.Path, Comment: c.Comment})
 		}

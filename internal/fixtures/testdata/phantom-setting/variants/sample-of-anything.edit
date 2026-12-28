@@ -1,0 +1,25 @@
+The program knows hardly anything of what this file has, so it is an example for others. The one for a
+demonstration is no better. The settings of the last one have the names of variables in a text.
+--- .env.example
+FERRY_DB_HOST=localhost
++++
+API_URL=http://localhost
+SHOP_NAME=boats
+SHOP_CITY=here
+--- demo/.env.example
++++
+FERRY_DEMO=1
+FERRY_TOKEN=change-me
+FERRY_LOG=info
+--- deploy/.env.example
++++
+FERRY_CREW=2
+FERRY_KEY_HARBOR=change-me
+FERRY_TOKEN=change-me
+FERRY_LOG=info
+FERRY_PORT=80
+--- docs/harbors.md
++++
+```yaml
+key_env: FERRY_KEY_HARBOR
+```

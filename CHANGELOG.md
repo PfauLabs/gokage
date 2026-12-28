@@ -11,6 +11,26 @@ All notable changes to `gokage` are documented here. The format follows
 ### Added
 
 - `gokage check --since origin/main` reports only the findings that a branch adds, also those in files that it did not touch. The GitHub Action has the input `since`.
+- `forgotten-rename`, an experimental rule, finds copied lines in which one name was not changed: a condition, a flag or a tag that uses the value of its neighbour.
+- `phantom-command`, an experimental rule, finds commands in the README with a package or a make target that does not exist.
+- `phantom-example` finds Go examples in the documentation that use a name or a package which the project does not have.
+- `phantom-reference` finds comments that name a function, a type or a field of the project that does not exist, mostly after it was renamed.
+
+### Changed
+
+- Five more rules run by default, in the profile `architecture`: the new `phantom-example` and `phantom-reference`, and `never-matching-error`, `one-sided-context-key` and `phantom-setting`. On projects that they had not been tuned on, 28 of 31, 60 of 70, 50 of 57, 33 of 37 and 10 of 10 findings were right.
+- `error-source-erasure` is `never-matching-error` now. It finds questions for an error that nothing returns, or that `==` cannot see because the error is always wrapped. It no longer reports `%v` in place of `%w`. Rename it in your configuration and comments.
+- `phantom-setting` looks at variables only, no longer at flags in the documentation. It knows what a README, a build tool or the image of a database makes of a name.
+
+### Fixed
+
+- `never-registered` leaves alone what a comment has the registration of, commands whose help the code shows, and those that a comment calls unregistered.
+- `one-sided-context-key` leaves keys alone that tests use on the missing side, that other modules can use, or whose code is in a comment.
+
+### Removed
+
+- Two experimental rules that were wrong too often on projects that they had not been tuned on: `single-impl-interface` (16 of 45 findings right when the judge asked for a reason in the code) and `swapped-arguments` (13 of 24). If your configuration names one of them, remove it, since gokage does not start with a rule that it does not know.
+- The model `config.flag_namers`, which only the search for flags in the documentation used.
 
 ## [0.5.0] - 2026-12-28
 

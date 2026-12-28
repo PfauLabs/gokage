@@ -1,8 +1,4 @@
-Without the comments both are reported.
---- README.md
-<!-- gokage:ignore phantom-setting the next version has it -->
-+++
-In the next version:
+Without the comment it is reported.
 --- .env.example
 # gokage:ignore phantom-setting the proxy beside it reads this
 +++

@@ -50,7 +50,6 @@ Delete the method from the interface. Then delete it from the types where nothin
 - **Methods that all types have from one embedded type**, if that type needs the method itself.
 - **Planned code.** The comment of the method says "TODO: use" or "unused for now".
 - **Interfaces inside public structs.** The struct has the methods, and other modules may call them.
-- **Interfaces with one implementation**, which [`single-impl-interface`](single-impl-interface.md) reports as a whole.
 - **Interfaces without any call.** Their values go somewhere that gokage does not follow.
 - Calls by reflection, as `net/rpc` makes them, are not seen.
 - **Public API**: exported names of packages that other modules can import, see [`[api] public`](../configuration.md#public-api).

@@ -1,1 +1,2 @@
 - warning[forwarding-wrapper]: `main.cleanPath` does nothing but call `internal/paths.Clean`
++ warning[phantom-reference]: the comment of `userInput` begins with `cleanPath`, which does not exist

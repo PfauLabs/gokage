@@ -1,0 +1,25 @@
+Placeholders, code in another language, what a build makes, and a command that depends on a change.
+--- README.md
+Other texts may speak of a part of the project, of a plan or about another project.
++++
+```sh
+go test ./internal/package -run TestX
+go test -run TestName ./cmd/tide
+go test ./build/checks
+make tide      # if you add this target
+make sail      # planned
+```
+
+```go
+type T struct {
+	make string
+}
+```
+
+```dockerfile
+RUN go build ./cmd/sailor
+```
+
+> ```bash
+> go run ./cmd/skipper
+> ```

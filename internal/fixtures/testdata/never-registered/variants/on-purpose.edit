@@ -1,0 +1,6 @@
+A remark says that a command waits on purpose.
+--- main.go
+	rootCmd.AddCommand(sellCmd)
++++
+	rootCmd.AddCommand(sellCmd)
+	// Paying back stays unregistered until the bank can do it.

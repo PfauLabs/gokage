@@ -2,48 +2,100 @@ package rules
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/PfauLabs/gokage/internal/diag"
 	"github.com/PfauLabs/gokage/internal/facts"
+	"github.com/PfauLabs/gokage/internal/program"
 	"github.com/PfauLabs/gokage/models"
 )
 
-// phantomSetting reports flags in the documentation and variables in examples of an environment that
-// nothing in the project or its dependencies knows.
+// phantomSetting reports variables in examples of an environment that nothing in the project or its
+// dependencies knows.
 func phantomSetting(c *context) []*diag.Finding {
-	variables, flags := false, false // whether a library makes up their names
-	for _, pkg := range c.Packages {
-		for _, name := range pkg.Foreign {
-			variables = variables || models.Match(c.models.Config.EnvSweeps, name)
-			flags = flags || models.Match(c.models.Config.FlagNamers, name)
-		}
-	}
+	variables := c.callsAny(c.models.Config.EnvSweeps) // a library makes up their names
 	var out []*diag.Finding
 	for _, o := range c.Offered().Offers {
-		if o.Similar && (o.Flag && flags || !o.Flag && variables) {
-			continue
+		if o.Kind == facts.OfferVariable && !(o.Similar && variables) {
+			f := phantom(&o, o.Name)
+			f.Message = fmt.Sprintf("`%s` offers the variable `%s`, which nothing reads", o.At[0].Path, o.Name)
+			f.Evidence = []string{"no code, script or other file of the project has the name, and no dependency"}
+			f.Fix = fmt.Sprintf("read `%s` where it should take effect, or delete it from the example", o.Name)
+			f.LegitIf = fmt.Sprintf("another program reads `%s` from this environment", o.Name)
+			out = append(out, withOthers(f, &o))
 		}
-		at := o.At[0]
-		f := &diag.Finding{
-			Key: o.Name, At: diag.Location{File: at.Path, Line: at.Line, Column: at.Column, EndLine: at.Line, EndColumn: at.EndCol},
-			Message:  fmt.Sprintf("`%s` offers the variable `%s`, which nothing reads", at.Path, o.Name),
-			Evidence: []string{"no code, script or other file of the project has the name, and no dependency"},
-			Fix:      fmt.Sprintf("read `%s` where it should take effect, or delete it from the example", o.Name),
-			LegitIf:  fmt.Sprintf("another program reads `%s` from this environment", o.Name),
-		}
-		if o.Flag {
-			f.Key = o.Command + " --" + o.Name
-			f.Message = fmt.Sprintf("the documentation calls `%s` with `--%s`, a flag that no code knows", o.Command, o.Name)
-			f.Evidence[0] = "no Go file of the project or of a dependency has the name"
-			f.Fix = fmt.Sprintf("name the flag that `%s` has today, delete the example, or add `--%s`", o.Command, o.Name)
-			f.LegitIf = fmt.Sprintf("the text is about another version of `%s`", o.Command)
-		}
-		if more := others(o.At); more != "" {
-			f.Evidence = append(f.Evidence, more)
-		}
-		out = append(out, f)
 	}
 	return out
+}
+
+// phantomCommand reports commands in the documentation that name a package or a target which is not there.
+func phantomCommand(c *context) []*diag.Finding {
+	var out []*diag.Finding
+	for _, o := range c.Offered().Offers {
+		f := phantom(&o, o.Command+" "+o.Name)
+		f.Evidence = []string{"the command ends with an error for everybody who follows the text"}
+		switch {
+		case o.Kind == facts.OfferTarget:
+			f.Message = fmt.Sprintf("the documentation says `make %s`, and no makefile has this target", o.Name)
+			f.Fix = "name the target that does this today, delete the example, or add the target"
+			f.LegitIf = "the makefile comes from somewhere else"
+		case o.Kind == facts.OfferPackage:
+			what := "package"
+			if o.Command == "go install" || o.Command == "go run" {
+				what = "command"
+			}
+			f.Message = fmt.Sprintf("the documentation says `%s %s`, and there is no such %s", o.Command, o.Name, what)
+			f.Fix = "write the path that the package has today, or delete the example"
+			f.LegitIf = "the package comes from somewhere else"
+		default:
+			continue
+		}
+		out = append(out, withOthers(f, &o))
+	}
+	return out
+}
+
+// phantomExample reports Go code in the documentation that does not compile, because the package of the
+// project has no such name or is not there.
+func phantomExample(c *context) []*diag.Finding {
+	var out []*diag.Finding
+	for _, o := range c.Offered().Offers {
+		f := phantom(&o, o.Command+" "+o.Name)
+		switch o.Kind {
+		case facts.OfferExample:
+			f.Message = fmt.Sprintf("the example uses `%s`, which the package does not have", o.Name)
+			f.Evidence = []string{fmt.Sprintf("no file of `%s` declares the name", c.Short(o.Command)), "whoever copies the example gets code that does not compile"}
+			f.Fix = "show what the package has today, or bring the name back"
+		case facts.OfferImport:
+			f.Message = fmt.Sprintf("the example imports `%s`, and there is no such package", o.Name)
+			f.Evidence = []string{"whoever copies the example gets code that does not compile"}
+			f.Fix = "write the path that the package has today, or delete the example"
+		default:
+			continue
+		}
+		f.LegitIf = "the text is about another version"
+		out = append(out, withOthers(f, &o))
+	}
+	return out
+}
+
+func phantom(o *facts.Offer, key string) *diag.Finding {
+	at := o.At[0]
+	return &diag.Finding{Key: key, At: diag.Location{File: at.Path, Line: at.Line, Column: at.Column, EndLine: at.Line, EndColumn: at.EndCol}}
+}
+
+func withOthers(f *diag.Finding, o *facts.Offer) *diag.Finding {
+	if more := others(o.At); more != "" {
+		f.Evidence = append(f.Evidence, more)
+	}
+	return f
+}
+
+// callsAny tells whether the project calls one of some library functions.
+func (c *context) callsAny(patterns []string) bool {
+	return slices.ContainsFunc(c.Sorted(), func(pkg *program.Package) bool {
+		return slices.ContainsFunc(pkg.Foreign, func(name string) bool { return models.Match(patterns, name) })
+	})
 }
 
 // others names the second place and counts the rest.

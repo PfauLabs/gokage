@@ -1,0 +1,58 @@
+warning[phantom-reference]: the comment speaks of `CheckRole`, which does not exist
+  --> internal/auth/auth.go:7:50
+   |
+ 7 | // Allowed tells whether somebody may look, see [CheckRole] for more.
+   |                                                  ^^^^^^^^^
+   = evidence: no code of the project has the name `CheckRole`
+   = fix: name what does the job of `CheckRole` today, or delete the sentence
+   = legit if: `CheckRole` belongs to another program or another version; then add `//gokage:ignore phantom-reference <reason>`
+
+warning[phantom-reference]: the comment speaks of `Store.FindShip`, which does not exist
+  --> internal/store/store.go:1:69
+   |
+ 1 | // Package store keeps ships. Use [Open], and then [Store.Ship] or [Store.FindShip].
+   |                                                                     ^^^^^^^^^^^^^^
+   = evidence: no code of the project has the name `FindShip`
+   = evidence: the type `Store` is there, without it
+   = fix: name what does the job of `Store.FindShip` today, or delete the sentence
+   = legit if: `Store.FindShip` belongs to another program or another version; then add `//gokage:ignore phantom-reference <reason>`
+
+warning[phantom-reference]: the comment speaks of `Store.flushAll`, which does not exist
+  --> internal/store/store.go:4:52
+   |
+ 4 | // Store is made by [Open]. Its file is written by Store.flushAll and read by Store.readAll.
+   |                                                    ^^^^^^^^^^^^^^
+   = evidence: no code of the project has the name `flushAll`
+   = evidence: the type `Store` is there, without it
+   = fix: name what does the job of `Store.flushAll` today, or delete the sentence
+   = legit if: `Store.flushAll` belongs to another program or another version; then add `//gokage:ignore phantom-reference <reason>`
+
+warning[phantom-reference]: the comment of `retries` begins with `maxRetries`, which does not exist
+  --> internal/store/store.go:7:5
+   |
+ 7 |     // maxRetries is how often readAll tries.
+   |        ^^^^^^^^^^
+   = evidence: no code of the project has the name `maxRetries`
+   = fix: begin with `retries`, and check that the rest still holds
+   = legit if: `maxRetries` is a name from another program; then add `//gokage:ignore phantom-reference <reason>`
+
+warning[phantom-reference]: the comment speaks of `auth.PermissionWrite`, which does not exist
+  --> main.go:17:15
+   |
+17 | // berth asks auth.PermissionWrite for nothing. A ship needs auth.PermissionRead only.
+   |               ^^^^^^^^^^^^^^^^^^^^
+   = evidence: no code of the project has the name `PermissionWrite`
+   = evidence: the package `auth` is there, without it
+   = fix: name what does the job of `auth.PermissionWrite` today, or delete the sentence
+   = legit if: `auth.PermissionWrite` belongs to another program or another version; then add `//gokage:ignore phantom-reference <reason>`
+
+warning[phantom-reference]: the comment of `newest` begins with `findNewest`, which does not exist
+  --> main.go:20:4
+   |
+20 | // findNewest gives the last ship that came in.
+   |    ^^^^^^^^^^
+   = evidence: no code of the project has the name `findNewest`
+   = fix: begin with `newest`, and check that the rest still holds
+   = legit if: `findNewest` is a name from another program; then add `//gokage:ignore phantom-reference <reason>`
+
+6 findings in 3 files

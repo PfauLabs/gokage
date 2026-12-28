@@ -1,0 +1,5 @@
+A library has the name, or a package of the same name that is none of the project.
+--- main.go
+// berth asks auth.PermissionWrite for nothing. A ship needs auth.PermissionRead only.
++++
+// berth reads [os.Args] and not [os.Arguments].

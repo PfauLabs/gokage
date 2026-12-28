@@ -1,0 +1,7 @@
+The makefile takes targets from somewhere else, so nobody knows them all.
+--- Makefile
+.PHONY: build test
++++
+include common.mk
+
+.PHONY: build test

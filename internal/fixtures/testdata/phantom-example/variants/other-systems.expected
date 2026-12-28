@@ -1,0 +1,2 @@
+- warning[phantom-example]: the example imports `example.com/ferry/weather`, and there is no such package
+- warning[phantom-example]: the example uses `tide.NewClock`, which the package does not have

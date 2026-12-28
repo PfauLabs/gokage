@@ -35,6 +35,26 @@ A repository is used up for a rule once somebody has changed the rule after seei
 
 The first four sets were chosen on 2026-12-25, before gokage had run on any of their code. They are used up and belong to `corpus` now. Requirements: not in the corpus, not by the authors of a project in the manifest, commits within the last three months, builds with Go 1.27.5 on macOS, and different kinds of code. Repositories count as written largely by agents if they have a `CLAUDE.md` and more than half of their last 100 commits name an agent as co-author.
 
+### Eleventh set
+
+Chosen on 2026-12-28 for the experimental rules, old and new, from the same kind of search as the tenth set. No project had been in an earlier set. The projects of the fourth group are also in the fifth, for other rules. An earlier build had read some of the fifth and sixth, and nobody had looked at what it found.
+
+| group | read | without a module at the root | could not be read | build | judged |
+| --- | ---: | ---: | ---: | --- | ---: |
+| first | 1,143 | 175 | 185 | c1cbaf2 | 179 findings |
+| second | 958 | 170 | 217 | 6e9a85b | 113 findings |
+| third | 1,395 | 234 | 212 | e2374b3 | 180 findings |
+| fourth, for `phantom-reference` | 149 | | 1 | f287fc3 | 70 findings |
+| fifth | 695 | | 39 | 0485954 | 67 findings |
+| sixth | 719 | 60 | 93 | 3c6c224 | 112 findings, some of them left over from the fifth |
+
+At most 3 findings of a rule from one project were judged. The rules were changed after the first, second, third and fifth group. The last one counts, with these exceptions, which were settled before anybody had read a finding of it:
+
+- Nothing about `never-matching-error` and `one-sided-context-key` changed after e2374b3, so the third, fifth and sixth group count together. The same goes for `phantom-command` after 0485954. Their labels have the build 3c6c224, which finds the same on the projects of the earlier groups.
+- `phantom-reference` had a group of its own.
+
+The third group was stopped early, and the findings that came after its sample was taken were not judged. The manifest has only the projects with a judged finding.
+
 ### Tenth set
 
 Chosen on 2026-12-28 for `swapped-arguments`, from the same kind of search as the ninth set. No owner has a project in the manifest or in an earlier set. `held-out` counts only the second group, because the rule was changed after the first one.

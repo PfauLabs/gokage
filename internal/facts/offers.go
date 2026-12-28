@@ -1,20 +1,32 @@
 package facts
 
-// Offer is a setting that a file for people names and that no code of the project or of its
-// dependencies knows.
+// Offer is something that a file for people names and that the project does not have: a setting that no
+// code of the project or of its dependencies knows, or a part of a command that does not exist.
 type Offer struct {
-	// Name is the flag without its dashes or the variable of the environment.
+	Kind OfferKind
+	// Name is what is missing: a variable, the path of a package, a target of make or a name in an example.
 	Name string
-	// Flag: it is a flag. Else it is a variable of the environment.
-	Flag bool
-	// Command is the command of the project that the text calls with the flag.
+	// Command is what stands before it: `go install`, or the path of the package that an example uses.
 	Command string
 	// At holds the places in the order of the files, by their paths from the root.
 	At []Place
 	// Similar: the code has a name that a library may turn into this one, such as port for the
-	// variable APP_PORT, or LogLevel for the flag log-level.
+	// variable APP_PORT.
 	Similar bool
 }
+
+// OfferKind says what an Offer names.
+type OfferKind int8
+
+// The kinds of offers.
+const (
+	OfferVariable OfferKind = iota // a variable in an example of an environment
+	OfferPackage                   // go run ./cmd/tool
+	OfferTarget                    // make target
+	OfferExample                   // pkg.Name in Go code, with the path of the package as the command
+	OfferImport                    // import "example.com/m/pkg"
+	OfferName                      // a name in a comment; never in Offered.Offers
+)
 
 // Place is a part of a line in a file that is no Go code. Columns count characters from 1.
 type Place struct {
@@ -25,6 +37,8 @@ type Place struct {
 // Offered is what files for people offer.
 type Offered struct {
 	Offers []Offer
+	// Missing holds the names of References that stand in no code, sorted.
+	Missing []string
 	// Comments are those in these files that speak to gokage, written as in Go.
 	Comments []DocComment
 }

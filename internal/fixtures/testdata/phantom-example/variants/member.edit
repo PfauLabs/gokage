@@ -1,0 +1,18 @@
+The package has a type with its own name, so the text means a variable. A text may go over several lines.
+--- README.md
+tide.Until(4)
++++
+tide.Height = 3
+tide.Fall()
+run(`
+tide.Python()
+`)
+--- tide/kind.go
++++
+package tide
+
+// Tide is one of them.
+type Tide struct{ Height int }
+
+// Fall ends it.
+func (t *Tide) Fall() { t.Height = 0 }

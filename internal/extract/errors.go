@@ -437,12 +437,44 @@ func (e *errorFacts) asks(proc int32, call *ssa.Call) {
 	}
 }
 
+// unwraps tells whether a function goes through the layers of an error itself.
+func unwraps(fn *ssa.Function) bool {
+	if fn == nil {
+		return false
+	}
+	return slices.ContainsFunc(fn.Blocks, func(b *ssa.BasicBlock) bool {
+		return slices.ContainsFunc(b.Instrs, func(at ssa.Instruction) bool {
+			call, ok := at.(ssa.CallInstruction)
+			if !ok {
+				return false
+			}
+			if c := call.Common(); c.IsInvoke() {
+				return c.Method.Name() == "Unwrap"
+			}
+			return calledName(call.Common()) == "errors.Unwrap"
+		})
+	})
+}
+
+// handedOn: in `err == io.EOF || isClosed(err)` another function of the project tells the same error apart.
+func (e *errorFacts) handedOn(err ssa.Value) bool {
+	refs := err.Referrers()
+	return refs != nil && slices.ContainsFunc(*refs, func(at ssa.Instruction) bool {
+		call, ok := at.(*ssa.Call)
+		if !ok || call.Call.StaticCallee() == nil || call.Call.StaticCallee().Pkg == nil || !e.Own(call.Call.StaticCallee().Pkg.Pkg) {
+			return false
+		}
+		t, ok := call.Type().Underlying().(*types.Basic)
+		return ok && t.Kind() == types.Bool
+	})
+}
+
 func (e *errorFacts) ask(proc int32, by string, pos token.Pos, err ssa.Value, targets []facts.Origin) {
 	if len(targets) == 0 {
 		return
 	}
 	if of := e.origins(err); known(of) {
-		e.out.Errors.Asks = append(e.out.Errors.Asks, facts.ErrorAsk{Proc: proc, Pos: e.pos(pos), By: by, Of: of, For: targets})
+		e.out.Errors.Asks = append(e.out.Errors.Asks, facts.ErrorAsk{Proc: proc, Pos: e.pos(pos), By: by, Of: of, For: targets, Deeper: unwraps(err.Parent()) || e.handedOn(err)})
 	}
 }
 
@@ -624,26 +656,11 @@ func (e *errorFacts) erasure(call *ssa.Call, erased facts.Erasure) int32 {
 	i, ok := e.erasures[call]
 	if !ok {
 		erased.Pos = e.pos(call.Pos())
-		if n := e.calls[call.Pos()]; n != nil {
-			erased.Explained = e.commented(n, n) || e.speaksOfWrapping(declOf(call.Parent()), n)
-		}
 		e.out.Errors.Erasures = append(e.out.Errors.Erasures, erased)
 		i = int32(len(e.out.Errors.Erasures))
 		e.erasures[call] = i
 	}
 	return i
-}
-
-var wrapping = regexp.MustCompile(`%[wv]\b|\b(un)?wrap(s|ped|ping)?\b`)
-
-// speaksOfWrapping: a comment a few lines above a call, often at the branch around it, says why
-// the call keeps only the text.
-func (e *errorFacts) speaksOfWrapping(fn *ast.FuncDecl, call *ast.CallExpr) bool {
-	const near = 8
-	s := e.files[e.Fset.File(call.Pos())]
-	return s != nil && fn.Name != nil && slices.ContainsFunc(s.ast.Comments, func(g *ast.CommentGroup) bool {
-		return g.Pos() > fn.Pos() && g.Pos() < call.Pos() && s.line(g.End()) >= s.line(call.Pos())-near && wrapping.MatchString(g.Text())
-	})
 }
 
 // commented tells whether a comment stands above, in or beside the syntax.

@@ -1,3 +1,2 @@
 + error[unwired-code]: `internal/cart.Cart.Count` is never used
 + error[unwired-code]: `internal/cart.Cart.IsDir` is never used
-+ warning[single-impl-interface]: interface `internal/cart.counter` has one implementation and no test double

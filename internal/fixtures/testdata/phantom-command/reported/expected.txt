@@ -1,0 +1,28 @@
+warning[phantom-command]: the documentation says `go run ./cmd/ferry`, and there is no such command
+  --> README.md:7:8
+   |
+ 7 | go run ./cmd/ferry --from .      # moved to the root long ago
+   |        ^^^^^^^^^^^
+   = evidence: the command ends with an error for everybody who follows the text
+   = fix: write the path that the package has today, or delete the example
+   = legit if: the package comes from somewhere else; then add `<!-- gokage:ignore phantom-command <reason> -->`
+
+warning[phantom-command]: the documentation says `go install example.com/ferry/cmd/dock@latest`, and there is no such command
+  --> README.md:9:12
+   |
+ 9 | go install example.com/ferry/cmd/dock@latest
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: the command ends with an error for everybody who follows the text
+   = fix: write the path that the package has today, or delete the example
+   = legit if: the package comes from somewhere else; then add `<!-- gokage:ignore phantom-command <reason> -->`
+
+warning[phantom-command]: the documentation says `make release`, and no makefile has this target
+  --> README.md:13:6
+   |
+13 | make release
+   |      ^^^^^^^
+   = evidence: the command ends with an error for everybody who follows the text
+   = fix: name the target that does this today, delete the example, or add the target
+   = legit if: the makefile comes from somewhere else; then add `<!-- gokage:ignore phantom-command <reason> -->`
+
+3 findings in 1 file (1 suppressed)

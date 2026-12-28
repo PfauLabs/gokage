@@ -59,6 +59,8 @@ type builder struct {
 	// atoms and shapes find what is in out.Atoms and out.Shapes already.
 	atoms  map[string]int32
 	shapes map[uint64]int32
+	// byName has the packages that this one can see, once something asks for them.
+	byName map[string][]*types.Package
 }
 
 // source is a file that facts are written about.
@@ -72,6 +74,8 @@ type source struct {
 	generated bool
 	// docs holds the doc comments of functions.
 	docs map[*ast.CommentGroup]bool
+	// values holds the names of variables and renamed imports, once something asks for them.
+	values map[string]bool
 	// said holds for a line the comments above and beside it.
 	said map[int]string
 }
@@ -140,6 +144,8 @@ func Package(in *Input) (*facts.Package, error) {
 			b.answersOn(s)
 			b.metrics(s)
 			b.data(s)
+			b.tags(s)
+			b.references(s)
 		}
 	}
 	b.names(sources)
