@@ -13,23 +13,21 @@
   <a href="#what-it-catches-that-single-package-linters-miss">Examples</a> ·
   <a href="#install">Install</a> ·
   <a href="#running-in-ci">CI</a> ·
-  <a href="#on-real-go-repositories">Benchmarks</a> ·
+  <a href="#on-real-go-repositories">Repos</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#configuration-and-suppressions">Config</a> ·
   <a href="#limitations-and-when-to-skip-it">Limitations</a>
 </p>
 
-gokage is a linter for Go that loads a whole module or `go.work` workspace at once. It type-checks every package and test file with `go/types` into a single call and reference graph, so it catches dead functions kept alive by tests, copied helpers across packages, write-only fields, and broken error chains.
+gokage is a whole-module and `go.work` linter for Go, [tested across roughly 9,500 real repositories](#on-real-go-repositories). It type-checks every package and test file with `go/types`, merges one call and reference graph, and catches dead code, broken error handling, and cross-package copies that single-package checks miss. There is no LLM in it, and the same code always produces the same output.
 
-When `unused` sees an exported function, it cannot know whether another package calls it, so it stays quiet. gokage has the whole module loaded and works out which packages other repositories can import. There is no LLM in it, and the same code always produces the same output.
-
-We built it for code that coding agents leave behind, and it turns up the same problems in hand-written Go; see [the counts by project](docs/benchmarks.md#findings-by-project). The name plays on Go and *Gokage* (五影), the Five Kage from Naruto: *go* is five and *kage* is shadow, after the bugs and structural mess sitting in the shadows between packages.
+We built it for code written by coding agents, and ended up finding plenty of the same issues in hand-written Go ([counts by project](docs/benchmarks.md#findings-by-project)). The name plays on Go and *Gokage* (五影), the Five Kage from Naruto: *go* is five and *kage* is shadow, for the bugs and dead code hiding between packages.
 
 ## What it catches that single-package linters miss
 
 ### Dead production code kept alive by tests
 
-Prometheus has a method that computes the shard key of a series, complete with a doc comment and unit tests:
+Prometheus has a method that computes the shard key of a series, with a doc comment and unit tests:
 
 ```go
 // shardKey returns the cached shard routing key for ref, or ref when custom
@@ -48,7 +46,7 @@ error[unwired-code]: `storage/remote.QueueManager.shardKey` is only used by test
      = legit if: `storage/remote.QueueManager.shardKey` is used where gokage cannot see, such as by reflection, through a plugin or in another build configuration; then add `//gokage:ignore unwired-code <reason>`
 ```
 
-Production code gets the key from `resolveShardKey` in another file. The test passes against a stale copy of the sharding logic, and a bug in the real path would never trip it.
+Production code gets the key from `resolveShardKey` in another file. The test exercises a stale copy, so a bug in the real path would never trip it.
 
 ### Copy-pasted helpers across packages
 
@@ -66,14 +64,69 @@ warning[duplicate-body]: `pkg/cmd/pr/shared.PrStateWithDraft`, `pkg/cmd/pr/view.
     = legit if: the copies must be able to change apart, for example because each follows its own external format; then add `//gokage:ignore duplicate-body <reason>`
 ```
 
-### Another example
+### More examples
 
 <details>
-<summary><img src="https://img.shields.io/static/v1?label=warning&message=forgotten-rename&color=ca8a04&style=flat-square" alt="warning: forgotten-rename"> &nbsp;<b>A copied line with one name left unchanged (experimental)</b></summary>
+<summary><img src="https://img.shields.io/static/v1?label=warning&message=dead-channel&color=ca8a04&style=flat-square" alt="warning: dead-channel"> &nbsp;<b>Channels used on one side only</b></summary>
 
 <br>
 
-In immudb, the lines that print one setting were copied for another one, and a name in them was not changed. So `read-tx-pool-size` shows the value of `max-commit-concurrency`:
+The compiler sees a channel field used and stays silent. Across all packages, gokage checks whether anything actually sends on or closes a channel that a goroutine waits on:
+
+```go
+type Pump struct {
+	// stop is made and waited for. Close has forgotten it.
+	stop chan struct{}
+```
+
+```text
+warning[dead-channel]: code waits for the channel `internal/pump.Pump.stop`, but nothing sends on it or closes it
+  --> internal/pump/pump.go:17:2
+   |
+17 |     stop chan struct{}
+   |     ^^^^
+   = evidence: it waits at internal/pump/pump.go:47:12
+   = evidence: only tests do
+   = fix: close `internal/pump.Pump.stop` or send on it where the thing happens that the code waits for, or delete it with that code
+   = legit if: the code for the other side is about to come; then add `//gokage:ignore dead-channel <reason>`
+```
+
+</details>
+
+<details>
+<summary><img src="https://img.shields.io/static/v1?label=warning&message=answers-twice&color=ca8a04&style=flat-square" alt="warning: answers-twice"> &nbsp;<b>HTTP handlers that keep running after an error</b></summary>
+
+<br>
+
+A missing `return` after `http.Error` lets the handler continue with a refused request and write a second response:
+
+```go
+func set(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "use POST", http.StatusMethodNotAllowed)
+	}
+```
+
+```text
+warning[answers-twice]: `main.set` goes on after it has answered with a failure
+  --> main.go:23:3
+   |
+23 |         http.Error(w, "use POST", http.StatusMethodNotAllowed)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = evidence: the branch ends with `http.Error(w, "use POST", http.StatusMethodNotAllowed)` and does not return
+   = evidence: `net/http.Error` answers the same request again after it
+   = fix: in `main.set`, return after `http.Error(w, "use POST", http.StatusMethodNotAllowed)`
+   = legit if: both calls belong to one answer; then add `//gokage:ignore answers-twice <reason>`
+```
+
+</details>
+
+<details>
+<summary><img src="https://img.shields.io/static/v1?label=warning&message=forgotten-rename&color=ca8a04&style=flat-square" alt="warning: forgotten-rename"> &nbsp;<b>Copied lines with one name left unchanged (experimental)</b></summary>
+
+<br>
+
+In immudb, the lines that print one setting were copied for another one, and a name inside them was left unchanged, so `read-tx-pool-size` prints `max-commit-concurrency`:
 
 ```text
 warning[forgotten-rename]: the code asks for `ReadTxPoolSize` and then uses `settings.MaxConcurrency`, like its neighbour
@@ -89,57 +142,19 @@ warning[forgotten-rename]: the code asks for `ReadTxPoolSize` and then uses `set
 
 </details>
 
-### 31 rules
+### 30+ rules
 
-Twenty-eight rules run by default across `slop` and `architecture`, and three stay in `experimental` because too many of their findings were wrong or too few have been judged. [docs/rules.md](docs/rules.md) has the promotion bar and each rule's blind spots.
+Rules are split into three profiles:
 
-| Rule | Profile | What it catches |
-|---|---|---|
-| [`unwired-code`](docs/rules/unwired-code.md) | `slop` | Production code that nothing reaches, or only tests do |
-| [`phantom-reference`](docs/rules/phantom-reference.md) | `architecture` | Comments that name a function, a type or a field that does not exist |
-| [`phantom-example`](docs/rules/phantom-example.md) | `architecture` | Go examples in the documentation with a name or a package that does not exist |
-| [`silent-error`](docs/rules/silent-error.md) | `architecture` | Errors lost where the code does not show it, such as a loop without `rows.Err()` |
-| [`false-success`](docs/rules/false-success.md) | `architecture` | Code that drops the error of a write and then says that it has worked |
-| [`answers-twice`](docs/rules/answers-twice.md) | `architecture` | HTTP handlers that go on after they have answered with a failure |
-| [`unchecked-status`](docs/rules/unchecked-status.md) | `architecture` | HTTP answers saved or decoded without a look at the status |
-| [`unset-field`](docs/rules/unset-field.md) | `architecture` | Struct fields that the code reads and nothing ever sets |
-| [`inert-config-field`](docs/rules/inert-config-field.md) | `architecture` | Settings and flags that the program accepts and nothing reads |
-| [`phantom-setting`](docs/rules/phantom-setting.md) | `architecture` | Variables in `.env.example` that nothing reads |
-| [`dead-channel`](docs/rules/dead-channel.md) | `architecture` | Channels that the code waits for and nothing closes, or that nothing receives from |
-| [`unfed-metric`](docs/rules/unfed-metric.md) | `architecture` | Prometheus metrics that the code registers and never updates |
-| [`one-sided-context-key`](docs/rules/one-sided-context-key.md) | `architecture` | Values that the code asks a context for and nothing puts there, or the other way round |
-| [`unproduced-variant`](docs/rules/unproduced-variant.md) | `architecture` | Constants that the code checks for and nothing ever produces |
-| [`stringly-matched-error`](docs/rules/stringly-matched-error.md) | `architecture` | Code that searches the text of the project's own errors, as in `strings.Contains(err.Error(), ...)` |
-| [`never-matching-error`](docs/rules/never-matching-error.md) | `architecture` | Questions for an error that nothing returns, or that `==` cannot see because it is always wrapped |
-| [`log-and-return`](docs/rules/log-and-return.md) | `architecture` | Errors logged and returned, then logged again by a caller |
-| [`duplicate-body`](docs/rules/duplicate-body.md) | `architecture` | Functions with the same signature and body |
-| [`repeated-logic`](docs/rules/repeated-logic.md) | `architecture` | Functions that differ in a few places, and blocks that several functions repeat |
-| [`stdlib-reimplementation`](docs/rules/stdlib-reimplementation.md) | `architecture` | Helpers that do what a function of the standard library does |
-| [`printed-pointer`](docs/rules/printed-pointer.md) | `architecture` | Pointers to a number, a text or a bool that are printed as an address |
-| [`untyped-json`](docs/rules/untyped-json.md) | `architecture` | Decoded data in a `map[string]any` that the code reads by fixed keys |
-| [`mock-only-test`](docs/rules/mock-only-test.md) | `architecture` | Tests that never reach production code of the project |
-| [`assertless-test`](docs/rules/assertless-test.md) | `architecture` | Tests that can only fail by panicking |
-| [`write-only-field`](docs/rules/write-only-field.md) | `architecture` | Struct fields that the code sets and never reads, or never uses |
-| [`unused-interface-method`](docs/rules/unused-interface-method.md) | `architecture` | Interface methods that nobody calls through the interface |
-| [`invariant-argument`](docs/rules/invariant-argument.md) | `architecture` | Parameters that every call leaves empty or sets to the same bool |
-| [`forwarding-wrapper`](docs/rules/forwarding-wrapper.md) | `architecture` | Unexported functions that only call another function with the same parameters |
+- `--profile slop` (errors by default): `unwired-code` for production declarations that nothing reaches or only tests call.
+- `--profile architecture` (warnings by default): checks across error handling (`silent-error`, `false-success`, `answers-twice`, `unchecked-status`, `never-matching-error`, `stringly-matched-error`, `log-and-return`), dead or broken wiring (`dead-channel`, `unset-field`, `write-only-field`, `inert-config-field`, `phantom-setting`, `one-sided-context-key`, `unfed-metric`, `unproduced-variant`, `unused-interface-method`, `invariant-argument`, `forwarding-wrapper`), duplication and clarity (`duplicate-body`, `repeated-logic`, `stdlib-reimplementation`, `printed-pointer`, `untyped-json`), docs (`phantom-reference`, `phantom-example`), and tests (`mock-only-test`, `assertless-test`).
+- `--profile experimental` (opt-in warnings): rules like `phantom-command`, `never-registered`, and `forgotten-rename`, held back until enough findings are judged at 0.80 precision or above.
 
-<details>
-<summary><b>3 experimental rules</b></summary>
-
-<br>
-
-| Rule | What it catches |
-|---|---|
-| [`phantom-command`](docs/rules/phantom-command.md) | Commands in the README with a package or a make target that does not exist |
-| [`never-registered`](docs/rules/never-registered.md) | Prometheus metrics that the code updates and never registers, and cobra commands that it never adds |
-| [`forgotten-rename`](docs/rules/forgotten-rename.md) | Copied lines in which one name was not changed, such as a flag `port` that sets `host` |
-
-</details>
+See [`docs/rules.md`](docs/rules.md) for the full rule list, promotion bar, and individual rule pages.
 
 ## Install
 
-gokage invokes the `go` command to discover packages, so Go needs to be installed and the project has to compile, tests included. If compilation fails, gokage prints the compiler errors and reports no findings.
+gokage invokes the `go` command to discover packages, so Go needs to be installed and the project has to compile, tests included. If compilation fails, gokage prints compiler errors and reports no findings.
 
 ```bash
 # Go
@@ -163,10 +178,10 @@ irm https://github.com/PfauLabs/gokage/releases/latest/download/install.ps1 | ie
 Run from a module or workspace root:
 
 ```bash
-gokage check                          # the 28 rules that run by default
-gokage check --profile all            # every rule, including experimental
-gokage check --only silent-error
-gokage fix --dry-run                  # preview what would be deleted
+gokage check --profile slop   # error rules only
+gokage check                  # slop errors + architecture warnings
+gokage check --profile all    # every rule, including experimental
+gokage fix --dry-run          # preview what would be deleted
 gokage fix
 ```
 
@@ -176,32 +191,34 @@ Exit code is `0` with no findings, `1` with findings, and `2` on error. `--forma
 
 ## Running in CI
 
-The GitHub Action installs the release, runs `gokage check`, and reports findings as pull request annotations. All inputs are listed in [`action.yml`](action.yml):
+The GitHub Action (`gokage-lint`) installs the pinned release, runs `gokage check`, and posts findings as pull request annotations. All inputs are in [`action.yml`](action.yml):
 
 ```yaml
 - uses: actions/checkout@v7
 - uses: actions/setup-go@v7
   with:
     go-version-file: go.mod
-- uses: PfauLabs/gokage@v0.6.0
+- uses: PfauLabs/gokage@v0.7.0
   # with:
-  #   path: .
-  #   profile: slop
+  #   path: .                              # module or workspace directory
+  #   profile: slop                        # slop, architecture, experimental, or all
   #   only: unwired-code,duplicate-body
   #   ignore: repeated-logic
-  #   baseline: gokage-baseline.json
-  #   since: HEAD^
-  #   sarif: gokage.sarif
-  #   fail-on-findings: false
+  #   baseline: gokage-baseline.json       # fail only on new findings
+  #   since: HEAD^                         # report only what the PR adds; needs fetch-depth: 2
+  #   sarif: gokage.sarif                  # upload with github/codeql-action/upload-sarif
+  #   fail-on-findings: false              # annotate PR without failing the step
 ```
 
-On a repository that already has findings, `--since` reports only what a branch adds. gokage checks the whole project twice, now and as it was when the branch left `origin/main`, so it also sees that a change in one file leaves code in another one unused:
+Put shared rule settings in `gokage.toml` to keep local runs and CI in sync.
+
+On an existing codebase, `--since` reports only what a branch adds. gokage checks the whole project twice, now and as it was when the branch left `origin/main`, so it also catches when a change in one file leaves code in another file unused:
 
 ```bash
 gokage check --since origin/main
 ```
 
-In a pull request, use `since: HEAD^` with `fetch-depth: 2` in `actions/checkout`. Without git history, record the findings once and hide those:
+In a pull request, use `since: HEAD^` with `fetch-depth: 2` in `actions/checkout`. Without git history, record current findings once and fail CI only on new ones:
 
 ```bash
 gokage check --write-baseline gokage-baseline.json
@@ -210,21 +227,24 @@ gokage check --baseline gokage-baseline.json
 
 ## On real Go repositories
 
-### Speed
-
-Median of three runs in seconds on an Apple M5 Pro that was busy with other work. "Cached" is a second run with nothing changed. Line counts exclude blank lines and tests, and dependencies were downloaded beforehand.
+Empty-cache vs cached re-run times in seconds (median of three runs on an Apple M5 Pro that was busy with other work). Line counts exclude blank lines and tests, and dependencies were downloaded beforehand.
 
 | Project | Lines of Go | Empty cache | Cached | Peak memory |
 |---|---:|---:|---:|---:|
-| miniflux | 40,000 | 0.5 | 0.05 | 0.4 GB |
-| etcd | 109,000 | 0.7 | 0.1 | 0.6 GB |
-| gh | 128,000 | 0.9 | 0.1 | 0.5 GB |
-| Prometheus | 170,000 | 1.8 | 0.1 | 1.5 GB |
-| Kubernetes | 2,184,000 | 7.0 | 0.9 | 3.2 GB |
+| `miniflux/v2` | 40,000 | 0.5 s | 0.05 s | 0.4 GB |
+| `etcd-io/etcd` | 109,000 | 0.7 s | 0.1 s | 0.6 GB |
+| `cli/cli` (`gh`) | 128,000 | 0.9 s | 0.1 s | 0.5 GB |
+| `prometheus/prometheus` | 170,000 | 1.8 s | 0.1 s | 1.5 GB |
+| `kubernetes/kubernetes` | 2,184,000 | 7.0 s | 0.9 s | 3.2 GB |
 
-### Precision
+To measure precision, we froze builds and ran them on roughly 9,500 held-out Go repositories the rules had not been tuned on, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy, and mariadb-operator; the newest 4,910 were picked by hash from GitHub search. Coding agents told to prove each finding wrong judged samples one by one, counting a finding as right only if a maintainer would accept a change for it. Every verdict and reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
 
-We froze a build, ran it on projects the rules had not been tuned on (about 9,500 so far, including go-redis, k9s, rqlite, nats-server, wazero, imgproxy and mariadb-operator), and had a sample of findings judged one by one. A finding counted as right if a maintainer would accept a change for it. The judges were coding agents told to prove each finding wrong, and every verdict with its reason is in [`labels-heldout.tsv`](scripts/corpus/labels-heldout.tsv).
+A rule needs at least 0.80 precision and 30 judged findings across rounds to run by default; 12 rules failed that bar and were deleted. On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. Since then it stopped reporting exported names other modules can import, so it misses more unless `public = "none"` is set. Earlier rounds and raw counts across 5.2M LOC are in [`docs/benchmarks.md`](docs/benchmarks.md).
+
+<details>
+<summary><b>Per-rule held-out precision table</b></summary>
+
+<br>
 
 | Rule | Right | Judged | Precision | 95% interval |
 |---|---:|---:|---:|---|
@@ -260,19 +280,19 @@ We froze a build, ran it on projects the rules had not been tuned on (about 9,50
 | `forgotten-rename` | 4 | 9 | 0.44 | 0.19 to 0.73 |
 | `never-registered` | 0 | 3 | 0.00 | 0.00 to 0.56 |
 
-To run by default, a rule needs at least 0.80 precision here and 30 judged findings across all rounds. The table has the last round of each rule. The newest 4,910 projects were picked by a hash from GitHub search results. Two of the three experimental rules at the end were narrowed after that round, to the kinds of findings that had been right, and wait for the next one. Twelve rules failed and are deleted. [`docs/benchmarks.md`](docs/benchmarks.md) has the earlier rounds, also those that a rule failed, and raw counts across 5.2M LOC.
+Two of the experimental rules at the bottom were narrowed after this round to the finding patterns that held up, and are waiting for the next held-out pass.
 
-On recall, judges read 26 random packages by hand and found 39 pieces of dead or copied code; gokage had caught 25 of them. It has since stopped reporting exported names that other modules can import, so it misses more of them unless you set `public = "none"`.
+</details>
 
 ## How it works
 
-gokage asks `go list` for the packages and type-checks changed ones from source with `go/types`. Each package turns into a compact fact file in a local cache (declarations, references, calls, error flow), so a re-run only touches the packages that changed. The packages that import them follow when a declaration changed, and stay cached after an edit inside a function.
+Phase 1 asks `go list` for all packages and type-checks changed ones from source with `go/types`. Each package turns into a compact fact file in a local cache (declarations, references, calls, and error flow), so a re-run only touches packages that changed. Importing packages are re-read when a declaration changes and stay cached after edits inside a function body.
 
-Those cached facts get merged into one graph along with library models from [`models/`](models/), public API boundaries are resolved, and the selected rules run over the merged graph. [`docs/design.md`](docs/design.md) covers the tradeoffs and the ideas that did not work out.
+Phase 2 merges those cached facts into one graph, loads library models from [`models/`](models/), resolves public API boundaries, and runs the selected rules. Generated files (`// Code generated ... DO NOT EDIT.`) and vendored or copied third-party code are skipped. [`docs/design.md`](docs/design.md) covers the tradeoffs and ideas that did not work out.
 
 ## Configuration and suppressions
 
-No config file is needed. Put a `gokage.toml` at the module root or beside `go.work` to change profiles, exclude paths, set build tags, mark public API packages, or add custom loggers and error helpers; [`docs/configuration.md`](docs/configuration.md) lists every key and CLI flag:
+No config file is needed. Put a `gokage.toml` at the module root or beside `go.work` to customize rules, paths, build tags, or public API:
 
 ```toml
 profile = ["slop", "architecture"]
@@ -282,21 +302,48 @@ tags = ["integration"]
 
 [api]
 public = "auto"
-
-[models.errors]
-harmless = ["example.com/app/metrics.Push"]
 ```
 
-Inline suppressions require a reason. A comment without a reason is ignored, and stale comments that no longer suppress anything are reported:
+Inline suppressions require a reason. Bare comments are ignored, and stale suppressions that no longer match a finding are reported:
 
 ```go
 //gokage:ignore silent-error the next backup writes the file again
 os.WriteFile("state", nil, 0o600)
+
+//gokage:ignore-file answers-twice legacy handler protocol
 ```
+
+<details>
+<summary><b>Per-rule overrides &amp; custom library models</b></summary>
+
+<br>
+
+Individual rules can be toggled or scoped to specific paths:
+
+```toml
+[rules.unwired-code]
+enabled = true
+exclude_paths = ["cmd/experiments/**"]
+```
+
+Project-local library models extend the built-in packs under [`models/`](models/):
+
+```toml
+[models.errors]
+harmless = ["(*example.com/app/cache.Cache).Warm", "example.com/app/metrics.*"]
+serious = ["example.com/app/ledger.Append"]
+
+[models.config]
+decoders = ["example.com/confkit.Load"]
+```
+
+</details>
+
+See [`docs/configuration.md`](docs/configuration.md) for rule options, model tables, and CLI flags.
 
 ## Using with coding agents
 
-The [deslop-linters plugin](https://github.com/PfauLabs/linters-agent-plugins) works in Claude Code, Codex and Antigravity. After the agent changes Go code it runs `gokage check` and works through the findings. It has to give a reason for each one it suppresses, and it asks you before a fix that goes beyond its task.
+For coding agents, `--format json` outputs structured findings with `evidence`, `fix`, `legit_if`, and a symbol-keyed `fingerprint`. Our [`deslop-linters` plugin](https://github.com/PfauLabs/linters-agent-plugins) runs `gokage check` after Go edits, fixes reported issues instead of muting them, and asks before making changes outside the current task:
 
 ```bash
 # Claude Code
@@ -311,7 +358,7 @@ agy plugin install https://github.com/PfauLabs/linters-agent-plugins
 
 Then run `/deslop-linters:setup` in the project (`$deslop-linters:setup` in Codex) to install gokage.
 
-For other agents, put this into `AGENTS.md`:
+Without the plugin, add one line to `AGENTS.md` or `CLAUDE.md`:
 
 > After changing Go code, run `gokage check --format json` and fix what it reports. Add `//gokage:ignore <rule> <reason>` only if the `legit_if` of the finding is true.
 
@@ -319,18 +366,16 @@ For other agents, put this into `AGENTS.md`:
 
 If you maintain a small single-package library, gokage will not add much over `go vet` and `staticcheck`, because exported library APIs are left alone.
 
-Each run checks one build configuration. Files gated to another OS or architecture are not type-checked; gokage collects the identifier names in them so a function used from `_windows.go` does not look dead on macOS. That also means a dead function can hide behind the same name in another platform's file until you run `GOOS=windows gokage check`.
-
-Methods invoked by computed name through reflection look unused.
-
-Nothing in a module says whether other repositories import it. gokage therefore leaves exported names alone when they could, in applications as well as libraries, and prints how many of them the project itself never uses. If nobody imports your packages, set `public = "none"` under `[api]` in `gokage.toml` to have them checked.
-
-Code being built up across several pull requests can trigger `unwired-code` too. AdGuard Home is mid-migration on its DHCP server, and four wrong `unwired-code` findings in an earlier held-out round came from that work.
-
 gokage runs alongside `go vet`, [staticcheck](https://staticcheck.dev), and [golangci-lint](https://golangci-lint.run); this repository runs all three on itself. For reachability from `main` alone, the Go team maintains [deadcode](https://pkg.go.dev/golang.org/x/tools/cmd/deadcode).
+
+Each run checks one build configuration. Files gated to another OS or architecture are not type-checked; gokage collects identifier names from them so a function used from `_windows.go` does not look dead on macOS. That also means a dead function can hide behind the same name in another platform's file until you run `GOOS=windows gokage check`.
+
+Methods invoked by computed name through reflection look unused. Because nothing in a Go module declares whether other repositories import it, gokage leaves exported names alone whenever they could be imported (in applications as well as libraries) and prints how many of them the module never uses. If nobody imports your packages, set `public = "none"` under `[api]` in `gokage.toml`.
+
+Code built up across several pull requests can trigger `unwired-code` too. AdGuard Home was mid-migration on its DHCP server during an earlier held-out round, and four wrong `unwired-code` findings came from that work.
 
 ## Related and license
 
-Analysis is built on `go/types` and [golang.org/x/tools/go/ssa](https://pkg.go.dev/golang.org/x/tools/go/ssa).
+gokage uses `go/types` and [golang.org/x/tools/go/ssa](https://pkg.go.dev/golang.org/x/tools/go/ssa).
 
-Part of the [Pfau Labs linters](https://github.com/orgs/PfauLabs/repositories?q=topic:deslop) alongside [`korsai`](https://github.com/PfauLabs/korsai) (Rust), [`tsuka`](https://github.com/PfauLabs/tsuka) (TypeScript), [`kotachi`](https://github.com/PfauLabs/kotachi) (Kotlin), and [`jakiri`](https://github.com/PfauLabs/jakiri) (Java). Contributing guidelines live in [`AGENTS.md`](AGENTS.md). Licensed under [MIT](LICENSE).
+Part of the [Pfau Labs linters](https://github.com/orgs/PfauLabs/repositories?q=topic:deslop) alongside [`korsai`](https://github.com/PfauLabs/korsai) (Rust), [`tsuka`](https://github.com/PfauLabs/tsuka) (TypeScript), [`kotachi`](https://github.com/PfauLabs/kotachi) (Kotlin), and [`jakiri`](https://github.com/PfauLabs/jakiri) (Java). Notes for contributors are in [`AGENTS.md`](AGENTS.md). Licensed under [MIT](LICENSE).
